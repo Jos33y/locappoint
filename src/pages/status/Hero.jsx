@@ -15,10 +15,10 @@ const Hero = () => {
                 Status <span aria-hidden="true">/</span> updated <time className="js-relative" dateTime={UPDATED.iso}>{UPDATED.label}</time>
             </p>
             <h1 className="lc-st-hero__title" id="lc-st-hero-title">
-                Two countries live. <em>WhatsApp and Paystack are on.</em>
+                Two countries live. <em>The app stores are next.</em>
             </h1>
             <p className="lc-st-hero__lede">
-                Businesses join anywhere in Nigeria and Portugal. Clients search from where they are, on the web and on WhatsApp, pay ahead in Nigeria and at the visit in Portugal, and owners run their day from the app. Left before launch: one live refund, the test data cleared, a clean-up pass, the English copy, then Portuguese.
+                Businesses join anywhere in Nigeria and Portugal. Clients search from where they are, on the web and on WhatsApp, pay ahead in Nigeria and at the visit in Portugal, and owners run their day from the app. The D-U-N-S number is in. Left before launch: Google Maps billing and a full test run, Google Play and the App Store, calls and chat inside a booking, a clean-up pass, the English copy, then Portuguese.
             </p>
             <dl className="lc-st-hero__stats">
                 {stats.map((s) => (

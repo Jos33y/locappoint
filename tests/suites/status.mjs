@@ -27,7 +27,7 @@ export default async ({ browser, url, check, server, root }) => {
     check(!/[\u2014\u2013]/.test(text), 'no long dashes on the page')
     check(!/waitlist\.locappoint\.com/.test(text), 'the retired waitlist is not offered as a live link')
     const waves = await p.evaluate(() => [...document.querySelectorAll('.lc-st-wave')].map((w) => ({ now: w.classList.contains('is-now'), title: w.querySelector('.lc-st-wave__title')?.textContent })))
-    check(waves.length === 6 && waves.filter((w) => w.now).length === 1, `six waves, one marked now: ${waves.length}`)
+    check(waves.length === 7 && waves.filter((w) => w.now).length === 1, `seven waves, one marked now: ${waves.length}`)
     check(waves[0]?.title === 'The launch product' && waves.findIndex((w) => w.now) === 1, 'Wave 1 is done and the launch fixes are the current step')
 
     const slip = await p.evaluate(() => {
@@ -37,8 +37,8 @@ export default async ({ browser, url, check, server, root }) => {
         const totals = [...document.querySelectorAll('.lc-st-slip:not(.lc-st-costs) .lc-st-slip__total b')].map((b) => b.textContent)
         return { code: [done('code'), lines('code')], sw: [done('switch'), lines('switch')], wait: lines('wait'), totals, hero: [...document.querySelectorAll('.lc-st-stat b')].map((b) => b.textContent) }
     })
-    check(slip.code[1] === 11 && slip.totals[0] === `${slip.code[0]} of ${slip.code[1]}`, `the slip counts its own stamps: ${slip.totals[0]}`)
-    check(slip.sw[1] === 5 && slip.totals[1] === `${slip.sw[0]} of ${slip.sw[1]}`, `switch-ons counted from the slip: ${slip.totals[1]}`)
+    check(slip.code[1] === 18 && slip.totals[0] === `${slip.code[0]} of ${slip.code[1]}`, `the slip counts its own stamps: ${slip.totals[0]}`)
+    check(slip.sw[1] === 9 && slip.totals[1] === `${slip.sw[0]} of ${slip.sw[1]}`, `switch-ons counted from the slip: ${slip.totals[1]}`)
     check(slip.hero[1] === String(slip.code[0]), 'the headline fix count is the slip\'s count')
     check(slip.hero[2] === String(slip.sw[0]), 'the headline switch-on count is the slip\'s count')
 

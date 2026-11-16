@@ -1,5 +1,5 @@
 import SectionHead from './SectionHead'
-import { SLIP } from './content'
+import { SLIP, UPDATED } from './content'
 
 const STATE = { done: 'Done', now: 'Building', open: 'To do', wait: 'Waiting' }
 
@@ -12,7 +12,7 @@ const LaunchSlip = () => {
             <article className="lc-st-slip">
                 <header className="lc-st-slip__head">
                     <span className="lc-st-slip__title">Launch list</span>
-                    <span className="lc-st-slip__date">14 Oct 2026</span>
+                    <span className="lc-st-slip__date">{UPDATED.label}</span>
                 </header>
                 {SLIP.map((part) => (
                     <div className={`lc-st-slip__part lc-st-slip__part--${part.key}`} key={part.key}>
@@ -33,7 +33,7 @@ const LaunchSlip = () => {
                 <footer className="lc-st-slip__total">
                     <div><span>Code fixes</span><b>{done('code')} of {total('code')}</b></div>
                     <div><span>Switch-ons</span><b>{done('switch')} of {total('switch')}</b></div>
-                    <div><span>Outside our hands</span><b>{total('wait')} open</b></div>
+                    <div><span>Outside our hands</span><b>{total('wait') - done('wait')} open</b></div>
                 </footer>
             </article>
         </section>
