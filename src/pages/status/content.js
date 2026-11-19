@@ -1,12 +1,12 @@
-export const UPDATED = { iso: '2026-11-16T12:00:00Z', label: '16 November 2026' }
+export const UPDATED = { iso: '2026-11-19T12:00:00Z', label: '19 November 2026' }
 
 export const NEXT_FIX = 'Next: the clean-up pass on every screen'
 
-export const NEXT_SWITCH = 'Next: Google Maps billing'
+export const NEXT_SWITCH = 'Next: a full test run of everything built'
 
 export const WAVES = [
     { key: 'w1', name: 'Wave 1', title: 'The launch product', sub: 'Payments, visits at home and online, the booking engine, WhatsApp, trust and policies.', state: 'done', tag: 'Done' },
-    { key: 'fixes', name: 'Now', title: 'Launch fixes and switch-ons', sub: 'The D-U-N-S number is in, so the app stores are open to us. Next: Google Maps billing, a full test run, then Google Play and the App Store. Also before launch: a clean-up pass on every screen, the English copy, then Portuguese for Portugal.', state: 'now', tag: 'Building' },
+    { key: 'fixes', name: 'Now', title: 'Launch fixes and switch-ons', sub: 'Google Maps billing is on and the Android app is in internal testing on Google Play. Next: a full test run, then Google Play review and the App Store. Also before launch: a clean-up pass on every screen, the English copy, then Portuguese for Portugal.', state: 'now', tag: 'Building' },
     { key: 'system', name: 'Built', title: 'Countries, and our own look', sub: 'Join and book anywhere in Nigeria and Portugal, search from where you are, travel priced by road, eight country worlds, Today in daylight.', state: 'done', tag: 'Done' },
     { key: 'calls', name: 'Before launch', title: 'Calls and chat inside a booking', sub: 'A video or audio room for every online booking, held on Locappoint. A chat that opens when a booking is confirmed and closes after it. Nothing recorded, for everyone.', state: 'planned', tag: 'Before launch' },
     { key: 'w2', name: 'Wave 2', title: 'Why owners stay', sub: 'Fill the gap, Momentum and owner launch videos, Quote first.', state: 'planned', tag: 'After launch' },
@@ -103,10 +103,10 @@ export const SLIP = [
             { n: '3', text: 'WhatsApp live for everyone', state: 'done' },
             { n: '4', text: 'Paystack live, with the first real Lagos business', state: 'done' },
             { n: '5', text: 'One real Lagos booking: paid, refund to check', state: 'open' },
-            { n: '6', text: 'Google Maps billing: address search and travel by road', state: 'open' },
+            { n: '6', text: 'Google Maps billing: address search and travel by road', state: 'done' },
             { n: '7', text: 'Full test run of everything built', state: 'open' },
-            { n: '8', text: 'Google Play: account, then the Android app listed', state: 'open' },
-            { n: '9', text: 'Apple Developer Program, then iPhone on the App Store', state: 'open' },
+            { n: '8', text: 'Google Play: Android app in internal testing, then review', state: 'now' },
+            { n: '9', text: 'Apple Developer Program: paid, waiting for activation', state: 'wait' },
         ],
     },
     {
@@ -203,7 +203,7 @@ export const AFTER = [
 
 export const LINKS = [
     { url: 'https://locappoint.com', label: 'locappoint.com', desc: 'The booking platform. Live across Nigeria and Portugal.', state: 'live', tag: 'Live' },
-    { url: 'https://locappoint.com/app', label: 'locappoint.com/app', desc: 'Android, live here now. Google Play and the App Store come next, now the D-U-N-S number is in.', state: 'part', tag: 'Android live' },
+    { url: 'https://locappoint.com/app', label: 'locappoint.com/app', desc: 'Android, live here now, and in internal testing on Google Play. The App Store follows.', state: 'part', tag: 'Android live' },
     { url: 'https://status.locappoint.com', label: 'status.locappoint.com', desc: 'This page.', state: 'live', tag: 'Live' },
 ]
 
@@ -212,8 +212,7 @@ export const NEEDS = [
     { who: 'Vincent', title: 'Portuguese company', when: 'Before paying online in Portugal', text: 'A Lda run by Vincent, for Stripe, euro invoices and EU data rules. Nigeria stays with Locappoint Technologies Ltd and Paystack. Needs a certified accountant from day one.' },
     { who: 'Vincent', title: 'Lock the fees', when: 'Before fees are charged', text: 'Lagos client fee decided on 17 October: NGN 100 under NGN 5,000, NGN 200 up to NGN 15,000, then 1.5% capped at NGN 2,000. Still to agree: the business fee and VAT in naira, and the Portugal fees (proposed: client fee 2%, EUR 0.49 to 4.90, business fee 1.5%). Decided: the first 100 businesses across both countries get their first month of fees free, with no rate lock.' },
     { who: 'Vincent', title: 'Stripe tax reporting', when: 'With the Lda', text: 'Request access to Stripe\'s tax reporting preview. Stripe collects each business\'s tax number and prepares the yearly EU report (DAC7); the accountant files it by 31 January.' },
-    { who: 'Joseey', title: 'Google Maps billing', when: 'Next', text: 'The last payment before a full test run. A one-time prepayment turns on address search, places named in a search, and travel by road for home visits. Without it, the phone pin, near me and the area lists still work.' },
-    { who: 'Joseey', title: 'App store accounts', when: 'After the test run', text: 'D&B issued the D-U-N-S number for Locappoint Technologies Ltd on 14 November. The Google Play fee is in hand. Then the Apple Developer Program, TestFlight and the App Store, and Aptoide.' },
+    { who: 'Joseey', title: 'App stores', when: 'Now', text: 'Google Play: the organisation account is verified, the store listing is ready and the Android app is in internal testing, signed with the same key as the download on our site. Production review follows the test run. Apple: the organisation is verified and the yearly fee is paid. Apple activates the account next, then TestFlight and the App Store. Aptoide after.' },
 ]
 
 export const COSTS = {
@@ -221,9 +220,8 @@ export const COSTS = {
         ['D-U-N-S number', 'Once', '0'],
         ['Apple Developer Program', 'Every year', '100'],
         ['Google Play Console', 'Once', '26'],
-        ['Android developer verification', 'Once', '26'],
         ['Google Maps billing', 'Once, prepaid', '101'],
     ],
-    total: '253',
+    total: '227',
     yearly: '100',
 }
