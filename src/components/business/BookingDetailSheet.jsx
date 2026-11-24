@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Ban, Flag, History, House, Mail, MessageCircle, Navigation, Phone, Video } from 'lucide-react'
-import { Sheet } from '../ui'
+import { Ban, CalendarClock, Check, ChevronRight, Flag, History, House, Mail, MessageCircle, Navigation, Phone, Video } from 'lucide-react'
+import { Button, Sheet } from '../ui'
 import { useWorkspace } from './WorkspaceContext'
 import {
     STATUS_LABEL,
@@ -32,6 +32,7 @@ import { canReport } from '../../services/support'
 import { shortDay } from '../../services/inbox'
 import '../../styles/business/booking-pay.css'
 import '../../styles/business/formats.css'
+import '../../styles/business/booking-sheet.css'
 
 // Where the booking came from, said the way an owner would.
 const SOURCE_LINE = {
@@ -53,6 +54,13 @@ const ACTIONS = {
         { status: 'no_show', label: 'No-show', tone: 'secondary', done: 'Marked as no-show' },
         { status: 'cancelled', label: 'Cancel', tone: 'danger', done: 'Booking cancelled' },
     ],
+}
+
+// When the booking ends, on the business's clock.
+const endClock = (time, minutes) => {
+    if (!time || !minutes) return ''
+    const total = toMinutes(String(time)) + minutes
+    return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
 }
 
 // Completed and no-show only mean something once the visit has started; the database refuses them before.
@@ -208,147 +216,161 @@ const BookingDetailSheet = ({ booking, onClose }) => {
         }
     }
 
+    const name = booking.client_name || 'Client'
+    const face = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase()
+    const minutesLong = Number(booking.duration_minutes) || 0
+    const ends = endClock(booking.appointment_time, minutesLong)
+    const where = booking.mode === 'online' ? 'online' : booking.mode === 'at_client' ? 'at the client\'s place' : ''
+    const meta = [durationLabel(minutesLong), where, staff && bookableMembers.length > 1 ? `with ${staff.display_name}` : ''].filter(Boolean).join(', ')
+    const payLine = paid ? (refund ? (refund.full ? 'Refunded' : 'Part refunded') : 'Paid online') : price > 0 ? 'At the visit' : ''
+    const primary = actions.find((a) => a.tone === 'primary')
+    const others = actions.filter((a) => a !== primary)
+    const reach = [
+        whatsapp && { key: 'wa', label: 'WhatsApp', icon: MessageCircle, href: whatsapp, external: true },
+        booking.client_phone && { key: 'call', label: 'Call', icon: Phone, href: `tel:${booking.client_phone}` },
+        booking.client_email && { key: 'mail', label: 'Email', icon: Mail, href: `mailto:${booking.client_email}` },
+        { key: 'history', label: 'History', icon: History, to: `/portal/clients?client=${encodeURIComponent(clientKey(booking))}` },
+    ].filter(Boolean)
+    const hasFacts = (booking.mode === 'online' && !room) || booking.mode === 'at_client' || (paid && refund) || receipts.length > 0 || booking.notes
+
     return (
-        <Sheet open={Boolean(booking)} onClose={onClose} title={booking.client_name}>
-            <section className={`biz-bkhead is-${booking.status}`} aria-label="The booking">
-                <div className="biz-bkhead__when">
-                    <b className="biz-bkhead__time biz-num">{shortTime(booking.appointment_time)}</b>
-                    <span className="biz-bkhead__day">
-                        {formatDay(booking.appointment_date, { weekday: 'long', day: 'numeric', month: 'long' })}, {durationLabel(Number(booking.duration_minutes) || 0)}
-                    </span>
+        <Sheet
+            open={Boolean(booking)}
+            onClose={onClose}
+            title={name}
+            subtitle={SOURCE_LINE[booking.source] || 'Booked online'}
+            lead={<span className="biz-bks__face" aria-hidden="true">{face}</span>}
+        >
+            <section className={`biz-bks__card is-${booking.status}`} aria-label="The booking">
+                <div className="biz-bks__top">
+                    <p className="biz-bks__when">
+                        <b className="biz-bks__time">{shortTime(booking.appointment_time)}</b>
+                        <span className="biz-bks__day">
+                            {formatDay(booking.appointment_date, { weekday: 'short', day: 'numeric', month: 'short' })}{ends ? <>, to <span className="biz-num">{ends}</span></> : ''}
+                        </span>
+                    </p>
+                    <span className={`biz-bks__status is-${booking.status}`}><span className="biz-bks__dot" aria-hidden="true" />{statusText}</span>
                 </div>
-                <span className={`biz-status biz-status--${booking.status}`}>{statusText}</span>
-                <p className="biz-bkhead__what">
-                    <span>{serviceLabel(booking, 'Service removed')}{Number(booking.people) > 1 ? `, for ${booking.people} people` : ''}</span>
-                    {(booking.price ?? booking.services?.price) != null && <b className="biz-num">{formatMoney(booking.price ?? booking.services.price, currency)}</b>}
-                </p>
-                <p className="biz-bkhead__from">{SOURCE_LINE[booking.source] || 'Booked online'}{staff && bookableMembers.length > 1 ? `, with ${staff.display_name}` : ''}</p>
-            </section>
-            <dl className="biz-facts">
-                {booking.mode === 'online' && !room && (
-                    <div>
-                        <dt>Where</dt>
-                        <dd className="biz-where">
-                            <Video size={15} aria-hidden="true" />
-                            {booking.meeting_url
-                                ? <a href={booking.meeting_url} target="_blank" rel="noopener noreferrer">Online, open the meeting</a>
-                                : 'Online. Add your meeting link in Services, or send it to the client.'}
-                        </dd>
-                    </div>
-                )}
-                {booking.mode === 'at_client' && (
-                    <div>
-                        <dt>Where</dt>
-                        <dd className="biz-where biz-where--home">
-                            <span><House size={15} aria-hidden="true" />At the client's place{booking.client_zone ? `, ${booking.client_zone}` : ''}</span>
-                            {['confirmed', 'completed'].includes(booking.status) && booking.client_address ? (
-                                <>
-                                    <span className="biz-where__addr">{booking.client_address}</span>
-                                    {booking.client_landmark && <span className="biz-where__note">{booking.client_landmark}</span>}
-                                    <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([booking.client_address, booking.client_zone].filter(Boolean).join(', '))}`} target="_blank" rel="noopener noreferrer"><Navigation size={14} aria-hidden="true" /> Directions</a>
-                                </>
-                            ) : booking.status === 'pending' && <span className="biz-where__note">The full address shows once you confirm.</span>}
-                            {Number(booking.travel_fee) > 0 && <span className="biz-where__note">Travel fee {formatMoney(booking.travel_fee, currency)}</span>}
-                            {booking.status === 'confirmed' && <TripControl booking={booking} timeZone={business.timezone} />}
-                        </dd>
-                    </div>
-                )}
-                {paid && (
-                    <div>
-                        <dt>Payment</dt>
-                        <dd>
-                            <span className={`biz-paystate${refund ? ' is-refund' : ''}`}>{refund ? (refund.full ? 'Refunded' : 'Part refunded') : 'Paid online'}</span>
-                            {refund && (
-                                <span className="biz-paydetail">
+                <div className="biz-bks__what">
+                    <p className="biz-bks__svc">
+                        <span className="biz-bks__svc-name">{serviceLabel(booking, 'Service removed')}{Number(booking.people) > 1 ? `, for ${booking.people} people` : ''}</span>
+                        {meta && <span className="biz-bks__svc-meta">{meta}</span>}
+                    </p>
+                    {(price > 0 || paid) && (
+                        <p className="biz-bks__price">
+                            <b className="biz-num">{formatMoney(price, currency)}</b>
+                            {payLine && <span>{payLine}</span>}
+                        </p>
+                    )}
+                    {price === 0 && !paid && <p className="biz-bks__price"><b>Free</b></p>}
+                </div>
+
+                {hasFacts && (
+                    <dl className="biz-bks__facts">
+                        {booking.mode === 'online' && !room && (
+                            <div>
+                                <dt>Where</dt>
+                                <dd className="biz-where">
+                                    <Video size={15} aria-hidden="true" />
+                                    {booking.meeting_url
+                                        ? <a href={booking.meeting_url} target="_blank" rel="noopener noreferrer">Online, open the meeting</a>
+                                        : 'Online. Add your meeting link in Services, or send it to the client.'}
+                                </dd>
+                            </div>
+                        )}
+                        {booking.mode === 'at_client' && (
+                            <div>
+                                <dt>Where</dt>
+                                <dd className="biz-where biz-where--home">
+                                    <span><House size={15} aria-hidden="true" />At the client's place{booking.client_zone ? `, ${booking.client_zone}` : ''}</span>
+                                    {['confirmed', 'completed'].includes(booking.status) && booking.client_address ? (
+                                        <>
+                                            <span className="biz-where__addr">{booking.client_address}</span>
+                                            {booking.client_landmark && <span className="biz-where__note">{booking.client_landmark}</span>}
+                                            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([booking.client_address, booking.client_zone].filter(Boolean).join(', '))}`} target="_blank" rel="noopener noreferrer"><Navigation size={14} aria-hidden="true" /> Directions</a>
+                                        </>
+                                    ) : booking.status === 'pending' && <span className="biz-where__note">The full address shows once you confirm.</span>}
+                                    {Number(booking.travel_fee) > 0 && <span className="biz-where__note">Travel fee {formatMoney(booking.travel_fee, currency)}</span>}
+                                    {booking.status === 'confirmed' && <TripControl booking={booking} timeZone={business.timezone} />}
+                                </dd>
+                            </div>
+                        )}
+                        {paid && refund && (
+                            <div>
+                                <dt>Refund</dt>
+                                <dd className="biz-paydetail">
                                     {payMoney(refund.amount, currency, true)} back to the client{refund.full ? '' : `, you keep ${payMoney(Math.max(price - refund.amount, 0), currency, true)}`}
-                                </span>
-                            )}
-                        </dd>
-                    </div>
+                                </dd>
+                            </div>
+                        )}
+                        {receipts.length > 0 && (
+                            <div>
+                                <dt>Receipts</dt>
+                                <dd className="biz-receipts">
+                                    {receipts.map((r) => {
+                                        const url = receiptUrl(r.token)
+                                        const send = whatsappLink(booking.client_phone, `Your ${RECEIPT_KIND[r.kind].toLowerCase()} from ${business.business_name}: ${url}`)
+                                        return (
+                                            <span key={r.token} className="biz-receipts__row">
+                                                <a href={url} target="_blank" rel="noopener noreferrer">{RECEIPT_KIND[r.kind]} {r.number}</a>
+                                                {send && <a className="biz-receipts__send" href={send} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>}
+                                            </span>
+                                        )
+                                    })}
+                                </dd>
+                            </div>
+                        )}
+                        {booking.notes && (
+                            <div>
+                                <dt>Notes</dt>
+                                <dd>{booking.notes}</dd>
+                            </div>
+                        )}
+                    </dl>
                 )}
-                {receipts.length > 0 && (
-                    <div>
-                        <dt>Receipts</dt>
-                        <dd className="biz-receipts">
-                            {receipts.map((r) => {
-                                const url = receiptUrl(r.token)
-                                const send = whatsappLink(booking.client_phone, `Your ${RECEIPT_KIND[r.kind].toLowerCase()} from ${business.business_name}: ${url}`)
-                                return (
-                                    <span key={r.token} className="biz-receipts__row">
-                                        <a href={url} target="_blank" rel="noopener noreferrer">{RECEIPT_KIND[r.kind]} {r.number}</a>
-                                        {send && <a className="biz-receipts__send" href={send} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>}
-                                    </span>
-                                )
-                            })}
-                        </dd>
-                    </div>
-                )}
-                {booking.notes && (
-                    <div>
-                        <dt>Notes</dt>
-                        <dd>{booking.notes}</dd>
-                    </div>
-                )}
-            </dl>
+            </section>
 
             {room && <CallCard booking={booking} timeZone={business.timezone} forBusiness />}
 
-            {(booking.client_phone || booking.client_email) && (
-                <div className="biz-contact">
-                    {booking.client_phone && (
-                        <a className="biz-contact__btn" href={`tel:${booking.client_phone}`}>
-                            <Phone size={18} /> Call
-                        </a>
-                    )}
-                    {whatsapp && (
-                        <a className="biz-contact__btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
-                            <MessageCircle size={18} /> WhatsApp
-                        </a>
-                    )}
-                    {booking.client_email && (
-                        <a className="biz-contact__btn" href={`mailto:${booking.client_email}`}>
-                            <Mail size={18} /> Email
-                        </a>
-                    )}
-                    <Link className="biz-contact__btn" to={`/portal/clients?client=${encodeURIComponent(clientKey(booking))}`} onClick={onClose}>
-                        <History size={18} /> History
-                    </Link>
-                </div>
+            {!moving && (
+                <nav className={`biz-bks__reach is-${reach.length}`} aria-label={`Reach ${name}`}>
+                    {reach.map(({ key, label, icon: Icon, href, to, external }) => (to ? (
+                        <Link key={key} className="biz-bks__tile" to={to} onClick={onClose}><Icon size={18} aria-hidden="true" />{label}</Link>
+                    ) : (
+                        <a key={key} className="biz-bks__tile" href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><Icon size={18} aria-hidden="true" />{label}</a>
+                    )))}
+                </nav>
             )}
 
-            {!moving && payHint && actions.length > 0 && <p className="biz-payhint">{payHint}</p>}
             {!moving && actions.length > 0 && (
-                <div className="biz-actions">
-                    {upcoming && (
-                        <button type="button" className="btn btn--primary btn--lg" disabled={busy} onClick={() => setMoving(true)}>
-                            Move
-                        </button>
+                <div className="biz-bks__do">
+                    {started && booking.status === 'confirmed' && (
+                        <p className="biz-bks__ask">It started at <span className="biz-num">{shortTime(booking.appointment_time)}</span>. How did it go?</p>
                     )}
-                    {actions.map((action) => (
-                        <button
-                            key={action.status}
-                            type="button"
-                            className={`btn btn--${action.tone} btn--lg`}
-                            disabled={busy}
-                            onClick={() => act(action)}
-                        >
-                            {action.label}
-                        </button>
-                    ))}
-                    {!upcoming && (
-                        <button type="button" className="btn btn--ghost btn--lg" disabled={busy} onClick={() => setMoving(true)}>
-                            Move
-                        </button>
+                    {primary && (
+                        <Button size="lg" full loading={busy} onClick={() => act(primary)} icon={primary.status === 'completed' ? Check : undefined}>{primary.label}</Button>
+                    )}
+                    <div className="biz-bks__pair">
+                        {upcoming && <button type="button" className="biz-bks__quiet" disabled={busy} onClick={() => setMoving(true)}>Move</button>}
+                        {booking.status === 'pending' && <button type="button" className="biz-bks__quiet" disabled={busy} onClick={() => setMoving(true)}>Move</button>}
+                        {others.map((action) => (
+                            <button key={action.status} type="button" className={`biz-bks__quiet${action.tone === 'danger' ? ' is-danger' : ''}`} disabled={busy} onClick={() => act(action)}>
+                                {action.label}
+                            </button>
+                        ))}
+                    </div>
+                    {(upcoming || payHint) && (
+                        <p className="biz-bks__hint">
+                            {upcoming ? <>Completed and no-show open once it starts at <span className="biz-num">{shortTime(booking.appointment_time)}</span>. </> : ''}
+                            {payHint}
+                        </p>
                     )}
                 </div>
-            )}
-            {!moving && upcoming && (
-                <p className="biz-hint">Completed and no-show open once it starts at {shortTime(booking.appointment_time)}.</p>
             )}
 
             {moving && move && (
-                <form className="biz-form biz-move" onSubmit={saveMove}>
-                    <h3 className="biz-subhead">Move to</h3>
+                <form className="biz-bks__move" onSubmit={saveMove}>
+                    <h3 className="biz-bks__move-title">Move to</h3>
                     <label className="biz-field">
                         <span className="biz-field__label">Date</span>
                         <input
@@ -387,16 +409,16 @@ const BookingDetailSheet = ({ booking, onClose }) => {
                                 required
                             />
                         ) : slots.length === 0 ? (
-                            <p className="biz-hint">No free times in opening hours that day.</p>
+                            <p className="biz-bks__hint">No free times in opening hours that day.</p>
                         ) : (
-                            <div className="biz-slots" role="radiogroup" aria-label="Free times">
+                            <div className="biz-bks__slots" role="radiogroup" aria-label="Free times">
                                 {slots.map((slot) => (
                                     <button
                                         key={slot.slot_time}
                                         type="button"
                                         role="radio"
                                         aria-checked={move.time === slot.slot_time}
-                                        className={`biz-slot${move.time === slot.slot_time ? ' is-selected' : ''}`}
+                                        className="biz-bks__slot"
                                         onClick={() => setMove((current) => ({ ...current, time: slot.slot_time }))}
                                     >
                                         {shortTime(slot.slot_time)}
@@ -407,7 +429,7 @@ const BookingDetailSheet = ({ booking, onClose }) => {
                         {booking.service_id && (
                             <button
                                 type="button"
-                                className="biz-textbtn"
+                                className="biz-bks__link"
                                 onClick={() => {
                                     setOtherTime((value) => !value)
                                     setMove((current) => ({ ...current, time: '' }))
@@ -418,9 +440,9 @@ const BookingDetailSheet = ({ booking, onClose }) => {
                         )}
                     </fieldset>
 
-                    <div className="biz-actions">
-                        <button type="submit" className="btn btn--primary btn--lg" disabled={busy}>Move booking</button>
-                        <button type="button" className="btn btn--ghost btn--lg" disabled={busy} onClick={() => setMoving(false)}>Keep as is</button>
+                    <div className="biz-bks__do">
+                        <Button type="submit" size="lg" full loading={busy}>Move booking</Button>
+                        <button type="button" className="biz-bks__link biz-bks__link--center" disabled={busy} onClick={() => setMoving(false)}>Keep as is</button>
                     </div>
                 </form>
             )}
@@ -429,17 +451,18 @@ const BookingDetailSheet = ({ booking, onClose }) => {
             {!moving && blocked && (
                 <p className="lc-cbk-note"><Ban size={14} aria-hidden="true" />Blocked from booking you online. Manage it in Clients.</p>
             )}
-            {!moving && canReport(booking) && (
-                <button type="button" className="biz-textbtn biz-report" onClick={() => setReporting(true)}>
-                    <Flag size={14} aria-hidden="true" />
-                    <span>Report a problem with this booking</span>
-                </button>
-            )}
-            {!moving && isOwner && !blocked && (booking.client_email || booking.client_phone || booking.client_id) && (
-                <button type="button" className="biz-textbtn biz-report" onClick={() => setBlocking(true)}>
-                    <Ban size={14} aria-hidden="true" />
-                    <span>Block this client from booking online</span>
-                </button>
+            {!moving && (canReport(booking) || (isOwner && !blocked && (booking.client_email || booking.client_phone || booking.client_id)) || (started && booking.status === 'confirmed')) && (
+                <ul className="biz-bks__more">
+                    {started && booking.status === 'confirmed' && (
+                        <li><button type="button" className="biz-bks__row" onClick={() => setMoving(true)}><CalendarClock size={16} aria-hidden="true" /><span>Move to another time</span><ChevronRight size={16} aria-hidden="true" /></button></li>
+                    )}
+                    {canReport(booking) && (
+                        <li><button type="button" className="biz-bks__row" onClick={() => setReporting(true)}><Flag size={16} aria-hidden="true" /><span>Report a problem</span><ChevronRight size={16} aria-hidden="true" /></button></li>
+                    )}
+                    {isOwner && !blocked && (booking.client_email || booking.client_phone || booking.client_id) && (
+                        <li><button type="button" className="biz-bks__row" onClick={() => setBlocking(true)}><Ban size={16} aria-hidden="true" /><span>Block from booking online</span><ChevronRight size={16} aria-hidden="true" /></button></li>
+                    )}
+                </ul>
             )}
         </Sheet>
     )

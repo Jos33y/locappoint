@@ -19,7 +19,7 @@ export default async ({ browser, url, check }) => {
     // The owner blocks from a booking, with a reason
     let p = await open('/portal?booking=p1', '&phoned=1')
     await p.waitForFunction(() => document.querySelector('.ui-sheet'), { timeout: 5000 }).catch(() => {})
-    check(await click(p, '.ui-sheet .biz-report', 'Block this client'), 'the booking sheet offers to block the client')
+    check(await click(p, '.ui-sheet .biz-bks__row', 'Block from booking online'), 'the booking sheet offers to block the client')
     await wait()
     check(/Block Jameson\?/.test(await text(p, '.ui-sheet')) && /Locappoint reviews every block/.test(await text(p, '.ui-sheet')), 'the block sheet says what happens and that we review it')
     await click(p, '.ui-sheet .ui-btn', 'Block from booking online'); await wait()

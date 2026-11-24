@@ -43,6 +43,17 @@
     padding: var(--space-3) var(--space-5) var(--space-2);
 }
 
+.ui-sheet__heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.ui-sheet__sub {
+    margin: 2px 0 0;
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-label);
+}
+
 .ui-sheet__title {
     margin: 0;
     font-family: var(--lc-font-display);

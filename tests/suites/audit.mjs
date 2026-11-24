@@ -19,16 +19,16 @@ export default async ({ browser, url, check }) => {
     let p = await open('/portal')
     await p.evaluate(() => [...document.querySelectorAll('.biz-agenda *')].find((e) => e.textContent.trim() === 'Jameson')?.click())
     await wait(500)
-    const sheet = await p.evaluate(() => [...document.querySelectorAll('.biz-actions .btn')].map((b) => ({ label: b.textContent.trim(), primary: b.classList.contains('btn--primary') })))
+    const sheet = await p.evaluate(() => [...document.querySelectorAll('.biz-bks__do button')].map((b) => ({ label: b.textContent.trim(), primary: b.classList.contains('ui-btn--primary') })))
     const started = lisbonMinutes() >= 10 * 60
     if (started) {
-        check(sheet.some((b) => b.label === 'Completed') && sheet.some((b) => b.label === 'No-show'), `after the start, completed and no-show are offered: ${JSON.stringify(sheet)}`)
+        check(sheet.some((b) => b.label === 'Completed' && b.primary) && sheet.some((b) => b.label === 'No-show'), `after the start, completed leads and no-show is offered: ${JSON.stringify(sheet)}`)
     } else {
         check(!sheet.some((b) => ['Completed', 'No-show'].includes(b.label)), `before the start, no completed or no-show: ${JSON.stringify(sheet)}`)
-        check(sheet[0]?.label === 'Move' && sheet[0]?.primary, 'before the start, Move leads')
+        check(sheet[0]?.label === 'Move' && !sheet.some((b) => b.primary), 'before the start, Move comes first and nothing shouts: there is nothing to do yet')
         check(await p.evaluate(() => /open once it starts at 10:00/.test(document.body.textContent)), 'and it says when they open')
     }
-    check(!(await p.evaluate(() => /Sept\b/.test(document.querySelector('.biz-bkhead')?.textContent || ''))), 'dates say Sep, as the emails do')
+    check(!(await p.evaluate(() => /Sept\b/.test(document.querySelector('.biz-bks__card')?.textContent || ''))), 'dates say Sep, as the emails do')
     check(p.errors.length === 0, `no page errors on Today: ${p.errors.join(' | ')}`)
     await p.close()
 

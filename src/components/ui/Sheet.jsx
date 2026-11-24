@@ -5,7 +5,7 @@ import '../../styles/ui-kit.css'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
 
-export const Sheet = ({ open, onClose, title, children, footer, wide = false }) => {
+export const Sheet = ({ open, onClose, title, subtitle, lead, children, footer, wide = false }) => {
     const titleId = useId()
     const panelRef = useRef(null)
     const closeRef = useRef(onClose)
@@ -58,8 +58,12 @@ export const Sheet = ({ open, onClose, title, children, footer, wide = false }) 
                 aria-labelledby={titleId}
                 tabIndex={-1}
             >
-                <header className="ui-sheet__head">
-                    <h2 id={titleId} className="ui-sheet__title">{title}</h2>
+                <header className={`ui-sheet__head${lead ? ' has-lead' : ''}`}>
+                    {lead}
+                    <div className="ui-sheet__heading">
+                        <h2 id={titleId} className="ui-sheet__title">{title}</h2>
+                        {subtitle && <p className="ui-sheet__sub">{subtitle}</p>}
+                    </div>
                     <button type="button" className="ui-iconbtn ui-iconbtn--quiet ui-iconbtn--md" aria-label="Close" onClick={() => closeRef.current()}>
                         <X size={20} aria-hidden="true" />
                     </button>
