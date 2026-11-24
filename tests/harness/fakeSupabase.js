@@ -165,6 +165,8 @@ const quiet = (flag) => new URLSearchParams(window.location.search).get(flag) ==
     DATA.services[0].modes = online === 'only' || online === 'all' ? ['online'] : ['at_business', 'online']
     if (online === 'all') DATA.services.forEach((service) => { service.modes = ['online'] })
     DATA.businesses[0].meeting_url = 'https://meet.example.com/femtos'
+    // ?ownlink=1: the online service keeps the owner's own link instead of a LocAppoint room.
+    if (quiet('ownlink')) DATA.services[0].call_via = 'link'
   }
   // ?home=1 offers Haircut at the shop or at the client's place, with a EUR 5 travel fee, in Porto and Matosinhos.
   if (quiet('home')) {
@@ -729,6 +731,7 @@ const tripRpc = (name, args) => {
   return null
 }
 // The call function: ?callstate=open (default), early, ended, slow (never answers), joinslow (join never answers).
+// ?callways=audio or video: the service allows only that way in.
 const callFn = (body) => {
   const state = new URLSearchParams(window.location.search).get('callstate') || 'open'
   if (state === 'slow' || (state === 'joinslow' && body.action === 'join')) return new Promise(() => {})
@@ -737,6 +740,7 @@ const callFn = (body) => {
   const iso = (ms) => new Date(ms).toISOString()
   const entry = {
     appointment_id: 'on2', role: 'client', name: 'Ana Silva', other_name: 'Lawrence Philip', business_name: 'Femtos Barbearia', service_name: 'Hairlook Call',
+    ways: (new URLSearchParams(window.location.search).get('callways') || 'video,audio').split(','),
     state: state === 'joinslow' ? 'open' : state, opens_at: iso(starts - 10 * 60000), starts_at: iso(starts), ends_at: iso(starts + 15 * 60000), closes_at: iso(starts + 30 * 60000),
   }
   if (body.action === 'join') return { data: null, error: { message: 'Calls are not switched on yet', context: { status: 503, json: async () => ({ error: 'Calls are not switched on yet. Try again soon.' }) } } }

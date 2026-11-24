@@ -6,10 +6,11 @@ import { minutesSince, minutesUntil, peopleInRoom } from '../../services/calls'
 
 const initials = (name) => String(name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase()
 
-// Before joining: your camera, your microphone, video or audio only, and who is already in. The
+// Before joining: your camera, your microphone, video or audio only (as the service allows), and who is already in. The
 // camera is only switched on here for the preview and handed over when you join.
 export const CallLobby = ({ entry, live, back, joining, error, onJoin }) => {
-    const [way, setWay] = useState('video')
+    const ways = Array.isArray(entry.ways) && entry.ways.length ? entry.ways : ['video', 'audio']
+    const [way, setWay] = useState(ways[0])
     const [mic, setMic] = useState(true)
     const [cam, setCam] = useState(true)
     const [blocked, setBlocked] = useState(false)
@@ -84,15 +85,21 @@ export const CallLobby = ({ entry, live, back, joining, error, onJoin }) => {
                         <p className="lc-call__warn">Your camera is blocked. Allow it in your browser settings, or join with audio only.</p>
                     )}
 
-                    <div className="lc-call__ways" role="radiogroup" aria-label="How you join">
-                        <button type="button" role="radio" aria-checked={way === 'video'} className="lc-call__way" onClick={() => setWay('video')}>
-                            <Video size={16} aria-hidden="true" />Video
-                        </button>
-                        <button type="button" role="radio" aria-checked={way === 'audio'} className="lc-call__way" onClick={() => setWay('audio')}>
-                            <Headphones size={16} aria-hidden="true" />Audio only
-                        </button>
-                    </div>
-                    <p className="lc-call__hint">Audio only uses far less data.</p>
+                    {ways.length > 1 ? (
+                        <>
+                            <div className="lc-call__ways" role="radiogroup" aria-label="How you join">
+                                <button type="button" role="radio" aria-checked={way === 'video'} className="lc-call__way" onClick={() => setWay('video')}>
+                                    <Video size={16} aria-hidden="true" />Video
+                                </button>
+                                <button type="button" role="radio" aria-checked={way === 'audio'} className="lc-call__way" onClick={() => setWay('audio')}>
+                                    <Headphones size={16} aria-hidden="true" />Audio only
+                                </button>
+                            </div>
+                            <p className="lc-call__hint">Audio only uses far less data. You can switch during the call.</p>
+                        </>
+                    ) : way === 'audio' && (
+                        <p className="lc-call__only"><Headphones size={16} aria-hidden="true" />An audio call. It uses far less data.</p>
+                    )}
 
                     <p className={`lc-call__who${live > 0 ? ' is-in' : ''}`}>
                         <span className="lc-call__avatar" aria-hidden="true">{initials(entry.other_name)}</span>

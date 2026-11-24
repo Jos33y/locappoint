@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, ChevronRight, GripVertical, House, Plus, Store, Trash2, Users, Video } from 'lucide-react'
+import { Check, ChevronRight, GripVertical, Headphones, House, Plus, Store, Trash2, Users, Video } from 'lucide-react'
 import { AffixInput, Button, Chip, ChipGroup, Field, Input, Switch, Textarea } from '../ui'
 import { currencySign, durationLabel, menuPrice } from '../../services/business'
 import { DurationDial } from './DurationDial'
 import '../../styles/business/editors.css'
+import '../../styles/business/formats.css'
 
 const DURATIONS = [15, 30, 45, 60, 90, 120]
 
@@ -23,6 +24,8 @@ export const blankService = (name = '', minutes = 30) => ({
     max_people: 1,
     price_per: 'booking',
     extra_person_minutes: '',
+    call_via: 'room',
+    call_ways: ['video', 'audio'],
 })
 
 export const serviceFromRow = (row) => ({
@@ -39,6 +42,8 @@ export const serviceFromRow = (row) => ({
     max_people: Number(row.max_people) || 1,
     price_per: row.price_per === 'person' ? 'person' : 'booking',
     extra_person_minutes: row.extra_person_minutes === null || row.extra_person_minutes === undefined ? '' : String(row.extra_person_minutes),
+    call_via: row.call_via === 'link' ? 'link' : 'room',
+    call_ways: CALL_WAYS.filter((w) => (Array.isArray(row.call_ways) && row.call_ways.length ? row.call_ways : CALL_WAYS).includes(w)),
 })
 
 // Groups: off at one person. Turned on, four people priced per person, each taking the full time.
@@ -52,6 +57,9 @@ export const MODES = [
     { value: 'online', label: 'Online', short: 'Online', icon: Video },
 ]
 export const isOnline = (service) => (service.modes || []).includes('online')
+// How an online service's calls happen: a LocAppoint room (video, audio only, or both), or the owner's own link.
+export const CALL_WAYS = ['video', 'audio']
+export const usesOwnLink = (service) => isOnline(service) && service.call_via === 'link'
 export const visitsClients = (service) => (service.modes || []).includes('at_client')
 export const modeTag = (service) => {
     const modes = service.modes || ['at_business']
@@ -83,6 +91,55 @@ export const serviceProblems = (service, currency = 'EUR') => {
 
 export const servicesValid = (services, currency = 'EUR') =>
     services.length > 0 && services.every((s) => Object.keys(serviceProblems(s, currency)).length === 0)
+
+// The call for an online service: a LocAppoint room by default, the owner's own link as the fallback.
+// In a room, video, audio only or both; with both, each person picks in the lobby and can switch.
+const CallSettings = ({ service, set }) => {
+    const room = service.call_via !== 'link'
+    const ways = service.call_ways?.length ? service.call_ways : CALL_WAYS
+    const toggle = (way, on) => {
+        const next = CALL_WAYS.filter((w) => (w === way ? on : ways.includes(w)))
+        if (next.length) set({ call_ways: next })
+    }
+    return (
+        <div className="biz-svc__call">
+            <Field
+                label="The call"
+                hint={room
+                    ? 'Opens 10 min before, closes 15 min after. Clients join from their booking, emails and reminders. Never recorded.'
+                    : 'Clients get the link you set for all your online services, once the booking is confirmed.'}
+            >
+                <ChipGroup label="The call">
+                    <Chip selected={room} onClick={() => set({ call_via: 'room' })}>A LocAppoint room</Chip>
+                    <Chip selected={!room} onClick={() => set({ call_via: 'link' })}>My own link</Chip>
+                </ChipGroup>
+            </Field>
+            {room && (
+                <>
+                    <Switch
+                        checked={ways.includes('video')}
+                        onChange={(on) => toggle('video', on)}
+                        disabled={ways.length === 1 && ways[0] === 'video'}
+                        label={<><Video size={16} aria-hidden="true" />Video</>}
+                        description="Screen sharing on, up to 4 people."
+                    />
+                    <Switch
+                        checked={ways.includes('audio')}
+                        onChange={(on) => toggle('audio', on)}
+                        disabled={ways.length === 1 && ways[0] === 'audio'}
+                        label={<><Headphones size={16} aria-hidden="true" />Audio only</>}
+                        description="Far kinder on data."
+                    />
+                    <p className="biz-svc__callnote">
+                        {ways.length > 1
+                            ? 'With both on, each person picks when they join, and can switch during the call.'
+                            : ways[0] === 'audio' ? 'Every call for this service is audio only.' : 'Every call for this service is on video.'}
+                    </p>
+                </>
+            )}
+        </div>
+    )
+}
 
 const ServiceForm = ({ service, onChange, onDone, onRemove, showErrors, focusField, showVisibility, currency }) => {
     const nameRef = useRef(null)
@@ -154,7 +211,7 @@ const ServiceForm = ({ service, onChange, onDone, onRemove, showErrors, focusFie
                 />
             </Field>
 
-            <Field label="Where it happens" hint={isOnline(service) ? 'Online clients get your meeting link once the booking is confirmed.' : 'Pick more than one if clients can choose.'}>
+            <Field label="Where it happens" hint="Pick more than one if clients can choose.">
                 <ChipGroup label="Where it happens">
                     {MODES.map(({ value, label, icon: Icon }) => {
                         const modes = service.modes || ['at_business']
@@ -174,6 +231,8 @@ const ServiceForm = ({ service, onChange, onDone, onRemove, showErrors, focusFie
                     })}
                 </ChipGroup>
             </Field>
+
+            {isOnline(service) && <CallSettings service={service} set={set} />}
 
             {visitsClients(service) && (
                 <Field label="Travel fee" optional error={problems.travel_fee} hint="Added to the price for visits at the client's place. Leave empty for none.">

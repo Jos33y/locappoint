@@ -141,7 +141,7 @@ const liveCount = async (meetingId: string | null) => {
     }
 }
 
-const PUBLIC_KEYS = ['appointment_id', 'role', 'name', 'other_name', 'business_name', 'service_name', 'state', 'opens_at', 'starts_at', 'ends_at', 'closes_at']
+const PUBLIC_KEYS = ['appointment_id', 'role', 'name', 'other_name', 'business_name', 'service_name', 'state', 'opens_at', 'starts_at', 'ends_at', 'closes_at', 'ways']
 const pick = (entry: Record<string, unknown>) => Object.fromEntries(PUBLIC_KEYS.map((k) => [k, entry[k]]))
 
 const join = async (entry: Record<string, any>, way: Way) => {
@@ -206,7 +206,10 @@ Deno.serve(async (req) => {
         }
 
         if (action === 'join') {
-            const way: Way = input.way === 'audio' ? 'audio' : 'video'
+            // Only the ways the service allows. Asked for one it does not, the person joins the other way.
+            const ways: Way[] = Array.isArray(entry.ways) && entry.ways.length ? entry.ways : ['video', 'audio']
+            const asked: Way = input.way === 'audio' ? 'audio' : 'video'
+            const way: Way = ways.includes(asked) ? asked : ways[0]
             if (!KEY || !ACCOUNT || !APP) return reply(503, { error: 'Calls are not switched on yet. Try again soon.' })
             if (entry.state === 'early') return reply(409, { error: 'The room opens 10 minutes before the start', ...pick(entry) })
             if (entry.state === 'ended') return reply(409, { error: 'This call has ended', ...pick(entry) })

@@ -55,6 +55,7 @@ const CallRoom = () => {
             const res = await joinCall(who, way)
             setJoined({ authToken: res.auth_token, way, media })
         } catch (err) {
+            setJoined(null)
             setJoinError(err.message)
             if (err.entry?.state) setEntry((e) => ({ ...e, ...err.entry }))
         } finally {
@@ -70,10 +71,10 @@ const CallRoom = () => {
     }
     if (!entry) return <LobbySkeleton />
 
-    if (joined) {
+    if (joined && !joining) {
         return (
             <Suspense fallback={<Connecting name={entry.other_name} />}>
-                <CallStage entry={entry} authToken={joined.authToken} media={joined.media} onLeft={() => navigate(back, { replace: true })} />
+                <CallStage key={joined.authToken} entry={entry} authToken={joined.authToken} way={joined.way} media={joined.media} onLeft={() => navigate(back, { replace: true })} onSwitch={join} />
             </Suspense>
         )
     }

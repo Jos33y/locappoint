@@ -28,7 +28,7 @@ export const loadSetup = async (businessId) => {
     const [business, services, hours] = await Promise.all([
         supabase.from('businesses').select(BUSINESS_FIELDS).eq('id', businessId).single(),
         supabase.from('services')
-            .select('id, service_name, duration_minutes, price, description, is_active, is_addon, sort_order, modes, travel_fee, max_people, price_per, extra_person_minutes')
+            .select('id, service_name, duration_minutes, price, description, is_active, is_addon, sort_order, modes, travel_fee, max_people, price_per, extra_person_minutes, call_via, call_ways')
             .eq('business_id', businessId)
             .order('sort_order')
             .order('service_name'),
@@ -107,6 +107,8 @@ export const serviceRow = (service, index) => ({
     max_people: Math.max(1, Math.min(10, Number(service.max_people) || 1)),
     price_per: Number(service.max_people) > 1 && service.price_per === 'person' ? 'person' : 'booking',
     extra_person_minutes: Number(service.max_people) > 1 && String(service.extra_person_minutes ?? '').trim() !== '' ? Number(service.extra_person_minutes) : null,
+    call_via: service.call_via === 'link' ? 'link' : 'room',
+    call_ways: ['video', 'audio'].filter((w) => (service.call_ways?.length ? service.call_ways : ['video', 'audio']).includes(w)),
     sort_order: index,
 })
 

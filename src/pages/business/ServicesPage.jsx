@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, EyeOff, House, Search, Trash2, TriangleAlert, Video, X } from 'lucide-react'
 import { AffixInput, Button, Chip, ChipGroup, Field, Input, Picker, Sheet, Skeleton, Switch } from '../../components/ui'
 import { useWorkspace } from '../../components/business/WorkspaceContext'
-import { ServiceEditor, isOnline, menuPrice, serviceFromRow, serviceProblems, visitsClients } from '../../components/business/ServiceEditor'
+import { ServiceEditor, menuPrice, usesOwnLink, serviceFromRow, serviceProblems, visitsClients } from '../../components/business/ServiceEditor'
 import SaveState from '../../components/business/SaveState'
 import { useAutosave } from '../../components/business/useAutosave'
 import { suggestionsFor } from '../../constants/categories'
@@ -591,7 +591,7 @@ const ServicesPage = () => {
                         onBase={setBaseZone}
                     />
                 )}
-                {services.some(isOnline) && <MeetingLink businessId={shellBusiness.id} value={meetingUrl} onSaved={setMeetingUrl} />}
+                {services.some(usesOwnLink) && <MeetingLink businessId={shellBusiness.id} value={meetingUrl} onSaved={setMeetingUrl} />}
             </div>
 
             <RemoveSheet ask={ask} onClose={() => setAsk(null)} onRemove={confirmRemove} onHide={confirmHide} />

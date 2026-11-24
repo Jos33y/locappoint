@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CalendarPlus, ChevronRight, Mail, MessageCircle, NotebookPen, Phone, RotateCw, Search, Share2 } from 'lucide-react'
 import { useWorkspace } from '../../components/business/WorkspaceContext'
-import { Avatar, Button, Field, Input, Segmented, Sheet, Skeleton, Textarea } from '../../components/ui'
+import { Avatar, Button, Input, Segmented, Sheet, Skeleton, Textarea } from '../../components/ui'
 import { shortTime, whatsappLink, zonedNow } from '../../services/business'
 import { USER_ERRORS, shortDate } from '../../services/booking'
 import { shortDay } from '../../services/inbox'
 import { moneyFor } from '../../services/insights'
 import { OUTCOME_LABEL, gapLabel, isDueBack, loadClientHistory, loadClients, saveClientNote, visitsLabel } from '../../services/clients'
 import { BlockedClients } from '../../components/blocks/BlockedClients'
+import '../../styles/business/booking-sheet.css'
 import '../../styles/business/clients.css'
 
 const PAGE = 60
@@ -98,48 +99,72 @@ const ClientSheet = ({ client, money, onClose, onBook, onNoted }) => {
 
     const whatsapp = whatsappLink(client.phone)
     const next = client.next_at ? `${shortDay(client.next_at)}, ${client.next_at.slice(11, 16)}` : ''
+    const face = String(client.name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase()
+    const subtitle = next ? `Next booking ${next}` : client.last_visit ? `Last came ${shortDate(client.last_visit)}` : 'No visits yet'
+    const missed = [client.no_shows > 0 && `${client.no_shows} no-show${client.no_shows === 1 ? '' : 's'}`, client.late_cancels > 0 && `${client.late_cancels} late cancel${client.late_cancels === 1 ? '' : 's'}`].filter(Boolean).join(', ')
+    const known = client.reliability != null
+    const reach = [
+        client.phone && { key: 'call', label: 'Call', icon: Phone, href: `tel:${client.phone}` },
+        whatsapp && { key: 'wa', label: 'WhatsApp', icon: MessageCircle, href: whatsapp, external: true },
+        client.email && { key: 'mail', label: 'Email', icon: Mail, href: `mailto:${client.email}` },
+    ].filter(Boolean)
 
     return (
-        <Sheet open onClose={onClose} title={client.name}>
+        <Sheet open onClose={onClose} title={client.name} subtitle={subtitle} lead={<span className="biz-bks__face" aria-hidden="true">{face}</span>}>
             <div className="lc-cli-sheet">
-                <dl className="lc-cli-figs">
-                    <div><dt>Visits</dt><dd className="biz-num">{client.visits}</dd></div>
-                    <div><dt>Reliable</dt><dd><Reliability value={client.reliability} /></dd></div>
-                    <div><dt>Spent</dt><dd className="biz-num">{money(client.spent)}</dd></div>
-                    <div><dt>Comes</dt><dd>{client.gap_days ? gapLabel(client.gap_days) : 'Not yet known'}</dd></div>
-                </dl>
-
-                {next && <p className="lc-cli-next">Next booking {next}</p>}
-                {(client.no_shows > 0 || client.late_cancels > 0) && (
-                    <p className="lc-cli-missed">
-                        {[client.no_shows && `${client.no_shows} no-show${client.no_shows === 1 ? '' : 's'}`, client.late_cancels && `${client.late_cancels} late cancel${client.late_cancels === 1 ? '' : 's'}`].filter(Boolean).join(', ')}
-                    </p>
-                )}
-
-                <Button variant="primary" size="lg" icon={CalendarPlus} onClick={() => onBook(client)}>Book {firstName(client.name) || 'again'}</Button>
-
-                {(client.phone || client.email) && (
-                    <div className="biz-contact">
-                        {client.phone && <a className="biz-contact__btn" href={`tel:${client.phone}`}><Phone size={18} /> Call</a>}
-                        {whatsapp && <a className="biz-contact__btn" href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} /> WhatsApp</a>}
-                        {client.email && <a className="biz-contact__btn" href={`mailto:${client.email}`}><Mail size={18} /> Email</a>}
+                <section className="biz-bks__card lc-cli-card" aria-label={`${client.name} at a glance`}>
+                    <div className="lc-cli-card__top">
+                        <p className="lc-cli-card__rel">
+                            <b className={`lc-cli-card__score${known ? (client.reliability < 70 ? ' is-low' : client.reliability >= 90 ? ' is-high' : '') : ' is-new'}`}>
+                                {known ? <>{client.reliability}<small>%</small></> : 'New'}
+                            </b>
+                            <span>{known ? 'Reliable' : 'Reliability shows after a few visits'}</span>
+                        </p>
+                        <VisitStrip recent={client.recent} />
                     </div>
+                    <dl className="lc-cli-card__figs">
+                        <div><dt>Visits</dt><dd className="biz-num">{client.visits}</dd></div>
+                        <div><dt>Spent</dt><dd className="biz-num">{money(client.spent)}</dd></div>
+                        <div><dt>Comes</dt><dd>{client.gap_days ? gapLabel(client.gap_days) : 'Not yet'}</dd></div>
+                    </dl>
+                    {missed && <p className="lc-cli-card__missed">{missed}</p>}
+                </section>
+
+                {reach.length > 0 && (
+                    <nav className={`biz-bks__reach is-${reach.length}`} aria-label={`Reach ${client.name}`}>
+                        {reach.map(({ key, label, icon: Icon, href, external }) => (
+                            <a key={key} className="biz-bks__tile" href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><Icon size={18} aria-hidden="true" />{label}</a>
+                        ))}
+                    </nav>
                 )}
+
+                <Button variant="primary" size="lg" full icon={CalendarPlus} onClick={() => onBook(client)}>Book {firstName(client.name) || 'again'}</Button>
 
                 <div className="lc-cli-note">
-                    <Field label="Private note" hint="Only your team sees this. Preferences, what they had last time, anything worth remembering.">
-                        <Textarea value={note} maxLength={2000} disabled={history.status !== 'ready'} onChange={(e) => { setNote(e.target.value); setNoteState('') }} />
-                    </Field>
+                    <label className="lc-cli-note__label" htmlFor="lc-cli-note">
+                        <NotebookPen size={16} aria-hidden="true" />Private note<span>Only your team sees it</span>
+                    </label>
+                    <Textarea
+                        id="lc-cli-note"
+                        value={note}
+                        maxLength={2000}
+                        rows={3}
+                        placeholder="Preferences, what they had last time, anything worth remembering"
+                        disabled={history.status !== 'ready'}
+                        onChange={(e) => { setNote(e.target.value); setNoteState('') }}
+                    />
                     {(note.trim() !== savedNote || noteState) && (
                         <div className="lc-cli-note__row">
-                            {note.trim() !== savedNote && <Button variant="secondary" loading={saving} onClick={save}>Save note</Button>}
+                            {note.trim() !== savedNote && <Button variant="secondary" size="sm" loading={saving} onClick={save}>Save note</Button>}
                             {noteState && <span className={`lc-cli-note__state${noteState === 'Saved' ? '' : ' is-bad'}`} role="status">{noteState}</span>}
                         </div>
                     )}
                 </div>
 
-                <section aria-labelledby="lc-cli-hist">
-                    <h3 id="lc-cli-hist" className="lc-cli-h3">History</h3>
+                <section className="lc-cli-histbox" aria-labelledby="lc-cli-hist">
+                    <h3 id="lc-cli-hist" className="lc-cli-h3">
+                        History{history.status === 'ready' && history.data.visits.length > 0 && <span className="biz-num">{history.data.visits.length}</span>}
+                    </h3>
                     {history.status === 'loading' && <Skeleton height={120} radius={12} />}
                     {history.status === 'error' && (
                         <div className="lc-cli-error" role="alert">
@@ -151,12 +176,12 @@ const ClientSheet = ({ client, money, onClose, onBook, onNoted }) => {
                         <ol className="lc-cli-hist">
                             {history.data.visits.map((v) => (
                                 <li key={v.id} className="lc-cli-hist__row">
-                                    <span className="lc-cli-hist__when biz-num">{shortDay(v.date)}<small>{shortTime(v.time)}</small></span>
+                                    <span className="lc-cli-hist__when">{shortDay(v.date)}<small className="biz-num">{shortTime(v.time)}</small></span>
                                     <span className="lc-cli-hist__what">
                                         <strong>{v.service || 'Service removed'}</strong>
-                                        <span>{[v.staff, v.price != null ? money(v.price) : null].filter(Boolean).join(', ')}</span>
+                                        {(v.staff || v.price != null) && <span>{[v.staff, v.price != null ? money(v.price) : null].filter(Boolean).join(', ')}</span>}
                                     </span>
-                                    <span className={`lc-cli-hist__out is-${v.outcome}`}>{v.status === 'pending' ? 'Waiting' : OUTCOME_LABEL[v.outcome]}</span>
+                                    <span className={`lc-cli-hist__out is-${v.status === 'pending' ? 'waiting' : v.outcome}`}>{v.status === 'pending' ? 'Waiting' : OUTCOME_LABEL[v.outcome]}</span>
                                 </li>
                             ))}
                         </ol>
