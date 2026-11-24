@@ -8,7 +8,7 @@ const RING = 2 * Math.PI * 27
 
 // The room on the ticket: when it opens, a countdown once it is open, who is already in, and the
 // way in. The window comes from the booking; who is in comes from the call function while it is open.
-export const CallCard = ({ booking, token = null, timeZone }) => {
+export const CallCard = ({ booking, token = null, timeZone, forBusiness = false }) => {
     const win = callWindow(booking, timeZone)
     const [now, setNow] = useState(() => Date.now())
     const [live, setLive] = useState(null)
@@ -64,7 +64,7 @@ export const CallCard = ({ booking, token = null, timeZone }) => {
                     <h3 id={`call-${booking.id}`} className="lc-callcard__title">{title}</h3>
                     <p className="lc-callcard__meta">
                         <span>Video or audio, on LocAppoint</span>
-                        {open && confirmed && <span>Room open</span>}
+                        {open && confirmed && <span className="lc-callcard__live"><span className="lc-callcard__dot" aria-hidden="true" />Room open</span>}
                     </p>
                 </div>
             </div>
@@ -74,7 +74,7 @@ export const CallCard = ({ booking, token = null, timeZone }) => {
             )}
 
             {!confirmed ? (
-                <p className="lc-callcard__note">You can join once {booking.businesses?.business_name || 'the business'} confirms.</p>
+                <p className="lc-callcard__note">{forBusiness ? 'It opens 10 minutes before the start, once you confirm.' : `You can join once ${booking.businesses?.business_name || 'the business'} confirms.`}</p>
             ) : open ? (
                 <>
                     <Button to={callPath({ token, appointmentId: booking.id })} icon={Video} size="lg" full>Join the call</Button>

@@ -80,6 +80,14 @@
     font-size: var(--lc-t-label);
 }
 
+.lc-callcard__live {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--lc-success);
+    font-weight: var(--font-weight-semibold);
+}
+
 .lc-callcard__in {
     display: flex;
     align-items: center;

@@ -22,7 +22,7 @@ import { clientKey } from '../../services/clients'
 import { loadBookingMoney, paidOnline, payMoney, refundOf, shareLabel } from '../../services/payments'
 import { RECEIPT_KIND, loadReceipts, receiptUrl } from '../../services/receipts'
 import { TripControl } from './TripControl'
-import { CallJoin } from './CallJoin'
+import { CallCard } from '../client/bookings/CallCard'
 import { isCallRoom } from '../../services/formats'
 import { ReportSheet } from '../support/ReportSheet'
 import { ClientBlockSheet } from '../blocks/ClientBlockSheet'
@@ -150,6 +150,7 @@ const BookingDetailSheet = ({ booking, onClose }) => {
 
     const staff = bookableMembers.find((m) => m.id === booking.staff_id)
     const started = hasStarted(booking, business.timezone)
+    const room = isCallRoom(booking)
     const upcoming = booking.status === 'confirmed' && !started
     const actions = (ACTIONS[booking.status] || []).filter((a) => started || !['completed', 'no_show'].includes(a.status))
     const whatsapp = whatsappLink(booking.client_phone)
@@ -224,16 +225,14 @@ const BookingDetailSheet = ({ booking, onClose }) => {
                 <p className="biz-bkhead__from">{SOURCE_LINE[booking.source] || 'Booked online'}{staff && bookableMembers.length > 1 ? `, with ${staff.display_name}` : ''}</p>
             </section>
             <dl className="biz-facts">
-                {booking.mode === 'online' && (
+                {booking.mode === 'online' && !room && (
                     <div>
                         <dt>Where</dt>
                         <dd className="biz-where">
                             <Video size={15} aria-hidden="true" />
-                            {isCallRoom(booking)
-                                ? <CallJoin booking={booking} timeZone={business.timezone} />
-                                : booking.meeting_url
-                                    ? <a href={booking.meeting_url} target="_blank" rel="noopener noreferrer">Online, open the meeting</a>
-                                    : 'Online. Add your meeting link in Services, or send it to the client.'}
+                            {booking.meeting_url
+                                ? <a href={booking.meeting_url} target="_blank" rel="noopener noreferrer">Online, open the meeting</a>
+                                : 'Online. Add your meeting link in Services, or send it to the client.'}
                         </dd>
                     </div>
                 )}
@@ -291,6 +290,8 @@ const BookingDetailSheet = ({ booking, onClose }) => {
                     </div>
                 )}
             </dl>
+
+            {room && <CallCard booking={booking} timeZone={business.timezone} forBusiness />}
 
             {(booking.client_phone || booking.client_email) && (
                 <div className="biz-contact">
