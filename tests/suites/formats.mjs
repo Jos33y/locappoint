@@ -63,6 +63,12 @@ export default async ({ browser, url, check, server, root }) => {
     })
     check(card.join === 'Join online', `a confirmed online booking has Join online: ${card.join}`)
     check(!card.buttons.includes('Directions') && /Online session/.test(card.text), `and no directions: ${JSON.stringify(card.buttons)}`)
+    const room = await p.evaluate(() => {
+        const el = document.getElementById('booking-on2')
+        return { card: el?.querySelector('.lc-callcard')?.textContent || '', meet: Boolean(el?.querySelector('a[href^="https://meet"]')), join: [...(el?.querySelectorAll('.ui-btn') || [])].some((b) => /Join/.test(b.textContent)) }
+    })
+    check(/Room opens at \d\d:\d\d/.test(room.card) && /Never recorded/.test(room.card), `a LocAppoint room says when it opens: ${room.card.slice(0, 80)}`)
+    check(!room.meet && !room.join, 'and offers no way in before the room opens')
     check(p.errors.length === 0, `no page errors: ${p.errors.join(' | ')}`)
     await p.close()
 
@@ -279,5 +285,10 @@ export default async ({ browser, url, check, server, root }) => {
     check(formats.yourTime({ dateKey: '2026-10-09', minutes: 600, timeZone: 'Europe/Lisbon' }, 'Europe/Berlin') === '11:00 your time', 'Berlin is an hour ahead')
     check(formats.yourTime({ dateKey: '2026-10-09', minutes: 600, timeZone: 'Europe/Lisbon' }, 'Europe/Lisbon') === null, 'same clock, nothing to say')
     check(/^05:00 your time/.test(formats.yourTime({ dateKey: '2026-10-09', minutes: 600, timeZone: 'Europe/Lisbon' }, 'America/New_York') || ''), 'New York is five hours behind')
-    check(formats.joinLink({ mode: 'online', status: 'pending', meeting_url: 'https://x.y/z' }) === null && formats.joinLink({ mode: 'online', status: 'confirmed', meeting_url: 'https://x.y/z' }) === 'https://x.y/z', 'the link only once confirmed')
+    const own = { services: { call_via: 'link' } }
+    check(formats.joinLink({ ...own, mode: 'online', status: 'pending', meeting_url: 'https://x.y/z' }) === null && formats.joinLink({ ...own, mode: 'online', status: 'confirmed', meeting_url: 'https://x.y/z' }) === 'https://x.y/z', 'the owner\'s own link only once confirmed')
+    check(formats.isCallRoom({ mode: 'online' }) && formats.isCallRoom({ mode: 'online', call_room: true }) && !formats.isCallRoom({ mode: 'online', call_room: false }) && !formats.isCallRoom({ mode: 'online', ...own }) && !formats.isCallRoom({ mode: 'at_business' }), 'online means a LocAppoint room unless the service keeps its own link')
+    check(formats.joinLink({ mode: 'online', status: 'confirmed', meeting_url: 'https://x.y/z' }) === null, 'a room booking never hands out the owner\'s link')
+    check(formats.zonedInstant({ dateKey: '2026-11-26', minutes: 660, timeZone: 'Africa/Lagos' }) === Date.UTC(2026, 10, 26, 10, 0), '11:00 in Lagos is 10:00 UTC')
+    check(formats.zonedInstant({ dateKey: '2026-07-01', minutes: 660, timeZone: 'Europe/Lisbon' }) === Date.UTC(2026, 6, 1, 10, 0), '11:00 in Lisbon in summer is 10:00 UTC')
 }

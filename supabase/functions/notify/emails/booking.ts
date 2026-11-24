@@ -41,16 +41,19 @@ const bookingFacts = (row: Row) => {
     const place = [oneLine(p.address), oneLine(p.city)].filter(Boolean)
     // Online sessions have a meeting link instead of an address, shown once the booking is confirmed.
     const online = p.mode === 'online'
-    const meet = online && /^https:\/\/\S+$/.test(String(p.meeting_url || '')) ? String(p.meeting_url) : ''
+    const token = String(p.manage_token || '').replace(/[^a-f0-9]/gi, '')
+    const toBusiness = p.audience === 'business'
+    // A LocAppoint room: the client joins from their manage link, the business from its booking.
+    const room = online && p.call_room === true
+    const roomLink = toBusiness ? `${SITE}/call/${row.appointment_id}` : token ? `${SITE}/b/${token}/call` : ''
+    const meet = room ? roomLink : online && /^https:\/\/\S+$/.test(String(p.meeting_url || '')) ? String(p.meeting_url) : ''
     const joinable = online && meet && p.status === 'confirmed'
     // A visit at the client's place: the area always, the address once the business has confirmed.
     const home = p.mode === 'at_client'
     const homePlace = home ? [oneLine(p.client_address), oneLine(p.client_zone)].filter(Boolean) : []
     const homeNote = home ? oneLine(p.client_landmark) : ''
-    const toBusiness = p.audience === 'business'
     const contact = oneLine(p.business_whatsapp) || oneLine(p.business_phone)
     const movedFrom = p.moved_from ? String(p.moved_from) : ''
-    const token = String(p.manage_token || '').replace(/[^a-f0-9]/gi, '')
     const manage = token ? `${SITE}/b/${token}` : ''
     let event: CalendarEvent | null = null
     if (date && time) {
@@ -91,9 +94,12 @@ const bookingFacts = (row: Row) => {
                 : `${toBusiness ? `At the client&rsquo;s place${oneLine(p.client_zone) ? `, ${esc(oneLine(p.client_zone))}` : ''}. The address shows once you confirm.` : `At your place${oneLine(p.client_zone) ? `, ${esc(oneLine(p.client_zone))}` : ''}.`}`
             : online
             ? joinable
-                ? `Online. Join: <a href="${esc(meet)}" style="color:#B4C1DD; text-decoration:underline;">${esc(meet)}</a>`
-                : 'Online. The join link comes with the confirmation.'
+                ? room
+                    ? `Online, in a LocAppoint room. <a href="${esc(meet)}" style="color:#B4C1DD; text-decoration:underline;">Join the call</a>, from 10 minutes before.`
+                    : `Online. Join: <a href="${esc(meet)}" style="color:#B4C1DD; text-decoration:underline;">${esc(meet)}</a>`
+                : room ? 'Online, in a LocAppoint room. You can join once it is confirmed.' : 'Online. The join link comes with the confirmation.'
             : place.length ? esc(place.join(', ')) : '',
+        whereText: online && room && joinable ? `Online, in a LocAppoint room. Join the call from 10 minutes before: ${meet}` : '',
         was: movedFrom ? `${shortDay(movedFrom)}, ${movedFrom.slice(11, 16)}` : '',
         contact: contact ? esc(contact) : '',
         cutoff: cutoffText(Number(p.cancel_cutoff_minutes) || 0),
@@ -207,7 +213,7 @@ export const BOOKING: Record<string, Render> = {
             small: clientSmall(f, `Plans change. You can move or cancel it ${changeVia(f)} ${f.cutoff}.`, calendarNote(f) + guestNote(f)),
         }
         return bookingMessage(row, f, true, `Booked: ${f.serviceRaw} at ${f.bizRaw}, ${f.short}`, o,
-            [`${f.serviceRaw} at ${f.bizRaw}`, `${f.long}`, plainText(f.clientDetails), f.where ? plainText(f.where) : ''].filter(Boolean), true)
+            [`${f.serviceRaw} at ${f.bizRaw}`, `${f.long}`, plainText(f.clientDetails), f.where ? f.whereText || plainText(f.where) : ''].filter(Boolean), true)
     },
 
     booking_requested: (row) => {
@@ -325,7 +331,7 @@ export const BOOKING: Record<string, Render> = {
         }
         const lead = when === 'tomorrow' ? 'Tomorrow' : when === 'today' ? 'Today' : shortDay(f.date)
         return bookingMessage(row, f, true, `${lead} at ${f.time}: ${f.serviceRaw} at ${f.bizRaw}`, o,
-            [`${f.serviceRaw} at ${f.bizRaw}`, f.long, f.where ? plainText(f.where) : ''].filter(Boolean))
+            [`${f.serviceRaw} at ${f.bizRaw}`, f.long, f.where ? f.whereText || plainText(f.where) : ''].filter(Boolean))
     },
 
     // The morning after a visit: stars first while it is fresh, then the next visit. One email, never two.
@@ -425,7 +431,7 @@ export const BOOKING: Record<string, Render> = {
             small: f.p.client_phone ? `Their number is ${esc(f.p.client_phone)}, if you need to reach them.` : 'You do not need to do anything.',
         }
         return bookingMessage(row, f, false, `New booking: ${f.clientRaw}, ${f.short}`, o,
-            [`${f.clientRaw} booked ${f.serviceRaw}.`, f.long, plainText(f.businessDetails), awayFromShop(f) ? plainText(awayFromShop(f)!) : ''].filter(Boolean))
+            [`${f.clientRaw} booked ${f.serviceRaw}.`, f.long, plainText(f.businessDetails), awayFromShop(f) ? f.whereText || plainText(awayFromShop(f)!) : ''].filter(Boolean))
     },
 
     booking_request: (row) => {
@@ -446,6 +452,6 @@ export const BOOKING: Record<string, Render> = {
             small: 'Answer soon. Clients book elsewhere when they wait too long. You can switch to automatic confirmation in Business page, Bookings.',
         }
         return bookingMessage(row, f, false, `${moved ? 'New time to confirm' : 'Request to confirm'}: ${f.clientRaw}, ${f.short}`, o,
-            [moved ? `${f.clientRaw} moved ${f.serviceRaw} and it needs your OK.` : `${f.clientRaw} wants ${f.serviceRaw}.`, f.was ? `Was: ${f.was}` : '', f.long, awayFromShop(f) ? plainText(awayFromShop(f)!) : '', `Confirm or decline: ${f.calendar}`].filter(Boolean))
+            [moved ? `${f.clientRaw} moved ${f.serviceRaw} and it needs your OK.` : `${f.clientRaw} wants ${f.serviceRaw}.`, f.was ? `Was: ${f.was}` : '', f.long, awayFromShop(f) ? f.whereText || plainText(awayFromShop(f)!) : '', `Confirm or decline: ${f.calendar}`].filter(Boolean))
     },
 }

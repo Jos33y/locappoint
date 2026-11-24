@@ -26,6 +26,7 @@ export type Booking = {
     city?: string | null
     mode?: string
     meeting_url?: string | null
+    call_room?: boolean | null
     total?: number | string | null
     price?: number | string | null
     currency?: string | null
@@ -82,6 +83,7 @@ const where = (b: Booking, lang: Lang) => {
         const at = [oneLine(b.client_address || b.address), oneLine(b.client_zone || b.city)].filter(Boolean).join(', ')
         return at ? (lang === 'pt' ? `Em sua casa: ${at}` : `At your place: ${at}`) : (lang === 'pt' ? 'Em sua casa' : 'At your place')
     }
+    if (b.mode === 'online' && b.call_room && b.manage_token) return lang === 'pt' ? `Online. Entre aqui: ${SITE}/b/${b.manage_token}/call` : `Online. Join here: ${SITE}/b/${b.manage_token}/call`
     if (b.mode === 'online') return b.meeting_url ? (lang === 'pt' ? `Online: ${b.meeting_url}` : `Online: ${b.meeting_url}`) : (lang === 'pt' ? 'Online. O link chega antes da hora.' : 'Online. The link comes before the time.')
     return [oneLine(b.address), oneLine(b.city)].filter(Boolean).join(', ')
 }

@@ -30,6 +30,7 @@ const ForgotPassword = lazy(() => import('./pages/app/auth/ForgotPassword'))
 const ResetPassword = lazy(() => import('./pages/app/auth/ResetPassword'))
 const AuthConfirm = lazy(() => import('./pages/app/auth/AuthConfirm'))
 const ManageBooking = lazy(() => import('./pages/app/ManageBooking'))
+const CallRoom = lazy(() => import('./pages/app/CallRoom'))
 const Join = lazy(() => import('./pages/app/Join'))
 const AppDownload = lazy(() => import('./pages/app/AppDownload'))
 const PayoutsDone = lazy(() => import('./pages/app/PayoutsDone'))
@@ -110,6 +111,8 @@ const BookingApp = () => (
                     <Route path="/auth" element={<AuthPage />} />
                     <Route path="/auth/confirm" element={<AuthConfirm />} />
                     <Route path="/b/:token" element={<ManageBooking />} />
+                    <Route path="/b/:token/call" element={<CallRoom />} />
+                    <Route path="/call/:id" element={<ProtectedRoute><CallRoom /></ProtectedRoute>} />
                     <Route path="/me" element={<HomeRedirect />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />

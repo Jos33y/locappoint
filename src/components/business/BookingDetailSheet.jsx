@@ -22,6 +22,8 @@ import { clientKey } from '../../services/clients'
 import { loadBookingMoney, paidOnline, payMoney, refundOf, shareLabel } from '../../services/payments'
 import { RECEIPT_KIND, loadReceipts, receiptUrl } from '../../services/receipts'
 import { TripControl } from './TripControl'
+import { CallJoin } from './CallJoin'
+import { isCallRoom } from '../../services/formats'
 import { ReportSheet } from '../support/ReportSheet'
 import { ClientBlockSheet } from '../blocks/ClientBlockSheet'
 import { bookingBlock } from '../../services/clientBlocks'
@@ -227,9 +229,11 @@ const BookingDetailSheet = ({ booking, onClose }) => {
                         <dt>Where</dt>
                         <dd className="biz-where">
                             <Video size={15} aria-hidden="true" />
-                            {booking.meeting_url
-                                ? <a href={booking.meeting_url} target="_blank" rel="noopener noreferrer">Online, open the meeting</a>
-                                : 'Online. Add your meeting link in Services, or send it to the client.'}
+                            {isCallRoom(booking)
+                                ? <CallJoin booking={booking} timeZone={business.timezone} />
+                                : booking.meeting_url
+                                    ? <a href={booking.meeting_url} target="_blank" rel="noopener noreferrer">Online, open the meeting</a>
+                                    : 'Online. Add your meeting link in Services, or send it to the client.'}
                         </dd>
                     </div>
                 )}

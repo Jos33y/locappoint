@@ -15,9 +15,14 @@ export const serviceModes = (service) => {
 
 export const isOnlineBooking = (booking) => booking?.mode === 'online'
 
+// A LocAppoint call room, not the owner's own link. The manage page says so; a signed-in booking
+// reads it from its service.
+export const isCallRoom = (booking) =>
+    isOnlineBooking(booking) && (booking.call_room ?? (booking.services?.call_via ?? 'room') === 'room')
+
 // The booking's meeting link once confirmed: its own, or the business's room.
 export const joinLink = (booking) => {
-    if (!isOnlineBooking(booking) || booking.status !== 'confirmed') return null
+    if (!isOnlineBooking(booking) || booking.status !== 'confirmed' || isCallRoom(booking)) return null
     const url = booking.meeting_url || booking.businesses?.meeting_url || ''
     return /^https:\/\/\S+$/.test(url) ? url : null
 }
@@ -39,6 +44,13 @@ const offsetAt = (timeZone, instant) => {
     )
     const wall = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute))
     return Math.round((wall - instant) / 60000)
+}
+
+// The moment a wall time in a business's zone happens, as milliseconds.
+export const zonedInstant = ({ dateKey, minutes, timeZone }) => {
+    const [y, m, d] = String(dateKey).slice(0, 10).split('-').map(Number)
+    const guess = Date.UTC(y, m - 1, d, Math.floor(minutes / 60), minutes % 60)
+    return guess - offsetAt(timeZone, guess) * 60000
 }
 
 // An online session at the business's local time, as the client's own clock shows it. Null when

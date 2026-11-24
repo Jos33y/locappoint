@@ -186,7 +186,7 @@ const quiet = (flag) => new URLSearchParams(window.location.search).get(flag) ==
     DATA.appointments = [...DATA.appointments, { id: 'tr1', business_id: 'b1', staff_id: 'm1', service_id: 's1', appointment_date: key, appointment_time: soon, duration_minutes: 30, status: 'confirmed', source: 'online', client_name: 'Ana', client_phone: '', client_email: '', notes: '', mode: 'at_client', client_zone: 'Matosinhos', client_address: 'Rua das Flores 12', travel_fee: 5, services: { service_name: 'Haircut', price: 18 } }]
   }
   if (quiet('homebooking')) DATA.my_appointments = [...DATA.my_appointments, past('hm1', 2, haircut, 'confirmed', { mode: 'at_client', client_zone: 'Matosinhos', client_address: 'Rua das Flores 12', client_landmark: 'Blue door', travel_fee: 5, appointment_time: '18:00:00' })]
-  if (quiet('onlinebooking')) DATA.my_appointments = [...DATA.my_appointments, past('on1', 2, haircut, 'confirmed', { mode: 'online', meeting_url: 'https://meet.example.com/femtos', appointment_time: '18:00:00' })]
+  if (quiet('onlinebooking')) DATA.my_appointments = [...DATA.my_appointments, past('on1', 2, { ...haircut, call_via: 'link' }, 'confirmed', { mode: 'online', meeting_url: 'https://meet.example.com/femtos', appointment_time: '18:00:00' }), past('on2', 3, { ...haircut, call_via: 'room' }, 'confirmed', { mode: 'online', appointment_time: '11:00:00' })]
 }
 // ?group=1: Haircut takes groups of up to 4, priced per person, each person the full 30 minutes.
 if (quiet('group')) Object.assign(DATA.services[0], { max_people: 4, price_per: 'person', extra_person_minutes: null })

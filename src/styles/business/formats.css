@@ -55,6 +55,19 @@
 
 .biz-where a:hover { text-decoration: underline; }
 
+/* A LocAppoint room: when it opens, and the way in while it is open. */
+.biz-calljoin {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+}
+
+.biz-where .biz-calljoin .ui-btn {
+    color: var(--lc-on-accent);
+    text-decoration: none;
+}
+
 /* A visit at the client's place: the area, the address once confirmed, how to get there. */
 .biz-where--home {
     flex-direction: column;

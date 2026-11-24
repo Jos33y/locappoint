@@ -77,6 +77,9 @@ const CASES = [
     ['weekly_statement', { audience: 'business', ...WEEK, reliability: { shown: true, score: 96, badge: true, kept_pct: 98 } }],
     ['booking_confirmed', { audience: 'client', mode: 'online', meeting_url: 'https://meet.example.com/femtos-rui' }],
     ['booking_requested', { audience: 'client', mode: 'online', status: 'pending', meeting_url: 'https://meet.example.com/femtos-rui' }],
+    ['booking_confirmed', { audience: 'client', mode: 'online', call_room: true }],
+    ['booking_requested', { audience: 'client', mode: 'online', status: 'pending', call_room: true }],
+    ['booking_new', { audience: 'business', mode: 'online', call_room: true }],
     ['booking_confirmed', { audience: 'client', mode: 'at_client', client_zone: 'Matosinhos', client_address: 'Rua das Flores 12, 2 Esq', client_landmark: 'Blue door', travel_fee: 5 }],
     ['booking_new', { audience: 'business', mode: 'at_client', client_zone: 'Matosinhos', client_address: 'Rua das Flores 12, 2 Esq', client_landmark: 'Blue door', travel_fee: 5 }],
     ['booking_request', { audience: 'business', mode: 'at_client', status: 'pending', client_zone: 'Matosinhos', travel_fee: 5 }],
@@ -176,11 +179,16 @@ export default async ({ browser, check, server, root }) => {
         }
         if (extra.mode === 'online') {
             const confirmed = extra.status !== 'pending'
+            const toBusiness = extra.audience === 'business'
+            // A LocAppoint room: the client's manage link, the business's own booking; else the owner's link.
+            const link = extra.call_room ? (toBusiness ? /\/call\/appt-1/ : /\/b\/[a-f0-9]{32,}\/call/) : /meet\.example\.com\/femtos-rui/
             check(!msg.html.includes('Rua da Rosa') && /Online/.test(msg.html), `${label} online: no address, says it is online`)
-            check(msg.html.includes('meet.example.com/femtos-rui') === confirmed && msg.text.includes('meet.example.com/femtos-rui') === confirmed, `${label} online: the join link ${confirmed ? 'is there once confirmed' : 'waits for the confirmation'}`)
-            if (confirmed) {
-                const ics = msg.attachments?.[0] ? Buffer.from(msg.attachments[0].content, 'base64').toString('utf8') : ''
-                check(/LOCATION:https:\/\/meet\.example\.com\/femtos-rui/.test(ics), `${label} online: the calendar invite opens the meeting`)
+            check(link.test(msg.html) === confirmed && (toBusiness || link.test(msg.text) === confirmed), `${label} online: the ${extra.call_room ? 'room' : 'join'} link ${confirmed ? 'is there once confirmed' : 'waits for the confirmation'}`)
+            check(!extra.call_room || !msg.html.includes('meet.example.com'), `${label} online: a room never shows the owner's own link`)
+            if (confirmed && !toBusiness) {
+                const ics = msg.attachments?.[0] ? Buffer.from(msg.attachments[0].content, 'base64').toString('utf8').replace(/\r?\n[ \t]/g, '') : ''
+                const where = extra.call_room ? /LOCATION:https:\/\/[^\r\n]*\/b\/[a-f0-9]{32,}\/call/ : /LOCATION:https:\/\/meet\.example\.com\/femtos-rui/
+                check(where.test(ics), `${label} online: the calendar invite opens the ${extra.call_room ? 'room' : 'meeting'}`)
             }
         }
         if (extra.mode === 'at_client') {

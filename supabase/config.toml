@@ -19,3 +19,6 @@ verify_jwt = false
 
 [functions.whatsapp]
 verify_jwt = false
+
+[functions.call]
+verify_jwt = true

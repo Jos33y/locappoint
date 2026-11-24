@@ -10,7 +10,9 @@ import { whenLabel } from '../NextBooking'
 import { PaidRule, ReceiptLinks } from './PaymentNote'
 import { LiveTrip } from './LiveTrip'
 import { paidQuote } from '../../../services/payments'
-import { isHomeVisit, isOnlineBooking, joinLink, visitPlace, withPeople, yourTime } from '../../../services/formats'
+import { isCallRoom, isHomeVisit, isOnlineBooking, joinLink, visitPlace, withPeople, yourTime } from '../../../services/formats'
+import { callPath } from '../../../services/calls'
+import { CallCard } from './CallCard'
 import '../../../styles/client/client-bookings.css'
 import '../../../styles/client/formats.css'
 
@@ -36,6 +38,7 @@ export const UpcomingBooking = ({ booking, token = null, lead = false, focused =
     const quote = paidQuote(booking)
     const online = isOnlineBooking(booking)
     const join = joinLink(booking)
+    const room = isCallRoom(booking)
     const home = isHomeVisit(booking)
     const homePlace = home ? visitPlace(booking) : ''
     const theirTime = online ? yourTime({ dateKey: booking.appointment_date, minutes, timeZone: business.timezone || 'Europe/Lisbon' }) : null
@@ -69,13 +72,20 @@ export const UpcomingBooking = ({ booking, token = null, lead = false, focused =
                 </p>
             )}
             {home && confirmed && <LiveTrip booking={booking} token={token} business={business} />}
-            {online && (
+            {room && <CallCard booking={booking} token={token} timeZone={business.timezone || 'Europe/Lisbon'} />}
+            {online && !room && (
                 <p className="lc-fmt-zone">
                     {join ? <Video size={15} aria-hidden="true" /> : <Globe2 size={15} aria-hidden="true" />}
                     <span>
                         {join ? 'Join from this booking a few minutes before it starts.' : confirmed ? `${business.business_name} sends the join link before it starts.` : 'The join link arrives once the business confirms.'}
                         {theirTime && <> For you it starts at <b>{theirTime}</b>.</>}
                     </span>
+                </p>
+            )}
+            {room && theirTime && (
+                <p className="lc-fmt-zone">
+                    <Globe2 size={15} aria-hidden="true" />
+                    <span>For you it starts at <b>{theirTime}</b>.</span>
                 </p>
             )}
             <PaidRule booking={booking} />
@@ -116,7 +126,7 @@ export const UpcomingBooking = ({ booking, token = null, lead = false, focused =
                         minutes,
                         duration: service.duration_minutes,
                         timeZone: business.timezone,
-                        location: online ? join || 'Online' : home ? homePlace : [business.address, business.city].filter(Boolean).join(', '),
+                        location: online ? (room ? `${window.location.origin}${callPath({ token, appointmentId: booking.id })}` : join || 'Online') : home ? homePlace : [business.address, business.city].filter(Boolean).join(', '),
                         details: business.whatsapp || business.phone ? `${business.business_name}: ${business.whatsapp || business.phone}` : '',
                     }}
                 />
