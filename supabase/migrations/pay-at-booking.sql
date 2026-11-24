@@ -7,7 +7,8 @@
 --
 -- Locappoint never holds the money: Stripe charges on the business's own account (direct charge,
 -- Locappoint's fee as an application fee), Paystack splits to the business's subaccount.
--- Payment state changes only here, from verified provider events. Safe to run again.
+-- Payment state changes only here, from verified provider events. Ran once: later files build on
+-- what it defines, so it now refuses to run again (doc 40). To restore a function, write a new file.
 -- Needs engine-foundation.sql (markets, market_rules, business_payouts, appointment money columns).
 
 BEGIN;
@@ -16,6 +17,10 @@ DO $$
 BEGIN
   IF to_regclass('public.business_payouts') IS NULL OR to_regclass('public.market_rules') IS NULL THEN
     RAISE EXCEPTION 'Run engine-foundation.sql first';
+  END IF;
+  -- Running it again undid lagos-fee.sql, agent.sql and formats-groups.sql once (doc 40).
+  IF to_regprocedure('public.client_fee_of(jsonb, numeric, numeric, numeric, numeric, text)') IS NOT NULL THEN
+    RAISE EXCEPTION 'pay-at-booking.sql has already run and later files build on it. Do not run it again (doc 40).';
   END IF;
 END;
 $$;
