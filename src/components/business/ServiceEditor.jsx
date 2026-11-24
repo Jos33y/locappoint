@@ -26,6 +26,7 @@ export const blankService = (name = '', minutes = 30) => ({
     extra_person_minutes: '',
     call_via: 'room',
     call_ways: ['video', 'audio'],
+    is_first: false,
 })
 
 export const serviceFromRow = (row) => ({
@@ -44,6 +45,7 @@ export const serviceFromRow = (row) => ({
     extra_person_minutes: row.extra_person_minutes === null || row.extra_person_minutes === undefined ? '' : String(row.extra_person_minutes),
     call_via: row.call_via === 'link' ? 'link' : 'room',
     call_ways: CALL_WAYS.filter((w) => (Array.isArray(row.call_ways) && row.call_ways.length ? row.call_ways : CALL_WAYS).includes(w)),
+    is_first: row.is_first === true,
 })
 
 // Groups: off at one person. Turned on, four people priced per person, each taking the full time.
@@ -60,6 +62,11 @@ export const isOnline = (service) => (service.modes || []).includes('online')
 // How an online service's calls happen: a LocAppoint room (video, audio only, or both), or the owner's own link.
 export const CALL_WAYS = ['video', 'audio']
 export const usesOwnLink = (service) => isOnline(service) && service.call_via === 'link'
+// The service offered first, at the top of the page: a call when it is online, a visit otherwise.
+export const firstTitle = (service) => {
+    const what = isOnline(service) ? 'call' : 'visit'
+    return Number(String(service.price ?? '').replace(',', '.')) > 0 ? `Book a ${what} first` : `Book a free ${what} first`
+}
 export const visitsClients = (service) => (service.modes || []).includes('at_client')
 export const modeTag = (service) => {
     const modes = service.modes || ['at_business']
@@ -312,10 +319,19 @@ const ServiceForm = ({ service, onChange, onDone, onRemove, showErrors, focusFie
                 />
             )}
 
+            {showVisibility && !service.is_addon && (
+                <Switch
+                    checked={service.is_first === true}
+                    onChange={(on) => set({ is_first: on })}
+                    label="Offer it first"
+                    description={service.is_first ? `At the top of your page as "${firstTitle(service)}", with its next free times. Only one service can be first.` : 'For a first call or visit before the real service.'}
+                />
+            )}
+
             {showVisibility && (
                 <Switch
                     checked={service.is_addon === true}
-                    onChange={(on) => set({ is_addon: on })}
+                    onChange={(on) => set(on ? { is_addon: true, is_first: false } : { is_addon: false })}
                     label="Offer as an extra"
                     description={service.is_addon ? 'Clients can add it to another service, in the same booking. It can still be booked on its own.' : 'Only booked on its own.'}
                 />
@@ -394,7 +410,8 @@ export const ServiceEditor = ({ services, onChange, suggestions = [], showErrors
     const handles = useRef(new Map())
     const [refocus, setRefocus] = useState(null)
 
-    const replace = (key, next) => onChange(services.map((s) => (s.key === key ? next : s)))
+    // Only one service is offered first: marking one clears the others.
+    const replace = (key, next) => onChange(services.map((s) => (s.key === key ? next : next.is_first && s.is_first ? { ...s, is_first: false } : s)))
     const drop = (key) => {
         onChange(services.filter((s) => s.key !== key))
         if (editing === key) setEditing(null)

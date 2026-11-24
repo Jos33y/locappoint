@@ -100,7 +100,9 @@ const ClientSheet = ({ client, money, onClose, onBook, onNoted }) => {
     const whatsapp = whatsappLink(client.phone)
     const next = client.next_at ? `${shortDay(client.next_at)}, ${client.next_at.slice(11, 16)}` : ''
     const face = String(client.name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase()
-    const subtitle = next ? `Next booking ${next}` : client.last_visit ? `Last came ${shortDate(client.last_visit)}` : 'No visits yet'
+    // Someone who has never come still has a first booking: say when, rather than "no visits yet" over a history.
+    const firstBooked = history.status === 'ready' && history.data.visits.length ? history.data.visits[history.data.visits.length - 1] : null
+    const subtitle = next ? `Next booking ${next}` : client.last_visit ? `Last came ${shortDate(client.last_visit)}` : firstBooked ? `First booked ${shortDay(firstBooked.date)}` : 'No visits yet'
     const missed = [client.no_shows > 0 && `${client.no_shows} no-show${client.no_shows === 1 ? '' : 's'}`, client.late_cancels > 0 && `${client.late_cancels} late cancel${client.late_cancels === 1 ? '' : 's'}`].filter(Boolean).join(', ')
     const known = client.reliability != null
     const reach = [

@@ -157,6 +157,10 @@ const withoutFirstPickable = (list, date) => {
 }
 const quiet = (flag) => new URLSearchParams(window.location.search).get(flag) === '1'
 // Online sessions: ?online=1 offers Haircut in person or online; ?online=only offers it online only;
+// ?first=1 adds a free 15-minute call the business offers first, at the top of its page.
+if (new URLSearchParams(window.location.search).get('first') === '1') {
+  DATA.services.push({ id: 's9', business_id: 'b1', service_name: 'Discovery call', description: 'Plan your cut before you book', duration_minutes: 15, price: 0, is_active: true, sort_order: 2, modes: ['online'], call_via: 'room', call_ways: ['video', 'audio'], is_first: true })
+}
 // ?online=all makes every service online only, so the business meets clients by video call alone.
 // ?onlinebooking=1 adds a confirmed online booking with its meeting link to the client's bookings.
 {

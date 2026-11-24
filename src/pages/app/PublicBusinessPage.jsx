@@ -92,7 +92,7 @@ const PublicBusinessPage = () => {
                 }
                 const [services, hours] = await Promise.all([
                     supabase.from('services')
-                        .select('id, service_name, duration_minutes, price, description, is_active, is_addon, sort_order, modes, travel_fee, max_people, price_per, extra_person_minutes')
+                        .select('id, service_name, duration_minutes, price, description, is_active, is_addon, sort_order, modes, travel_fee, max_people, price_per, extra_person_minutes, call_via, call_ways, is_first')
                         .eq('business_id', business.id)
                         .eq('is_active', true)
                         .order('sort_order')
@@ -210,6 +210,10 @@ const PublicBusinessPage = () => {
                         onBookNext={() => {
                             setResume({ serviceId: nextFree.service.id, addonIds: [], mode: null, people: 1, dateKey: nextFree.dateKey, minutes: nextFree.minutes })
                             setBooking(nextFree.service)
+                        }}
+                        onBookAt={(service, slot) => {
+                            setResume({ serviceId: service.id, addonIds: [], mode: null, people: 1, dateKey: slot.dateKey, minutes: slot.minutes })
+                            setBooking(service)
                         }}
                         bookBar={!booking}
                     />

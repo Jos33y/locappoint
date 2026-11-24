@@ -94,6 +94,35 @@ export default async ({ browser, url, check, server, root }) => {
     check(p.errors.length === 0, `no page errors: ${p.errors.join(' | ')}`)
     await p.close()
 
+    // A free call offered first: at the top of the page, with free times that book in a tap.
+    p = await open('/femtos-barbearia', '&guest=1&nobiz=1&first=1')
+    await wait(1200)
+    const offer = await p.evaluate(() => ({ text: document.querySelector('.lc-pub__offer')?.textContent || '', times: [...document.querySelectorAll('.lc-pub__offer-time')].map((b) => b.textContent.trim()) }))
+    check(/Book a free call first/.test(offer.text) && /Plan your cut before you book/.test(offer.text) && /15 min/.test(offer.text) && /Video or audio/.test(offer.text) && /Free, no payment/.test(offer.text), `the page offers the free call first: ${offer.text.slice(0, 120)}`)
+    check(offer.times.length === 3 && offer.times.every((x) => /\d\d:\d\d$/.test(x)), `with three free times: ${JSON.stringify(offer.times)}`)
+    const picked = offer.times[0]?.match(/\d\d:\d\d$/)?.[0]
+    await p.evaluate(() => document.querySelector('.lc-pub__offer-time')?.click())
+    await wait(1200)
+    const sheetText = await text(p, '.ui-sheet')
+    check(/Discovery call/.test(sheetText) && sheetText.includes(picked), `a time opens the booking for that call at that time: ${picked}`)
+    check(p.errors.length === 0, `no page errors on the offer: ${p.errors.join(' | ')}`)
+    await p.close()
+
+    // The owner offers a service first; only one can be.
+    p = await open('/portal/services', '&first=1', 1272, 900)
+    await click(p, '.biz-svc__open', 'Haircut')
+    await wait(300)
+    await p.evaluate(() => [...document.querySelectorAll('.biz-svc__item.is-open .ui-switchrow')].find((r) => /Offer it first/.test(r.textContent))?.querySelector('[role="switch"]')?.click())
+    await wait(1800)
+    const firsts = await p.evaluate(() => {
+        const ups = window.__calls.filter((c) => c[0] === 'update' && c[1] === 'services').map((c) => c[2])
+        const last = (n) => ups.filter((u) => u.service_name === n).pop() || {}
+        return { haircut: last('Haircut').is_first, discovery: last('Discovery call').is_first, says: document.querySelector('.biz-svc__item.is-open')?.textContent || '' }
+    })
+    check(firsts.haircut === true && firsts.discovery === false, `offering Haircut first takes it off the Discovery call: ${JSON.stringify({ h: firsts.haircut, d: firsts.discovery })}`)
+    check(/Book a visit first/.test(firsts.says), 'and the switch says how it shows on the page')
+    await p.close()
+
     // At the client's place: the client picks it, gives the area and address, sees the travel fee.
     p = await open('/femtos-barbearia', '&guest=1&nobiz=1&home=1')
     check(/In person or at your place/.test(await text(p, '.lc-pub__list')), 'the menu says in person or at your place')

@@ -90,3 +90,43 @@ export const useFirstTimes = ({ businessId, serviceId, week, timeZone = 'Europe/
 
     return times
 }
+
+// The service offered first: up to max free times across the next open days (today 16:00, today
+// 18:30, Thu 10:30), each one bookable in a tap. Three lookups at most; nothing while it loads.
+export const useFirstSlots = ({ businessId, service, week, timeZone = 'Europe/Lisbon', max = 3, skip = false }) => {
+    const [slots, setSlots] = useState(null)
+    const serviceId = service?.id
+
+    useEffect(() => {
+        setSlots(null)
+        if (skip || !businessId || !serviceId || !week?.some((day) => day.length > 0)) return undefined
+        let cancelled = false
+        const find = async () => {
+            const { dateKey, minutes } = zonedNow(timeZone)
+            const today = parseDateKey(dateKey)
+            const found = []
+            let asked = 0
+            for (let offset = 0; offset < AHEAD && asked < 3 && found.length < max; offset += 1) {
+                const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset)
+                const open = week[date.getDay()]
+                if (!open?.length) continue
+                if (offset === 0 && open[open.length - 1].end <= minutes) continue
+                asked += 1
+                const key = toDateKey(date)
+                const free = (await loadSlots({ businessId, serviceId, dateKey: key })).filter((m) => offset > 0 || m > minutes)
+                // Spread over the day rather than three in a row: first, then an hour or more apart.
+                for (const m of free) {
+                    if (found.length >= max) break
+                    const last = found[found.length - 1]
+                    if (last && last.dateKey === key && m - last.minutes < 60) continue
+                    found.push({ dateKey: key, minutes: m, day: offset === 0 ? 'Today' : offset === 1 ? 'Tomorrow' : WEEK.find((d) => d.dow === date.getDay()).short, time: clock(m) })
+                }
+            }
+            if (!cancelled) setSlots(found)
+        }
+        find().catch((err) => { console.error('First times failed:', err); if (!cancelled) setSlots([]) })
+        return () => { cancelled = true }
+    }, [businessId, serviceId, timeZone, week, max, skip])
+
+    return slots
+}

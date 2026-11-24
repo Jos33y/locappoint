@@ -10,6 +10,7 @@ import { BookBar, DoorSign } from './public/DoorSign'
 import { TicketPreview } from './public/TicketPreview'
 import PinMark from '../common/PinMark'
 import { PublicMenu } from './public/PublicMenu'
+import { FirstOffer, firstService } from './public/FirstOffer'
 import { PublicHours } from './public/PublicHours'
 import { PublicFind } from './public/PublicFind'
 import { PublicReviews, RatingLine } from '../reviews/PublicReviews'
@@ -69,7 +70,8 @@ const CityFoot = ({ business, name }) => {
 
 // bookOnWhatsApp: the link that opens the Locappoint WhatsApp with the business named, once WhatsApp is live.
 // nextFree: the next real free time (useNextFree); onBookNext opens the booking at that time.
-export const PublicPageView = ({ business, services, week, preview = false, onBook, reviews, onMoreReviews, trust = null, bookOnWhatsApp = null, nextFree = null, onBookNext, bookBar = true }) => {
+// onBookAt(service, slot) opens the booking for the service offered first, at one of its free times.
+export const PublicPageView = ({ business, services, week, preview = false, onBook, reviews, onMoreReviews, trust = null, bookOnWhatsApp = null, nextFree = null, onBookNext, onBookAt, bookBar = true }) => {
     const name = business.business_name?.trim() || 'Your business'
     const timeZone = business.timezone || 'Europe/Lisbon'
     const now = useNow(timeZone)
@@ -88,6 +90,7 @@ export const PublicPageView = ({ business, services, week, preview = false, onBo
     const world = worldOf(business)
     const currency = business.currency || (business.country === 'NG' ? 'NGN' : 'EUR')
     const firstTicket = bookable && nextFree && reviews && reviews.count === 0
+    const first = firstService(services)
     // The phone bar takes over once the door sign has scrolled up out of view.
     const pageRef = useRef(null)
     const [doorGone, setDoorGone] = useState(false)
@@ -154,6 +157,9 @@ export const PublicPageView = ({ business, services, week, preview = false, onBo
                         <p className="lc-pub__demo" role="note">This is a demo business that shows how Locappoint works. Please do not book it for a real visit.</p>
                     )}
                     {business.description?.trim() && <p className="lc-pub__about">{business.description.trim()}</p>}
+                    {first && (onBookAt || preview) && (
+                        <FirstOffer business={business} service={first} name={name} week={week} currency={currency} onBook={onBook || (() => {})} onBookAt={onBookAt || (() => {})} preview={preview || business.is_demo} />
+                    )}
                     <PublicMenu services={services} name={name} whatsapp={whatsapp} preview={preview} onBook={onBook} currency={currency} />
                     {firstTicket && <TicketPreview business={business} name={name} nextFree={nextFree} currency={currency} />}
                     {(hasHours || address || online) && (
