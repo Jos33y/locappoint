@@ -15,9 +15,9 @@ const readError = async (error) => {
     return { error: 'We could not reach the call. Check your connection and try again.' }
 }
 
-const ask = async (action, { token = null, appointmentId = null, way = null }) => {
+const ask = async (action, { token = null, appointmentId = null, way = null, ...extra }) => {
     const { data, error } = await supabase.functions.invoke('call', {
-        body: { action, ...(token ? { token } : { appointment_id: appointmentId }), ...(way ? { way } : {}) },
+        body: { action, ...(token ? { token } : { appointment_id: appointmentId }), ...(way ? { way } : {}), ...extra },
     })
     if (error) {
         const body = await readError(error)
@@ -32,7 +32,14 @@ const ask = async (action, { token = null, appointmentId = null, way = null }) =
 export const callStatus = (who) => ask('status', who)
 export const joinCall = (who, way) => ask('join', { ...who, way })
 
+// call1c: guests by email, two at most. Each answer is the list as it now stands.
+export const callGuests = (who) => ask('guests', who)
+export const inviteGuest = (who, email) => ask('invite', { ...who, email })
+export const removeGuest = (who, guestId) => ask('uninvite', { ...who, guest_id: guestId })
+
 export const callPath = ({ token = null, appointmentId }) => (token ? `/b/${token}/call` : `/call/${appointmentId}`)
+// A guest's own way in: their link opens the room and nothing else.
+export const guestCallPath = (token) => `/join/${token}`
 
 // The room's window from the booking itself, for the ticket, before anyone asks the server.
 export const callWindow = (booking, timeZone) => {

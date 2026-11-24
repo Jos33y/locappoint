@@ -117,6 +117,117 @@
 
 .lc-callcard__note--center { text-align: center; }
 
+/* call1c: the way in sits beside its line, sized to its word. */
+.lc-callcard__go {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.lc-callcard__go .ui-btn { flex: none; min-height: 44px; }
+
+/* call1c: guests invited by email. */
+.lc-guests { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.lc-guests__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-radius: var(--lc-r-md);
+    box-shadow: inset 0 0 0 1px var(--lc-line);
+}
+
+.lc-guests__row {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    column-gap: var(--space-3);
+    align-items: center;
+    min-height: 52px;
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+}
+
+.lc-guests__row + .lc-guests__row { border-top: 1px solid var(--lc-line); }
+
+.lc-guests__face {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-full);
+    background: var(--lc-line);
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-label);
+    font-weight: var(--font-weight-semibold);
+}
+
+.lc-guests__who { display: flex; flex-direction: column; min-width: 0; }
+.lc-guests__email { color: var(--lc-ink-1); font-size: var(--lc-t-label); overflow-wrap: anywhere; }
+.lc-guests__by { color: var(--lc-ink-3); font-size: var(--lc-t-micro); }
+
+.lc-guests__remove {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    color: var(--lc-ink-3);
+    cursor: pointer;
+}
+
+.lc-guests__remove:hover { color: var(--lc-danger); }
+
+.lc-guests__add,
+.lc-guests__cancel {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--lc-info);
+    font: var(--font-weight-semibold) var(--lc-t-label) var(--lc-font-body);
+    cursor: pointer;
+}
+
+.lc-guests__cancel { color: var(--lc-ink-3); }
+
+.lc-guests__form { display: flex; flex-direction: column; gap: var(--space-2); }
+.lc-guests__label { color: var(--lc-ink-3); font-size: var(--lc-t-label); }
+
+.lc-guests__field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    align-items: center;
+}
+
+.lc-guests__input {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--lc-r-md);
+    background: var(--lc-well);
+    box-shadow: inset 0 0 0 1px var(--lc-line-strong);
+    color: var(--lc-ink-1);
+    font: 0.9375rem var(--lc-font-body);
+}
+
+.lc-guests__field .ui-btn { min-height: 44px; }
+
+.lc-guests__note { margin: 0; color: var(--lc-ink-3); font-size: var(--lc-t-label); }
+.lc-guests__error { margin: 0; color: var(--lc-danger); font-size: var(--lc-t-label); }
+
+.lc-guests__remove:focus-visible,
+.lc-guests__add:focus-visible,
+.lc-guests__cancel:focus-visible { outline: 2px solid var(--lc-info); outline-offset: 2px; }
+.lc-guests__input:focus-visible { outline: 2px solid var(--lc-info); outline-offset: 1px; }
+
 .lc-callcard__private {
     display: flex;
     align-items: center;

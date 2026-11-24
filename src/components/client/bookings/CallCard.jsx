@@ -3,6 +3,7 @@ import { Lock, Video } from 'lucide-react'
 import { Button } from '../../ui'
 import { callPath, callStatus, callWindow, clockIn, minutesSince, minutesUntil, peopleInRoom, phaseOf } from '../../../services/calls'
 import { callWaysLabel } from '../../../services/formats'
+import { CallGuests } from '../../call/CallGuests'
 import '../../../styles/client/call-card.css'
 
 const RING = 2 * Math.PI * 27
@@ -77,13 +78,15 @@ export const CallCard = ({ booking, token = null, timeZone, forBusiness = false 
             {!confirmed ? (
                 <p className="lc-callcard__note">{forBusiness ? 'It opens 10 minutes before the start, once you confirm.' : `You can join once ${booking.businesses?.business_name || 'the business'} confirms.`}</p>
             ) : open ? (
-                <>
-                    <Button to={callPath({ token, appointmentId: booking.id })} icon={Video} size="lg" full>Join the call</Button>
-                    <p className="lc-callcard__note lc-callcard__note--center">You can switch to audio only before you join</p>
-                </>
+                <div className="lc-callcard__go">
+                    <p className="lc-callcard__note">You check your camera and microphone first, then go in.</p>
+                    <Button to={callPath({ token, appointmentId: booking.id })} icon={Video}>Join</Button>
+                </div>
             ) : (
                 <p className="lc-callcard__note">The way in shows here 10 minutes before the start.</p>
             )}
+
+            {['pending', 'confirmed'].includes(booking.status) && <CallGuests who={token ? { token } : { appointmentId: booking.id }} />}
 
             <p className="lc-callcard__private"><Lock size={13} aria-hidden="true" />Never recorded or transcribed</p>
         </section>

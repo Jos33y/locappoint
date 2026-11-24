@@ -2,6 +2,8 @@
 // - status: whether the room is open for this person, and how many are in it now.
 // - join: makes the room the first time anyone joins inside the window, then a token for this person,
 //   on video or audio only. The Cloudflare key stays here; the browser only ever gets its own token.
+// - guests, invite, uninvite (call1c): who else is invited by email, two at most; the client and the
+//   business side can invite, a guest cannot. The invite email goes through the notification queue.
 // The database decides who may join and when (call_entry); this only talks to Cloudflare.
 //
 // Deploy: npx supabase functions deploy call
@@ -217,6 +219,33 @@ Deno.serve(async (req) => {
             if (!entry.joined_before && Number(entry.people) >= MAX_PEOPLE) return reply(409, { error: 'This call is full: 4 people at most' })
             const { token: authToken } = await join(entry, way)
             return reply(200, { ...pick(entry), way, auth_token: authToken })
+        }
+
+        if (['guests', 'invite', 'uninvite'].includes(action)) {
+            if (entry.role === 'guest') return reply(403, { error: 'Only the client and the business can invite people' })
+            if (action === 'invite') {
+                const email = typeof input.email === 'string' ? input.email.trim().slice(0, 254) : ''
+                const { data: added, error: addError } = await db.rpc('call_guest_add', { p_appointment: entry.appointment_id, p_by: entry.person, p_by_name: entry.name, p_email: email })
+                if (addError) throw addError
+                const problem = {
+                    bad_email: 'Check the email address',
+                    is_client: 'That is the client\'s own email',
+                    already: 'They are already invited',
+                    full: 'This call is full: 4 people at most, so 2 guests',
+                    closed: 'This call has ended',
+                    no_room: 'This booking has no call room',
+                }[added?.error as string]
+                if (problem) return reply(409, { error: problem })
+            }
+            if (action === 'uninvite') {
+                const guest = typeof input.guest_id === 'string' && UUID.test(input.guest_id) ? input.guest_id : null
+                if (!guest) return reply(400, { error: 'We could not find that invite' })
+                const { error: removeError } = await db.rpc('call_guest_remove', { p_appointment: entry.appointment_id, p_guest: guest })
+                if (removeError) throw removeError
+            }
+            const { data: guests, error: listError } = await db.rpc('call_guests_of', { p_appointment: entry.appointment_id })
+            if (listError) throw listError
+            return reply(200, { guests: guests || [], max: 2 })
         }
 
         return reply(400, { error: 'Unknown action' })

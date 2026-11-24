@@ -69,6 +69,29 @@ export default async ({ browser, url, check, server, root }) => {
     })
     check(/Room opens at \d\d:\d\d/.test(room.card) && /Never recorded/.test(room.card), `a LocAppoint room says when it opens: ${room.card.slice(0, 80)}`)
     check(!room.meet && !room.join, 'and offers no way in before the room opens')
+    // call1c: the client invites people by email, two at most, and can take an invite back.
+    const guestRow = () => p.evaluate(() => [...document.querySelectorAll('#booking-on2 .lc-guests__email')].map((e) => e.textContent))
+    await p.evaluate(() => document.querySelector('#booking-on2 .lc-guests__add')?.click())
+    await wait(200)
+    const typeGuest = async (address) => {
+        await p.evaluate((v) => { const i = document.querySelector('#booking-on2 .lc-guests__input'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })) }, address)
+        await p.evaluate(() => document.querySelector('#booking-on2 .lc-guests__form button[type="submit"]')?.click())
+        await wait(400)
+    }
+    await typeGuest('not-an-email')
+    check(/Check the email address/.test(await text(p, '#booking-on2 .lc-guests__error')), 'a bad address is caught before anything is sent')
+    await typeGuest('Mum@Example.com')
+    check(JSON.stringify(await guestRow()) === '["mum@example.com"]', `the invited guest is listed: ${JSON.stringify(await guestRow())}`)
+    const invites = await p.evaluate(() => window.__calls.filter((c) => c[0] === 'fn' && c[1] === 'call' && c[2].action === 'invite').map((c) => c[2]))
+    check(invites.length === 1 && invites[0].email === 'Mum@Example.com' && invites[0].appointment_id === 'on2', 'the invite goes to the call function for this booking')
+    await p.evaluate(() => document.querySelector('#booking-on2 .lc-guests__add')?.click())
+    await wait(200)
+    await typeGuest('dad@example.com')
+    const fullNow = await p.evaluate(() => ({ add: Boolean(document.querySelector('#booking-on2 .lc-guests__add')), note: document.querySelector('#booking-on2 .lc-guests__note')?.textContent || '' }))
+    check(!fullNow.add && /4 people at most/.test(fullNow.note), 'with two guests the call is full and the invite button goes')
+    await p.evaluate(() => document.querySelector('#booking-on2 .lc-guests__remove')?.click())
+    await wait(400)
+    check(JSON.stringify(await guestRow()) === '["dad@example.com"]', 'an invite can be taken back')
     await p.close()
 
     // The call page: the lobby when the room is open, its shape while it loads, the time while it waits.
@@ -78,6 +101,13 @@ export default async ({ browser, url, check, server, root }) => {
     check(lobby.join && /Audio only/.test(lobby.text) && /Lawrence has not joined yet/.test(lobby.text), 'an open room shows the lobby: video or audio, who is in, Join now')
     check(p.errors.length === 0, `no page errors on the lobby: ${p.errors.join(' | ')}`)
     await p.close()
+    // call1c: a guest's own link opens the lobby as a guest, and only home is behind them.
+    p = await open('/join/' + 'c'.repeat(64), '&callstate=open')
+    const guestLobby = await p.evaluate(() => ({ text: document.querySelector('.lc-call')?.textContent || '', back: document.querySelector('.lc-call__back')?.getAttribute('href') || '' }))
+    check(/Join now/.test(guestLobby.text) && /Ana Silva and Lawrence Philip/.test(guestLobby.text) && guestLobby.back === '/', `a guest's link opens the lobby with both names, and goes back only to home: ${guestLobby.back}`)
+    check(p.errors.length === 0, `no page errors for a guest: ${p.errors.join(' | ')}`)
+    await p.close()
+
     // A service that only allows audio: no choice in the lobby, and the lobby says it is an audio call.
     p = await open(callAt, '&callstate=open&callways=audio')
     const audioOnly = await p.evaluate(() => ({ ways: Boolean(document.querySelector('.lc-call__ways')), only: document.querySelector('.lc-call__only')?.textContent || '', cam: Boolean(document.querySelector('.lc-call__toggle[aria-label*="camera"]')) }))

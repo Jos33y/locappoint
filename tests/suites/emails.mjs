@@ -88,6 +88,8 @@ const CASES = [
     ['receipt', { audience: 'client', ...RECEIPT, kind: 'visit', number: 'FEM-00014', method: 'at_visit', lines: [{ label: 'Skin fade', amount: 18.5 }], total: 18.5, client_name: null }],
     ['trip_on_way', { audience: 'client', mode: 'at_client', client_zone: 'Matosinhos', client_address: 'Rua das Flores 12, 2 Esq', minutes: 14, eta: '10:16', by: 'Rui' }],
     ['trip_on_way', { audience: 'client', mode: 'at_client', client_zone: 'Matosinhos', client_address: 'Rua das Flores 12, 2 Esq', minutes: 0, eta: null, by: null, manage_token: null, client_name: null }],
+    ['call_invite', { audience: 'guest', guest_token: 'c'.repeat(64), by: 'Ana <b>Silva</b>', client_name: 'Ana Silva', service_name: 'Hairlook Call', time: '11:00', minutes: 30, ways: ['video', 'audio'], city: 'Lisbon' }],
+    ['call_invite', { audience: 'guest', guest_token: 'c'.repeat(64), by: 'Femtos Barbearia', client_name: 'Ana Silva', service_name: 'Hairlook Call', time: '11:00', minutes: 15, ways: ['audio'], city: null }],
     ['support_reply', { audience: 'client', ticket_id: 'aaaa-bbbb', number: 1042, subject: 'Skin fade <b>at</b> Femtos, 1 Oct', status: 'waiting', body: 'We checked.\nOne charge, one hold that drops in 3 days. <b>bold</b>', guest: false, manage_token: null }],
     ['support_reply', { audience: 'client', ticket_id: 'aaaa-bbbb', number: 1042, subject: 'Skin fade at Femtos, 1 Oct', status: 'resolved', body: 'Refund sent. It shows in 5 to 10 days.', guest: true, name: null }],
     ['support_reply', { audience: 'business', ticket_id: 'cccc-dddd', number: 7, subject: 'Calendar shows Saturday closed', status: 'waiting', body: 'Which week is it?', guest: false, manage_token: null }],
@@ -208,6 +210,16 @@ export default async ({ browser, check, server, root }) => {
             check(linked ? /\/b\/[a-f0-9]{32,}/.test(msg.html) && /\/b\/[a-f0-9]{32,}/.test(msg.text) : /\/client\/appointments\?booking=appt-1/.test(msg.html), `${label} follows live on the booking`)
             check(/never where they are/.test(msg.html) && /never where they are/.test(msg.text), `${label} says only minutes are shared`)
             check(!extra.eta || (msg.html.includes(extra.eta) && msg.text.includes(extra.eta)), `${label} gives the arrival time`)
+            check(!msg.attachments, `${label} carries no calendar invite`)
+        }
+        if (kind === 'call_invite') {
+            const link = `/join/${'c'.repeat(64)}`
+            check(msg.html.includes(link) && msg.text.includes(link), `${label} gives the guest their own link`)
+            check(/invited you to a call/.test(msg.subject), `${label} subject says who invited: ${msg.subject}`)
+            check(!msg.html.includes('<b>Silva</b>'), `${label} escapes the inviter's name`)
+            check(/never recorded/i.test(msg.html) && /Never recorded/.test(msg.text), `${label} says calls are never recorded`)
+            check(!/\/b\/[a-f0-9]{32,}/.test(msg.html) && !msg.html.includes('+351'), `${label} carries no manage link and no phone number`)
+            check(extra.ways.length === 1 ? /Audio call/.test(msg.html) : /Video or audio/.test(msg.html), `${label} says how the call happens`)
             check(!msg.attachments, `${label} carries no calendar invite`)
         }
         if (kind === 'support_reply') {

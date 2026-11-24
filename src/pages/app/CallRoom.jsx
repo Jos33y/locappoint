@@ -20,8 +20,9 @@ const Notice = ({ icon: Icon = Video, title, text, back, backLabel = 'Back to th
 )
 
 // A booking's call: the room's state, the lobby, then the call. Reached from the manage link
-// (/b/:token/call) or signed in (/call/:id); the call function decides who may come in.
-const CallRoom = () => {
+// (/b/:token/call), signed in (/call/:id), or a guest's own link (/join/:token, call1c); the call
+// function decides who may come in. A guest goes back to nothing but the home page.
+const CallRoom = ({ guest = false }) => {
     const { token, id } = useParams()
     const navigate = useNavigate()
     const [entry, setEntry] = useState(null)
@@ -33,9 +34,13 @@ const CallRoom = () => {
     const [now, setNow] = useState(() => Date.now())
 
     const who = token ? { token } : { appointmentId: id }
-    const back = token
+    const back = guest
+        ? '/'
+        : token
         ? `/b/${token}`
         : entry?.role === 'member' ? `/portal/calendar?booking=${id}` : `/client/appointments?booking=${id}`
+
+    const homeLabel = guest ? 'LocAppoint home' : undefined
 
     const load = useCallback(() => callStatus(who)
         .then((s) => { setEntry(s); setLive(Number(s.live) || 0); setFailure(null) })
@@ -66,7 +71,9 @@ const CallRoom = () => {
     if (failure && !entry) {
         if (failure.status === 401) return <Notice title="Sign in to join" text="This call is for a booking on your account." back={`/auth?next=${encodeURIComponent(`/call/${id}`)}`} backLabel="Sign in" />
         if (failure.status === 403) return <Notice title="This call is for another booking" text="Open it from your own booking or its email." back="/" backLabel="LocAppoint home" />
-        if (failure.status === 404) return <Notice title="We could not find this booking" text="Check the link in your email." back="/" backLabel="LocAppoint home" />
+        if (failure.status === 404) return guest
+            ? <Notice title="This invite is not open" text="The call has ended, or the invite was removed. Ask the person who invited you." back="/" backLabel="LocAppoint home" />
+            : <Notice title="We could not find this booking" text="Check the link in your email." back="/" backLabel="LocAppoint home" />
         return <Notice title="We could not reach the call" text={failure.message} back={token ? `/b/${token}` : '/'} />
     }
     if (!entry) return <LobbySkeleton />
@@ -88,12 +95,13 @@ const CallRoom = () => {
                 title={`The room opens at ${clockIn(opensAt)}`}
                 text={`That is 10 minutes before the start${wait <= 120 ? `, in ${wait} min` : ''}. This page opens it for you.`}
                 back={back}
+                backLabel={homeLabel}
             />
         )
     }
-    if (entry.state === 'ended') return <Notice icon={PhoneOff} title="This call has ended" text="The room closes 15 minutes after the booked time." back={back} />
-    if (entry.state === 'not_confirmed') return <Notice title="Not confirmed yet" text={`You can join once ${entry.business_name} confirms the booking.`} back={back} />
-    if (entry.state === 'no_room') return <Notice title="This booking has its own link" text={`${entry.business_name} sends the way in. It is on your booking.`} back={back} />
+    if (entry.state === 'ended') return <Notice icon={PhoneOff} title="This call has ended" text="The room closes 15 minutes after the booked time." back={back} backLabel={homeLabel} />
+    if (entry.state === 'not_confirmed') return <Notice title="Not confirmed yet" text={`You can join once ${entry.business_name} confirms the booking.`} back={back} backLabel={homeLabel} />
+    if (entry.state === 'no_room') return <Notice title="This booking has its own link" text={`${entry.business_name} sends the way in. It is on your booking.`} back={back} backLabel={homeLabel} />
 
     if (joining) return <Connecting name={entry.other_name} />
     return <CallLobby entry={entry} live={live} back={back} joining={joining} error={joinError} onJoin={join} />

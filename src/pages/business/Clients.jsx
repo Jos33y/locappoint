@@ -105,6 +105,8 @@ const ClientSheet = ({ client, money, onClose, onBook, onNoted }) => {
     const subtitle = next ? `Next booking ${next}` : client.last_visit ? `Last came ${shortDate(client.last_visit)}` : firstBooked ? `First booked ${shortDay(firstBooked.date)}` : 'No visits yet'
     const missed = [client.no_shows > 0 && `${client.no_shows} no-show${client.no_shows === 1 ? '' : 's'}`, client.late_cancels > 0 && `${client.late_cancels} late cancel${client.late_cancels === 1 ? '' : 's'}`].filter(Boolean).join(', ')
     const known = client.reliability != null
+    // A handful of outcomes reads as a stray mark out on the right; under the score it reads as a start.
+    const few = (client.recent?.length || 0) > 0 && client.recent.length < 5
     const reach = [
         client.phone && { key: 'call', label: 'Call', icon: Phone, href: `tel:${client.phone}` },
         whatsapp && { key: 'wa', label: 'WhatsApp', icon: MessageCircle, href: whatsapp, external: true },
@@ -121,8 +123,9 @@ const ClientSheet = ({ client, money, onClose, onBook, onNoted }) => {
                                 {known ? <>{client.reliability}<small>%</small></> : 'New'}
                             </b>
                             <span>{known ? 'Reliable' : 'Reliability shows after a few visits'}</span>
+                            {few && <VisitStrip recent={client.recent} />}
                         </p>
-                        <VisitStrip recent={client.recent} />
+                        {!few && <VisitStrip recent={client.recent} />}
                     </div>
                     <dl className="lc-cli-card__figs">
                         <div><dt>Visits</dt><dd className="biz-num">{client.visits}</dd></div>

@@ -9,6 +9,7 @@ import { SUPPORT } from './support.ts'
 import { BLOCKS } from './blocks.ts'
 import { RELIABILITY } from './reliability.ts'
 import { VERIFICATION } from './verification.ts'
+import { CALL } from './call.ts'
 import type { Render } from '../types.ts'
 
-export const RENDER: Record<string, Render> = { ...ACCOUNT, ...BOOKING, ...STATEMENT, ...RECEIPT, ...TRIP, ...SUPPORT, ...BLOCKS, ...RELIABILITY, ...VERIFICATION }
+export const RENDER: Record<string, Render> = { ...ACCOUNT, ...BOOKING, ...STATEMENT, ...RECEIPT, ...TRIP, ...SUPPORT, ...BLOCKS, ...RELIABILITY, ...VERIFICATION, ...CALL }

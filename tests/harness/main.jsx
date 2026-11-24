@@ -198,6 +198,7 @@ const App = () => (
         <Route path="/client/notifications" element={<InboxProvider audience="client"><InboxPage audience="client" /></InboxProvider>} />
         <Route path="/b/:token" element={<ManageBooking />} />
         <Route path="/b/:token/call" element={<CallRoom />} />
+        <Route path="/join/:token" element={<CallRoom guest />} />
         <Route path="/pay/return" element={<PayReturn />} />
         <Route path="/r/:token" element={<ReceiptPage />} />
         <Route path="/team/:token" element={<TeamJoin />} />

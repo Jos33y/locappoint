@@ -760,6 +760,22 @@ const callFn = (body) => {
     ways: (new URLSearchParams(window.location.search).get('callways') || 'video,audio').split(','),
     state: state === 'joinslow' ? 'open' : state, opens_at: iso(starts - 10 * 60000), starts_at: iso(starts), ends_at: iso(starts + 15 * 60000), closes_at: iso(starts + 30 * 60000),
   }
+  // call1c: a guest's link (64 c's) is a guest; guests live in window.__guests for the page's life.
+  const asGuest = typeof body.token === 'string' && body.token.startsWith('cccc')
+  if (asGuest) Object.assign(entry, { role: 'guest', name: 'mum', other_name: 'Ana Silva and Lawrence Philip' })
+  if (['guests', 'invite', 'uninvite'].includes(body.action)) {
+    if (asGuest) return { data: null, error: { message: 'no', context: { status: 403, json: async () => ({ error: 'Only the client and the business can invite people' }) } } }
+    window.__guests = window.__guests || []
+    if (body.action === 'invite') {
+      const email = String(body.email || '').toLowerCase()
+      const refuse = (msg) => ({ data: null, error: { message: msg, context: { status: 409, json: async () => ({ error: msg }) } } })
+      if (window.__guests.some((g) => g.email === email)) return refuse('They are already invited')
+      if (window.__guests.length >= 2) return refuse('This call is full: 4 people at most, so 2 guests')
+      window.__guests.push({ id: `00000000-0000-4000-8000-00000000000${window.__guests.length + 1}`, email, invited_by: 'client', by_name: 'Ana Silva', joined: false })
+    }
+    if (body.action === 'uninvite') window.__guests = window.__guests.filter((g) => g.id !== body.guest_id)
+    return { data: { guests: window.__guests, max: 2 }, error: null }
+  }
   if (body.action === 'join') return { data: null, error: { message: 'Calls are not switched on yet', context: { status: 503, json: async () => ({ error: 'Calls are not switched on yet. Try again soon.' }) } } }
   return { data: { ...entry, live: 0, ready: true }, error: null }
 }
