@@ -144,7 +144,7 @@ export default async ({ browser, url, check, server, root }) => {
     const nextCall = await p.evaluate(() => ({ text: document.querySelector('.biz-nextcall')?.textContent || '', join: document.querySelector('.biz-nextcall a[href*="/call/c1"]')?.textContent.trim() || '' }))
     {
         check(/Next call in [78] min, room open/.test(nextCall.text) && /Tolu Adeyemi/.test(nextCall.text) && /2 people/.test(nextCall.text) && /video or audio/.test(nextCall.text), `Today shows the next call: ${nextCall.text.slice(0, 120)}`)
-        check(/Join the call/.test(nextCall.join), 'with the way into the room')
+        check(nextCall.join === 'Join', 'with a compact way into the room, beside the person')
         check(/Tolu is not in the room yet/.test(nextCall.text), 'and says the client is not in yet')
         const row = await p.evaluate(() => [...document.querySelectorAll('.biz-agenda__row')].find((r) => /Funmi Bello/.test(r.textContent))?.textContent || '')
         check(/Discovery call, audio/.test(row) && /Free/.test(row), `the day tags the free first call and its way: ${row}`)

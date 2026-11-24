@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { FileText, Video } from 'lucide-react'
+import { ChevronRight, Video } from 'lucide-react'
 import { Button } from '../ui'
 import { callPath, callStatus, callWindow, clockIn, minutesSince, minutesUntil, peopleInRoom, phaseOf } from '../../services/calls'
 import { callWayShort, isCallRoom } from '../../services/formats'
@@ -71,14 +71,16 @@ export const NextCall = ({ booking, timeZone, onOpen }) => {
                     <p className="biz-nextcall__time"><span className="biz-num">{shortTime(booking.appointment_time)}</span> to <span className="biz-num">{clockIn(win.endsAt, timeZone)}</span></p>
                 </div>
             </div>
-            <p className={`biz-nextcall__in${live > 0 ? ' is-in' : ''}`}>{who}</p>
-            <div className="biz-nextcall__do">
-                {open
-                    ? <Button to={callPath({ appointmentId: booking.id })} icon={Video} size="lg" full>Join the call</Button>
-                    : <Button variant="secondary" size="lg" full disabled icon={Video}>Join from {clockIn(win.opensAt, timeZone)}</Button>}
-                <button type="button" className="biz-nextcall__open" onClick={() => onOpen(booking)} aria-label={`Open ${first}'s booking`}>
-                    <FileText size={18} aria-hidden="true" />Booking
-                </button>
+            <div className="biz-nextcall__foot">
+                <p className={`biz-nextcall__in${live > 0 ? ' is-in' : ''}`}>{who}</p>
+                <div className="biz-nextcall__do">
+                    <button type="button" className="biz-nextcall__open" onClick={() => onOpen(booking)}>
+                        Booking<ChevronRight size={16} aria-hidden="true" />
+                    </button>
+                    {open
+                        ? <Button to={callPath({ appointmentId: booking.id })} icon={Video} className="biz-nextcall__join">Join</Button>
+                        : <span className="biz-nextcall__opens">Opens <b className="biz-num">{clockIn(win.opensAt, timeZone)}</b></span>}
+                </div>
             </div>
         </section>
     )

@@ -61,25 +61,51 @@
 .biz-nextcall__name {
     margin: 0;
     font-family: var(--lc-font-display);
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
     font-weight: var(--font-weight-semibold);
     line-height: var(--lc-lh-snug);
 }
 
-.biz-nextcall__meta {
-    margin: 2px 0 0;
+.biz-nextcall__meta,
+.biz-nextcall__time {
+    margin: 1px 0 0;
     color: var(--lc-ink-2);
     font-size: var(--lc-t-label);
 }
 
-.biz-nextcall__time {
-    margin: 2px 0 0;
+.biz-nextcall__time { color: var(--lc-ink-3); }
+
+/* The way in, sized to its word, never across the card. */
+.biz-nextcall__join { min-height: 44px; padding-inline: var(--space-4); }
+
+.biz-nextcall__opens {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 32px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--lc-line);
     color: var(--lc-ink-3);
-    font-size: var(--lc-t-label);
+    font-size: var(--lc-t-micro);
+    white-space: nowrap;
+}
+
+.biz-nextcall__opens b { color: var(--lc-ink-1); font-weight: var(--font-weight-semibold); }
+
+.biz-nextcall__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--lc-line);
 }
 
 .biz-nextcall__in {
     margin: 0;
+    min-width: 0;
     color: var(--lc-ink-3);
     font-size: var(--lc-t-label);
 }
@@ -87,42 +113,24 @@
 .biz-nextcall__in.is-in { color: var(--lc-success); }
 
 .biz-nextcall__do {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-2);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-left: auto;
 }
 
 .biz-nextcall__open {
     display: inline-flex;
+    flex: none;
     align-items: center;
-    gap: var(--space-2);
-    min-height: 48px;
-    padding: 0 var(--space-4);
+    gap: 2px;
+    min-height: 44px;
+    padding: 0;
     border: 0;
-    border-radius: var(--radius-full);
-    background: var(--lc-card);
-    box-shadow: inset 0 0 0 1px var(--lc-line-strong);
-    color: var(--lc-ink-1);
-    font: var(--font-weight-semibold) 0.875rem var(--lc-font-body);
+    background: none;
+    color: var(--lc-info);
+    font: var(--font-weight-semibold) var(--lc-t-label) var(--lc-font-body);
     cursor: pointer;
 }
 
-.biz-nextcall__open:hover { background: var(--lc-raised); }
 .biz-nextcall__open:focus-visible { outline: 2px solid var(--lc-info); outline-offset: 2px; }
-
-/* Wide screens: who on the left, the way in on the right, so the button never runs the full width. */
-@media (min-width: 768px) {
-    .biz-nextcall {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas: 'state do' 'who do' 'in do';
-        column-gap: var(--space-5);
-        row-gap: var(--space-2);
-        align-items: center;
-    }
-
-    .biz-nextcall__state { grid-area: state; }
-    .biz-nextcall__who { grid-area: who; }
-    .biz-nextcall__in { grid-area: in; }
-    .biz-nextcall__do { grid-area: do; grid-template-columns: minmax(200px, auto) auto; }
-}
