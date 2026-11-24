@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { parseDateKey } from '../../services/dates'
 import { breakLabel } from '../../services/hours'
+import { callWayShort, isCallRoom, isFreeFirst } from '../../services/formats'
 import { bookingStart, blockMinutes, durationLabel, minutesToLabel, serviceLabel, shortTime, windowsFor } from '../../services/business'
 
 const Agenda = ({ dateKey, bookings, blocks, hours, staff, members, nowMinutes, past = false, onBook, onOpen, onConfirm, onBlock }) => {
@@ -131,7 +132,9 @@ const Agenda = ({ dateKey, bookings, blocks, hours, staff, members, nowMinutes, 
                                 <span className="biz-agenda__who">{booking.client_name}</span>
                                 <span className="biz-agenda__what">
                                     {serviceLabel(booking)}
+                                    {isCallRoom(booking) ? `, ${callWayShort(booking)}` : ''}
                                     {showStaff && memberName(booking.staff_id) ? ` with ${memberName(booking.staff_id)}` : ''}
+                                    {isFreeFirst(booking) && <span className="biz-agenda__free">Free</span>}
                                 </span>
                                 {booking.status !== 'confirmed' && (
                                     <span className={`biz-agenda__state biz-agenda__state--${booking.status}`}>

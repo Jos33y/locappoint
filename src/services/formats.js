@@ -92,3 +92,16 @@ export const groupTag = (service) => {
     if (max < 2) return ''
     return `Up to ${max} people, ${service.price_per === 'person' ? 'priced per person' : 'one price for the group'}`
 }
+
+// How a room call can be joined, as the service allows (call1b): both, or one way only.
+export const callWaysLabel = (booking) => {
+    const ways = booking.call_ways || booking.services?.call_ways
+    if (!Array.isArray(ways) || ways.length !== 1) return 'Video or audio'
+    return ways[0] === 'audio' ? 'Audio call' : 'Video call'
+}
+
+// The same, short, after a service name: "Maths, video or audio", "Discovery call, audio".
+export const callWayShort = (booking) => ({ 'Video or audio': 'video or audio', 'Audio call': 'audio', 'Video call': 'video' })[callWaysLabel(booking)]
+
+// A free booking of the service the business offers first: the day shows it as Free.
+export const isFreeFirst = (booking) => Boolean(booking.services?.is_first) && Number(booking.price ?? booking.services?.price) === 0

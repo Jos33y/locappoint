@@ -444,6 +444,21 @@
     font-size: var(--text-sm);
 }
 
+/* call1b3: the free first call or visit, tagged in the day. */
+.biz-agenda__free {
+    display: inline-flex;
+    align-items: center;
+    min-height: 20px;
+    margin-left: var(--space-2);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-full);
+    background: var(--lc-success-tint);
+    color: var(--lc-success);
+    font-size: var(--lc-t-micro);
+    font-weight: var(--font-weight-semibold);
+    vertical-align: 1px;
+}
+
 .biz-agenda__state {
     margin-top: var(--space-1);
     font-size: var(--text-xs);

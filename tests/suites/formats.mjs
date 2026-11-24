@@ -123,6 +123,38 @@ export default async ({ browser, url, check, server, root }) => {
     check(/Book a visit first/.test(firsts.says), 'and the switch says how it shows on the page')
     await p.close()
 
+    // Today brings the next room call forward: when, who, the way in, and the free first call tagged.
+    // The page's clock is moved to midday so the call is always 8 minutes away, whatever the hour.
+    p = await browser.newPage()
+    p.errors = []
+    p.on('pageerror', (e) => p.errors.push(e.message))
+    await p.setViewport({ width: 1272, height: 900 })
+    const noon = new Date(); noon.setUTCHours(12, 0, 0, 0)
+    await p.evaluateOnNewDocument((target) => {
+        const Real = Date
+        const shift = target - Real.now()
+        class Shifted extends Real {
+            constructor(...a) { super(...(a.length ? a : [Real.now() + shift])) }
+            static now() { return Real.now() + shift }
+        }
+        window.Date = Shifted
+    }, noon.getTime())
+    await p.goto(`${url}/?path=${encodeURIComponent('/portal')}&callsoon=1`, { waitUntil: 'networkidle0' })
+    await wait(1500)
+    const nextCall = await p.evaluate(() => ({ text: document.querySelector('.biz-nextcall')?.textContent || '', join: document.querySelector('.biz-nextcall a[href*="/call/c1"]')?.textContent.trim() || '' }))
+    {
+        check(/Next call in [78] min, room open/.test(nextCall.text) && /Tolu Adeyemi/.test(nextCall.text) && /2 people/.test(nextCall.text) && /video or audio/.test(nextCall.text), `Today shows the next call: ${nextCall.text.slice(0, 120)}`)
+        check(/Join the call/.test(nextCall.join), 'with the way into the room')
+        check(/Tolu is not in the room yet/.test(nextCall.text), 'and says the client is not in yet')
+        const row = await p.evaluate(() => [...document.querySelectorAll('.biz-agenda__row')].find((r) => /Funmi Bello/.test(r.textContent))?.textContent || '')
+        check(/Discovery call, audio/.test(row) && /Free/.test(row), `the day tags the free first call and its way: ${row}`)
+        await p.evaluate(() => document.querySelector('.biz-nextcall__open')?.click())
+        await wait(700)
+        check(/Tolu Adeyemi/.test(await text(p, '.ui-sheet')), 'Booking opens the call\'s booking sheet')
+    }
+    check(p.errors.length === 0, `no page errors on Today: ${p.errors.join(' | ')}`)
+    await p.close()
+
     // At the client's place: the client picks it, gives the area and address, sees the travel fee.
     p = await open('/femtos-barbearia', '&guest=1&nobiz=1&home=1')
     check(/In person or at your place/.test(await text(p, '.lc-pub__list')), 'the menu says in person or at your place')

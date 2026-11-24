@@ -8,6 +8,7 @@ import { DayRing } from '../../components/business/DayRing'
 import { WeekRings } from '../../components/business/WeekRings'
 import { PageCard, ReviewsCard } from '../../components/business/TodayCards'
 import ShareLink from '../../components/business/ShareLink'
+import { NextCall, nextCall } from '../../components/business/NextCall'
 import { DaySlip, Tomorrow, freeGaps } from '../../components/business/TodayEvening'
 import { TodayBand } from '../../components/business/TodayBand'
 import PosterSheet from '../../components/business/PosterSheet'
@@ -138,6 +139,8 @@ const Today = () => {
     const showTomorrow = !loading && !fresh && closedNow
     const visits = visible.filter((b) => b.status === 'completed' || b.status === 'confirmed').length
     const online = counted.filter((b) => b.source === 'online').length
+    // A room call within the hour, or under way, comes to the top of the day.
+    const call = loading ? null : nextCall(visible, business.timezone)
 
     const date = parseDateKey(now.dateKey)
     const weekday = date.toLocaleDateString('en-GB', { weekday: 'long' })
@@ -210,6 +213,8 @@ const Today = () => {
                     </ol>
                 </section>
             )}
+
+            {call && <NextCall key={call.booking.id} booking={call.booking} timeZone={business.timezone} onOpen={openBooking} />}
 
             <div className={`biz-ov__grid${fresh ? ' is-fresh' : ''}`}>
                 <section className={`biz-ovpanel biz-ov__day${evening ? ' is-evening' : ''}`} aria-label={closedDay ? `${nextName}, the next open day` : 'How today is going'}>

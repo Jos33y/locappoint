@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Lock, Video } from 'lucide-react'
 import { Button } from '../../ui'
 import { callPath, callStatus, callWindow, clockIn, minutesSince, minutesUntil, peopleInRoom, phaseOf } from '../../../services/calls'
+import { callWaysLabel } from '../../../services/formats'
 import '../../../styles/client/call-card.css'
 
 const RING = 2 * Math.PI * 27
@@ -63,7 +64,7 @@ export const CallCard = ({ booking, token = null, timeZone, forBusiness = false 
                 <div className="lc-callcard__what">
                     <h3 id={`call-${booking.id}`} className="lc-callcard__title">{title}</h3>
                     <p className="lc-callcard__meta">
-                        <span>Video or audio, on LocAppoint</span>
+                        <span>{callWaysLabel(booking)}, on LocAppoint</span>
                         {open && confirmed && <span className="lc-callcard__live"><span className="lc-callcard__dot" aria-hidden="true" />Room open</span>}
                     </p>
                 </div>

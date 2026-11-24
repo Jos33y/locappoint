@@ -157,6 +157,19 @@ const withoutFirstPickable = (list, date) => {
 }
 const quiet = (flag) => new URLSearchParams(window.location.search).get(flag) === '1'
 // Online sessions: ?online=1 offers Haircut in person or online; ?online=only offers it online only;
+// ?callsoon=1: a confirmed room call 8 minutes from now (Tolu, two people), and an hour later a free
+// first call on audio (Funmi). Skipped late at night, so the day never wraps.
+if (new URLSearchParams(window.location.search).get('callsoon') === '1') {
+  const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).split(':').map(Number)
+  const at = h * 60 + m + 8
+  const hhmm = (x) => `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}:00`
+  if (at + 90 < 24 * 60) {
+    DATA.appointments.push(
+      { id: 'c1', business_id: 'b1', staff_id: 'm1', service_id: 's1', appointment_date: key, appointment_time: hhmm(at), duration_minutes: 45, status: 'confirmed', source: 'online', mode: 'online', people: 2, client_name: 'Tolu Adeyemi', client_phone: '', client_email: '', notes: '', price: 20, services: { service_name: 'Maths', price: 20, call_via: 'room', call_ways: ['video', 'audio'] } },
+      { id: 'c2', business_id: 'b1', staff_id: 'm1', service_id: 's9', appointment_date: key, appointment_time: hhmm(at + 60), duration_minutes: 15, status: 'confirmed', source: 'online', mode: 'online', people: 1, client_name: 'Funmi Bello', client_phone: '', client_email: '', notes: '', price: 0, services: { service_name: 'Discovery call', price: 0, call_via: 'room', call_ways: ['audio'], is_first: true } },
+    )
+  }
+}
 // ?first=1 adds a free 15-minute call the business offers first, at the top of its page.
 if (new URLSearchParams(window.location.search).get('first') === '1') {
   DATA.services.push({ id: 's9', business_id: 'b1', service_name: 'Discovery call', description: 'Plan your cut before you book', duration_minutes: 15, price: 0, is_active: true, sort_order: 2, modes: ['online'], call_via: 'room', call_ways: ['video', 'audio'], is_first: true })
