@@ -3,6 +3,7 @@ import { RealtimeKitProvider, useRealtimeKitClient } from '@cloudflare/realtimek
 import { RtkMeeting, provideRtkDesignSystem } from '@cloudflare/realtimekit-react-ui'
 import { minutesUntil } from '../../services/calls'
 import { rtkTheme } from './rtkTheme'
+import { Connecting } from './CallLoading'
 
 // The call itself: RealtimeKit's meeting screens in our look, under our own bar. The room closes
 // 15 minutes after the booked end, so this leaves on its own then.
@@ -47,7 +48,7 @@ const CallStage = ({ entry, authToken, media, onLeft }) => {
                 </span>
             </header>
             <div className="lc-call__meeting">
-                <RealtimeKitProvider value={meeting} fallback={<p className="lc-call__joining">Joining the room</p>}>
+                <RealtimeKitProvider value={meeting} fallback={<Connecting name={entry.other_name} />}>
                     <RtkMeeting mode="fill" meeting={meeting} showSetupScreen={false} applyDesignSystem={false} />
                 </RealtimeKitProvider>
             </div>

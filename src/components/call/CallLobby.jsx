@@ -79,29 +79,31 @@ export const CallLobby = ({ entry, live, back, joining, error, onJoin }) => {
                         )}
                     </div>
                 </div>
-                {blocked && way === 'video' && cam && (
-                    <p className="lc-call__warn">Your camera is blocked. Allow it in your browser settings, or join with audio only.</p>
-                )}
+                <div className="lc-call__side">
+                    {blocked && way === 'video' && cam && (
+                        <p className="lc-call__warn">Your camera is blocked. Allow it in your browser settings, or join with audio only.</p>
+                    )}
 
-                <div className="lc-call__ways" role="radiogroup" aria-label="How you join">
-                    <button type="button" role="radio" aria-checked={way === 'video'} className="lc-call__way" onClick={() => setWay('video')}>
-                        <Video size={16} aria-hidden="true" />Video
-                    </button>
-                    <button type="button" role="radio" aria-checked={way === 'audio'} className="lc-call__way" onClick={() => setWay('audio')}>
-                        <Headphones size={16} aria-hidden="true" />Audio only
-                    </button>
-                </div>
-                <p className="lc-call__hint">Audio only uses far less data.</p>
+                    <div className="lc-call__ways" role="radiogroup" aria-label="How you join">
+                        <button type="button" role="radio" aria-checked={way === 'video'} className="lc-call__way" onClick={() => setWay('video')}>
+                            <Video size={16} aria-hidden="true" />Video
+                        </button>
+                        <button type="button" role="radio" aria-checked={way === 'audio'} className="lc-call__way" onClick={() => setWay('audio')}>
+                            <Headphones size={16} aria-hidden="true" />Audio only
+                        </button>
+                    </div>
+                    <p className="lc-call__hint">Audio only uses far less data.</p>
 
-                <p className={`lc-call__who${live > 0 ? ' is-in' : ''}`}>
-                    <span className="lc-call__avatar" aria-hidden="true">{initials(entry.other_name)}</span>
-                    <span>{live > 0 ? peopleInRoom(live) : `${who} has not joined yet`}</span>
-                </p>
+                    <p className={`lc-call__who${live > 0 ? ' is-in' : ''}`}>
+                        <span className="lc-call__avatar" aria-hidden="true">{initials(entry.other_name)}</span>
+                        <span>{live > 0 ? peopleInRoom(live) : `${who} has not joined yet`}</span>
+                    </p>
 
-                <div className="lc-call__go">
-                    {error && <p className="lc-call__error" role="alert">{error}</p>}
-                    <Button size="lg" full loading={joining} onClick={join}>Join now</Button>
-                    <p className="lc-call__private"><Lock size={13} aria-hidden="true" />Never recorded or transcribed</p>
+                    <div className="lc-call__go">
+                        {error && <p className="lc-call__error" role="alert">{error}</p>}
+                        <Button size="lg" full loading={joining} onClick={join}>Join now</Button>
+                        <p className="lc-call__private"><Lock size={13} aria-hidden="true" />Never recorded or transcribed</p>
+                    </div>
                 </div>
             </main>
         </div>

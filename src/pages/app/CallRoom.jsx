@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CalendarClock, ChevronLeft, PhoneOff, Video } from 'lucide-react'
 import { CallLobby } from '../../components/call/CallLobby'
+import { Connecting, LobbySkeleton } from '../../components/call/CallLoading'
 import { callStatus, clockIn, joinCall, minutesUntil } from '../../services/calls'
 import '../../styles/app/call.css'
 
@@ -67,11 +68,11 @@ const CallRoom = () => {
         if (failure.status === 404) return <Notice title="We could not find this booking" text="Check the link in your email." back="/" backLabel="LocAppoint home" />
         return <Notice title="We could not reach the call" text={failure.message} back={token ? `/b/${token}` : '/'} />
     }
-    if (!entry) return <div className="lc-call"><p className="lc-call__joining">Opening the room</p></div>
+    if (!entry) return <LobbySkeleton />
 
     if (joined) {
         return (
-            <Suspense fallback={<div className="lc-call"><p className="lc-call__joining">Joining the room</p></div>}>
+            <Suspense fallback={<Connecting name={entry.other_name} />}>
                 <CallStage entry={entry} authToken={joined.authToken} media={joined.media} onLeft={() => navigate(back, { replace: true })} />
             </Suspense>
         )
@@ -93,6 +94,7 @@ const CallRoom = () => {
     if (entry.state === 'not_confirmed') return <Notice title="Not confirmed yet" text={`You can join once ${entry.business_name} confirms the booking.`} back={back} />
     if (entry.state === 'no_room') return <Notice title="This booking has its own link" text={`${entry.business_name} sends the way in. It is on your booking.`} back={back} />
 
+    if (joining) return <Connecting name={entry.other_name} />
     return <CallLobby entry={entry} live={live} back={back} joining={joining} error={joinError} onJoin={join} />
 }
 

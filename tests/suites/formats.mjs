@@ -69,6 +69,20 @@ export default async ({ browser, url, check, server, root }) => {
     })
     check(/Room opens at \d\d:\d\d/.test(room.card) && /Never recorded/.test(room.card), `a LocAppoint room says when it opens: ${room.card.slice(0, 80)}`)
     check(!room.meet && !room.join, 'and offers no way in before the room opens')
+    await p.close()
+
+    // The call page: the lobby when the room is open, its shape while it loads, the time while it waits.
+    const callAt = '/b/' + 'a'.repeat(48) + '/call'
+    p = await open(callAt, '&callstate=open')
+    const lobby = await p.evaluate(() => ({ text: document.querySelector('.lc-call')?.textContent || '', join: [...document.querySelectorAll('.lc-call .ui-btn')].some((b) => /Join now/.test(b.textContent)) }))
+    check(lobby.join && /Audio only/.test(lobby.text) && /Lawrence has not joined yet/.test(lobby.text), 'an open room shows the lobby: video or audio, who is in, Join now')
+    check(p.errors.length === 0, `no page errors on the lobby: ${p.errors.join(' | ')}`)
+    await p.close()
+    p = await open(callAt, '&callstate=slow')
+    check(Boolean(await p.$('.lc-call[aria-busy="true"] .lc-call__preview--skel')), 'while the room loads, the lobby\'s shape shows, not a line of text')
+    await p.close()
+    p = await open(callAt, '&callstate=early')
+    check(/The room opens at \d\d:\d\d/.test(await text(p, '.lc-call')), 'before the window, the page says when the room opens')
     check(p.errors.length === 0, `no page errors: ${p.errors.join(' | ')}`)
     await p.close()
 

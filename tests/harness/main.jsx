@@ -48,6 +48,7 @@ import ClientAppointments from '@src/pages/client/MyAppointments'
 import ClientSearch from '@src/pages/client/Search'
 import ClientProfile from '@src/pages/client/Profile'
 import ManageBooking from '@src/pages/app/ManageBooking'
+import CallRoom from '@src/pages/app/CallRoom'
 import PayReturn from '@src/pages/app/PayReturn'
 import ReceiptPage from '@src/pages/app/ReceiptPage'
 import PaymentsPage from '@src/pages/business/PaymentsPage'
@@ -196,6 +197,7 @@ const App = () => (
         <Route path="/client/support" element={<ClientSupport />} />
         <Route path="/client/notifications" element={<InboxProvider audience="client"><InboxPage audience="client" /></InboxProvider>} />
         <Route path="/b/:token" element={<ManageBooking />} />
+        <Route path="/b/:token/call" element={<CallRoom />} />
         <Route path="/pay/return" element={<PayReturn />} />
         <Route path="/r/:token" element={<ReceiptPage />} />
         <Route path="/team/:token" element={<TeamJoin />} />
