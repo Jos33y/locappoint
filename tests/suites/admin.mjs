@@ -131,38 +131,112 @@ export default async ({ browser, url, check }) => {
         await p.close()
     }
 
-    // Businesses
-    p = await open('businesses')
-    let rows = await p.evaluate(() => [...document.querySelectorAll('.adm-table tbody tr')].map((r) => r.textContent))
-    check(rows.length === 3 && rows.some((r) => /Nove Nails/.test(r) && /Setting up/.test(r) && /2\/4/.test(r)), 'each business shows its stage and how ready its page is')
-    await p.evaluate(() => [...document.querySelectorAll('.adm-chip')].find((b) => /Setting up/.test(b.textContent)).click())
-    await wait(200)
-    rows = await p.evaluate(() => [...document.querySelectorAll('.adm-table tbody tr')].map((r) => r.textContent))
-    check(rows.length === 1 && /Nove Nails/.test(rows[0]), 'filtering to setting up leaves those only')
-    await p.evaluate(() => document.querySelector('.adm-table tbody tr').click())
-    await wait(200)
-    check(/Still missing\s*Logo, Description/.test(await text(p, '.adm-detail')) && await p.evaluate(() => document.querySelector('.adm-detail a')?.getAttribute('href') === '/nove-nails'), 'opening a business says what its page still needs, with a link to it')
-    await p.evaluate(() => [...document.querySelectorAll('.adm-chip')].find((b) => /^All/.test(b.textContent)).click())
-    await p.type('.adm-search input', 'lagos')
-    await wait(200)
-    rows = await p.evaluate(() => [...document.querySelectorAll('.adm-table tbody tr')].map((r) => r.textContent))
-    check(rows.length === 1 && /Lekki Cuts/.test(rows[0]), 'search finds by city')
+    // admin3: Businesses. Waiting first, the page meter, a panel with the story of one business.
+    p = await shell('businesses')
+    let rows = await p.evaluate(() => [...document.querySelectorAll('.al-table tbody tr')].map((r) => r.textContent))
+    check(rows.length === 3 && /Lekki Cuts/.test(rows[0]) && /3, 6 h 40 min/.test(rows[0]) && /\+41%/.test(rows[0]) && rows.some((r) => /Nove Nails/.test(r) && /Setting up/.test(r) && /2\/6/.test(r)), `waiting first, with the page steps and the month against the one before: ${rows[0]?.slice(0, 120)}`)
+    check((await rpcs(p, 'admin_businesses_list'))[0]?.p_sort === 'waiting', 'sorted in the database, waiting first')
+    await p.evaluate(() => [...document.querySelectorAll('.al-pills button')].find((b) => /Setting up/.test(b.textContent)).click())
+    await wait(500)
+    check((await rpcs(p, 'admin_businesses_list')).pop()?.p_stage === 'setup' && /zstage=setup/.test(await p.evaluate(() => location.search)), 'a stage asks the server and goes in the address')
+    await p.evaluate(() => [...document.querySelectorAll('.al-pills button')].find((b) => /^All/.test(b.textContent)).click())
+    await wait(500)
+    await p.evaluate(() => document.querySelector('.al-table tbody tr').click())
+    await wait(600)
+    let panel = await text(p, '.al-panel')
+    check(/3 bookings waiting, the oldest 6 h 40 min/.test(panel) && /9 alerts went out/.test(panel) && /Android app 1\.0\.5/.test(panel) && /Page, 5 of 6/.test(panel) && /2 reports from clients in 90 days/.test(panel), `the panel says what is waiting, who the owner is and how they come in: ${panel.slice(0, 160)}`)
+    check(await p.evaluate(() => document.querySelector('.al-panel a[href^="https://wa.me/2348035550192"]') !== null) && /business=b3/.test(await p.evaluate(() => location.search)), 'WhatsApp the owner, and the open business is in the address')
+    check(await p.evaluate(() => document.activeElement?.classList.contains('al-panel')), 'focus goes into the panel')
+    await p.keyboard.press('j'); await wait(600)
+    check(/business=b4/.test(await p.evaluate(() => location.search)) && /Barbearia do Bolhao/.test(await text(p, '.al-panel')), 'J opens the next business in the panel')
+    await p.keyboard.press('Escape'); await wait(400)
+    check(!(await p.evaluate(() => document.querySelector('.al-panel'))) && !/business=/.test(await p.evaluate(() => location.search)), 'Escape closes the panel')
+    await p.evaluate(() => [...document.querySelectorAll('.al-table tbody tr')][0].click()); await wait(500)
+    await p.evaluate(() => [...document.querySelectorAll('.al-panel button')].find((b) => /Their bookings/.test(b.textContent)).click()); await wait(900)
+    check((await text(p, '#__admin')) === 'bookings' && (await rpcs(p, 'admin_bookings_list')).some((a) => a.p_search === 'Lekki Cuts'), 'Their bookings opens Bookings for that business')
+    check(p.errors.length === 0, `no page errors on businesses: ${p.errors.join(' | ')}`)
     await p.close()
 
-    // Bookings
-    p = await open('bookings')
-    check(/63 bookings/.test(await text(p, '.section-head__meta')) && (await p.evaluate(() => document.querySelectorAll('.adm-table tbody tr').length)) === 50, 'bookings come 50 a page with the full count')
-    check(/Page 1 of 2/.test(await text(p, '.adm-pager')), 'and pages through the rest')
-    await p.evaluate(() => [...document.querySelectorAll('.adm-pager button')].find((b) => /Older/.test(b.textContent)).click())
+    // admin3: Bookings. Status pills with counts, chips, client contacts, the wait, the whole story.
+    p = await shell('bookings')
+    check(/63 match, 26 coming up/.test(await text(p, '.al-head p')) && (await p.evaluate(() => document.querySelectorAll('.al-table tbody tr').length)) === 50, 'bookings come 50 a page, with counts')
+    check(/1 to 50 of 63/.test(await text(p, '.al-pager')), 'and say where you are')
+    await p.evaluate(() => [...document.querySelectorAll('.al-pager button')].find((b) => /Next/.test(b.textContent)).click())
     await wait(500)
-    check((await rpcs(p, 'admin_bookings')).some((a) => a.p_offset === 50), 'Older asks the server for the next 50')
-    await p.evaluate(() => [...document.querySelectorAll('.adm-chip')].find((b) => /No-show/.test(b.textContent)).click())
+    check((await rpcs(p, 'admin_bookings_list')).some((a) => a.p_offset === 50), 'Next asks the server for the next 50')
+    await p.evaluate(() => [...document.querySelectorAll('.al-pills button')].find((b) => /No-show/.test(b.textContent)).click())
     await wait(500)
-    check((await rpcs(p, 'admin_bookings')).some((a) => a.p_status === 'no_show' && a.p_offset === 0), 'a status filter starts again from the first page')
-    await p.type('.adm-search input', 'ana@')
-    await wait(800)
-    check((await rpcs(p, 'admin_bookings')).some((a) => a.p_search === 'ana@'), 'search is done on the server, after typing stops')
+    check((await rpcs(p, 'admin_bookings_list')).pop()?.p_status === 'no_show' && /bstatus=no_show/.test(await p.evaluate(() => location.search)), 'a status filter starts again and goes in the address')
+    await p.evaluate(() => [...document.querySelectorAll('.al-chip__btn')].find((b) => /Country/.test(b.textContent)).click())
+    await wait(200)
+    await p.evaluate(() => [...document.querySelectorAll('.al-menu__item')].find((b) => /Nigeria/.test(b.textContent)).click())
+    await wait(500)
+    check((await rpcs(p, 'admin_bookings_list')).pop()?.p_country === 'NG' && /CountryNigeria/.test((await text(p, '.al-bar')).replace(/\s/g, '')), 'a chip filter shows what is chosen and asks the server')
+    await p.evaluate(() => document.querySelector('.al-chip__x').click())
+    await p.evaluate(() => [...document.querySelectorAll('.al-pills button')].find((b) => /^All/.test(b.textContent)).click())
+    await p.type('.al-search input', '0803')
+    await wait(900)
+    check((await rpcs(p, 'admin_bookings_list')).some((a) => a.p_search === '0803'), 'search by phone is done on the server, after typing stops')
     await p.close()
+
+    p = await shell('bookings', 1440, 900, '&booking=ab1')
+    panel = await text(p, '.al-panel')
+    check(/Waiting for the business/.test(panel) && /\+234 803 123 4501/.test(panel) && /c1@mail\.com/.test(panel) && /Staff only/.test(panel), 'a link opens the booking with the client contacts, marked staff only')
+    check(/Asked the business to confirm, by WhatsApp, failed/.test(panel) && /Still waiting/.test(panel), 'what happened, alert by alert, and that it is still waiting')
+    check(/held back 2 sends: 1 number, 1 handle/.test(panel) && !/He never/.test(panel), 'the chat as counts only, with the held-back sends')
+    check(await p.evaluate(() => document.querySelector('.al-panel a[href="?ticket=st1#support"]') !== null), 'a report on the booking links to its ticket')
+    check(await p.evaluate(() => document.querySelector('.al-table tr.is-open')?.textContent.includes('Client 1')), 'the open booking is marked in the list')
+    await p.evaluate(() => [...document.querySelectorAll('.al-panel .al-link')].find((b) => /Lekki Cuts/.test(b.textContent)).click()); await wait(900)
+    check((await text(p, '#__admin')) === 'businesses' && /business=b3/.test(await p.evaluate(() => location.search)) && /Lekki Cuts/.test(await text(p, '.al-panel')), 'the business in a booking opens in Businesses')
+    check(p.errors.length === 0, `no page errors on bookings: ${p.errors.join(' | ')}`)
+    await p.close()
+
+    // admin3: Ctrl K finds businesses, bookings and people, and opens them.
+    p = await shell('overview')
+    await p.keyboard.down('Control'); await p.keyboard.press('k'); await p.keyboard.up('Control')
+    await p.keyboard.type('client 1')
+    await wait(800)
+    const groups = await p.evaluate(() => [...document.querySelectorAll('.admin-cmd__group')].map((g) => g.textContent))
+    check(groups.includes('Bookings') && (await rpcs(p, 'admin_find')).some((a) => a.p_q === 'client 1'), `search asks the server and shows bookings: ${groups.join(', ')}`)
+    await p.evaluate(() => [...document.querySelectorAll('.admin-cmd [role="option"]')].find((o) => /Client 1,/.test(o.textContent)).click())
+    await wait(900)
+    const opened = await p.evaluate(() => [document.getElementById('__admin')?.textContent, location.search, Boolean(document.querySelector('.al-panel'))])
+    check(opened[0] === 'bookings' && /booking=ab1(&|$)/.test(opened[1]) && opened[2], `choosing a booking opens it in Bookings: ${JSON.stringify(opened)}`)
+    await p.keyboard.down('Control'); await p.keyboard.press('k'); await p.keyboard.up('Control')
+    await p.keyboard.type('lekki')
+    await wait(800)
+    check(await p.evaluate(() => document.querySelector('.admin-cmd__input')?.value) === 'lekki', 'the first letter typed into the menu is kept')
+    await p.keyboard.press('Enter')
+    await wait(900)
+    check((await text(p, '#__admin')) === 'businesses' && /Lekki Cuts/.test(await text(p, '.al-panel')), 'Enter on a business opens it')
+    await p.close()
+
+    // Phones: rows are blocks, the panel is a page with a way back, nothing sideways, 44 px.
+    for (const [sec, extra] of [['bookings', '&booking=ab1'], ['businesses', '&business=b3']]) {
+        for (const [w, h] of [[390, 844], [320, 640]]) {
+            p = await shell(sec, w, h)
+            const list = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth > window.innerWidth, head: getComputedStyle(document.querySelector('.al-table thead')).display }))
+            check(!list.wide && list.head === 'none', `${sec} at ${w}: rows as blocks, nothing sideways`)
+            await p.close()
+            p = await shell(sec, w, h, extra)
+            const r = await p.evaluate(() => {
+                const pan = document.querySelector('.al-panel').getBoundingClientRect()
+                return {
+                    full: Math.round(pan.width) === window.innerWidth,
+                    back: Boolean(document.querySelector('.al-panel__back')?.offsetParent),
+                    wide: document.documentElement.scrollWidth > window.innerWidth,
+                    small: [...document.querySelectorAll('.al-panel button, .al-panel a.al-btn')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 42 && !b.classList.contains('al-link')).map((b) => b.textContent || b.getAttribute('aria-label')),
+                    tiny: [...document.querySelectorAll('.al-panel *')].filter((e) => e.offsetParent && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).length,
+                }
+            })
+            check(r.full && r.back && !r.wide, `${sec} panel at ${w} is a page with a way back`)
+            check(r.small.length === 0 && r.tiny === 0, `${sec} panel at ${w}: 44 px targets, nothing under 12 px: ${r.small.join(', ')} ${r.tiny}`)
+            await p.evaluate(() => document.querySelector('.al-panel__back').click()); await wait(400)
+            check(!(await p.evaluate(() => document.querySelector('.al-panel'))), `${sec} back closes it at ${w}`)
+            check(p.errors.length === 0, `no page errors on ${sec} at ${w}: ${p.errors.join(' | ')}`)
+            await p.close()
+        }
+    }
 
     // People
     p = await open('people')
@@ -175,7 +249,7 @@ export default async ({ browser, url, check }) => {
     check(!(await p.evaluate(() => document.querySelector('.adm-table button, .adm-table input'))), 'nothing on the lists can change data')
     await p.close()
 
-    for (const s of ['overview', 'businesses', 'bookings', 'people']) {
+    for (const s of ['overview', 'people']) {
         p = await open(s, 390, 844)
         check(await fits(p), `${s} fits a phone, tables scroll on their own`)
         check(p.errors.length === 0, `no page errors on ${s} at 390: ${p.errors.join(' | ')}`)

@@ -610,6 +610,62 @@ adminRpc.admin_pulse = ({ p_days = 30, p_country = null }) => {
     ],
     platform: { live: 14, setup: 6, paused: 1, went_live: 3, went_live_prev: 1, people: 212, people_prev: 140, push_phones: 41 } }
 }
+// admin3: Bookings and Businesses with filters, one of each in full, and search for Ctrl K.
+const AGO = (min) => new Date(Date.now() - min * 60000).toISOString()
+const BK3 = () => ADMIN_BOOKINGS.map((b, i) => ({ ...b, ref: `AB${String(i).padStart(6, '0')}`, business_id: i % 2 ? 'b3' : 'b1', city: i % 2 ? 'Lagos' : 'Lisbon', country: i % 2 ? 'NG' : 'PT',
+  client_phone: i % 2 ? '+234 803 123 45' + String(i).padStart(2, '0') : null, requested_at: AGO(30 + i * 40), answered_at: b.status === 'pending' ? null : AGO(20 + i * 40), created_at: AGO(30 + i * 40) }))
+adminRpc.admin_bookings_list = (a) => {
+  if (adminEmpty()) return { total: 0, counts: { all: 0, coming: 0 }, rows: [] }
+  const q = (a.p_search || '').toLowerCase()
+  const base = BK3().filter((b) => (!q || JSON.stringify(b).toLowerCase().includes(q)) && (!a.p_source || b.source === a.p_source) && (!a.p_country || b.country === a.p_country))
+  const hit = base.filter((b) => !a.p_status || b.status === a.p_status)
+  const counts = { all: base.length, coming: base.filter((b) => ['pending', 'confirmed'].includes(b.status)).length }
+  ;['pending', 'confirmed', 'completed', 'no_show', 'cancelled'].forEach((k) => { counts[k] = base.filter((b) => b.status === k).length })
+  if (a.p_sort === 'waiting') hit.sort((x, y) => (y.status === 'pending') - (x.status === 'pending'))
+  return { total: hit.length, counts, rows: hit.slice(a.p_offset || 0, (a.p_offset || 0) + (a.p_limit || 50)) }
+}
+adminRpc.admin_booking = (a) => {
+  const b = BK3().find((x) => x.id === a.p_id) || BK3()[1]
+  return { id: b.id, ref: b.ref, status: b.status, source: b.source, date: b.date, time: b.time, minutes: 45, mode: 'at_business', people: 1, price: b.price, currency: b.currency,
+    timezone: b.country === 'NG' ? 'Africa/Lagos' : 'Europe/Lisbon', created_at: b.created_at, requested_at: b.requested_at, answered_at: b.answered_at, cancelled_at: null, cancelled_by: b.cancelled_by,
+    service: b.service, staff: 'Tunde', business: { id: b.business_id, name: b.business, slug: 'lekki-cuts', country: b.country, city: b.city },
+    client: { name: b.client_name, phone: b.client_phone, email: b.client_email, has_account: true, since: '2026-11-02T10:00:00Z', bookings_here: 3, bookings_all: 5 },
+    alerts: [{ kind: 'booking_request', channel: 'email', status: 'sent', at: AGO(400) }, { kind: 'booking_request', channel: 'whatsapp', status: 'failed', at: AGO(395) }],
+    chat: { messages: 4, last_at: AGO(100), stops: 2, stops_by_kind: { phone: 1, handle: 1 } }, payment: null,
+    tickets: [{ id: 'st1', number: 1042, subject: 'Charged twice', status: 'open', side: 'client' }] }
+}
+const BZ3 = () => [
+  { id: 'b3', name: 'Lekki Cuts', slug: 'lekki-cuts', city: 'Lagos', country: 'NG', stage: 'live', suspended: false, created_at: '2026-09-10T10:00:00Z', launched_at: '2026-09-12T10:00:00Z', owner_name: 'Tunde Bello', owner_email: 'tunde@lekki.ng', owner_last_in: AGO(2900),
+    steps: { services: true, hours: true, description: true, photo: true, payouts: false, shared: true }, bookings_30d: 41, bookings_prev: 29, waiting: 3, oldest: AGO(400), median_min: 245, photos_live: 12, photos_review: 0 },
+  { id: 'b4', name: 'Barbearia do Bolhao', slug: 'bolhao', city: 'Porto', country: 'PT', stage: 'live', suspended: false, created_at: '2026-10-10T10:00:00Z', launched_at: '2026-10-12T10:00:00Z', owner_name: 'Rui', owner_email: 'rui@b.pt', owner_last_in: AGO(30),
+    steps: { services: true, hours: true, description: true, photo: true, payouts: true, shared: true }, bookings_30d: 64, bookings_prev: 64, waiting: 0, oldest: null, median_min: 6, photos_live: 9, photos_review: 3 },
+  { id: 'b2', name: 'Nove Nails', slug: 'nove-nails', city: 'Porto', country: 'PT', stage: 'setup', suspended: false, created_at: '2026-11-24T10:00:00Z', launched_at: null, owner_name: 'Ines Costa', owner_email: 'ines@nove.pt', owner_last_in: null,
+    steps: { services: true, hours: true, description: false, photo: false, payouts: false, shared: false }, bookings_30d: 0, bookings_prev: 0, waiting: 0, oldest: null, median_min: null, photos_live: 0, photos_review: 0 },
+]
+adminRpc.admin_businesses_list = (a) => {
+  if (adminEmpty()) return { total: 0, counts: { all: 0, live: 0, setup: 0, paused: 0, demo: 0 }, rows: [] }
+  const q = (a.p_search || '').toLowerCase()
+  const base = BZ3().filter((b) => (!q || [b.name, b.city, b.owner_name, b.owner_email].some((v) => String(v || '').toLowerCase().includes(q))) && (!a.p_country || b.country === a.p_country))
+  const hit = base.filter((b) => !a.p_stage || b.stage === a.p_stage)
+  if (a.p_sort === 'name') hit.sort((x, y) => x.name.localeCompare(y.name))
+  return { total: hit.length, counts: { all: base.length, live: base.filter((b) => b.stage === 'live').length, setup: base.filter((b) => b.stage === 'setup').length, paused: 0, demo: 1 }, rows: hit }
+}
+adminRpc.admin_business = (a) => {
+  const b = BZ3().find((x) => x.id === a.p_id) || BZ3()[0]
+  return { id: b.id, name: b.name, slug: b.slug, country: b.country, logo_url: null, city: b.city, stage: b.stage, created_at: b.created_at, launched_at: b.launched_at, suspended_at: null, suspended_reason: null,
+    steps: b.steps, numbers: { bookings_30d: b.bookings_30d, bookings_prev: b.bookings_prev, all: 80, coming: 5, median_min: b.median_min, no_shows_90d: 1, done_90d: 41, cancelled_by_them_90d: 0 },
+    waiting: { count: b.waiting, oldest: b.oldest, alerts: b.waiting * 3 }, owner: { name: b.owner_name, email: b.owner_email, phone: b.country === 'NG' ? '+234 803 555 0192' : null, last_in: b.owner_last_in, app: 'Android app 1.0.5' },
+    team: 2, services: 4, trust: { reports_90d: 2, upheld: 1, warnings: 1, rating: 4.8, reviews: 23, verified: false, photos_live: b.photos_live, photos_review: b.photos_review, stops_30d: 3 } }
+}
+adminRpc.admin_find = (a) => {
+  const q = String(a.p_q || '').toLowerCase()
+  if (q.length < 2) return { bookings: [], businesses: [], people: [] }
+  return {
+    businesses: BZ3().filter((b) => b.name.toLowerCase().includes(q)).map((b) => ({ id: b.id, name: b.name, city: b.city, stage: b.stage })),
+    bookings: BK3().filter((b) => b.client_name.toLowerCase().includes(q)).slice(0, 5).map((b) => ({ id: b.id, ref: b.ref, client: b.client_name, business: b.business, date: b.date, time: b.time, status: b.status })),
+    people: ADMIN_PEOPLE.filter((u) => `${u.name} ${u.email}`.toLowerCase().includes(q)).slice(0, 5).map((u) => ({ id: u.id, name: u.name, email: u.email })),
+  }
+}
 adminRpc.admin_demand_place = ({ p_zone }) => (p_zone === 'Ibadan'
   ? { queries: [{ query: 'lash tech', times: 3 }, { query: 'lashes bodija', times: 1 }], busiest: 'Saturday', waiting: [{ created_at: new Date().toISOString(), query: 'lashes', email: 'tola@x.ng', phone: null }] }
   : { queries: [], busiest: null, waiting: [] })

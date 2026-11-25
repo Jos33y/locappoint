@@ -1,8 +1,19 @@
 // AdminCommand (admin1): Ctrl K or / opens it. Type to find a section, arrows to move, Enter to go.
 // Each section shows its shortcut (G then a letter) and what is waiting there.
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUpRight, CornerDownLeft, LogOut, Search } from 'lucide-react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { ArrowUpRight, Building2, CalendarCheck, CornerDownLeft, LogOut, Search, UserRound } from 'lucide-react'
 import { ADMIN_ITEMS } from './adminNav'
+import { adminFind } from '../../services/admin'
+
+// admin3: open one booking or business from anywhere. The address carries it; the list listens.
+const openInAddress = (params) => {
+    const q = new URLSearchParams(window.location.search)
+    Object.entries(params).forEach(([k, v]) => q.set(k, v))
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}?${q}${window.location.hash}`)
+    window.dispatchEvent(new Event('admin:address'))
+}
+const dayOf = (d) => (d ? new Date(`${String(d).slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '')
+const STAGE = { live: 'Live', setup: 'Setting up', paused: 'Paused' }
 
 const EXTRA = [
     { key: 'site', label: 'Open locappoint.com', hint: 'The public site, in a new tab', icon: ArrowUpRight, href: '/' },
@@ -23,22 +34,43 @@ const AdminCommand = ({ open, onClose, onGo, onLogout, counts = {}, activeSectio
     const listRef = useRef(null)
     const backTo = useRef(null)
 
+    const [found, setFound] = useState({ q: '', items: [], busy: false })
+    useEffect(() => {
+        const query = q.trim()
+        if (query.length < 2) { setFound({ q: '', items: [], busy: false }); return undefined }
+        setFound((f) => ({ ...f, busy: true }))
+        let gone = false
+        const t = setTimeout(() => {
+            adminFind(query).then((r) => {
+                if (gone) return
+                const items = [
+                    ...(r?.businesses || []).map((b) => ({ key: `biz-${b.id}`, kind: 'Businesses', label: b.name, hint: [b.city, STAGE[b.stage]].filter(Boolean).join(', '), icon: Building2, open: ['businesses', { business: b.id }] })),
+                    ...(r?.bookings || []).map((b) => ({ key: `bk-${b.id}`, kind: 'Bookings', label: `${b.client || 'No name'}, ${b.business}`, hint: `${b.ref}, ${dayOf(b.date)} ${b.time}`, icon: CalendarCheck, open: ['bookings', { booking: b.id }] })),
+                    ...(r?.people || []).map((u) => ({ key: `pp-${u.id}`, kind: 'People', label: u.name || u.email, hint: `${u.email}, their bookings`, icon: UserRound, open: ['bookings', { bq: u.email || u.name, booking: '' }] })),
+                ]
+                setFound({ q: query, items, busy: false })
+            }).catch(() => { if (!gone) setFound({ q: query, items: [], busy: false }) })
+        }, 200)
+        return () => { gone = true; clearTimeout(t) }
+    }, [q])
+
     const items = useMemo(() => {
         const query = q.trim().toLowerCase()
-        return [...ADMIN_ITEMS, ...EXTRA].filter((i) => matches(i, query))
-    }, [q])
+        return [...ADMIN_ITEMS, ...EXTRA].filter((i) => matches(i, query)).concat(found.items)
+    }, [q, found.items])
 
     useEffect(() => {
         if (!open) return undefined
         backTo.current = document.activeElement
         setQ('')
         setAt(Math.max(0, ADMIN_ITEMS.findIndex((i) => i.key === activeSection)))
-        const t = setTimeout(() => inputRef.current?.focus(), 0)
         return () => {
-            clearTimeout(t)
             if (backTo.current && typeof backTo.current.focus === 'function') backTo.current.focus()
         }
     }, [open, activeSection])
+
+    // Focus before the next key lands, so the first letter typed is never lost.
+    useLayoutEffect(() => { if (open) inputRef.current?.focus() }, [open])
 
     useEffect(() => { setAt((n) => Math.min(n, Math.max(0, items.length - 1))) }, [items.length])
 
@@ -51,7 +83,15 @@ const AdminCommand = ({ open, onClose, onGo, onLogout, counts = {}, activeSectio
     const choose = (item) => {
         if (!item) return
         onClose()
-        if (item.href) window.open(item.href, '_blank', 'noopener,noreferrer')
+        if (item.open) {
+            const [section, params] = item.open
+            const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== ''))
+            const q2 = new URLSearchParams(window.location.search)
+            Object.entries(params).forEach(([k, v]) => { if (v === '') q2.delete(k) })
+            window.history.replaceState(window.history.state, '', `${window.location.pathname}?${q2}${window.location.hash}`)
+            openInAddress(clean)
+            onGo(section)
+        } else if (item.href) window.open(item.href, '_blank', 'noopener,noreferrer')
         else if (item.action === 'logout') onLogout?.()
         else onGo(item.key)
     }
@@ -78,7 +118,7 @@ const AdminCommand = ({ open, onClose, onGo, onLogout, counts = {}, activeSectio
                         value={q}
                         onChange={(e) => { setQ(e.target.value); setAt(0) }}
                         onKeyDown={keyDown}
-                        placeholder="Jump to a section"
+                        placeholder="Jump to a section, or find a booking, business or person"
                         role="combobox"
                         aria-expanded="true"
                         aria-controls="admin-cmd-list"
@@ -90,9 +130,10 @@ const AdminCommand = ({ open, onClose, onGo, onLogout, counts = {}, activeSectio
                     <kbd className="admin-kbd">Esc</kbd>
                 </div>
                 <ul className="admin-cmd__list" id="admin-cmd-list" role="listbox" aria-label="Sections" ref={listRef}>
-                    {items.length === 0 && <li className="admin-cmd__none" role="presentation">Nothing called that. Try bookings, photos or errors.</li>}
+                    {items.length === 0 && !found.busy && <li className="admin-cmd__none" role="presentation">Nothing matches. Try a name, a phone number, an email or a reference.</li>}
+                    {items.length === 0 && found.busy && <li className="admin-cmd__none" role="presentation">Looking</li>}
                     {items.map((item, i) => {
-                        const group = item.href || item.action ? 'More' : (item.group || 'Main')
+                        const group = item.kind || (item.href || item.action ? 'More' : (item.group || 'Main'))
                         const head = group !== lastGroup ? group : null
                         lastGroup = group
                         const Icon = item.icon

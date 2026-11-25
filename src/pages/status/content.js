@@ -101,7 +101,7 @@ export const SLIP = [
             { n: '1.18', text: 'Video and audio rooms for online bookings', state: 'done' },
             { n: '1.19', text: 'Chat inside a booking', state: 'done' },
             { n: '1.20', text: 'Work gallery with photo checks and a review queue', state: 'done' },
-            { n: '1.21', text: 'Admin rebuilt: Overview first, then Support, Bookings and Businesses', state: 'now' },
+            { n: '1.21', text: 'Admin rebuilt: Overview, Support, Bookings and Businesses, search from anywhere', state: 'done' },
             { n: '1.16', text: 'English copy reviewed on every screen', state: 'open' },
             { n: '1.17', text: 'Portuguese for Portugal', state: 'open' },
             { n: '1.7', text: 'Test data clean-up script', state: 'open' },

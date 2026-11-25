@@ -10,6 +10,14 @@ const call = async (name, args) => {
 export const loadOverview = () => call('admin_overview')
 // admin1: the Overview, one period and one country, every figure beside the same period before.
 export const loadPulse = ({ days = 30, country = null } = {}) => call('admin_pulse', { p_days: days, p_country: country })
+// admin3: Bookings and Businesses, filtered and paged in the database, one in full, and search for Ctrl K.
+export const loadBookingsList = ({ search = '', status = '', source = '', country = '', days = null, sort = 'made', offset = 0, limit = 50 } = {}) =>
+    call('admin_bookings_list', { p_search: search || null, p_status: status || null, p_source: source || null, p_country: country || null, p_days: days || null, p_sort: sort || 'made', p_limit: limit, p_offset: offset })
+export const loadBooking = (id) => call('admin_booking', { p_id: id })
+export const loadBusinessesList = ({ search = '', stage = '', country = '', sort = 'waiting', offset = 0, limit = 50 } = {}) =>
+    call('admin_businesses_list', { p_search: search || null, p_stage: stage || null, p_country: country || null, p_sort: sort || 'waiting', p_limit: limit, p_offset: offset })
+export const loadBusiness = (id) => call('admin_business', { p_id: id })
+export const adminFind = (q) => call('admin_find', { p_q: q })
 export const loadDemand = (days = 30) => call('admin_demand', { p_days: days })
 export const loadAdminBusinesses = () => call('admin_businesses')
 export const loadAdminBookings = ({ search = '', status = '', offset = 0, limit = 50 } = {}) =>
