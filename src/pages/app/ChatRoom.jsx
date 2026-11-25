@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowUp, CalendarClock, ChevronLeft, CircleX, Lock, MessageCircle, Sparkles, Video } from 'lucide-react'
-import { chatSource } from '../../services/chat'
+import { ArrowUp, Ban, CalendarClock, ChevronLeft, CircleX, Flag, Lock, MessageCircle, MoreHorizontal, Sparkles, Video } from 'lucide-react'
+import { chatSource, shareChat, shareChatLink } from '../../services/chat'
+import { ReportSheet } from '../../components/support/ReportSheet'
+import { ClientBlockSheet } from '../../components/blocks/ClientBlockSheet'
 import { spotIntent } from '../../services/chatWords'
 import { cancelByLink, cancelMyBooking, loadByLink, loadMyBookings, rescheduleByLink, rescheduleMyBooking } from '../../services/booking'
 import { useAuth } from '../../hooks/useAuth'
@@ -42,6 +44,9 @@ const ChatRoom = ({ guest = false }) => {
     const [sendError, setSendError] = useState('')
     const [now, setNow] = useState(() => Date.now())
     const [card, setCard] = useState(null)
+    const [menu, setMenu] = useState(false)
+    const [sheet, setSheet] = useState(null)
+    const toolsRef = useRef(null)
     const [booking, setBooking] = useState(null)
     const { user } = useAuth()
     const listRef = useRef(null)
@@ -65,6 +70,16 @@ const ChatRoom = ({ guest = false }) => {
     useEffect(() => { lastAt.current = messages.length ? messages[messages.length - 1].created_at : null }, [messages])
 
     useEffect(() => { load() }, [load])
+
+    // The menu closes on a tap elsewhere or Escape, as any menu does.
+    useEffect(() => {
+        if (!menu) return undefined
+        const away = (e) => { if (!toolsRef.current?.contains(e.target)) setMenu(false) }
+        const key = (e) => { if (e.key === 'Escape') setMenu(false) }
+        document.addEventListener('pointerdown', away)
+        document.addEventListener('keydown', key)
+        return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', key) }
+    }, [menu])
 
     useEffect(() => {
         if (!info) return undefined
@@ -175,9 +190,22 @@ const ChatRoom = ({ guest = false }) => {
                     <h1 className="lc-chat__name">{other}</h1>
                     <p className="lc-chat__sub">{otherSub}</p>
                 </div>
-                {callOpen && (
-                    <Link to={guest ? callPath({ token }) : callPath({ appointmentId: id })} className="lc-chat__call" aria-label="Join the call"><Video size={20} aria-hidden="true" /></Link>
-                )}
+                <div className="lc-chat__tools" ref={toolsRef}>
+                    {callOpen && (
+                        <Link to={guest ? callPath({ token }) : callPath({ appointmentId: id })} className="lc-chat__call" aria-label="Join the call"><Video size={20} aria-hidden="true" /></Link>
+                    )}
+                    <button type="button" className="lc-chat__more" aria-label="More" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
+                        <MoreHorizontal size={20} aria-hidden="true" />
+                    </button>
+                    {menu && (
+                        <ul className="lc-chat__menu" role="menu">
+                            <li role="none"><button type="button" role="menuitem" onClick={() => { setMenu(false); setSheet('report') }}><Flag size={16} aria-hidden="true" />Report a problem</button></li>
+                            {business && info.is_owner && !info.blocked && (
+                                <li role="none"><button type="button" role="menuitem" className="is-danger" onClick={() => { setMenu(false); setSheet('block') }}><Ban size={16} aria-hidden="true" />Block from booking online</button></li>
+                            )}
+                        </ul>
+                    )}
+                </div>
             </header>
 
             <section className="lc-chat__booking" aria-label="This chat's booking">
@@ -205,6 +233,9 @@ const ChatRoom = ({ guest = false }) => {
             <div className="lc-chat__window">
                 <span className="lc-chat__bar" aria-hidden="true"><span style={{ width: `${Math.round(share * 100)}%` }} /></span>
                 <p>
+                    {business && info.blocked
+                        ? <>You blocked {String(info.client_name || 'this client').split(' ')[0]} from booking online, so they can no longer write here. </>
+                        : null}
                     {info.open
                         ? <>Open until {shortDay(dayOf(info.closes_at, info.timezone))}, <span className="lc-chat__num">{clockOf(info.closes_at, info.timezone)}</span>. {readers}</>
                         : info.state === 'not_confirmed' ? 'The chat opens once the booking is confirmed.'
@@ -283,6 +314,25 @@ const ChatRoom = ({ guest = false }) => {
                 </form>
             ) : (
                 <p className="lc-chat__closed"><Lock size={14} aria-hidden="true" />{info.state === 'closed' ? 'Closed' : 'Not open'}. Messages are kept for 90 days, then deleted.</p>
+            )}
+            {sheet === 'report' && (
+                <ReportSheet
+                    booking={{ id: info.appointment_id }}
+                    side={info.side}
+                    token={guest ? token : null}
+                    businessId={business ? info.business_id : null}
+                    title={`${info.service_name}, ${shortDay(info.date)} at ${info.time}`}
+                    shareChat
+                    onShare={(ticket) => (guest ? shareChatLink(token, ticket.id) : shareChat(ticket.id))}
+                    onClose={() => setSheet(null)}
+                />
+            )}
+            {sheet === 'block' && (
+                <ClientBlockSheet
+                    booking={{ id: info.appointment_id, client_name: info.client_name }}
+                    onDone={() => load()}
+                    onClose={() => setSheet(null)}
+                />
             )}
         </div>
     )

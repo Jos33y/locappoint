@@ -171,6 +171,67 @@ export default async ({ browser, url, check }) => {
     check(/This link has expired/.test(await text(p, '.lc-chat')), 'a wrong link opens nothing and says so')
     await p.close()
 
+    // chat2c: report and block from the chat. The reporter chooses whether Support may read it.
+    const pickAndSend = async (pg) => {
+        await pg.evaluate(() => document.querySelector('.ui-sheet .ui-chip')?.click())
+        await pg.evaluate(() => { const i = document.querySelector('.ui-sheet textarea'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(i, 'Rude messages in the chat about the booking'); i.dispatchEvent(new Event('input', { bubbles: true })) })
+        await pg.evaluate(() => document.querySelector('button[form="lc-sup-report"]')?.click())
+        await wait(700)
+    }
+    p = await open('/chat/p1', '&chat=1')
+    await p.evaluate(() => document.querySelector('.lc-chat__more')?.click())
+    await wait(200)
+    const items = await p.evaluate(() => [...document.querySelectorAll('.lc-chat__menu [role="menuitem"]')].map((b) => b.textContent.trim()))
+    check(JSON.stringify(items) === '["Report a problem","Block from booking online"]', `the owner's chat menu: ${JSON.stringify(items)}`)
+    await p.keyboard.press('Escape')
+    await wait(150)
+    check(!(await p.$('.lc-chat__menu')), 'Escape closes the menu')
+    await p.evaluate(() => document.querySelector('.lc-chat__more')?.click())
+    await p.evaluate(() => [...document.querySelectorAll('.lc-chat__menu [role="menuitem"]')].find((b) => /Report/.test(b.textContent))?.click())
+    await wait(400)
+    const share = await p.evaluate(() => { const r = [...document.querySelectorAll('.ui-sheet .ui-switchrow')].find((x) => /Let Support read this chat/.test(x.textContent)); return r?.querySelector('[role="switch"]')?.getAttribute('aria-checked') || '' })
+    check(share === 'true', 'the report offers to share the chat with Support, on by default')
+    await pickAndSend(p)
+    const shared = await p.evaluate(() => ({ open: window.__calls.filter((c) => c[0] === 'rpc' && c[1] === 'open_ticket').map((c) => c[2]), share: window.__calls.filter((c) => c[0] === 'rpc' && c[1] === 'chat_share').map((c) => c[2]) }))
+    check(shared.open.length === 1 && shared.open[0].p_appointment === 'p1' && shared.share.length === 1 && shared.share[0].p_ticket === 'st9', `the report opens a ticket on this booking and shares the chat with it: ${JSON.stringify(shared)}`)
+    await p.close()
+
+    // Not sharing: the report goes, the chat stays private.
+    p = await open('/chat/p1', '&chat=1')
+    await p.evaluate(() => document.querySelector('.lc-chat__more')?.click())
+    await p.evaluate(() => [...document.querySelectorAll('.lc-chat__menu [role="menuitem"]')].find((b) => /Report/.test(b.textContent))?.click())
+    await wait(400)
+    await p.evaluate(() => [...document.querySelectorAll('.ui-sheet .ui-switchrow')].find((x) => /Let Support read/.test(x.textContent))?.querySelector('[role="switch"]')?.click())
+    await pickAndSend(p)
+    check(!(await p.evaluate(() => window.__calls.some((c) => c[0] === 'rpc' && c[1] === 'chat_share'))), 'with the switch off the chat is not shared')
+    await p.close()
+
+    // Block: the existing block, from the chat; afterwards the owner sees why the client is quiet.
+    p = await open('/chat/p1', '&chat=1')
+    await p.evaluate(() => document.querySelector('.lc-chat__more')?.click())
+    await p.evaluate(() => [...document.querySelectorAll('.lc-chat__menu [role="menuitem"]')].find((b) => /Block/.test(b.textContent))?.click())
+    await wait(400)
+    check(/Block/.test(await text(p, '.ui-sheet')) && Boolean(await p.$('.ui-sheet .ui-chip')), 'Block opens the usual block, with its reasons')
+    await p.close()
+    p = await open('/chat/p1', '&chat=1&chatblocked=1')
+    check(/You blocked Jameson from booking online, so they can no longer write here/.test(await text(p, '.lc-chat__window')), 'a blocked client is explained to the owner')
+    await p.evaluate(() => document.querySelector('.lc-chat__more')?.click())
+    check(!(await p.evaluate(() => [...document.querySelectorAll('.lc-chat__menu [role="menuitem"]')].some((b) => /Block/.test(b.textContent)))), 'and there is nothing left to block')
+    await p.close()
+
+    // A guest reports through their link, and shares through it.
+    p = await open(`/b/${tok}/chat`, '&guestchat=1')
+    await p.evaluate(() => document.querySelector('.lc-chat__more')?.click())
+    const guestItems = await p.evaluate(() => [...document.querySelectorAll('.lc-chat__menu [role="menuitem"]')].map((b) => b.textContent.trim()))
+    check(JSON.stringify(guestItems) === '["Report a problem"]', `a guest can report, not block: ${JSON.stringify(guestItems)}`)
+    await p.evaluate(() => [...document.querySelectorAll('.lc-chat__menu [role="menuitem"]')][0]?.click())
+    await wait(400)
+    await pickAndSend(p)
+    const guestShare = await p.evaluate(() => window.__calls.filter((c) => c[0] === 'rpc' && c[1] === 'chat_share_link').map((c) => c[2]))
+    check(guestShare.length === 1 && guestShare[0].p_token === tok && guestShare[0].p_ticket === 'st9', 'a guest shares through their own link')
+    check(p.errors.length === 0, `no page errors when reporting: ${p.errors.join(' | ')}`)
+    await p.close()
+
     // The client opens it from their booking.
     p = await open('/client/appointments?booking=on2', '&onlinebooking=1')
     check(await p.evaluate(() => [...document.querySelectorAll('#booking-on2 .ui-btn')].some((b) => b.textContent.trim() === 'Chat' && b.getAttribute('href') === '/chat/on2')), 'the client\'s booking offers the chat')

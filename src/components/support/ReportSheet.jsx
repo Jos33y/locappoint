@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CircleCheck, Send } from 'lucide-react'
-import { Button, Chip, ChipGroup, Field, Sheet, Textarea } from '../ui'
+import { Button, Chip, ChipGroup, Field, Sheet, Switch, Textarea } from '../ui'
 import { CATEGORIES, SUPPORT } from '../../constants/support'
 import { openTicket, reportByLink, supportError, ticketRef } from '../../services/support'
 import '../../styles/support.css'
@@ -8,12 +8,15 @@ import '../../styles/support.css'
 // "Report a problem" on one booking, for the client or the business. Signed in it opens a ticket in
 // Support; from a booking link (guests) it lives on that link. A second report on the same booking
 // joins the first while it is still open.
-export const ReportSheet = ({ booking, side = 'client', token = null, businessId = null, title, onDone, onClose }) => {
+// chat2c: from the chat, the reporter chooses whether Support may read that chat (shareChat); the
+// choice is sent once the report exists (onShare). Without it Support cannot read the chat.
+export const ReportSheet = ({ booking, side = 'client', token = null, businessId = null, title, shareChat = false, onShare, onDone, onClose }) => {
     const [category, setCategory] = useState('')
     const [message, setMessage] = useState('')
     const [errors, setErrors] = useState({})
     const [busy, setBusy] = useState(false)
     const [sent, setSent] = useState(null)
+    const [share, setShare] = useState(true)
 
     useEffect(() => {
         setCategory('')
@@ -37,6 +40,7 @@ export const ReportSheet = ({ booking, side = 'client', token = null, businessId
             const result = token
                 ? await reportByLink({ token, category, message })
                 : await openTicket({ side, category, message, businessId, appointmentId: booking.id })
+            if (shareChat && share && onShare) await Promise.resolve(onShare(result)).catch((err) => console.error('Sharing the chat failed:', err))
             setSent(result)
             onDone?.(result)
         } catch (err) {
@@ -89,6 +93,14 @@ export const ReportSheet = ({ booking, side = 'client', token = null, businessId
                     <Field label="What happened" error={errors.message} hint="Times, amounts and names help us sort it faster.">
                         <Textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={4000} rows={5} />
                     </Field>
+                    {shareChat && (
+                        <Switch
+                            checked={share}
+                            onChange={setShare}
+                            label="Let Support read this chat"
+                            description="Only for this report. Every time Support opens it is written down."
+                        />
+                    )}
                     {category === 'safety' && (
                         <p className="lc-sup-form__urgent">If anyone is in danger now, call 112 first.</p>
                     )}

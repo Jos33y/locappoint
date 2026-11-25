@@ -95,6 +95,11 @@ export default async ({ browser, url, check }) => {
     check((await rpcs(p, 'admin_refund')).some((a) => a.p_ticket === 'st1' && a.p_amount === 5), 'refund asks the server for that amount')
     await click(p, '.adm-sup-reply .adm-chip', 'Note'); await p.type('.adm-sup-reply textarea', 'Refunded 5 as goodwill'); await click(p, '.adm-sup-reply .btn', 'Save note'); await wait()
     check((await rpcs(p, 'admin_reply')).some((a) => a.p_note === true && a.p_status === null), 'a note keeps the status')
+    // chat2c: the booking chat is read only by a deliberate tap, which the server logs.
+    check(!(await rpcs(p, 'admin_ticket_chat')).length, 'opening a ticket does not read its chat')
+    await click(p, '.adm-sup__side .adm-link', 'Read the chat'); await wait()
+    check((await rpcs(p, 'admin_ticket_chat')).some((a) => a.p_ticket === 'st1'), 'reading asks the server, which logs it')
+    check(/He never turned up/.test(await text(p, '.adm-chat')) && /Read by Joseey, \d/.test(await text(p, '.adm-sup__side')), 'the shared chat shows, with who has read it')
     check(p.errors.length === 0, `admin support errors ${p.errors}`)
     await p.close()
 }

@@ -47,6 +47,8 @@ export const BOOKING_STATUS = {
 export const loadAdminTickets = ({ status = 'open', search = '', offset = 0, limit = 50 } = {}) =>
     call('admin_tickets', { p_status: status || 'all', p_search: search || null, p_limit: limit, p_offset: offset })
 export const loadAdminTicket = (id) => call('admin_ticket', { p_id: id })
+// chat2c: the booking chat, only when the reporter shared it. Every call is logged on the server.
+export const loadTicketChat = (id) => call('admin_ticket_chat', { p_ticket: id })
 export const adminReply = ({ id, body, note = false, status = null }) => call('admin_reply', { p_id: id, p_body: body, p_note: note, p_status: status })
 export const adminUpdateTicket = ({ id, status = null, priority = null, outcome = null }) =>
     call('admin_update_ticket', { p_id: id, p_status: status, p_priority: priority, p_outcome: outcome })

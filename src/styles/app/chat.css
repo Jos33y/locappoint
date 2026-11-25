@@ -508,3 +508,58 @@
 
 .lc-chat__upgrade a { display: inline-flex; align-items: center; min-height: 32px; color: var(--lc-info); font-weight: var(--font-weight-semibold); text-decoration: none; }
 .lc-chat__upgrade a:focus-visible { outline: 2px solid var(--lc-info); outline-offset: 2px; }
+
+/* chat2c: the header's tools, and the menu for reporting and blocking. */
+.lc-chat__tools { position: relative; display: flex; align-items: center; gap: var(--space-1); }
+
+.lc-chat__more {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    color: var(--lc-ink-2);
+    cursor: pointer;
+}
+
+.lc-chat__more:hover,
+.lc-chat__more[aria-expanded='true'] { background: var(--lc-raised); color: var(--lc-ink-1); }
+.lc-chat__more:focus-visible { outline: 2px solid var(--lc-info); outline-offset: 2px; }
+
+.lc-chat__menu {
+    position: absolute;
+    top: calc(100% + var(--space-1));
+    right: 0;
+    z-index: 5;
+    min-width: 240px;
+    margin: 0;
+    padding: var(--space-1);
+    list-style: none;
+    border-radius: var(--lc-r-md);
+    background: var(--lc-card);
+    box-shadow: inset 0 0 0 1px var(--lc-line-strong), var(--lc-shadow-overlay);
+}
+
+.lc-chat__menu button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--lc-r-sm);
+    background: none;
+    color: var(--lc-ink-1);
+    font: var(--lc-t-label) var(--lc-font-body);
+    text-align: left;
+    cursor: pointer;
+}
+
+.lc-chat__menu button svg { color: var(--lc-ink-3); }
+.lc-chat__menu button:hover { background: var(--lc-raised); }
+.lc-chat__menu button.is-danger,
+.lc-chat__menu button.is-danger svg { color: var(--lc-danger); }
+.lc-chat__menu button:focus-visible { outline: 2px solid var(--lc-info); outline-offset: -2px; }

@@ -218,3 +218,13 @@
     font-size: 0.8rem;
 }
 .adm-blk__flag svg { flex: none; color: var(--signal); }
+
+/* chat2c: a shared booking chat, read by Support. */
+.adm-chat { display: flex; flex-direction: column; gap: var(--space-2); margin: 0 0 var(--space-3); padding: 0; list-style: none; max-height: 420px; overflow-y: auto; }
+.adm-chat__msg { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) var(--space-3); border-radius: var(--lc-r-sm); background: var(--lc-raised); }
+.adm-chat__msg.is-business { box-shadow: inset 2px 0 0 var(--lc-info); }
+.adm-chat__msg.is-client { box-shadow: inset 2px 0 0 var(--lc-warning); }
+.adm-chat__msg.is-event { background: none; box-shadow: none; padding: 0 var(--space-3); }
+.adm-chat__who { display: flex; justify-content: space-between; gap: var(--space-3); color: var(--lc-ink-3); font-size: var(--lc-t-micro); }
+.adm-chat__who time { font-family: var(--lc-font-mono); }
+.adm-chat__body { color: var(--lc-ink-1); font-size: var(--lc-t-label); white-space: pre-wrap; overflow-wrap: anywhere; }

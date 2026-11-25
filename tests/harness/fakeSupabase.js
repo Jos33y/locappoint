@@ -764,6 +764,15 @@ const chatRpc = (name, args) => {
       unread: DATA.booking_messages.filter((m) => m.appointment_id === 'g1' && m.side === 'business').length,
     }, error: null }
   }
+  // chat2c: sharing with a report, and Support reading a shared chat (?chatshared=0 for not shared).
+  if (name === 'chat_share' || name === 'chat_share_link') return { data: true, error: null }
+  if (name === 'admin_ticket_chat') {
+    if (new URLSearchParams(window.location.search).get('chatshared') === '0') return { data: { shared: false }, error: null }
+    return { data: { shared: true, messages: [
+      { side: 'client', name: 'Ana Silva', kind: 'text', body: 'He never turned up and will not answer.', at: new Date(Date.now() - 7200000).toISOString() },
+      { side: 'business', name: 'Miles Farra', kind: 'text', body: 'I waited 20 minutes.', at: new Date(Date.now() - 7000000).toISOString() },
+    ], reads: [{ at: new Date().toISOString(), by: 'Joseey' }] }, error: null }
+  }
   if (!['chat_info', 'chat_send', 'chat_read', 'chat_offer'].includes(name)) return null
   const id = args.p_appointment
   const a = DATA.appointments.find((x) => x.id === id) || DATA.my_appointments.find((x) => x.id === id)
@@ -789,6 +798,7 @@ const chatRpc = (name, args) => {
     status: a.status, client_name: a.client_name || 'Ana Silva', staff_name: side === 'client' ? 'Lawrence Philip' : 'Miles Farra', business_name: 'Femtos Barbearia', business_slug: 'femtos-barbearia', logo_url: null, timezone: 'Europe/Lisbon',
     service_name: a.services?.service_name || 'Haircut', date: a.appointment_date, time: String(a.appointment_time).slice(0, 5), minutes: a.duration_minutes || 30, mode: a.mode || 'at_business', people: a.people || 1,
     call_room: a.mode === 'online', call_ways: ['video', 'audio'], unread: 0,
+    is_owner: side === 'business', blocked: side === 'business' && new URLSearchParams(window.location.search).get('chatblocked') === '1',
   }, error: null }
 }
 

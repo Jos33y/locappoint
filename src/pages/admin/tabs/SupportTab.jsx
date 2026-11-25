@@ -4,7 +4,7 @@ import SectionHead from '../components/SectionHead'
 import { usePaged } from './usePaged'
 import {
     BOOKING_STATUS, TICKET_PRIORITY, TICKET_STATE, adminAskOther, adminPayoutDecide, adminRefund, adminReply, adminSetVisit, adminSuspend, adminUnsuspend,
-    adminUpdateTicket, adminWarn, ago, loadAdminTicket, loadAdminTickets, loadPayoutReview, shortDate,
+    adminUpdateTicket, adminWarn, ago, loadAdminTicket, loadAdminTickets, loadPayoutReview, loadTicketChat, shortDate,
 } from '../../../services/admin'
 import { CATEGORY_LABEL } from '../../../constants/support'
 import { businessBlockFlag } from '../../../services/clientBlocks'
@@ -18,6 +18,57 @@ const ACTION_LABEL = {
 const REFUND_REASON = {
     client_cancelled: 'Cancelled in time', client_late_cancel: 'Late cancel', business_cancelled: 'Business cancelled',
     declined: 'Declined', no_show: 'No-show rule', late_payment: 'Paid late', support: 'Support',
+}
+
+// chat2c: the booking chat, only when the reporter shared it. Opening it is a deliberate tap because
+// every read is logged on the server, with who and when; the log is shown here too.
+// A chat log needs the minute, in the reader's time: "Today" says nothing in a dispute.
+const chatStamp = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '')
+
+const TicketChat = ({ id }) => {
+    const [state, setState] = useState({ status: 'idle' })
+    const read = async () => {
+        setState({ status: 'loading' })
+        try {
+            setState({ status: 'ready', data: await loadTicketChat(id) })
+        } catch (err) {
+            setState({ status: 'error', error: err.message })
+        }
+    }
+    const d = state.data
+    return (
+        <section className="panel">
+            <div className="panel__head">
+                <h3 className="panel__title"><MessageSquareReply size={12} className="panel__title-icon" aria-hidden="true" />Booking chat</h3>
+                {d?.shared && <span className="panel__meta">{d.reads.length} read{d.reads.length === 1 ? '' : 's'}</span>}
+            </div>
+            <div className="panel__body">
+                {state.status === 'idle' && (
+                    <>
+                        <p className="adm-quiet">Readable only if the reporter shared it. Opening it is logged.</p>
+                        <button type="button" className="adm-link" onClick={read}>Read the chat</button>
+                    </>
+                )}
+                {state.status === 'loading' && <p className="adm-quiet">Loading</p>}
+                {state.status === 'error' && <p className="cell-note" role="alert">{state.error}</p>}
+                {state.status === 'ready' && !d?.shared && <p className="adm-quiet">The reporter did not share the chat, so it stays private.</p>}
+                {state.status === 'ready' && d?.shared && (
+                    <>
+                        {d.messages.length === 0 && <p className="adm-quiet">No messages.</p>}
+                        <ol className="adm-chat">
+                            {d.messages.map((m, i) => (
+                                <li key={i} className={`adm-chat__msg is-${m.side}${m.kind === 'event' ? ' is-event' : ''}`}>
+                                    <span className="adm-chat__who"><span>{m.kind === 'event' ? 'Booking' : `${m.name || (m.side === 'client' ? 'Client' : 'Business')}, ${m.side}`}</span><time dateTime={m.at}>{chatStamp(m.at)}</time></span>
+                                    <span className="adm-chat__body">{m.body}</span>
+                                </li>
+                            ))}
+                        </ol>
+                        <p className="adm-quiet">Read by {d.reads.slice(0, 5).map((r) => `${r.by || 'an admin'}, ${chatStamp(r.at)}`).join(', ')}{d.reads.length > 5 ? ', and earlier' : ''}.</p>
+                    </>
+                )}
+            </div>
+        </section>
+    )
 }
 
 const ticketFromUrl = () => new URLSearchParams(window.location.search).get('ticket')
@@ -378,6 +429,8 @@ const Ticket = ({ id, onBack, onChanged }) => {
                             </div>
                         </section>
                     )}
+
+                    {b && <TicketChat key={id} id={id} />}
 
                     {pay && (
                         <section className="panel">

@@ -42,6 +42,9 @@ export const subscribeChat = (appointmentId, onInsert) => {
 }
 
 export const chatPath = (appointmentId) => `/chat/${appointmentId}`
+// chat2c: the reporter lets Support read this chat for their report.
+export const shareChat = (ticketId) => rpc('chat_share', { p_ticket: ticketId })
+export const shareChatLink = (token, ticketId) => rpc('chat_share_link', { p_token: token, p_ticket: ticketId })
 // chat2b: a guest's way into the chat is their own manage link.
 export const chatLinkPath = (token) => `/b/${token}/chat`
 
