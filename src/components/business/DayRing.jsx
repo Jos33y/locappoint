@@ -163,10 +163,12 @@ export const DayRing = ({ dateKey, bookings, hours, staff, figures, nowMinutes, 
                 <div className="biz-ring__centre">
                     <b className="biz-ring__pct biz-num"><RollNumber value={pct} /><small>%</small></b>
                     <span className="biz-ring__sub">of today booked</span>
-                    <span className="biz-ring__money">
-                        <span><b className="biz-num"><RollMoney value={figures.earned} country={country} /></b> earned</span>
-                        <span className="is-soft"><b className="biz-num"><RollMoney value={figures.toCome} country={country} /></b> to come</span>
-                    </span>
+                    {(figures.earned > 0 || figures.toCome > 0) && (
+                        <span className="biz-ring__money">
+                            <span><b className="biz-num"><RollMoney value={figures.earned} country={country} /></b> earned</span>
+                            <span className="is-soft"><b className="biz-num"><RollMoney value={figures.toCome} country={country} /></b> to come</span>
+                        </span>
+                    )}
                 </div>
             ) : (
                 <div className="biz-ring__centre">

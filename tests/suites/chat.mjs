@@ -20,8 +20,13 @@ export default async ({ browser, url, check }) => {
     const tile = await p.evaluate(() => [...document.querySelectorAll('.biz-bks__tile')].map((a) => ({ label: a.textContent.trim(), href: a.getAttribute('href') })))
     check(tile.some((t) => t.label === 'Chat' && t.href === '/chat/p1'), `the booking sheet offers the chat: ${JSON.stringify(tile.map((t) => t.label))}`)
     await p.close()
+    // fix1: a guest who booked online writes from their booking link, so the owner has the chat too.
     p = await open('/portal?booking=p1')
-    check(!(await p.evaluate(() => [...document.querySelectorAll('.biz-bks__tile')].some((a) => a.textContent.trim() === 'Chat'))), 'a booking without a client account has no chat')
+    check(await p.evaluate(() => [...document.querySelectorAll('.biz-bks__tile')].some((a) => a.textContent.trim() === 'Chat')), 'a guest who booked online has the chat in the owner\'s sheet')
+    await p.close()
+    // A walk-in the business added with no account and no email cannot read a chat, so there is none.
+    p = await open('/portal?booking=p1', '&walkin=1')
+    check(!(await p.evaluate(() => [...document.querySelectorAll('.biz-bks__tile')].some((a) => a.textContent.trim() === 'Chat'))), 'a walk-in with no account and no email has no chat')
     await p.close()
 
     // The chat: the client's name, the booking, the open window, and the messages so far.

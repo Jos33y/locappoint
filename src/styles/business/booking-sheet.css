@@ -147,6 +147,15 @@
 .biz-bks__reach.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .biz-bks__reach.is-1 { grid-template-columns: minmax(0, 1fr); }
 
+/* fix1: a single way to reach them reads as a row, icon then words, like the rows below it. */
+.biz-bks__reach.is-1 .biz-bks__tile {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    min-height: 48px;
+    padding: 0 var(--space-4);
+}
+
 .biz-bks__tile {
     display: flex;
     flex-direction: column;

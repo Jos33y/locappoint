@@ -233,7 +233,9 @@ const Today = () => {
         cover = {
             sign: { word: 'Open', sub: `till ${closesAt}` },
             status: <>Open until <span className="biz-num">{closesAt}</span>.</>,
-            line: loading ? null : next
+            line: loading ? null : next && call?.booking?.id === next.id
+                ? <>Your next booking is the call below.{later ? ` ${later} more after it.` : ''}</>
+                : next
                 ? <>Next at <b className="biz-num">{shortTime(next.appointment_time)}</b> with {next.client_name}.{later ? ` ${later} more after.` : ''}</>
                 : counted.length
                     ? <>Nothing else booked today. Every free hour is on your page.</>

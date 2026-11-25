@@ -260,6 +260,8 @@ if (quiet('joined')) {
 // today1: ?bizpaused=1, the owner has paused bookings. ?fullday=1, today taken from 09:00 to 19:00,
 // half-hour visits back to back, so the cover says full and finds the next free time.
 if (quiet('bizpaused')) DATA.businesses[0].is_active = false
+// fix1: ?walkin=1, today's 10:00 booking was added by the business, with no account and no email.
+if (quiet('walkin')) Object.assign(DATA.appointments[0], { source: 'manual', client_id: null, client_email: '' })
 // ?emptyday=1: today's two bookings move two days on, so today is open and empty but the business is not new.
 if (quiet('emptyday')) DATA.appointments.forEach((a) => { if (a.appointment_date === key) a.appointment_date = dk(2) })
 if (quiet('fullday')) DATA.appointments = [...DATA.appointments.filter((a) => a.appointment_date !== key), ...Array.from({ length: 20 }, (_, i) => {

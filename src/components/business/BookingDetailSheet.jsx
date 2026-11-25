@@ -138,8 +138,11 @@ const BookingDetailSheet = ({ booking, onClose }) => {
         return () => { cancelled = true }
     }, [moving, business.id, booking?.service_id, move?.date, move?.staffId])
 
-    // chat2a: the chat, while it is open for a client with an account, and what is unread in it.
-    const canChat = Boolean(booking?.client_id) && chatOpen(booking, business.timezone)
+    // chat2a: the chat, while it is open, and what is unread in it. fix1: guests write in it from
+    // their booking link since chat2b, so the owner has it for them too: any booking the client
+    // made, or one the business added with the client's email.
+    const reachable = Boolean(booking?.client_id || booking?.source !== 'manual' || booking?.client_email)
+    const canChat = Boolean(booking) && reachable && chatOpen(booking, business.timezone)
     const unread = useUnread(booking?.id, canChat)
 
     if (!booking) return null
@@ -236,7 +239,7 @@ const BookingDetailSheet = ({ booking, onClose }) => {
         booking.client_phone
             ? { key: 'call', label: 'Call', icon: Phone, href: `tel:${booking.client_phone}` }
             : visitCallOpen(booking, business.timezone) && { key: 'call', label: 'Call', icon: Phone, to: callPath({ appointmentId: booking.id }) },
-        // chat1a: a client with an account gets the booking chat while it is open; otherwise email.
+        // chat1a: the booking chat while it is open; otherwise email, for a client the business added.
         canChat
             ? { key: 'chat', label: 'Chat', icon: MessagesSquare, to: chatPath(booking.id), count: unread }
             : booking.client_email && { key: 'mail', label: 'Email', icon: Mail, href: `mailto:${booking.client_email}` },

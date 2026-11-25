@@ -289,7 +289,12 @@
 
     .lc-call__preview { aspect-ratio: 4 / 3; max-height: none; }
     .lc-call__side { flex: 0 1 auto; }
-    .lc-call__go { margin-top: var(--space-3); }
+    .lc-call__go { margin-top: var(--space-3); align-items: flex-start; }
+
+    /* fix1: no full-width buttons on a laptop. */
+    .lc-call__go .ui-btn--full { width: auto; min-width: 200px; }
+
+    .lc-call__private { justify-content: flex-start; }
 }
 
 .lc-call__error {

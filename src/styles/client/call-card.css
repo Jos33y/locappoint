@@ -215,7 +215,7 @@
     background: var(--lc-well);
     box-shadow: inset 0 0 0 1px var(--lc-line-strong);
     color: var(--lc-ink-1);
-    font: 0.9375rem var(--lc-font-body);
+    font: 1rem var(--lc-font-body);
 }
 
 .lc-guests__field .ui-btn { min-height: 44px; }
