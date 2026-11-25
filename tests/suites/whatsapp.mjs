@@ -331,4 +331,26 @@ export default async ({ browser, url, check, server, root }) => {
     check(p.errors.length === 0, `no admin errors ${p.errors.join(' | ')}`)
     await p.close()
 
+
+    // chat2a: the chat nudge. Never the message itself; who wrote, when the booking is, and the link.
+    const chat = await server.ssrLoadModule(path.join(fns, '_shared', 'wa-chat.ts'))
+    const nudgeOf = { from_name: 'Femtos Barbearia', service_name: 'Haircut', date: day(1), time: '11:00', timezone: 'Europe/Lisbon', chat: '0c1d2e3f-4a5b-4c6d-8e7f-8091a2b3c4d5', preview: 'SECRET message text' }
+    const outside = chat.chatNudge(nudgeOf, false)
+    const params = JSON.stringify(outside.message)
+    check(outside.message?.type === 'template' && outside.message.template.name === 'lc_chat_message', 'outside the 24 hours the nudge is the lc_chat_message template')
+    check(params.includes('Femtos Barbearia') && params.includes('tomorrow at 11:00') && params.includes('/chat/0c1d2e3f-4a5b-4c6d-8e7f-8091a2b3c4d5'), `it fills who, when and the link: ${outside.text}`)
+    check(outside.text === 'You have a new message from Femtos Barbearia about your booking on tomorrow at 11:00. Open it here: https://locappoint.com/chat/0c1d2e3f-4a5b-4c6d-8e7f-8091a2b3c4d5 to read and reply.', `the logged text matches the template: ${outside.text}`)
+    const body = chat.CHAT_TEMPLATE.lc_chat_message.body
+    check(!/^\{\{/.test(body) && !/\}\}\W*$/.test(body), 'the template opens and closes with words, as Meta requires')
+    const inside = chat.chatNudge(nudgeOf, true)
+    check(inside.message?.type === 'text' && /Open it here to read and reply: https:\/\/locappoint\.com\/chat\//.test(inside.text) && clean(inside.text), `inside the window it is a plain message: ${inside.text}`)
+    check(!JSON.stringify([outside, inside]).includes('SECRET'), 'neither carries the message itself')
+    check(/Tem uma nova mensagem de/.test(chat.chatNudge({ ...nudgeOf, lang: 'pt' }, true).text), 'in Portuguese for a Portuguese thread')
+    check(chat.chatLink({ chat: '../../evil' }) === 'https://locappoint.com/', 'a bad chat id never becomes a link')
+    check(chat.CHAT_TEMPLATE.lc_chat_message.body.split('{{').length - 1 === 3, 'the template has exactly three values')
+    check(notify.includes("event === 'chat_message' ? chatNudge(p, open)"), 'the notify function sends chat nudges through it')
+    const chatSql = fs.readFileSync(path.join(root, 'supabase', 'migrations', 'chat2a.sql'), 'utf8')
+    check(/chat_nudge boolean NOT NULL DEFAULT false/.test(chatSql) && /w\.live AND w\.chat_nudge/.test(chatSql), 'the nudge stays off until it is switched on, and only when WhatsApp is live')
+    check(/NOT v_apps AND v_first\.created_at <= now\(\) - interval '10 minutes'/.test(chatSql) && /21600/.test(chatSql), 'it goes only to people without the app, after 10 minutes, once in 6 hours')
+    check(/'preview'\) \|\|/.test(chatSql.replace(/\s+/g, ' ')) || /v_payload - 'preview'/.test(chatSql), 'the database leaves the message text out of the WhatsApp payload')
 }

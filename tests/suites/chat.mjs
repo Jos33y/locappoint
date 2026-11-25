@@ -59,6 +59,19 @@ export default async ({ browser, url, check }) => {
     check(/another booking/.test(await text(p, '.lc-chat')), 'a chat that is not yours says so')
     await p.close()
 
+    // chat2a: unread messages show on the ways into the chat, and nowhere when there are none.
+    p = await open('/portal?booking=p1', '&chat=1&unread=2')
+    const badge = await p.evaluate(() => { const tile = [...document.querySelectorAll('.biz-bks__tile')].find((a) => /Chat/.test(a.textContent)); return { count: tile?.querySelector('.ui-count')?.textContent || '', label: tile?.getAttribute('aria-label') || '' } })
+    check(badge.count === '2' && badge.label === 'Chat, 2 unread', `the sheet's Chat says how many are unread: ${JSON.stringify(badge)}`)
+    await p.close()
+    p = await open('/portal?booking=p1', '&chat=1')
+    check(!(await p.$('.biz-bks__tile .ui-count')), 'no count when everything is read')
+    await p.close()
+    p = await open('/client/appointments?booking=on2', '&onlinebooking=1&unread=3')
+    check(await p.evaluate(() => [...document.querySelectorAll('#booking-on2 .ui-btn')].some((b) => /Chat/.test(b.textContent) && b.querySelector('.ui-count')?.textContent === '3')), 'the client\'s Chat says how many are unread')
+    check(p.errors.length === 0, `no page errors with unread counts: ${p.errors.join(' | ')}`)
+    await p.close()
+
     // chat1b: a move or cancellation shows as a line both sides see.
     p = await open('/chat/p1', '&chat=1')
     check(/Moved to Thu 26 Nov, 11:00\./.test(await text(p, '.lc-chat__event')), 'a move shows in the chat as an event line')

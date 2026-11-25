@@ -166,6 +166,8 @@
 }
 
 .biz-bks__tile svg { color: var(--azure-soft); }
+.biz-bks__tile { position: relative; }
+.biz-bks__count { position: absolute; top: var(--space-1); right: var(--space-1); }
 .biz-bks__tile:hover { background: var(--lc-raised); color: var(--lc-ink-1); }
 
 .biz-bks__do {

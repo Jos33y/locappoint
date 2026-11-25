@@ -936,3 +936,18 @@
 }
 
 .ui-picker.is-empty:focus-within .ui-picker__add { outline: none; }
+
+/* chat2a: an unread count on a way into a chat. */
+.ui-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--radius-full);
+    background: var(--lc-azure-button);
+    color: var(--lc-on-accent);
+    font: var(--font-weight-semibold) var(--lc-t-micro) var(--lc-font-mono);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}

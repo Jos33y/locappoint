@@ -24,7 +24,7 @@ import { RECEIPT_KIND, loadReceipts, receiptUrl } from '../../services/receipts'
 import { TripControl } from './TripControl'
 import { CallCard } from '../client/bookings/CallCard'
 import { isCallRoom } from '../../services/formats'
-import { chatOpen, chatPath } from '../../services/chat'
+import { chatOpen, chatPath, useUnread } from '../../services/chat'
 import { ReportSheet } from '../support/ReportSheet'
 import { ClientBlockSheet } from '../blocks/ClientBlockSheet'
 import { bookingBlock } from '../../services/clientBlocks'
@@ -138,6 +138,10 @@ const BookingDetailSheet = ({ booking, onClose }) => {
         return () => { cancelled = true }
     }, [moving, business.id, booking?.service_id, move?.date, move?.staffId])
 
+    // chat2a: the chat, while it is open for a client with an account, and what is unread in it.
+    const canChat = Boolean(booking?.client_id) && chatOpen(booking, business.timezone)
+    const unread = useUnread(booking?.id, canChat)
+
     if (!booking) return null
 
     // Reporting swaps this sheet for the report, so only one dialog is ever open.
@@ -230,8 +234,8 @@ const BookingDetailSheet = ({ booking, onClose }) => {
         whatsapp && { key: 'wa', label: 'WhatsApp', icon: MessageCircle, href: whatsapp, external: true },
         booking.client_phone && { key: 'call', label: 'Call', icon: Phone, href: `tel:${booking.client_phone}` },
         // chat1a: a client with an account gets the booking chat while it is open; otherwise email.
-        booking.client_id && chatOpen(booking, business.timezone)
-            ? { key: 'chat', label: 'Chat', icon: MessagesSquare, to: chatPath(booking.id) }
+        canChat
+            ? { key: 'chat', label: 'Chat', icon: MessagesSquare, to: chatPath(booking.id), count: unread }
             : booking.client_email && { key: 'mail', label: 'Email', icon: Mail, href: `mailto:${booking.client_email}` },
         { key: 'history', label: 'History', icon: History, to: `/portal/clients?client=${encodeURIComponent(clientKey(booking))}` },
     ].filter(Boolean)
@@ -338,8 +342,11 @@ const BookingDetailSheet = ({ booking, onClose }) => {
 
             {!moving && (
                 <nav className={`biz-bks__reach is-${reach.length}`} aria-label={`Reach ${name}`}>
-                    {reach.map(({ key, label, icon: Icon, href, to, external }) => (to ? (
-                        <Link key={key} className="biz-bks__tile" to={to} onClick={onClose}><Icon size={18} aria-hidden="true" />{label}</Link>
+                    {reach.map(({ key, label, icon: Icon, href, to, external, count }) => (to ? (
+                        <Link key={key} className="biz-bks__tile" to={to} onClick={onClose} aria-label={count ? `${label}, ${count} unread` : undefined}>
+                            <Icon size={18} aria-hidden="true" />{label}
+                            {count > 0 && <span className="ui-count biz-bks__count" aria-hidden="true">{count}</span>}
+                        </Link>
                     ) : (
                         <a key={key} className="biz-bks__tile" href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><Icon size={18} aria-hidden="true" />{label}</a>
                     )))}

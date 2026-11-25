@@ -14,6 +14,7 @@ import { fcmAccount, sendPush } from './fcm.ts'
 import type { Message, Row } from './types.ts'
 import { NO_TEMPLATE, OUTSIDE_WINDOW, UNREACHABLE, WA, WaError, send as sendWa } from '../_shared/wa.ts'
 import { news } from '../_shared/wa-words.ts'
+import { chatNudge } from '../_shared/wa-chat.ts'
 import { clientNews } from '../_shared/wa-client.ts'
 
 const REPLY_TO = 'hello@locappoint.com'
@@ -83,7 +84,9 @@ const deliverWhatsApp = async (row: Row) => {
     if (contact?.stopped_at) return { skip: 'They wrote STOP' }
     const inWindow = Boolean(contact?.last_inbound_at) && Date.now() - new Date(contact!.last_inbound_at).getTime() < WA_WINDOW_MS
     const event = String(p.event || row.kind.replace(/^wa_(client_)?/, ''))
-    const make = (open: boolean) => (forClient ? clientNews(event, p as any, open) : news(event, p as any, open))
+    // chat2a: a chat nudge reads the same for both sides; everything else is booking news.
+    const make = (open: boolean) => (event === 'chat_message' ? chatNudge(p, open)
+        : forClient ? clientNews(event, p as any, open) : news(event, p as any, open))
     let out = make(inWindow)
     if (!out) return { skip: `No WhatsApp for ${row.kind}${inWindow ? '' : ' outside the 24 hours'}` }
     let id: string

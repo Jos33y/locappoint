@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { supabase } from '../config/supabase'
 import { zonedInstant } from './formats'
 import { toMinutes } from './dates'
@@ -41,6 +42,31 @@ export const subscribeChat = (appointmentId, onInsert) => {
 }
 
 export const chatPath = (appointmentId) => `/chat/${appointmentId}`
+
+// chat2a: unread messages for the current person, for the ways into a chat. Quietly zero on failure.
+export const loadUnread = async (ids) => {
+    const list = [...new Set((ids || []).filter(Boolean))]
+    if (!list.length) return new Map()
+    try {
+        const { data, error } = await supabase.rpc('chat_unread', { p_ids: list })
+        if (error) throw error
+        return new Map((data || []).map((r) => [r.appointment_id, Number(r.unread) || 0]))
+    } catch {
+        return new Map()
+    }
+}
+
+// One booking's unread count, refreshed when it is shown.
+export const useUnread = (id, on = true) => {
+    const [count, setCount] = useState(0)
+    useEffect(() => {
+        if (!on || !id) return undefined
+        let cancelled = false
+        loadUnread([id]).then((m) => { if (!cancelled) setCount(m.get(id) || 0) })
+        return () => { cancelled = true }
+    }, [id, on])
+    return count
+}
 
 // Whether a booking's chat is open, from the booking itself, so a card can offer it before asking.
 export const chatOpen = (booking, timeZone, now = Date.now()) => {

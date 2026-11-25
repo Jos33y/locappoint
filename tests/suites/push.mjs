@@ -56,6 +56,17 @@ export default async ({ browser, url, check, server, root }) => {
     check(renderPush(row('support_reply', 'client', { ticket_id: 'x1', number: 12, subject: 'Charged twice', body: 'We checked.', status: 'waiting' })).body === '#12 Charged twice: We checked.', 'a support reply says which ticket and what we said')
     check(renderPush(row('review_new', 'business')) === null && renderPush(row('booking_requested', 'client')) === null, 'kinds without a push send none')
 
+    // chat2a: a chat message says who wrote and a short preview, and opens that chat.
+    const chatId = '0c1d2e3f-4a5b-4c6d-8e7f-8091a2b3c4d5'
+    for (const audience of ['client', 'business']) {
+        const one = renderPush({ ...row('chat_message', audience, { from_name: 'Ana Silva', preview: 'Is there parking near you?', unread: 1, chat: chatId }), appointment_id: chatId })
+        check(one?.title === 'Ana Silva' && one.body === 'Is there parking near you?' && one.link === `/chat/${chatId}`, `a chat message to the ${audience} says who and what, and opens the chat: ${JSON.stringify(one)}`)
+    }
+    const many = renderPush({ ...row('chat_message', 'client', { from_name: 'Lawrence Philip', preview: 'x'.repeat(300), unread: 3, chat: chatId }), appointment_id: chatId })
+    check(many.title === 'Lawrence Philip, 3 messages' && many.body.length <= 180, `several unread say how many, and a long one is cut: ${many.title}`)
+    const odd = renderPush({ ...row('chat_message', 'client', { from_name: null, preview: '', unread: 0, chat: 'not-an-id<script>' }) })
+    check(odd.title === 'New message' && !/undefined|null|NaN|script|</.test(`${odd.title} ${odd.body} ${odd.link}`), `a chat push with missing parts still reads cleanly: ${JSON.stringify(odd)}`)
+
     // How it reaches Firebase
     const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })
     const account = { project_id: 'locappoint-test', client_email: 'push@locappoint-test.iam.gserviceaccount.com', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) }

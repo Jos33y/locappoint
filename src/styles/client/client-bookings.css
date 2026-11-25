@@ -367,3 +367,6 @@
     .lc-cl-past__again { grid-column: 3; grid-row: 1 / span 2; padding: 0 var(--space-2); }
     .lc-cl-past__again span { display: none; }
 }
+
+/* chat2a: unread messages on the Chat button. */
+.lc-cl-bk__count { margin-left: var(--space-2); }

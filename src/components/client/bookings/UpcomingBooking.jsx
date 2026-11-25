@@ -13,7 +13,7 @@ import { paidQuote } from '../../../services/payments'
 import { isCallRoom, isHomeVisit, isOnlineBooking, joinLink, visitPlace, withPeople, yourTime } from '../../../services/formats'
 import { callPath } from '../../../services/calls'
 import { CallCard } from './CallCard'
-import { chatOpen, chatPath } from '../../../services/chat'
+import { chatOpen, chatPath, useUnread } from '../../../services/chat'
 import '../../../styles/client/client-bookings.css'
 import '../../../styles/client/formats.css'
 
@@ -39,6 +39,8 @@ export const UpcomingBooking = ({ booking, token = null, lead = false, focused =
     const quote = paidQuote(booking)
     const online = isOnlineBooking(booking)
     const join = joinLink(booking)
+    const canChat = !token && chatOpen(booking, business.timezone || 'Europe/Lisbon')
+    const unread = useUnread(booking.id, canChat)
     const room = isCallRoom(booking)
     const home = isHomeVisit(booking)
     const homePlace = home ? visitPlace(booking) : ''
@@ -94,8 +96,10 @@ export const UpcomingBooking = ({ booking, token = null, lead = false, focused =
             {moved && <p className="lc-cl-bk__moved">Moved from {moved}</p>}
             {booking.notes?.trim() && <p className="lc-cl-bk__note"><b>Your note:</b> {booking.notes.trim()}</p>}
             <div className="lc-cl-bk__actions">
-                {!token && chatOpen(booking, business.timezone || 'Europe/Lisbon') && (
-                    <Button variant="secondary" icon={MessagesSquare} to={chatPath(booking.id)}>Chat</Button>
+                {canChat && (
+                    <Button variant="secondary" icon={MessagesSquare} to={chatPath(booking.id)} aria-label={unread ? `Chat, ${unread} unread` : undefined}>
+                        Chat{unread > 0 && <span className="ui-count lc-cl-bk__count" aria-hidden="true">{unread}</span>}
+                    </Button>
                 )}
                 {join && (
                     <Button icon={Video} href={join} target="_blank" rel="noopener noreferrer">Join online</Button>

@@ -79,7 +79,22 @@ const supportPush = (row: Row): Push | null => {
     return { title: clip(title, 60), body: clip(body.replace(/\s+/g, ' '), 180), link: id ? `${base}?t=${id}` : base }
 }
 
+// chat2a: a chat message. Who wrote, and a short preview, like any messenger; it opens the chat.
+const chatPush = (row: Row): Push => {
+    const p = (row.payload || {}) as Record<string, unknown>
+    const n = Math.max(1, Math.round(Number(p.unread) || 1))
+    const from = oneLine(p.from_name) || 'New message'
+    const raw = String(p.chat || row.appointment_id || '')
+    const id = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw) ? raw : ''
+    return {
+        title: clip(n > 1 ? `${from}, ${n} messages` : from, 60),
+        body: clip(oneLine(p.preview) || `About ${oneLine(p.service_name) || 'your booking'}`, 180),
+        link: id ? `/chat/${id}` : '/',
+    }
+}
+
 export const renderPush = (row: Row): Push | null => {
+    if (row.kind === 'chat_message') return chatPush(row)
     if (Object.prototype.hasOwnProperty.call(SUPPORT, row.kind)) return supportPush(row)
     const table = (row.payload as Record<string, unknown>)?.audience === 'business' ? BUSINESS : { ...CLIENT, ...TRIP }
     const make = table[row.kind]
@@ -92,3 +107,4 @@ export const renderPush = (row: Row): Push | null => {
 export const PUSH_KINDS = { business: Object.keys(BUSINESS), client: Object.keys(CLIENT) }
 export const TRIP_KINDS = Object.keys(TRIP)
 export const SUPPORT_KINDS = Object.keys(SUPPORT)
+export const CHAT_KINDS = ['chat_message']

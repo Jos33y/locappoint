@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-import { ChevronRight, Video } from 'lucide-react'
+import { ChevronRight, MessagesSquare, Video } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Button } from '../ui'
 import { callPath, callStatus, callWindow, clockIn, minutesSince, minutesUntil, peopleInRoom, phaseOf } from '../../services/calls'
 import { callWayShort, isCallRoom } from '../../services/formats'
 import { serviceLabel, shortTime } from '../../services/business'
+import { chatOpen, chatPath, useUnread } from '../../services/chat'
 import '../../styles/business/next-call.css'
 
 // How far ahead Today brings a call forward: the hour before it.
@@ -26,6 +28,8 @@ export const NextCall = ({ booking, timeZone, onOpen }) => {
     const win = callWindow(booking, timeZone)
     const phase = phaseOf(win, now)
     const open = ['soon', 'on', 'overtime'].includes(phase)
+    const canChat = Boolean(booking.client_id) && chatOpen(booking, timeZone)
+    const unread = useUnread(booking.id, canChat)
 
     useEffect(() => {
         const timer = setInterval(() => setNow(Date.now()), 30000)
@@ -74,9 +78,16 @@ export const NextCall = ({ booking, timeZone, onOpen }) => {
             <div className="biz-nextcall__foot">
                 <p className={`biz-nextcall__in${live > 0 ? ' is-in' : ''}`}>{who}</p>
                 <div className="biz-nextcall__do">
-                    <button type="button" className="biz-nextcall__open" onClick={() => onOpen(booking)}>
-                        Booking<ChevronRight size={16} aria-hidden="true" />
-                    </button>
+                    {canChat ? (
+                        <Link to={chatPath(booking.id)} className="biz-nextcall__open" aria-label={unread ? `Chat with ${first}, ${unread} unread` : `Chat with ${first}`}>
+                            <MessagesSquare size={16} aria-hidden="true" />Chat
+                            {unread > 0 && <span className="ui-count" aria-hidden="true">{unread}</span>}
+                        </Link>
+                    ) : (
+                        <button type="button" className="biz-nextcall__open" onClick={() => onOpen(booking)}>
+                            Booking<ChevronRight size={16} aria-hidden="true" />
+                        </button>
+                    )}
                     {open
                         ? <Button to={callPath({ appointmentId: booking.id })} icon={Video} className="biz-nextcall__join">Join</Button>
                         : <span className="biz-nextcall__opens">Opens <b className="biz-num">{clockIn(win.opensAt, timeZone)}</b></span>}

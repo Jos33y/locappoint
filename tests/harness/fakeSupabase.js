@@ -734,6 +734,11 @@ if (new URLSearchParams(window.location.search).get('chatoffer') === '1') {
   DATA.booking_messages.push({ id: 'o1', appointment_id: 'on2', side: 'business', sender_name: 'Lawrence Philip', kind: 'offer', body: 'Suggested: Beard trim', payload: { service_id: 's2', service_name: 'Beard trim', price: 10, duration_minutes: 20, modes: ['at_business'], business_id: 'b1', slug: 'femtos-barbearia', currency: 'EUR', timezone: 'Europe/Lisbon' }, created_at: new Date(Date.now() - 600000).toISOString() })
 }
 const chatRpc = (name, args) => {
+  // chat2a: ?unread=N gives every asked booking N unread messages.
+  if (name === 'chat_unread') {
+    const n = Number(new URLSearchParams(window.location.search).get('unread')) || 0
+    return { data: (args.p_ids || []).map((x) => ({ appointment_id: x, unread: n })), error: null }
+  }
   if (!['chat_info', 'chat_send', 'chat_read', 'chat_offer'].includes(name)) return null
   const id = args.p_appointment
   const a = DATA.appointments.find((x) => x.id === id) || DATA.my_appointments.find((x) => x.id === id)
