@@ -1,5 +1,5 @@
 // gallery1: the work gallery. The owner's screen with every photo state, adding a photo (made smaller,
-// uploaded to the inbox, registered, checked), the photo sheet, the public "Past work" section and its
+// uploaded to the inbox, registered, checked), the photo sheet, the public Gallery section and its
 // full-screen view, reports, and the admin review queue.
 
 export default async ({ browser, url, check, cover }) => {
@@ -116,6 +116,22 @@ export default async ({ browser, url, check, cover }) => {
     check(p.errors.length === 0, `no page errors on a phone: ${p.errors.join(' | ')}`)
     await p.close()
 
+    // ownerfix2: on a large screen the full-screen view sits above the site header, and Close and the
+    // arrows are where a click lands, beside the photo, not on it.
+    p = await open('/femtos-barbearia', '&gallery=1', 1920, 878)
+    await p.evaluate(() => document.querySelector('.lc-pubgal__tile')?.click())
+    await wait(500)
+    const wide = await p.evaluate(() => {
+        const hit = (sel) => { const el = document.querySelector(sel); if (!el) return false; const r = el.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest(sel) === el }
+        const img = document.querySelector('.lc-view__stage img').getBoundingClientRect()
+        const prev = document.querySelector('.lc-view__nav.is-prev').getBoundingClientRect()
+        const next = document.querySelector('.lc-view__nav.is-next').getBoundingClientRect()
+        return { close: hit('.lc-view__icon'), prev: hit('.lc-view__nav.is-prev'), next: hit('.lc-view__nav.is-next'), onBody: document.querySelector('.lc-view')?.parentElement === document.body, clear: prev.right <= img.left && next.left >= img.right, size: Math.round(next.width) }
+    })
+    check(wide.onBody && wide.close && wide.prev && wide.next, `Close and both arrows can be clicked on a large screen: ${JSON.stringify(wide)}`)
+    check(wide.clear && wide.size === 56, 'the arrows sit beside the photo, large')
+    await p.close()
+
     // A new business: the first-photos note; with no photos, the page says no section shows.
     p = await open('/portal/gallery', '&galleryfirst=1')
     const first = await p.evaluate(() => ({ info: document.querySelector('.lc-gal-info')?.textContent || '', note: document.body.textContent }))
@@ -159,7 +175,7 @@ export default async ({ browser, url, check, cover }) => {
         await p.close()
     }
 
-    // The public page: Past work under the services, live photos only, filters for two services.
+    // The public page: the Gallery under the services, live photos only, filters for two services.
     p = await open('/femtos-barbearia', '&gallery=1', 390, 844)
     const pub = await p.evaluate(() => {
         const sec = document.querySelector('.lc-pubgal')
@@ -172,8 +188,8 @@ export default async ({ browser, url, check, cover }) => {
             after: Boolean(menu && sec && sec.getBoundingClientRect().top >= menu.getBoundingClientRect().bottom),
         }
     })
-    check(pub.title === 'Past work' && pub.count === '3 photos' && pub.tiles === 3, `three live photos, no others: ${pub.title} ${pub.count} ${pub.tiles}`)
-    check(pub.after, 'Past work shows under the services on screen, not only in the markup')
+    check(pub.title === 'Gallery' && pub.count === '3 photos' && pub.tiles === 3, `three live photos, no others: ${pub.title} ${pub.count} ${pub.tiles}`)
+    check(pub.after, 'The gallery shows under the services on screen, not only in the markup')
     check(pub.filters.join('|') === 'All|Haircut1|Beard trim1', `filters when two services have photos: ${pub.filters.join('|')}`)
 
     // The full-screen view: counter, the service with Book this, next by arrow key, report, Escape.

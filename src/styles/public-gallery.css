@@ -98,11 +98,11 @@
     outline-offset: 2px;
 }
 
-/* The full-screen view: above the page and its booking bar. */
+/* The full-screen view: above the page, its booking bar and the site header. */
 .lc-view {
     position: fixed;
     inset: 0;
-    z-index: 60;
+    z-index: 300;
     display: flex;
     flex-direction: column;
     background: var(--lc-well);
@@ -176,8 +176,33 @@
     position: absolute;
     top: 50%;
     z-index: 1;
-    background: color-mix(in srgb, var(--lc-canvas) 70%, transparent);
+    background: var(--lc-raised);
+    box-shadow: var(--lc-shadow-raised), inset 0 0 0 1px var(--lc-line-strong);
     transform: translateY(-50%);
+}
+
+/* The close button reads as a button on any photo. */
+.lc-view__top .lc-view__icon { background: var(--lc-raised); box-shadow: inset 0 0 0 1px var(--lc-line-strong); }
+
+@media (hover: hover) {
+    .lc-view__icon:hover,
+    .lc-view__nav:hover { background: var(--lc-raised-hover); }
+}
+
+.lc-view__icon:focus-visible,
+.lc-view__nav:focus-visible { outline: 2px solid var(--azure); outline-offset: 2px; }
+
+/* Wide screens: the photo keeps a margin, the arrows sit in it, larger, never on the photo. */
+@media (min-width: 900px) {
+    .lc-view__top { padding: var(--space-2) var(--space-4); }
+
+    .lc-view__stage { padding: 0 88px var(--space-4); }
+
+    .lc-view__nav { width: 56px; height: 56px; }
+
+    .lc-view__nav.is-prev { left: var(--space-5); }
+
+    .lc-view__nav.is-next { right: var(--space-5); }
 }
 
 .lc-view__nav.is-prev { left: var(--space-2); }

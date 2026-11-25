@@ -52,7 +52,8 @@
     width: 100%;
 }
 
-/* Variants */
+/* Variants. A button that is a link keeps its own text colour on hover: the site's a:hover blue
+   would otherwise turn the words the colour of a primary button's hover and they would vanish. */
 
 .btn--primary {
     background: var(--azure);
@@ -63,6 +64,7 @@
 .btn--primary:hover:not(:disabled) {
     background: var(--azure-soft);
     border-color: var(--azure-soft);
+    color: var(--lc-on-accent);
 }
 
 .btn--secondary {
@@ -74,6 +76,7 @@
 .btn--secondary:hover:not(:disabled) {
     background: var(--surface-3);
     border-color: var(--border-strong);
+    color: var(--text-primary);
 }
 
 .btn--ghost {
@@ -85,6 +88,7 @@
 .btn--ghost:hover:not(:disabled) {
     background: var(--surface-2);
     border-color: var(--border-strong);
+    color: var(--text-primary);
 }
 
 .btn--link {
@@ -107,6 +111,7 @@
 
 .btn--danger:hover:not(:disabled) {
     opacity: 0.9;
+    color: var(--lc-on-accent);
 }
 
 /* Icon-only buttons */

@@ -268,6 +268,13 @@ export default async ({ browser, url, check }) => {
         await p.close()
     }
 
+    // ownerfix2: hovering Share free times keeps its words readable (a link inside a button).
+    p = await at('2026-10-18T19:40:00+01:00', '&tomorrow=1', 1440, 900)
+    await p.hover('.biz-ahead a.btn--primary'); await wait(300)
+    const hov = await p.evaluate(() => { const b = document.querySelector('.biz-ahead a.btn--primary'); const cs = getComputedStyle(b); return { color: cs.color, bg: cs.backgroundColor, text: getComputedStyle(b.querySelector('span')).color } })
+    check(hov.text !== hov.bg && hov.color === 'rgb(255, 255, 255)', `Share free times keeps white words on hover: ${JSON.stringify(hov)}`)
+    await p.close()
+
     // Balanced at desktop width: the day beside the week, the same width (an open day).
     p = await at('2026-10-16T12:00:00+01:00', '&tomorrow=1', 1440, 900)
     const cols = await p.evaluate(() => {

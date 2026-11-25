@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, Flag, X } from 'lucide-react'
 import { durationLabel, shownPrice } from '../../../services/business'
 import { reportPhoto } from '../../../services/gallery'
@@ -63,7 +64,8 @@ const Viewer = ({ photos, start, servicesById, currency, onBook, onClose, previe
         if (Math.abs(dx) > 48) go(dx < 0 ? 1 : -1)
     }
 
-    return (
+    // On the body, so no header or sticky bar on the page can sit over it.
+    return createPortal(
         <div className="lc-view" role="dialog" aria-modal="true" aria-label={`Photo ${at + 1} of ${photos.length}`}>
             <div className="lc-view__top">
                 <button ref={closeRef} type="button" className="lc-view__icon" aria-label="Close" onClick={onClose}><X size={22} aria-hidden="true" /></button>
@@ -101,11 +103,12 @@ const Viewer = ({ photos, start, servicesById, currency, onBook, onClose, previe
                     {onBook && !preview && <button type="button" className="lc-view__book" onClick={() => { onClose(); onBook(service) }}>Book this</button>}
                 </div>
             )}
-        </div>
+        </div>,
+        document.body
     )
 }
 
-// Past work, under the services. No section at all without a live photo, so nothing looks empty.
+// The gallery, under the services. No section at all without a live photo, so nothing looks empty.
 // Six photos, then the rest behind "+N more"; service filters only when two or more services have photos.
 export const PublicGallery = ({ photos, services, currency, onBook, preview = false }) => {
     const servicesById = useMemo(() => Object.fromEntries((services || []).map((s) => [s.id, s])), [services])
@@ -127,7 +130,7 @@ export const PublicGallery = ({ photos, services, currency, onBook, preview = fa
     return (
         <section className="lc-pubgal" aria-labelledby="lc-pub-work">
             <div className="lc-pub__sechead">
-                <h2 id="lc-pub-work" className="lc-pub__h2">Past work</h2>
+                <h2 id="lc-pub-work" className="lc-pub__h2">Gallery</h2>
                 <p className="biz-num">{usable.length === 1 ? '1 photo' : `${usable.length} photos`}</p>
             </div>
             {tagged.length >= 2 && (
