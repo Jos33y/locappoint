@@ -257,10 +257,10 @@ export default async ({ browser, url, check }) => {
     await p.close()
 
     // Phones: rows are blocks, the panel is a page with a way back, nothing sideways, 44 px.
-    for (const [sec, extra] of [['bookings', '&booking=ab1'], ['businesses', '&business=b3']]) {
+    for (const [sec, extra] of [['bookings', '&booking=ab1'], ['businesses', '&business=b3'], ['reliability', '&relmore=1&rel=b1'], ['errors', '&err=g1'], ['whatsapp', '&wa=351911222333']]) {
         for (const [w, h] of [[390, 844], [320, 640]]) {
             p = await shell(sec, w, h)
-            const list = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth > window.innerWidth, head: getComputedStyle(document.querySelector('.al-table thead')).display }))
+            const list = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth > window.innerWidth, head: document.querySelector('.al-table thead') ? getComputedStyle(document.querySelector('.al-table thead')).display : 'none' }))
             check(!list.wide && list.head === 'none', `${sec} at ${w}: rows as blocks, nothing sideways`)
             await p.close()
             p = await shell(sec, w, h, extra)

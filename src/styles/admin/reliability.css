@@ -1,83 +1,101 @@
-/* Admin Reliability: the score per business, what counted, excuses and the badge. */
+/* Admin Reliability (adminfix2): the list's score ring and parts bar, and the panel's score, parts,
+   what counted, badge checks and the badge action. Lists and the panel come from lists.css. */
 
-.adm-rel-side {
+.rl-form .al-btn.is-danger { background: var(--lc-danger); border-color: var(--lc-danger); color: var(--lc-on-accent); }
+
+/* The score ring: the value in the standing's colour, a small dot where the badge starts (90). */
+.rl-ring { display: block; flex-shrink: 0; }
+.rl-ring__base { fill: none; stroke: var(--lc-overlay); }
+.rl-ring__val { fill: none; stroke: var(--azure); stroke-linecap: round; }
+.rl-ring.is-good .rl-ring__val { stroke: var(--lc-success); }
+.rl-ring.is-warn .rl-ring__val { stroke: var(--lc-warning); }
+.rl-ring.is-bad .rl-ring__val { stroke: var(--lc-danger); }
+.rl-ring.is-quiet .rl-ring__val { stroke: var(--lc-ink-4); }
+.rl-ring__mark { fill: var(--lc-ink-1); }
+
+.rl-cell-score { display: inline-flex; align-items: center; gap: 8px; }
+.rl-cell-score b { color: var(--lc-ink-1); font-size: 14px; font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+.rl-cell-score.is-new span { font-size: 12px; color: var(--lc-ink-3); }
+
+/* Four parts side by side, each as wide as its points; the dim end of each is what was lost. */
+.rl-parts { display: flex; gap: 2px; width: 140px; height: 8px; }
+.rl-parts i { display: block; min-width: 0; height: 100%; overflow: hidden; border-radius: 2px; background: var(--lc-overlay); }
+.rl-parts b { display: block; height: 100%; background: var(--lc-success); }
+.rl-parts i.is-lost b { background: var(--lc-warning); }
+
+/* ----- The panel ----- */
+.rl-score { display: flex; align-items: center; gap: 16px; }
+.rl-score__ring { position: relative; flex-shrink: 0; }
+.rl-score__n {
+    position: absolute;
+    inset: 0;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
     align-items: center;
-    gap: var(--space-2);
-}
-
-.adm-rel-score {
-    color: var(--text-primary);
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 600;
-    line-height: 1;
+    justify-content: center;
+    color: var(--lc-ink-1);
+    font-size: 22px;
+    font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;
 }
+.rl-score > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rl-score__line { margin: 0; font-size: 13px; line-height: 1.5; color: var(--lc-ink-2); }
+.rl-score__line b { color: var(--lc-ink-1); font-weight: var(--font-weight-medium); }
 
-.adm-rel-toggle { align-self: flex-start; font-size: 0.85rem; }
+.rl-partlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.rl-partlist li { display: flex; flex-direction: column; gap: 4px; }
+.rl-partlist__top { display: flex; justify-content: space-between; gap: 8px; color: var(--lc-ink-2); }
+.rl-partlist__top b { color: var(--lc-ink-1); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; }
+.rl-partlist__top b.is-lost { color: var(--lc-warning); }
 
-.adm-rel-detail {
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border-subtle);
+.rl-bar { display: block; height: 6px; border-radius: 3px; background: var(--lc-overlay); overflow: hidden; }
+.rl-bar i { display: block; height: 100%; border-radius: 3px; background: var(--lc-success); }
+.rl-bar i.is-lost { background: var(--lc-warning); }
+
+.rl-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.rl-items li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--lc-line); }
+.rl-items li:first-child { border-top: 0; padding-top: 0; }
+.rl-items__pts { color: var(--lc-warning); font-family: var(--font-mono); font-size: 13px; text-align: right; }
+.rl-items.is-excused .rl-items__pts { color: var(--lc-ink-4); }
+.rl-items__what { display: flex; flex-direction: column; gap: 4px; min-width: 0; align-items: flex-start; }
+.rl-items__what b { color: var(--lc-ink-1); font-weight: var(--font-weight-medium); }
+.rl-items__what .al-btn { margin-top: 4px; }
+.rl-items.is-excused { margin-top: 4px; border-top: 1px dashed var(--lc-line); padding-top: 10px; }
+
+.rl-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rl-checks li { display: flex; align-items: center; gap: 8px; color: var(--lc-ink-1); }
+.rl-checks li svg { flex-shrink: 0; padding: 2px; border-radius: 50%; box-sizing: content-box; }
+.rl-checks li.is-ok svg { background: var(--lc-success-tint); color: var(--lc-success); }
+.rl-checks li.is-no { color: var(--lc-ink-2); }
+.rl-checks li.is-no svg { background: var(--lc-danger-tint); color: var(--lc-danger); }
+
+.rl-badge > div { display: flex; }
+.rl-badge > .al-btn { align-self: flex-start; }
+
+.rl-form { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.rl-form label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--lc-ink-3); }
+.rl-form textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--lc-line-strong);
+    border-radius: 6px;
+    background: var(--lc-well);
+    color: var(--lc-ink-1);
+    font: inherit;
+    font-size: 13px;
+    resize: vertical;
+}
+.rl-form textarea:focus { outline: none; border-color: var(--azure); }
+.rl-form__actions { display: flex; justify-content: flex-end; gap: 6px; }
+
+/* The panel beside the list at 1200 to 1439: keeps and updated give way, both are in the panel. */
+@media (max-width: 1439px) {
+    .al.is-beside .al-table--rel td:nth-child(n + 5),
+    .al.is-beside .al-table--rel th:nth-child(n + 5) { display: none; }
 }
 
-.adm-rel-cols {
-    display: grid;
-    gap: var(--space-4);
-}
-
-.adm-rel-h4 {
-    margin: 0 0 var(--space-2);
-    color: var(--text-primary);
-    font-size: 0.85rem;
-    font-weight: 600;
-}
-
-.adm-rel-items,
-.adm-rel-checks {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    margin: 0 0 var(--space-3);
-    padding: 0;
-    list-style: none;
-}
-
-.adm-rel-items li {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding-bottom: var(--space-2);
-    border-bottom: 1px solid var(--border-subtle);
-}
-
-.adm-rel-items__row {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-3);
-    color: var(--text-secondary);
-    font-size: 0.85rem;
-}
-
-.adm-rel-items__row b { display: block; color: var(--text-primary); font-weight: 600; }
-.adm-rel-items__pts { flex: none; color: var(--signal); font-variant-numeric: tabular-nums; }
-
-.adm-rel-checks li { color: var(--text-muted); font-size: 0.85rem; }
-.adm-rel-checks li.is-ok { color: var(--text-secondary); }
-
-.adm-rel-badge {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2);
-}
-
-.adm-rel-form { width: 100%; }
-.adm-rel-items li > .btn { align-self: flex-start; }
-
-@media (min-width: 900px) {
-    .adm-rel-cols { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-6); }
+@media (max-width: 899px) {
+    .al-table--rel td:nth-child(n + 3)::before { content: attr(data-label) ' '; color: var(--lc-ink-4); }
+    .al-table--rel td:nth-child(2) { flex-basis: auto; order: 1; }
+    .al-table--rel td:nth-child(4)::before { content: none; }
+    .rl-form textarea { font-size: 16px; }
 }

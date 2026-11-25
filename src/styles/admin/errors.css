@@ -1,0 +1,47 @@
+/* Admin App errors (adminfix2): the two-week bars, the came-back mark, and the panel's devices,
+   releases and a stack that wraps instead of scrolling. Lists and the panel come from lists.css. */
+
+.er-msg { font-family: var(--font-mono); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.er-title { font-family: var(--font-mono); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.er-back { display: inline-block; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: var(--lc-danger-tint); color: var(--lc-danger); font-size: 12px; }
+
+.er-spark { display: inline-flex; flex-direction: column; gap: 4px; vertical-align: middle; }
+.er-spark svg { display: block; }
+.er-spark rect { fill: var(--lc-warning); }
+.er-spark rect.is-today { fill: var(--lc-danger); }
+.er-spark rect.is-zero { fill: var(--lc-overlay); }
+.er-spark.is-big { width: 100%; }
+.er-spark.is-big svg { width: 100%; height: auto; }
+.er-spark__ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--lc-ink-4); }
+
+.er-kpi-time { font-size: 14px; }
+
+.er-path { display: block; font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
+.er-dev { display: block; }
+.er-dev + .er-dev { margin-top: 4px; }
+.er-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.er-chip { padding: 1px 8px; border: 1px solid var(--lc-line); border-radius: 999px; font-family: var(--font-mono); font-size: 12px; color: var(--lc-ink-2); }
+
+/* The stack: one frame a line, the function first, the file under it. Wraps; never scrolls on its own. */
+.er-stack { list-style: none; margin: 0; padding: 0; border: 1px solid var(--lc-line); border-radius: var(--lc-r-sm); background: var(--lc-well); }
+.er-stack li { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; overflow-wrap: anywhere; }
+.er-stack li + li { border-top: 1px solid var(--lc-line); }
+.er-stack__fn { font-family: var(--font-mono); font-size: 12px; color: var(--lc-ink-1); }
+.er-stack__at { font-family: var(--font-mono); font-size: 12px; color: var(--lc-ink-3); }
+.er-stack li.is-ours { box-shadow: inset 2px 0 0 var(--azure); }
+.er-stack li.is-lib .er-stack__fn { color: var(--lc-ink-3); }
+.er-stack li.is-lib .er-stack__at { color: var(--lc-ink-4); }
+
+.er-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: var(--space-6) var(--space-4); color: var(--lc-ink-3); text-align: center; }
+.er-empty p { margin: 0; font-size: 13px; }
+
+@media (max-width: 899px) {
+    .al-table--err td:nth-child(n + 3)::before { content: attr(data-label) ' '; color: var(--lc-ink-4); }
+    .al-table--err td:nth-child(2) { flex-basis: auto; order: 1; }
+}
+
+/* The panel beside the list at 1200 to 1439: People gives way first, it is in the panel. */
+@media (max-width: 1439px) {
+    .al.is-beside .al-table--err td:nth-child(4),
+    .al.is-beside .al-table--err th:nth-child(4) { display: none; }
+}

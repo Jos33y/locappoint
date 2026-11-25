@@ -156,6 +156,10 @@
 .al-btn:disabled,
 .al-icon:disabled { opacity: 0.55; cursor: default; }
 .al-btn.is-quiet { background: none; border-color: transparent; color: var(--lc-ink-2); }
+.al-btn.is-primary { background: var(--azure); border-color: var(--azure); color: var(--lc-on-accent); }
+.al-btn.is-primary:hover:not(:disabled) { border-color: var(--azure); color: var(--lc-on-accent); }
+.al-btn.is-danger { border-color: color-mix(in srgb, var(--lc-danger) 45%, transparent); color: var(--lc-danger); }
+.al-btn.is-danger:hover:not(:disabled) { border-color: var(--lc-danger); color: var(--lc-danger); }
 
 .al-pills button:focus-visible,
 .al-chip__btn:focus-visible,

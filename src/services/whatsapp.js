@@ -40,5 +40,8 @@ export const bookOnWhatsApp = (digits, name, slug) =>
 // Admin: every conversation, and one in full.
 export const loadAdminWaThreads = ({ search = '', offset = 0, limit = 50 } = {}) => call('admin_wa_threads', { p_search: search || null, p_limit: limit, p_offset: offset })
 export const loadAdminWaThread = (phone) => call('admin_wa_thread', { p_phone: phone })
+// adminfix2: the agent's inbox. view: '' (all), booked, failed, unanswered, owners, talk.
+export const loadAdminWaInbox = ({ search = '', view = '', offset = 0, limit = 50 } = {}) =>
+    call('admin_wa_inbox', { p_search: search || null, p_view: view || null, p_limit: limit, p_offset: offset })
 
 export const chatLink = (digits, code) => `https://wa.me/${String(digits || '').replace(/\D/g, '')}?text=${encodeURIComponent(`${CODE_PREFIX}${code}`)}`

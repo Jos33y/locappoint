@@ -237,7 +237,7 @@ const App = () => (
         <Route path="/terms" element={<Suspense fallback={null}><Terms /></Suspense>} />
         <Route path="/legal/notice" element={<Suspense fallback={null}><LegalNotice /></Suspense>} />
         <Route path="/legal/subprocessors" element={<Suspense fallback={null}><Subprocessors /></Suspense>} />
-        <Route path="/admin-errors" element={<div className="admin"><ErrorsTab formatDate={fmtDate} formatTime={fmtTime} /></div>} />
+        <Route path="/admin-errors" element={<div className="admin"><ErrorsTab /></div>} />
         <Route path="/:businessSlug" element={<PublicBusinessPage />} />
       </Routes>
       <OfflineNotice />

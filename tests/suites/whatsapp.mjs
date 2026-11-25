@@ -318,19 +318,62 @@ export default async ({ browser, url, check, server, root }) => {
     check(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'the page still fits a phone')
     await p.close()
 
-    // Admin: every conversation, opened in place.
+    // Admin (adminfix2): the agent's inbox. Its numbers, every conversation with what came of it, and
+    // one opened beside the list as the chat, with WhatsApp's marks drawn and its booking pinned.
     p = await browser.newPage()
-    await p.setViewport({ width: 1272, height: 900 })
+    await p.setViewport({ width: 1440, height: 900 })
     p.errors = []
     p.on('pageerror', (e) => p.errors.push(e.message))
-    await p.goto(`${url}/?path=${encodeURIComponent('/admin-view/whatsapp')}&guest=1`, { waitUntil: 'networkidle0' })
-    await p.waitForFunction(() => document.querySelector('.adm-wa__head'), { timeout: 5000 }).catch(() => {})
-    check((await p.evaluate(() => document.querySelectorAll('.adm-wa').length)) === 2, 'admin lists the conversations')
-    await p.evaluate(() => document.querySelector('.adm-wa__head').click()); await wait(500)
-    check((await p.evaluate(() => document.querySelectorAll('.adm-wa-thread .adm-sup-msg').length)) === 4 && /Femtos Barbearia/.test(await text(p, '.adm-wa-bookings')), 'and opens one with its messages and bookings')
+    await p.goto(`${url}/?path=${encodeURIComponent('/admin-shell/whatsapp')}&guest=1`, { waitUntil: 'networkidle0' })
+    await p.waitForFunction(() => document.querySelector('.wa-row'), { timeout: 5000 }).catch(() => {})
+    const inbox = await p.evaluate(() => ({
+        title: document.querySelector('.al-head h2')?.textContent || '',
+        state: document.querySelector('.wa-state')?.textContent || '',
+        kpis: [...document.querySelectorAll('.wa-kpis > div')].map((k) => k.textContent),
+        rows: [...document.querySelectorAll('.wa-row')].map((r) => r.textContent),
+        avatars: [...document.querySelectorAll('.wa-row .wa-av')].map((a) => a.className.replace('wa-av ', '')),
+        pills: [...document.querySelectorAll('.al-pills button')].map((b) => b.textContent),
+    }))
+    check(inbox.title === 'WhatsApp agent', `the title matches the menu: ${inbox.title}`)
+    check(/Agent on/.test(inbox.state) && /Test number/.test(inbox.state), `whether the agent is on, and which number: ${inbox.state}`)
+    check(inbox.kpis.length === 4 && /4/.test(inbox.kpis[0]) && /27% of people who wrote/.test(inbox.kpis[1]) && /1/.test(inbox.kpis[2]) && /\u20AC1\.52/.test(inbox.kpis[3]) && /\u20AC0\.42 of the \u20AC5\.00 cap/.test(inbox.kpis[3]), `the agent's numbers: ${inbox.kpis.join(' | ')}`)
+    check(inbox.rows.length === 5 && /Booked/.test(inbox.rows[0]) && /Not delivered/.test(inbox.rows[1]) && /No answer/.test(inbox.rows[2]) && /Owner alerts/.test(inbox.rows[3]) && /Talk only/.test(inbox.rows[4]), 'each conversation says what came of it')
+    check(inbox.avatars.join() === 'is-good,is-bad,is-warn,is-info,is-quiet', `the outcome rings the avatar: ${inbox.avatars.join()}`)
+    check(/Agent: Booked\. Femtos/.test(inbox.rows[0]) && !/\*/.test(inbox.rows[0]) && /Not sent: Hi Marta/.test(inbox.rows[1]) && !/\[WhatsApp/.test(inbox.rows[1]), 'previews drop the marks and the error codes')
+    check(inbox.pills.join('|') === 'All5|Booked1|Not delivered1|No answer1|Owner alerts1|Talk only1', `filters with counts: ${inbox.pills.join('|')}`)
+    await p.evaluate(() => [...document.querySelectorAll('.al-pills button')].find((b) => /Not delivered/.test(b.textContent)).click()); await wait(500)
+    check((await p.evaluate(() => window.__calls.filter((c) => c[0] === 'rpc' && c[1] === 'admin_wa_inbox').map((c) => c[2].p_view))).includes('failed') && (await p.evaluate(() => document.querySelectorAll('.wa-row').length)) === 1, 'a filter asks the server for that outcome')
+    await p.evaluate(() => [...document.querySelectorAll('.al-pills button')].find((b) => /^All/.test(b.textContent)).click()); await wait(500)
+    await p.evaluate(() => document.querySelector('.wa-row').click()); await wait(700)
+    const convo = await p.evaluate(() => ({
+        head: document.querySelector('.al-panel__band')?.textContent || '',
+        books: document.querySelector('.wa-books')?.textContent || '',
+        bubbles: [...document.querySelectorAll('.wa-bubble')].map((b) => ({ cls: b.className, text: b.textContent })),
+        strong: document.querySelector('.wa-bubble.is-out strong')?.textContent || '',
+        day: document.querySelector('.wa-day')?.textContent || '',
+        wa: document.querySelector('.al-panel__foot a[href^="https://wa.me/351911222333"]') !== null,
+        beside: Math.round(document.querySelector('.al-panel').getBoundingClientRect().width),
+    }))
+    check(/Ana/.test(convo.head) && /Booked/.test(convo.head) && /\+351911222333/.test(convo.head), `the panel names who and what came of it: ${convo.head}`)
+    check(/Femtos Barbearia/.test(convo.books) && /Fri 9 Oct, 10:30/.test(convo.books) && /Confirmed/.test(convo.books), `the booking is pinned on top: ${convo.books}`)
+    check(convo.bubbles.length === 4 && /is-in/.test(convo.bubbles[0].cls) && /is-out/.test(convo.bubbles[1].cls), 'messages are bubbles, theirs left and the agent right')
+    check(convo.strong === 'Book this?' && !/\*/.test(convo.bubbles[1].text), 'WhatsApp bold is drawn, not shown as stars')
+    check(/is-tap/.test(convo.bubbles[2].cls) && /Tapped/.test(convo.bubbles[2].text) && !/\[yes:/.test(convo.bubbles[2].text), 'a tapped button reads as a tap, without its code')
+    check(/is-failed/.test(convo.bubbles[3].cls) && /Not delivered: undeliverable, error 131026/.test(convo.bubbles[3].text), `a failed send says why: ${convo.bubbles[3].text}`)
+    check(convo.day === 'Today' && convo.wa && convo.beside === 440, 'days are marked, WhatsApp opens from the panel, the chat gets room')
     check(p.errors.length === 0, `no admin errors ${p.errors.join(' | ')}`)
     await p.close()
 
+    // Phones: the inbox and the chat fit, nothing sideways.
+    p = await browser.newPage()
+    await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
+    p.errors = []
+    p.on('pageerror', (e) => p.errors.push(e.message))
+    await p.goto(`${url}/?path=${encodeURIComponent('/admin-shell/whatsapp')}&guest=1&wa=351911222333`, { waitUntil: 'networkidle0' })
+    await wait(700)
+    check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && Math.round(document.querySelector('.al-panel').getBoundingClientRect().width) === innerWidth && document.querySelectorAll('.wa-bubble').length === 4), 'on a phone the chat is a page of its own')
+    check(p.errors.length === 0, `no admin errors on a phone ${p.errors.join(' | ')}`)
+    await p.close()
 
     // chat2a: the chat nudge. Never the message itself; who wrote, when the booking is, and the link.
     const chat = await server.ssrLoadModule(path.join(fns, '_shared', 'wa-chat.ts'))

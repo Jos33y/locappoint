@@ -570,6 +570,40 @@ const understandFn = ({ text = '' }) => {
 
 // Demand (doc 35): searches from Nigeria, Portugal and Kenya, two misses, one "Tell me when".
 // admin1: the Overview. ?adminempty=1 is a new platform; the country filter keeps Lagos or Portugal only.
+// adminfix2: app errors grouped, with a resolved one; resolving moves a group between the views.
+const ERR_GROUPS = [
+  { key: 'g1', message: "TypeError: Cannot read properties of undefined (reading 'map')", stack: "TypeError: Cannot read properties of undefined (reading 'map')\n    at Agenda (https://locappoint.com/assets/Agenda-B7x.js:40:12)\n    at renderWithHooks (https://locappoint.com/assets/vendor-react-9f2.js:1:22011)\n    at updateFunctionComponent (https://locappoint.com/assets/vendor-react-9f2.js:1:44120)\n    at Calendar (https://locappoint.com/assets/Calendar-C1q.js:88:3)", path: '/portal/calendar', paths: ['/portal/calendar', '/portal'], app: 'app', release: 'index-B7x', releases: ['index-A2c', 'index-B7x'], user_agent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1', user_agents: ['Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1', 'Mozilla/5.0 (Linux; Android 14; SM-A546B; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36'], times: 14, people: 5, signed_in: true, first_seen: '2026-09-28T10:00:00Z', last_seen: new Date(Date.now() - 20 * 60000).toISOString(), resolved: false, resolved_at: null, came_back_at: new Date(Date.now() - 2 * 86400000).toISOString(), days: [0, 0, 1, 0, 2, 0, 0, 1, 0, 3, 2, 1, 0, 4] },
+  { key: 'g2', message: 'ReferenceError: slot is not defined', stack: 'ReferenceError: slot is not defined\n    at TimeGrid (https://locappoint.com/assets/TimeGrid-D4k.js:9:3)', path: '/femtos-barbearia', paths: ['/femtos-barbearia'], app: 'app', release: 'index-B7x', releases: ['index-B7x'], user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0', user_agents: ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0'], times: 2, people: 1, signed_in: false, first_seen: '2026-09-29T10:00:00Z', last_seen: new Date(Date.now() - 3 * 86400000).toISOString(), resolved: false, resolved_at: null, came_back_at: null, days: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0] },
+  { key: 'g3', message: 'Failed to fetch dynamically imported module: /assets/Calendar-old.js', stack: 'TypeError: Failed to fetch dynamically imported module: /assets/Calendar-old.js', path: '/portal/calendar', paths: ['/portal/calendar'], app: 'app', release: 'index-A2c', releases: ['index-A2c'], user_agent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15', user_agents: ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15'], times: 6, people: 3, signed_in: true, first_seen: '2026-10-02T10:00:00Z', last_seen: '2026-10-05T10:00:00Z', resolved: true, resolved_at: '2026-10-06T09:00:00Z', came_back_at: null, days: Array(14).fill(0) },
+]
+adminRpc.admin_errors = ({ p_view = 'open' }) => ({
+  counts: { open: ERR_GROUPS.filter((g) => !g.resolved).length, resolved: ERR_GROUPS.filter((g) => g.resolved).length },
+  rows: ERR_GROUPS.filter((g) => g.resolved === (p_view === 'resolved')).map((g) => ({ ...g })),
+})
+adminRpc.admin_error_resolve = ({ p_key, p_resolved }) => {
+  const g = ERR_GROUPS.find((x) => x.key === p_key)
+  if (g) Object.assign(g, { resolved: p_resolved !== false, resolved_at: p_resolved !== false ? new Date().toISOString() : null })
+  return null
+}
+// adminfix2: the WhatsApp agent's inbox, one conversation for each outcome.
+const WA_INBOX = [
+  { phone: '351911222333', profile_name: 'Ana', linked_name: null, messages: 4, inbound: 2, failed: 0, last_at: new Date(Date.now() - 600000).toISOString(), first_at: new Date(Date.now() - 900000).toISOString(), last_direction: 'out', last_kind: 'buttons', last_body: '*Booked.* Femtos Barbearia, Haircut, tomorrow at 10:30', bookings: 1, last_booking_status: 'confirmed', outcome: 'booked' },
+  { phone: '351900000002', profile_name: 'Marta Nunes', linked_name: null, messages: 2, inbound: 1, failed: 1, last_at: new Date(Date.now() - 1800000).toISOString(), first_at: new Date(Date.now() - 1900000).toISOString(), last_direction: 'out', last_kind: 'failed', last_body: 'Hi Marta\n[WhatsApp 400 131026: undeliverable]', bookings: 0, last_booking_status: null, outcome: 'failed' },
+  { phone: '351900000001', profile_name: 'Rui', linked_name: null, messages: 1, inbound: 1, failed: 0, last_at: new Date(Date.now() - 3600000).toISOString(), first_at: new Date(Date.now() - 3600000).toISOString(), last_direction: 'in', last_kind: 'text', last_body: 'Do you have anything Saturday morning?', bookings: 0, last_booking_status: null, outcome: 'unanswered' },
+  { phone: '2348162438553', profile_name: 'boy', linked_name: 'Miles Farra', messages: 9, inbound: 4, failed: 0, last_at: new Date(Date.now() - 7200000).toISOString(), first_at: new Date(Date.now() - 9 * 86400000).toISOString(), last_direction: 'out', last_kind: 'template:daily', last_body: 'Today, 2 bookings', bookings: 0, last_booking_status: null, outcome: 'owners' },
+  { phone: '351900000003', profile_name: 'Joao', linked_name: null, messages: 6, inbound: 3, failed: 0, last_at: new Date(Date.now() - 3 * 3600000).toISOString(), first_at: new Date(Date.now() - 4 * 3600000).toISOString(), last_direction: 'out', last_kind: 'text', last_body: 'No problem, _any time_.', bookings: 0, last_booking_status: null, outcome: 'talk' },
+]
+adminRpc.admin_wa_inbox = ({ p_search = null, p_view = null }) => {
+  const q = String(p_search || '').toLowerCase()
+  const found = WA_INBOX.filter((r) => !q || r.phone.includes(q.replace(/\D/g, '') || '@') || `${r.profile_name} ${r.linked_name || ''}`.toLowerCase().includes(q))
+  const rows = found.filter((r) => !p_view || r.outcome === p_view)
+  const n = (k) => found.filter((r) => r.outcome === k).length
+  return {
+    total: rows.length, rows,
+    counts: { all: found.length, booked: n('booked'), failed: n('failed'), unanswered: n('unanswered'), owners: n('owners'), talk: n('talk') },
+    numbers: { people_7d: 4, people_30d: 11, booked_30d: 3, booked_people_30d: 3, failed_7d: 1, calls_30d: 42, cost_30d: 1.52, agent_on: true, live: new URLSearchParams(window.location.search).get('walive') === '1', cap_eur: 5, today_eur: 0.42 },
+  }
+}
 adminRpc.admin_pulse = ({ p_days = 30, p_country = null }) => {
   const n = p_days === 1 ? 24 : p_days
   const step = p_days === 1 ? 3600000 : 86400000
@@ -786,7 +820,11 @@ const MY_REL = () => {
     weeks: [88, 90, 93, 95, 94, 96, 97, risk ? 82 : 96].map((score, i) => ({ week: dk(-7 * (8 - i)), score, badge: score >= 90 })),
   }
 }
-const ADMIN_REL = () => ({ total: 2, counts: { all: 2, badge: 1, warned: 0, removed: 0, new: 1 }, rows: [
+const REL_MORE = () => (new URLSearchParams(window.location.search).get('relmore') === '1' ? [
+  { business_id: 'b4', business_name: 'Trimline Grooming', slug: 'trimline-grooming', city: 'Lagos', score: 82, shown: true, bookings: 31, completed: 26, kept_pct: 90, parts: { kept: 28.4, showed: 25, answers: 13.6, clean: 15 }, counts: {}, badge: true, badge_since: '2026-09-01T03:33:00Z', below_since: new Date(Date.now() - 2 * 86400000).toISOString(), warned_at: new Date(Date.now() - 2 * 86400000).toISOString(), removed_at: null, removed_note: null, computed_at: new Date(Date.now() - 3600000).toISOString() },
+  { business_id: 'b5', business_name: 'Corte Fino', slug: 'corte-fino', city: 'Lisbon', score: 74, shown: true, bookings: 22, completed: 18, kept_pct: 86, parts: { kept: 24, showed: 20, answers: 15, clean: 15 }, counts: {}, badge: false, badge_since: null, below_since: null, warned_at: null, removed_at: new Date(Date.now() - 6 * 86400000).toISOString(), removed_note: 'Charging clients outside Locappoint, ticket 1050.', computed_at: new Date(Date.now() - 3600000).toISOString() },
+] : [])
+const ADMIN_REL = () => ({ total: 2 + REL_MORE().length, counts: { all: 2 + REL_MORE().length, badge: 1 + REL_MORE().filter((r) => r.badge).length, warned: REL_MORE().filter((r) => r.warned_at).length, removed: REL_MORE().filter((r) => r.removed_at).length, new: 1 }, rows: [...REL_MORE(),
   { business_id: 'b1', business_name: 'Femtos Barbearia', slug: 'femtos-barbearia', city: 'Lisbon', score: 96, shown: true, bookings: 48, completed: 41, kept_pct: 98, parts: { kept: 36.7, showed: 25, answers: 19.3, clean: 15 }, counts: MY_REL().counts, badge: true, badge_since: '2026-08-20T03:33:00Z', below_since: null, warned_at: null, removed_at: null, removed_note: null, computed_at: new Date(Date.now() - 3600000).toISOString() },
   { business_id: 'b2', business_name: 'Nove Unhas', slug: 'nove-unhas', city: 'Porto', score: 100, shown: false, bookings: 4, completed: 3, kept_pct: null, parts: { kept: 40, showed: 25, answers: 20, clean: 15 }, counts: {}, badge: false, badge_since: null, below_since: null, warned_at: null, removed_at: null, removed_note: null, computed_at: new Date(Date.now() - 3600000).toISOString() },
 ] })
@@ -968,11 +1006,18 @@ const waRpc = (name, args) => {
   return null
 }
 
-const relRpc = (name) => {
+const relRpc = (name, args) => {
   if (name === 'my_reliability') return { data: { ...MY_REL(), wa_live: new URLSearchParams(window.location.search).get('walive') === '1' }, error: null }
   if (name === 'business_trust') return { data: relMode() === 'none' ? [] : [{ business_id: 'b1', reliable: true, kept_pct: 98, verified: true }], error: null }
   if (name === 'admin_reliability') return { data: ADMIN_REL(), error: null }
-  if (['admin_reliability_business', 'admin_badge', 'admin_excuse_cancellation'].includes(name)) return { data: { ...MY_REL(), removed_at: null, excused: [] }, error: null }
+  if (['admin_reliability_business', 'admin_badge', 'admin_excuse_cancellation'].includes(name)) {
+    // adminfix2: each business as itself. b2 is new, b4 at risk, b5 had its badge removed.
+    const id = args?.p_business
+    const row = ADMIN_REL().rows.find((r) => r.business_id === id)
+    if (id === 'b2') return { data: { score: 100, shown: false, bookings: 4, completed: 3, kept_pct: null, parts: row.parts, counts: {}, checks: { ...REL_CHECKS, score: false, completed: false }, items: [], badge: false, removed_at: null, excused: [] }, error: null }
+    if (row && id !== 'b1') return { data: { ...MY_REL(), ...row, checks: { ...REL_CHECKS, score: row.score >= 90 }, items: MY_REL().items, excused: [] }, error: null }
+    return { data: { ...MY_REL(), removed_at: null, excused: [{ appointment_id: 'p0', client_name: 'Rita Sousa', date: dk(-30), note: 'Hospital stay, letter in ticket 1042.' }] }, error: null }
+  }
   return null
 }
 
@@ -1094,7 +1139,7 @@ const checkoutFn = (body) => (body.action === 'start' && body.appointment_id
 export const supabase = {
   functions: { invoke: async (name, { body } = {}) => { calls.push(['fn', name, body]); if (name === 'checkout') return checkoutFn(body || {}); if (name === 'places') return placesFn(body || {}); if (name === 'trip') return tripFn(body || {}); if (name === 'call') return callFn(body || {}); if (name === 'understand') return understandFn(body || {}); if (name === 'verify') return { data: body?.action === 'start' ? { url: '#stripe-identity' } : MY_VER(), error: null }; if (name === 'gallery') return galleryFn(body || {}); return name === 'payouts' ? payouts(body || {}) : { data: null, error: null } } },
   from: builder,
-  rpc: async (name, args) => { calls.push(['rpc', name, args]); const galleried = galleryRpc(name, args || {}); if (galleried) return galleried; const tripping = tripRpc(name, args); if (tripping) return tripping; const relying = relRpc(name); if (relying) return relying; const chatting = waRpc(name, args); if (chatting) return chatting; const booked = chatRpc(name, args); if (booked) return booked; const verifying = verRpc(name); if (verifying) return verifying; const supporting = supportRpc(name, args); if (supporting) return supporting; const blocking = blockRpc(name, args); if (blocking) return blocking; const matching = engineRpc(name, args); if (matching) return matching; const paying = payRpc(name, args); if (paying) return paying; if (name === 'slug_status') return { data: args.p_slug === 'taken-one' ? 'taken' : 'available', error: null }; if (name === 'business_insights') return { data: insights(args.p_days), error: null }; if (name === 'reminder_effect') return { data: reminderEffect(), error: null }; if (name === 'week_statement') return { data: weekStatement(args.p_weeks_back), error: null }; if (name === 'account_deletion_check') return { data: deletionCheck(), error: null }; if (name === 'delete_my_account') return { data: null, error: null }; if (adminRpc[name]) return { data: adminRpc[name](args || {}), error: null }; if (clientRpc[name]) return { data: clientRpc[name](args), error: null }; if (reviewRpc[name]) return { data: reviewRpc[name](args), error: null }; if (referralRpc[name]) return { data: referralRpc[name](args), error: null }; if (clientRpc2[name]) return { data: clientRpc2[name](args), error: null }; if (teamRpc[name]) { try { return { data: teamRpc[name](args), error: null } } catch (e) { return { data: null, error: { code: 'P0001', message: e.message } } } } return { data: null, error: null } },
+  rpc: async (name, args) => { calls.push(['rpc', name, args]); const galleried = galleryRpc(name, args || {}); if (galleried) return galleried; const tripping = tripRpc(name, args); if (tripping) return tripping; const relying = relRpc(name, args); if (relying) return relying; const chatting = waRpc(name, args); if (chatting) return chatting; const booked = chatRpc(name, args); if (booked) return booked; const verifying = verRpc(name); if (verifying) return verifying; const supporting = supportRpc(name, args); if (supporting) return supporting; const blocking = blockRpc(name, args); if (blocking) return blocking; const matching = engineRpc(name, args); if (matching) return matching; const paying = payRpc(name, args); if (paying) return paying; if (name === 'slug_status') return { data: args.p_slug === 'taken-one' ? 'taken' : 'available', error: null }; if (name === 'business_insights') return { data: insights(args.p_days), error: null }; if (name === 'reminder_effect') return { data: reminderEffect(), error: null }; if (name === 'week_statement') return { data: weekStatement(args.p_weeks_back), error: null }; if (name === 'account_deletion_check') return { data: deletionCheck(), error: null }; if (name === 'delete_my_account') return { data: null, error: null }; if (adminRpc[name]) return { data: adminRpc[name](args || {}), error: null }; if (clientRpc[name]) return { data: clientRpc[name](args), error: null }; if (reviewRpc[name]) return { data: reviewRpc[name](args), error: null }; if (referralRpc[name]) return { data: referralRpc[name](args), error: null }; if (clientRpc2[name]) return { data: clientRpc2[name](args), error: null }; if (teamRpc[name]) { try { return { data: teamRpc[name](args), error: null } } catch (e) { return { data: null, error: { code: 'P0001', message: e.message } } } } return { data: null, error: null } },
   storage: { from: () => ({ getPublicUrl: (path) => ({ data: { publicUrl: `/brand/loca-app-icon.svg?${path}` } }), upload: async (path) => { calls.push(['upload', path]); return { data: {}, error: null } }, remove: async (paths) => { calls.push(['remove', paths]); return { error: null } }, createSignedUrl: async (path) => ({ data: { signedUrl: `/brand/loca-app-icon.svg?${path}` }, error: null }), createSignedUrls: async (paths) => ({ data: paths.map((path) => ({ path, signedUrl: `/brand/loca-app-icon.svg?${path}` })), error: null }) }) },
   auth: {
     getSession: async () => ({ data: { session: null } }),

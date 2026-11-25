@@ -49,11 +49,12 @@ const AdminDash = ({
     if (activeSection === 'people') return <div className="admin-dashboard"><PeopleTab /></div>
     if (activeSection === 'support') return <div className="admin-dashboard"><SupportTab onCount={onSupportCount} /></div>
     if (activeSection === 'blocks') return <div className="admin-dashboard"><BlocksTab onCount={onBlocksCount} /></div>
-    if (activeSection === 'reliability') return <div className="admin-dashboard"><ReliabilityTab /></div>
+    if (activeSection === 'reliability') return <div className="admin-dashboard"><ReliabilityTab onGo={setActiveSection} /></div>
     if (activeSection === 'verification') return <div className="admin-dashboard"><VerificationTab onCount={onVerifyCount} /></div>
     if (activeSection === 'gallery') return <div className="admin-dashboard"><GalleryTab onCount={onGalleryCount} /></div>
-    if (activeSection === 'whatsapp') return <div className="admin-dashboard"><WhatsAppTab /></div>
+    if (activeSection === 'whatsapp') return <div className="admin-dashboard"><WhatsAppTab onGo={setActiveSection} /></div>
     if (activeSection === 'demand') return <div className="admin-dashboard"><DemandTab /></div>
+    if (activeSection === 'errors') return <div className="admin-dashboard"><ErrorsTab /></div>
 
     if (loading) {
         return (
@@ -110,7 +111,6 @@ const AdminDash = ({
                     onDelete={onDeletePartnership}
                 />
             )}
-            {activeSection === 'errors' && <ErrorsTab formatDate={formatDate} formatTime={formatTime} />}
         </div>
     )
 }

@@ -67,21 +67,50 @@ export default async ({ browser, url, check }) => {
     check(first.badge && /Keeps 98% of bookings/.test(first.why), `"What do you need?" shows the badge and why: ${first.why}`)
     await p.close()
 
-    // Admin: the list, what counted, excuse a cancellation, remove the badge with a note
-    p = await open('/admin-view/reliability', '&guest=1')
-    check(/Femtos Barbearia/.test(await text(p, '.adm-rel')) && (await text(p, '.adm-rel-score')) === '96', 'admin lists businesses with their score')
-    check(/New/.test(await p.evaluate(() => document.querySelectorAll('.adm-rel')[1]?.textContent || '')), 'a business under 10 bookings shows as new')
-    await click(p, '.adm-rel-toggle', 'What counted'); await wait(500)
-    check(/You cancelled/.test(await text(p, '.adm-rel-detail')), 'staff see what counted')
-    await click(p, '.adm-rel-detail .btn', 'Excuse it'); await wait()
-    await p.type('.adm-rel-detail textarea', 'Hospital stay, letter seen in ticket 1042')
-    await click(p, '.adm-rel-detail .btn--primary', 'Excuse it'); await wait(500)
+    // Admin (adminfix2): a list with a panel. Score rings, the badge in a word, where the points went.
+    p = await open('/admin-shell/reliability', '&guest=1&relmore=1', 1440, 900)
+    const list = await p.evaluate(() => [...document.querySelectorAll('.al-table--rel tbody tr')].map((r) => ({ text: r.textContent, rings: r.querySelectorAll('.rl-ring').length, parts: r.querySelectorAll('.rl-parts i').length, lost: r.querySelectorAll('.rl-parts i.is-lost').length })))
+    check(list.length === 4 && list.every((r) => r.rings === 1 && r.parts === 4), 'every business has a score ring and its four parts')
+    check(/Trimline/.test(list[0].text) && /At risk/.test(list[0].text) && /under 85/.test(list[0].text), `at risk says so: ${list[0].text}`)
+    check(/Corte Fino/.test(list[1].text) && /Removed/.test(list[1].text), 'a removed badge says so')
+    check(/Femtos/.test(list[2].text) && /96/.test(list[2].text) && /Reliable/.test(list[2].text) && list[2].lost === 2, 'the score, the badge and the two parts that lost points')
+    check(/Nove Unhas/.test(list[3].text) && /4 of 10/.test(list[3].text) && /New/.test(list[3].text) && list[3].lost === 0, `under 10 bookings shows how far to go: ${list[3].text}`)
+    await p.evaluate(() => [...document.querySelectorAll('.al-table--rel tbody tr')][2].click()); await wait(600)
+    const pan = await p.evaluate(() => ({
+        head: document.querySelector('.al-panel__band')?.textContent || '',
+        start: document.querySelector('.al-panel__body')?.textContent || '',
+        ok: document.querySelectorAll('.rl-checks li.is-ok svg').length,
+        items: [...document.querySelectorAll('.rl-items:not(.is-excused) li')].map((l) => l.textContent),
+        excused: document.querySelector('.rl-items.is-excused')?.textContent || '',
+        remove: [...document.querySelectorAll('.rl-badge .al-btn')].map((b) => b.textContent),
+    }))
+    check(/Femtos Barbearia/.test(pan.head) && /Reliable/.test(pan.head), 'the panel names the business and where it stands')
+    check(/starts with all 100/.test(pan.start), 'the panel explains the starting allowance')
+    check(pan.ok === 6, 'badge checks are ticks')
+    check(/Cancelled by the business/.test(pan.items[0]) && /\u22123\.3/.test(pan.items[0]), `what counted, said about the business: ${pan.items[0]}`)
+    check(/Hospital stay/.test(pan.excused), 'excused cancellations show with the reason')
+    check(pan.remove.join() === 'Remove the badge', 'a held badge can be removed')
+    await p.evaluate(() => [...document.querySelectorAll('.rl-items .al-btn')].find((b) => /Excuse it/.test(b.textContent))?.click()); await wait()
+    await p.type('.rl-items textarea', 'Hospital stay, letter seen in ticket 1042')
+    await p.evaluate(() => [...document.querySelectorAll('.rl-items .al-btn.is-primary')].find((b) => /Excuse it/.test(b.textContent))?.click()); await wait(500)
     check((await rpcs(p, 'admin_excuse_cancellation')).some((a) => a.p_appointment === 'p1' && /Hospital/.test(a.p_note)), 'staff excuse a cancellation with a reason')
-    await click(p, '.adm-rel-detail .btn', 'Remove the badge'); await wait()
-    await p.evaluate(() => { const t = [...document.querySelectorAll('.adm-rel-badge textarea')].pop(); if (t) t.focus() })
-    await p.keyboard.type('Charging clients outside Locappoint')
-    await click(p, '.adm-rel-badge .btn--danger', 'Remove the badge'); await wait(500)
+    await p.evaluate(() => [...document.querySelectorAll('.rl-badge .al-btn')].find((b) => /Remove the badge/.test(b.textContent))?.click()); await wait()
+    check(await p.evaluate(() => document.querySelector('.rl-badge .al-btn.is-danger:disabled') !== null), 'removing needs a reason first')
+    await p.type('.rl-badge textarea', 'Charging clients outside Locappoint')
+    await p.evaluate(() => [...document.querySelectorAll('.rl-badge .al-btn.is-danger')].find((b) => /Remove the badge/.test(b.textContent))?.click()); await wait(500)
     check((await rpcs(p, 'admin_badge')).some((a) => a.p_action === 'remove' && a.p_business === 'b1' && /Charging/.test(a.p_note)), 'staff remove the badge with a note the owner reads')
+    // A business with no badge has nothing to remove; a removed one can be restored.
+    await p.keyboard.press('Escape'); await wait(300)
+    await p.evaluate(() => [...document.querySelectorAll('.al-table--rel tbody tr')][3].click()); await wait(600)
+    const nw = await p.evaluate(() => ({ btns: document.querySelectorAll('.rl-badge .al-btn').length, text: document.querySelector('.rl-badge')?.textContent || '', score: document.querySelector('.rl-score')?.textContent || '', no: document.querySelectorAll('.rl-checks li.is-no').length }))
+    check(nw.btns === 0 && /comes on its own/.test(nw.text) && /Under 10 bookings/.test(nw.score) && nw.no === 2, `a business without the badge has nothing to remove: ${nw.text}`)
+    await p.evaluate(() => [...document.querySelectorAll('.al-table--rel tbody tr')][1].click()); await wait(600)
+    check(await p.evaluate(() => [...document.querySelectorAll('.rl-badge .al-btn')].map((b) => b.textContent).join() === 'Restore the badge' && /Charging clients/.test(document.querySelector('.rl-badge')?.textContent || '')), 'a removed badge shows why and can be restored')
     check(p.errors.length === 0, `admin errors ${p.errors}`)
+    await p.close()
+
+    // At 1280 x 551 with the panel open, nothing is cut on the right.
+    p = await open('/admin-shell/reliability', '&guest=1&relmore=1&rel=b1', 1280, 551)
+    check(await p.evaluate(() => { const card = document.querySelector('.al-card').getBoundingClientRect(); return [...document.querySelectorAll('.al-table--rel th')].filter((t) => t.offsetParent).every((t) => t.getBoundingClientRect().right <= card.right + 1) && document.documentElement.scrollWidth <= innerWidth }), 'the list fits beside the panel at 1280')
     await p.close()
 }

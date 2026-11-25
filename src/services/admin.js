@@ -18,6 +18,9 @@ export const loadBusinessesList = ({ search = '', stage = '', country = '', sort
     call('admin_businesses_list', { p_search: search || null, p_stage: stage || null, p_country: country || null, p_sort: sort || 'waiting', p_limit: limit, p_offset: offset })
 export const loadBusiness = (id) => call('admin_business', { p_id: id })
 export const adminFind = (q) => call('admin_find', { p_q: q })
+// adminfix2: app errors grouped across releases, open or resolved; resolve one, or open it again.
+export const loadAdminErrors = (view = 'open') => call('admin_errors', { p_view: view })
+export const resolveError = (key, resolved = true) => call('admin_error_resolve', { p_key: key, p_resolved: resolved })
 export const loadDemand = (days = 30) => call('admin_demand', { p_days: days })
 export const loadAdminBusinesses = () => call('admin_businesses')
 export const loadAdminBookings = ({ search = '', status = '', offset = 0, limit = 50 } = {}) =>

@@ -49,15 +49,44 @@ export default async ({ browser, url, check }) => {
     check(await p.evaluate(() => !document.querySelector('.lc-sys-net__pill')), 'and then it goes away')
     await p.close()
 
-    // Admin: app errors
-    p = await open('/admin-errors', 1272, 900)
-    check(await p.evaluate(() => /2 distinct, 16 in all/.test(document.querySelector('.section-head')?.textContent || '')), 'admins see how many errors and how often')
-    await p.evaluate(() => document.querySelector('.data-table__row--clickable').click())
-    await wait(300)
-    check(await p.evaluate(() => /at Agenda/.test(document.querySelector('.cell-stack')?.textContent || '')), 'an error opens to its stack')
-    await p.evaluate(() => document.querySelector('.data-table button[aria-label^="Clear"]').click())
-    await wait(400)
-    check((await p.evaluate(() => window.__calls.filter((c) => c[0] === 'delete' && c[1] === 'client_errors').length)) === 1 && (await p.evaluate(() => document.querySelectorAll('.data-table__row--clickable').length)) === 1, 'an error can be cleared')
+    // Admin: app errors (adminfix2), grouped across releases, read for a person, resolved not deleted.
+    p = await open('/admin-errors', 1440, 900)
+    const errs = await p.evaluate(() => ({
+        head: document.querySelector('.al-head')?.textContent || '',
+        rows: [...document.querySelectorAll('.al-table--err tbody tr')].map((r) => r.textContent),
+        cols: [...document.querySelectorAll('.al-table--err thead th')].map((t) => t.textContent),
+        spark: document.querySelectorAll('.al-table--err .er-spark rect').length,
+        text: document.querySelector('.al-table--err')?.textContent || '',
+    }))
+    check(/2 open, 1 resolved/.test(errs.head) && errs.rows.length === 2, `open errors listed, resolved ones apart: ${errs.head}`)
+    check(!errs.cols.includes('App') && errs.cols.includes('People') && errs.spark === 28, `no App column; people and two weeks of bars: ${errs.cols.join(', ')}`)
+    check(/5/.test(errs.rows[0]) && /Came back/.test(errs.rows[0]) && /Agenda in Agenda-B7x\.js/.test(errs.rows[0]), `how often, how many people, where in our code, and came back: ${errs.rows[0]}`)
+    check(!/NaN|\.\.\.|\u2026/.test(errs.text) && !/\d{2}\/\d{2}\/\d{4}/.test(errs.text), 'no NaN, no dots, no numeric dates')
+    await p.evaluate(() => document.querySelector('.al-table--err tbody tr').click())
+    await wait(500)
+    const pan = await p.evaluate(() => {
+        const st = document.querySelector('.er-stack')
+        return {
+            devices: [...document.querySelectorAll('.er-dev')].map((d) => d.textContent),
+            ours: document.querySelectorAll('.er-stack li.is-ours').length,
+            lib: document.querySelectorAll('.er-stack li.is-lib').length,
+            stackText: st?.textContent || '',
+            scrolls: st ? st.scrollHeight > st.clientHeight + 1 || ['auto', 'scroll'].includes(getComputedStyle(st).overflowY) : true,
+            releases: [...document.querySelectorAll('.er-chip')].map((c) => c.textContent).join(','),
+        }
+    })
+    check(pan.devices.includes('Safari 17 on iPhone, iOS 17.5') && pan.devices.includes('Locappoint app on Android 14, SM-A546B'), `devices in words: ${pan.devices.join(' | ')}`)
+    check(pan.ours === 2 && pan.lib === 2 && /Agenda-B7x\.js, line 40/.test(pan.stackText) && !pan.scrolls, `the stack reads by frame, ours picked out, no scrollbar of its own: ${pan.stackText}`)
+    check(pan.releases === 'index-A2c,index-B7x', `every release it came in: ${pan.releases}`)
+    await p.evaluate(() => [...document.querySelectorAll('.al-panel__foot .al-btn')].find((b) => /Resolve/.test(b.textContent))?.click())
+    await wait(700)
+    const after = await p.evaluate(() => ({ head: document.querySelector('.al-head')?.textContent || '', rows: document.querySelectorAll('.al-table--err tbody tr').length, panel: document.querySelector('.al-panel h2')?.textContent || '' }))
+    check((await p.evaluate(() => window.__calls.filter((c) => c[0] === 'rpc' && c[1] === 'admin_error_resolve').map((c) => c[2])))[0]?.p_key === 'g1', 'Resolve marks the whole error resolved')
+    check(/1 open, 2 resolved/.test(after.head) && after.rows === 1 && /slot is not defined/.test(after.panel), `it leaves the open list and the panel moves on: ${after.head} / ${after.panel}`)
+    check((await p.evaluate(() => window.__calls.filter((c) => c[0] === 'delete' && c[1] === 'client_errors').length)) === 0, 'nothing is deleted')
+    await p.evaluate(() => [...document.querySelectorAll('.al-pills button')].find((b) => /Resolved/.test(b.textContent))?.click())
+    await wait(500)
+    check((await p.evaluate(() => document.querySelectorAll('.al-table--err tbody tr').length)) === 2, 'resolved errors are kept to look back on')
     check(p.errors.length === 0, `no page errors on admin errors: ${p.errors.join(' | ')}`)
     await p.close()
 
