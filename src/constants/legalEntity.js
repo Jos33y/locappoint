@@ -1,4 +1,4 @@
-export const LEGAL_UPDATED = '17 October 2026'
+export const LEGAL_UPDATED = '25 November 2026'
 
 export const PENDING = 'Published before public launch'
 
@@ -63,6 +63,20 @@ export const SUBPROCESSORS = [
         name: 'Anthropic, PBC (Claude)',
         purpose: 'Understands booking messages sent to Locappoint on WhatsApp and suggests replies; it cannot book or change anything on its own',
         data: 'Message content, first name, the booking details in the conversation',
+        location: 'United States',
+        status: 'Active',
+    },
+    {
+        name: 'Cloudflare, Inc. (Realtime)',
+        purpose: 'Carries video and audio calls inside a booking; calls are never recorded',
+        data: 'Name shown in the call, audio and video while the call is live, connection details',
+        location: 'Global network, company in the United States',
+        status: 'Active',
+    },
+    {
+        name: 'Google (Firebase Cloud Messaging)',
+        purpose: 'Delivers push notifications to the app',
+        data: 'Device token, notification text such as a booking time or the start of a chat message',
         location: 'United States',
         status: 'Active',
     },

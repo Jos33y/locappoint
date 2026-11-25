@@ -33,6 +33,7 @@ const sections = [
                     <li><strong>Server logs.</strong> Our hosting server records IP addresses and requests to keep the service secure and working.</li>
                     <li><strong>Business page counts.</strong> How many times each business page is opened, a booking is started and a time is picked, per day, by source (such as Instagram or a QR code) and by phone or computer. No identifier, cookie or IP address is kept, so a count cannot be traced back to you.</li>
                     <li><strong>Abuse limits.</strong> To stop floods of fake bookings and form spam, we count requests per connection for up to 2 days. We store a one-way hash of the IP address, not the address itself.</li>
+                    <li><strong>Calls and chat in a booking.</strong> The messages written in a booking&apos;s chat, who wrote them and when, and who has read them. For calls: that a call room was opened for the booking, and the email addresses of guests invited to it. Calls are never recorded; we do not keep what is said or shown, or who joined.</li>
                     <li><strong>Crash reports.</strong> When the app fails on your device, it sends the error message, the page, the browser type and, if you are signed in, your account identifier, so we can fix it.</li>
                 </ul>
             </>
@@ -52,6 +53,7 @@ const sections = [
                     <li><strong>Waitlist site analytics.</strong> Basis: your consent, which you can withdraw at any time.</li>
                     <li><strong>Search records</strong>, to see where people want Locappoint and which businesses to bring on. Basis: our legitimate interest in growing the service where it is needed.</li>
                     <li><strong>Tell me when.</strong> Basis: your request.</li>
+                    <li><strong>Reading a booking chat when a problem is reported</strong>, only if the person reporting chose to share it. Basis: our legitimate interest in settling disputes fairly and keeping people safe.</li>
                     <li><strong>Security, fraud and abuse prevention</strong>, including server logs. Basis: our legitimate interest in keeping the platform safe.</li>
                     <li><strong>Meeting legal duties</strong>, such as tax records once billing starts or lawful requests from authorities. Basis: legal obligation.</li>
                 </ul>
@@ -82,6 +84,22 @@ const sections = [
                     <li><strong>How long we keep it.</strong> Messages are kept for 90 days, then deleted automatically every night. A booking you make stays with the business as any other booking does.</li>
                     <li><strong>Stopping.</strong> Send STOP and we send you nothing more on WhatsApp. Send START to turn it back on.</li>
                     <li><strong>Deleting it sooner.</strong> Write to <a href={`mailto:${LEGAL_ENTITY.email}?subject=${encodeURIComponent('Delete my WhatsApp data')}`}>{LEGAL_ENTITY.email}</a> with your WhatsApp number and we delete your messages and contact details within 30 days. <Link to="/legal/delete-account">More on deleting your data</Link>.</li>
+                </ul>
+            </>
+        ),
+    },
+    {
+        id: 'calls-and-chat',
+        label: 'Calls and chat in a booking',
+        body: (
+            <>
+                <p>A booking can have a call and a chat between the client and the business. Both belong to that one booking.</p>
+                <ul className="legal__list">
+                    <li><strong>Calls.</strong> Calls run through Cloudflare. They are never recorded, transcribed or summarised, and we keep no copy of what is said or shown. We keep only that a call room existed for the booking. Either side can invite guests by email, up to two per booking; a guest&apos;s email and link are kept so the invitation works.</li>
+                    <li><strong>Who can read the chat.</strong> The client, the business owner and the staff member assigned to the booking. Nobody at Locappoint reads it, with one exception below.</li>
+                    <li><strong>When Support can read it.</strong> Only when you report a problem from the chat and leave &quot;Let Support read this chat&quot; switched on. That permission covers that report only. Every time someone at Locappoint opens the chat, we write down who and when.</li>
+                    <li><strong>Notifications.</strong> When a message arrives we may tell you by push notification, with the sender&apos;s name and the start of the message, or by email or WhatsApp, which say only that there is a new message, never what it says.</li>
+                    <li><strong>How long we keep it.</strong> The chat closes 24 hours after the booked time ends and is deleted 90 days after it closes. The record of who read it goes with it. Guest invitations are deleted 90 days after they were sent.</li>
                 </ul>
             </>
         ),
@@ -120,6 +138,8 @@ const sections = [
                 <li><strong>Searches.</strong> 13 months.</li>
                 <li><strong>Tell me when.</strong> 24 months at most. Ask us at any time and we remove it.</li>
                 <li><strong>WhatsApp messages.</strong> 90 days, then deleted automatically every night.</li>
+                <li><strong>Booking chats.</strong> 90 days after the chat closes (it closes 24 hours after the booked time ends). The record of Support reads is deleted with the chat.</li>
+                <li><strong>Calls.</strong> Never recorded. That a call room existed: 90 days. Guest invitations: 90 days.</li>
                 <li><strong>Email and notification records.</strong> Names and email addresses are removed after 90 days; we keep a note that the message was sent so it is never sent twice.</li>
                 <li><strong>Crash reports.</strong> 60 days from the last time the error happened.</li>
                 <li><strong>Abuse limit counts.</strong> 2 days.</li>

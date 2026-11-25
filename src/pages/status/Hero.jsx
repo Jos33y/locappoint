@@ -18,7 +18,7 @@ const Hero = () => {
                 Two countries live. <em>The app stores are next.</em>
             </h1>
             <p className="lc-st-hero__lede">
-                Businesses join anywhere in Nigeria and Portugal. Clients search from where they are, on the web and on WhatsApp, pay ahead in Nigeria and at the visit in Portugal, and owners run their day from the app. Google Maps billing is on, and the Android app is in internal testing on Google Play. Left before launch: a full test run, Google Play review and the App Store, calls and chat inside a booking, a clean-up pass, the English copy, then Portuguese.
+                Businesses join anywhere in Nigeria and Portugal. Clients search from where they are, on the web and on WhatsApp, pay ahead in Nigeria and at the visit in Portugal, and owners run their day from the app. Calls and chat inside a booking are built, Google Maps billing is on, and the Android app is in internal testing on Google Play. Left before launch: a clean-up pass, a full test run, Google Play review and the App Store, the English copy, then Portuguese.
             </p>
             <dl className="lc-st-hero__stats">
                 {stats.map((s) => (

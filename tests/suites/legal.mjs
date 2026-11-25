@@ -42,5 +42,12 @@ export default async ({ browser, url, check }) => {
     const p = await open('/privacy', '&city=porto', 390, 844)
     const v = await look(p)
     check(!v.over && v.small.length === 0, 'phone: the privacy policy fits and reads at 12px or more')
+    // legal1: the promises calls and chat are built on, said where people can hold us to them.
+    const said = await p.evaluate(() => document.querySelector('#calls-and-chat')?.closest('section')?.textContent || document.body.textContent)
+    check(/never recorded/.test(said) && /Let Support read this chat/.test(said) && /deleted 90 days after it closes/.test(said), 'the policy says calls are never recorded, when Support may read a chat, and when it goes')
     await p.close()
+    const s = await open('/legal/subprocessors')
+    const subs = await s.evaluate(() => document.querySelector('.legal__table')?.textContent || '')
+    check(/Cloudflare/.test(subs) && /Firebase/.test(subs), 'calls and push providers are on the sub-processors list')
+    await s.close()
 }
