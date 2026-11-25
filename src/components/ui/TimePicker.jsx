@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ChevronDown } from 'lucide-react'
 import { Sheet } from './Sheet'
+import { useFloat } from './useFloat'
 import '../../styles/ui-kit.css'
 
 const LAST = 24 * 60 - 1
@@ -21,7 +23,8 @@ export const TimePicker = ({ id, value, onChange, label, min = 0, max = LAST, in
     const typed = useRef('')
     const [open, setOpen] = useState(false)
     const [asSheet, setAsSheet] = useState(false)
-    const [above, setAbove] = useState(false)
+    const popRef = useRef(null)
+    const place = useFloat(open && !asSheet, triggerRef, { width: 300, max: 440 })
     const [early, setEarly] = useState(value < 360)
     const [hour, setHour] = useState(Math.floor(value / 60))
 
@@ -35,10 +38,6 @@ export const TimePicker = ({ id, value, onChange, label, min = 0, max = LAST, in
         setHour(Math.floor(value / 60))
         setEarly(value < 360)
         typed.current = ''
-        if (!sheet && triggerRef.current) {
-            const r = triggerRef.current.getBoundingClientRect()
-            setAbove(window.innerHeight - r.bottom < 300 && r.top > window.innerHeight - r.bottom)
-        }
         setOpen(true)
     }
 
@@ -69,13 +68,15 @@ export const TimePicker = ({ id, value, onChange, label, min = 0, max = LAST, in
             target?.focus({ preventScroll: true })
         })
         if (asSheet) return undefined
-        const onDown = (event) => { if (!wrapRef.current?.contains(event.target)) close(false) }
+        const onDown = (event) => { if (!wrapRef.current?.contains(event.target) && !popRef.current?.contains(event.target)) close(false) }
         document.addEventListener('mousedown', onDown)
         return () => document.removeEventListener('mousedown', onDown)
     }, [open, asSheet])
 
+    useEffect(() => { if (place?.gone) close(false) }, [place?.gone])
+
     const onKeyDown = (event) => {
-        if (event.key === 'Escape' && !asSheet) { event.preventDefault(); close(); return }
+        if (event.key === 'Escape' && !asSheet) { event.preventDefault(); event.stopPropagation(); close(); return }
         if (/^\d$/.test(event.key)) {
             typed.current = (typed.current + event.key).slice(-4)
             if (typed.current.length === 4) {
@@ -162,7 +163,10 @@ export const TimePicker = ({ id, value, onChange, label, min = 0, max = LAST, in
                 <span className="ui-picker-value">{clockLabel(value)}</span>
                 <ChevronDown size={18} aria-hidden="true" />
             </button>
-            {open && !asSheet && <span className={`ui-timepick__pop${above ? ' is-above' : ''}`}>{panel}</span>}
+            {open && !asSheet && place && createPortal(
+                <div ref={popRef} className={`ui-timepick__pop${place.above ? ' is-above' : ''}`} style={place.style}>{panel}</div>,
+                document.body,
+            )}
             {asSheet && <Sheet open={open} onClose={() => close()} title={label}>{panel}</Sheet>}
         </span>
     )

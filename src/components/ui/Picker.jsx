@@ -1,6 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Check, ChevronDown, Search } from 'lucide-react'
 import { Sheet } from './Sheet'
+import { useFloat } from './useFloat'
 import '../../styles/ui-kit.css'
 
 const NONE = []
@@ -21,10 +23,10 @@ export const Picker = ({
     const wrapRef = useRef(null)
     const searchRef = useRef(null)
     const listRef = useRef(null)
+    const popRef = useRef(null)
     const [open, setOpen] = useState(false)
     const [asSheet, setAsSheet] = useState(false)
-    const [above, setAbove] = useState(false)
-    const [maxHeight, setMaxHeight] = useState(340)
+    const place = useFloat(open && !asSheet, triggerRef)
     const [query, setQuery] = useState('')
     const [active, setActive] = useState(0)
 
@@ -54,14 +56,6 @@ export const Picker = ({
     const openPicker = () => {
         const sheet = prefersSheet()
         setAsSheet(sheet)
-        if (!sheet && triggerRef.current) {
-            const r = triggerRef.current.getBoundingClientRect()
-            const below = window.innerHeight - r.bottom - 16
-            const over = r.top - 16
-            const flip = below < 280 && over > below
-            setAbove(flip)
-            setMaxHeight(Math.max(160, Math.min(340, flip ? over : below)))
-        }
         setQuery('')
         setOpen(true)
     }
@@ -87,13 +81,16 @@ export const Picker = ({
 
     useEffect(() => {
         if (!open) return undefined
-        const focusTarget = searchable && !asSheet ? searchRef.current : listRef.current
-        requestAnimationFrame(() => focusTarget?.focus({ preventScroll: true }))
+        // Looked up when focus moves: the list is placed after it is measured, so it is not there yet now.
+        requestAnimationFrame(() => (searchable && !asSheet ? searchRef.current : listRef.current)?.focus({ preventScroll: true }))
         if (asSheet) return undefined
-        const onDown = (event) => { if (!wrapRef.current?.contains(event.target)) close(false) }
+        const onDown = (event) => { if (!wrapRef.current?.contains(event.target) && !popRef.current?.contains(event.target)) close(false) }
         document.addEventListener('mousedown', onDown)
         return () => document.removeEventListener('mousedown', onDown)
     }, [open, asSheet, searchable])
+
+    // The list follows its trigger; once the trigger has scrolled off the screen the list closes with it.
+    useEffect(() => { if (place?.gone) close(false) }, [place?.gone])
 
     useEffect(() => {
         if (!open) return
@@ -106,7 +103,8 @@ export const Picker = ({
         else if (event.key === 'Home') { event.preventDefault(); setActive(0) }
         else if (event.key === 'End') { event.preventDefault(); setActive(flat.length - 1) }
         else if (event.key === 'Enter') { event.preventDefault(); if (flat[active]) choose(flat[active]) }
-        else if (event.key === 'Escape' && !asSheet) { event.preventDefault(); close() }
+        // Escape closes this list only, not a sheet or dialog the picker sits in.
+        else if (event.key === 'Escape' && !asSheet) { event.preventDefault(); event.stopPropagation(); close() }
         else if (event.key === 'Tab' && !asSheet) close(false)
     }
 
@@ -116,7 +114,7 @@ export const Picker = ({
     const panel = (
         <div
             className={`ui-picker-panel${asSheet ? ' ui-picker-panel--sheet' : ''}`}
-            style={asSheet ? undefined : { maxHeight }}
+            style={asSheet || !place ? undefined : { maxHeight: place.style.maxHeight }}
             onKeyDown={onKeyDown}
         >
             {searchable && (
@@ -198,7 +196,10 @@ export const Picker = ({
                 <span className="ui-picker-value">{selected ? (compact ? selected.meta || selected.label : selected.label) : placeholder}</span>
                 <ChevronDown size={18} aria-hidden="true" />
             </button>
-            {open && !asSheet && <div className={`ui-picker-pop${above ? ' is-above' : ''}`}>{panel}</div>}
+            {open && !asSheet && place && createPortal(
+                <div ref={popRef} className={`ui-picker-pop${place.above ? ' is-above' : ''}`} style={{ ...place.style, maxHeight: undefined }}>{panel}</div>,
+                document.body,
+            )}
             {asSheet && <Sheet open={open} onClose={() => close()} title={title}>{panel}</Sheet>}
         </div>
     )

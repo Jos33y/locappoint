@@ -32,12 +32,6 @@
     height: 16px;
 }
 
-/* The list opens under the switcher, aligned to its right edge so it never leaves the screen. */
-.lc-city .ui-picker-pop {
-    left: auto;
-    right: 0;
-}
-
 /* Phones: the pin and the name are enough, the chevron gives its room to the header. */
 @media (max-width: 560px) {
     .lc-city .ui-picker-trigger {
