@@ -1,96 +1,89 @@
-// AdminSidebar (adminfix3): the sections used every day at the top, in groups that fold away and stay
-// as they were left; App errors and the archive at the foot, the archive folded. A folded group keeps
-// its waiting count on its label and still shows the section you are in. The account is one line with
-// two quiet buttons. On phones and tablets it is a drawer; the page opens and closes it.
+// AdminSidebar (adminfix4): three calm groups on one grid, and you at the foot. Every row is 36 px on
+// every screen; a short screen scrolls instead of squeezing, and the section you are in is kept in
+// view. The archive is not here: it is in the command menu. The account row opens a small menu with
+// the email, the site and Sign out. On phones and tablets the whole sidebar is a drawer.
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, ChevronRight, LogOut, X } from 'lucide-react'
+import { ArrowUpRight, Ellipsis, LogOut, X } from 'lucide-react'
 import LogoIcon from '../../components/LogoIcon'
 import { ADMIN_GROUPS } from './adminNav'
 
-const FOLDS = 'locappoint.admin.folds'
-
-// joseey.john@locappoint.com reads as Joseey John.
-const nameOf = (email) => String(email || '').split('@')[0].split(/[._-]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')
-const initials = (email) => {
-    const name = String(email || '').split('@')[0].split(/[._-]+/).filter(Boolean)
-    return ((name[0]?.[0] || 'A') + (name[1]?.[0] || '')).toUpperCase()
+const initialsOf = (name, email) => {
+    const words = String(name || '').trim().split(/\s+/).filter(Boolean)
+    if (words.length) return ((words[0][0] || '') + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase()
+    const parts = String(email || '').split('@')[0].split(/[._-]+/).filter(Boolean)
+    return ((parts[0]?.[0] || 'A') + (parts[1]?.[0] || '')).toUpperCase()
 }
 
-const readFolds = () => {
-    const start = Object.fromEntries(ADMIN_GROUPS.filter((g) => g.fold).map((g) => [g.label, Boolean(g.closed)]))
-    try { return { ...start, ...JSON.parse(localStorage.getItem(FOLDS) || '{}') } } catch { return start }
-}
-
-const Item = ({ item, on, n, onGo }) => {
-    const { label, icon: Icon, letter } = item
+// The account: who you are, and a menu above it with your email, the site and Sign out.
+const Account = ({ name, email, onLogout }) => {
+    const [open, setOpen] = useState(false)
+    const box = useRef(null)
+    const btn = useRef(null)
+    useEffect(() => {
+        if (!open) return undefined
+        const away = (e) => { if (!box.current?.contains(e.target)) setOpen(false) }
+        const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); btn.current?.focus() } }
+        document.addEventListener('pointerdown', away)
+        document.addEventListener('keydown', esc, true)
+        setTimeout(() => box.current?.querySelector('[role="menuitem"]')?.focus(), 0)
+        return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc, true) }
+    }, [open])
+    const move = (e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+        e.preventDefault()
+        const items = [...box.current.querySelectorAll('[role="menuitem"]')]
+        const i = items.indexOf(document.activeElement)
+        items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus()
+    }
+    // A name reads whole; an email, if there is no name, breaks only after the @.
+    const shown = name || (email ? <>{email.split('@')[0]}@<wbr />{email.split('@').slice(1).join('@')}</> : 'Staff')
     return (
-        <li>
-            <button type="button" className={`admin-sidebar__item${on ? ' is-on' : ''}`} aria-current={on ? 'page' : undefined} onClick={onGo}>
-                <Icon size={16} className="admin-sidebar__icon" aria-hidden="true" />
-                <span className="admin-sidebar__label">{label}</span>
-                {n > 0
-                    ? <span className="admin-sidebar__count" aria-label={`${n} waiting`}>{n}</span>
-                    : letter && <kbd className="admin-sidebar__key" aria-hidden="true">G {letter}</kbd>}
+        <div className="admin-sidebar__foot" ref={box}>
+            <button type="button" ref={btn} className="admin-sidebar__me" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+                <span className="admin-sidebar__avatar" aria-hidden="true">{initialsOf(name, email)}</span>
+                <span className="admin-sidebar__name">{shown}</span>
+                <Ellipsis size={16} className="admin-sidebar__more" aria-hidden="true" />
             </button>
-        </li>
-    )
-}
-
-const Group = ({ group, open, onFold, activeSection, counts, goTo }) => {
-    const id = `admin-group-${String(group.label || 'main').toLowerCase()}`
-    const waiting = group.items.reduce((s, i) => s + (i.count ? Number(counts[i.count]) || 0 : 0), 0)
-    // Folded, a group still shows the section you are in.
-    const shown = open ? group.items : group.items.filter((i) => i.key === activeSection)
-    return (
-        <div className={`admin-sidebar__group${group.fold ? ' is-fold' : ''}${open ? '' : ' is-folded'}`}>
-            {group.label && (group.fold ? (
-                <button type="button" className="admin-sidebar__group-label" aria-expanded={open} aria-controls={id} onClick={onFold}>
-                    {group.icon && <group.icon size={16} className="admin-sidebar__icon" aria-hidden="true" />}
-                    <span>{group.label}</span>
-                    {!open && waiting > 0 && <span className="admin-sidebar__count is-quiet" aria-label={`${waiting} waiting`}>{waiting}</span>}
-                    <ChevronRight size={14} className="admin-sidebar__chev" aria-hidden="true" />
-                </button>
-            ) : <p className="admin-sidebar__group-label">{group.label}</p>)}
-            {shown.length > 0 && (
-                <ul className="admin-sidebar__nav" id={id}>
-                    {shown.map((item) => (
-                        <Item key={item.key} item={item} on={activeSection === item.key} n={item.count ? Number(counts[item.count]) || 0 : 0} onGo={() => goTo(item.key)} />
-                    ))}
-                </ul>
+            {open && (
+                <div className="admin-sidebar__menu" role="menu" aria-label="Account" onKeyDown={move}>
+                    <p className="admin-sidebar__menu-who">
+                        <span>Signed in as staff</span>
+                        {email && <span className="admin-sidebar__menu-email">{email.split('@')[0]}@<wbr />{email.split('@').slice(1).join('@')}</span>}
+                    </p>
+                    <a href="/" role="menuitem" className="admin-sidebar__menu-item"><ArrowUpRight size={16} aria-hidden="true" />Open locappoint.com</a>
+                    <button type="button" role="menuitem" className="admin-sidebar__menu-item is-out" onClick={onLogout}><LogOut size={16} aria-hidden="true" />Sign out</button>
+                </div>
             )}
         </div>
     )
 }
 
-const AdminSidebar = ({ activeSection, setActiveSection, counts = {}, adminEmail = '', onClose, onLogout }) => {
-    const [folds, setFolds] = useState(readFolds)
-    const fold = (label) => setFolds((f) => {
-        const next = { ...f, [label]: !f[label] }
-        try { localStorage.setItem(FOLDS, JSON.stringify(next)) } catch { /* kept for this visit only */ }
-        return next
-    })
-
-    // If a screen is short enough that the list must scroll, a fade at its foot says there is more.
+const AdminSidebar = ({ activeSection, setActiveSection, counts = {}, adminEmail = '', adminName = '', onClose, onLogout }) => {
+    // The section you are in stays in view when the list is taller than the screen.
     const body = useRef(null)
-    const [more, setMore] = useState(false)
+    useEffect(() => {
+        body.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+    }, [activeSection])
+    // A soft edge only on a side the list continues past, so a scrolling list says so.
+    const [edges, setEdges] = useState('')
     useEffect(() => {
         const el = body.current
         if (!el) return undefined
-        const look = () => setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 4)
+        const look = () => {
+            const up = el.scrollTop > 2
+            const down = el.scrollHeight - el.scrollTop - el.clientHeight > 2
+            setEdges(`${up ? ' is-up' : ''}${down ? ' is-down' : ''}`)
+        }
         look()
         el.addEventListener('scroll', look, { passive: true })
         window.addEventListener('resize', look)
         return () => { el.removeEventListener('scroll', look); window.removeEventListener('resize', look) }
-    }, [folds])
+    }, [])
 
     const goTo = (section) => {
         setActiveSection(section)
         if (onClose) onClose()
     }
-    const group = (g) => (
-        <Group key={g.label || 'main'} group={g} open={!g.fold || !folds[g.label]} onFold={() => fold(g.label)} activeSection={activeSection} counts={counts} goTo={goTo} />
-    )
-    const name = nameOf(adminEmail)
 
     return (
         <aside className="admin-sidebar" aria-label="Admin">
@@ -105,28 +98,30 @@ const AdminSidebar = ({ activeSection, setActiveSection, counts = {}, adminEmail
                 </button>
             </div>
 
-            <nav className="admin-sidebar__nav-wrap" aria-label="Sections">
-                <div className={`admin-sidebar__body${more ? ' is-more' : ''}`} ref={body}>
-                    {ADMIN_GROUPS.filter((g) => !g.foot).map(group)}
-                </div>
-                <div className="admin-sidebar__low">
-                    {ADMIN_GROUPS.filter((g) => g.foot).map(group)}
-                </div>
+            <nav className={`admin-sidebar__body${edges}`} aria-label="Sections" ref={body}>
+                {ADMIN_GROUPS.filter((g) => !g.hidden).map((group) => (
+                    <div className="admin-sidebar__group" key={group.label || 'main'}>
+                        {group.label && <p className="admin-sidebar__group-label">{group.label}</p>}
+                        <ul className="admin-sidebar__nav">
+                            {group.items.map(({ key, label, icon: Icon, count }) => {
+                                const n = count ? Number(counts[count]) || 0 : 0
+                                const on = activeSection === key
+                                return (
+                                    <li key={key}>
+                                        <button type="button" className={`admin-sidebar__item${on ? ' is-on' : ''}`} aria-current={on ? 'page' : undefined} onClick={() => goTo(key)}>
+                                            <Icon size={16} className="admin-sidebar__icon" aria-hidden="true" />
+                                            <span className="admin-sidebar__label">{label}</span>
+                                            {n > 0 && <span className="admin-sidebar__count" aria-label={`${n} waiting`}>{n}</span>}
+                                        </button>
+                                    </li>
+                                )
+                            })}
+                        </ul>
+                    </div>
+                ))}
             </nav>
 
-            <div className="admin-sidebar__foot">
-                <span className="admin-sidebar__avatar" aria-hidden="true">{initials(adminEmail)}</span>
-                <span className="admin-sidebar__who" title={adminEmail || undefined}>
-                    <span className="admin-sidebar__name">{name || 'Staff'}</span>
-                    <span className="admin-sidebar__role">Staff</span>
-                </span>
-                <a href="/" className="admin-sidebar__act" aria-label="Open locappoint.com" data-tip="Open locappoint.com" data-tip-pos="above">
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-                <button type="button" className="admin-sidebar__act is-out" onClick={onLogout} aria-label="Sign out" data-tip="Sign out" data-tip-pos="above">
-                    <LogOut size={16} aria-hidden="true" />
-                </button>
-            </div>
+            <Account name={adminName} email={adminEmail} onLogout={onLogout} />
         </aside>
     )
 }

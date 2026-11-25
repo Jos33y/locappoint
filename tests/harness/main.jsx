@@ -139,7 +139,7 @@ const AdminShellView = () => {
   const { section } = useParams()
   const [active, setActive] = useState(section)
   return (
-    <AdminShell activeSection={active} setActiveSection={setActive} counts={{ support: 3, gallery: 6, verification: 1, blocks: 0 }} adminEmail="joseey.john@locappoint.com" onLogout={() => { window.__loggedOut = true }} onRefresh={() => { window.__refreshed = true }} refreshing={false}>
+    <AdminShell activeSection={active} setActiveSection={setActive} counts={{ support: 3, gallery: 6, verification: 1, blocks: 0 }} adminEmail="joseey.john@locappoint.com" adminName={params.get('noname') === '1' ? '' : 'Joseey John'} onLogout={() => { window.__loggedOut = true }} onRefresh={() => { window.__refreshed = true }} refreshing={false}>
       <AdminDash activeSection={active} setActiveSection={setActive} loading={false} formatDate={fmtDate} formatTime={fmtTime} />
       <span id="__admin" hidden>{active}</span>
     </AdminShell>

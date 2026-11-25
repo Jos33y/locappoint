@@ -41,6 +41,7 @@ const AdminPage = () => {
     const [isAuthenticated, setIsAuthenticated] = useState(false)
     const [sessionChecked, setSessionChecked] = useState(false)
     const [adminEmail, setAdminEmail] = useState('')
+    const [adminName, setAdminName] = useState('')
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [showPassword, setShowPassword] = useState(false)
@@ -107,7 +108,7 @@ const AdminPage = () => {
 
                 const { data: profile, error } = await supabase
                     .from('users')
-                    .select('is_admin, email')
+                    .select('is_admin, email, full_name')
                     .eq('id', session.user.id)
                     .single()
 
@@ -120,6 +121,7 @@ const AdminPage = () => {
 
                 setIsAuthenticated(true)
                 setAdminEmail(profile.email)
+                setAdminName(profile.full_name || '')
                 setSessionChecked(true)
             } catch (err) {
                 console.error('Session restore failed:', err)
@@ -404,7 +406,7 @@ const AdminPage = () => {
             // Step 2: Verify is_admin = true on the users row
             const { data: profile, error: profileError } = await supabase
                 .from('users')
-                .select('is_admin, email')
+                .select('is_admin, email, full_name')
                 .eq('id', user.id)
                 .single()
 
@@ -420,6 +422,7 @@ const AdminPage = () => {
 
             setIsAuthenticated(true)
             setAdminEmail(profile.email)
+                setAdminName(profile.full_name || '')
         } catch (err) {
             setAuthError(err.message || 'Authentication failed')
         } finally {
@@ -538,6 +541,7 @@ const AdminPage = () => {
             setActiveSection={setActiveSection}
             counts={{ support: supportOpen, blocks: blocksPending, verification: toVerify, gallery: toReview }}
             adminEmail={adminEmail}
+            adminName={adminName}
             onLogout={handleLogout}
             onRefresh={fetchAllData}
             refreshing={dataLoading}

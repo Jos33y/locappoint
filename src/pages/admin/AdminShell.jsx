@@ -9,7 +9,7 @@ import '../../styles/admin/admin.css'
 
 const typing = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
 
-const AdminShell = ({ activeSection, setActiveSection, counts, adminEmail, onLogout, onRefresh, refreshing, children }) => {
+const AdminShell = ({ activeSection, setActiveSection, counts, adminEmail, adminName = '', onLogout, onRefresh, refreshing, children }) => {
     const [drawer, setDrawer] = useState(false)
     const [menu, setMenu] = useState(false)
     const chord = useRef(0)
@@ -58,6 +58,7 @@ const AdminShell = ({ activeSection, setActiveSection, counts, adminEmail, onLog
                 setActiveSection={setActiveSection}
                 counts={counts}
                 adminEmail={adminEmail}
+                adminName={adminName}
                 onClose={closeDrawer}
                 onLogout={onLogout}
             />

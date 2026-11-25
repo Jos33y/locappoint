@@ -31,23 +31,35 @@ export default async ({ browser, url, check }) => {
         items: [...document.querySelectorAll('.admin-sidebar__item')].map((b) => `${b.querySelector('.admin-sidebar__label').textContent}${b.querySelector('.admin-sidebar__count')?.textContent || ''}`),
         on: document.querySelector('.admin-sidebar__item[aria-current="page"]')?.textContent || '',
         email: document.querySelector('.admin-sidebar__name')?.textContent || '',
-        who: document.querySelector('.admin-sidebar__who')?.getAttribute('title') || '',
-        low: [...document.querySelectorAll('.admin-sidebar__low .admin-sidebar__item .admin-sidebar__label, .admin-sidebar__low button.admin-sidebar__group-label')].map((b) => b.textContent.trim()),
         soon: /Soon/.test(document.querySelector('.admin-sidebar')?.textContent || ''),
         upper: [...document.querySelectorAll('.admin-sidebar *, .admin-topbar *, .ap *')].some((e) => getComputedStyle(e).textTransform === 'uppercase'),
     }))
-    check(side.groups.join(',') === 'Operations,Growth,System,Archive' && side.items.includes('Support3') && side.items.includes('Gallery review6') && side.items.includes('Blocks'), `sidebar groups, counts only where something waits: ${side.items.join(' | ')}`)
-    check(side.on.startsWith('Overview') && side.email === 'Joseey John' && side.who === 'joseey.john@locappoint.com' && !side.soon, `the open section is marked, the staff member is shown by name, no dead items: ${side.on} ${side.email}`)
-    // adminfix3: App errors and the archive sit at the foot, the archive folded; the account is one line.
-    check(side.low.join('|') === 'App errors|Archive' && !side.items.some((i) => /Waitlist|Site visits|Partnerships/.test(i)), `the foot holds App errors and the folded archive: ${side.low.join('|')}`)
-    const foot = await p.evaluate(() => ({ acts: [...document.querySelectorAll('.admin-sidebar__foot [aria-label]')].map((a) => a.getAttribute('aria-label')), rows: document.querySelector('.admin-sidebar__foot').getBoundingClientRect().height }))
-    check(foot.acts.join('|') === 'Open locappoint.com|Sign out' && foot.rows < 60, `one line for the account, with the site and sign out: ${JSON.stringify(foot)}`)
-    await p.evaluate(() => [...document.querySelectorAll('button.admin-sidebar__group-label')].find((b) => /Archive/.test(b.textContent)).click()); await wait(200)
-    check(await p.evaluate(() => /Site visits/.test(document.querySelector('.admin-sidebar__low').textContent) && [...document.querySelectorAll('button.admin-sidebar__group-label')].find((b) => /Archive/.test(b.textContent))?.getAttribute('aria-expanded') === 'true'), 'the archive opens in place')
-    await p.evaluate(() => [...document.querySelectorAll('button.admin-sidebar__group-label')].find((b) => /Operations/.test(b.textContent)).click()); await wait(200)
-    const folded = await p.evaluate(() => ({ label: [...document.querySelectorAll('button.admin-sidebar__group-label')].find((b) => /Operations/.test(b.textContent)).textContent, support: [...document.querySelectorAll('.admin-sidebar__item')].some((b) => /Support/.test(b.textContent)), saved: localStorage.getItem('locappoint.admin.folds') }))
-    check(/10/.test(folded.label) && !folded.support && /"Operations":true/.test(folded.saved), `a folded group keeps its waiting count and is remembered: ${JSON.stringify(folded)}`)
-    await p.evaluate(() => { localStorage.removeItem('locappoint.admin.folds') })
+    check(side.groups.join(',') === 'Operations,Growth' && side.items.includes('Support3') && side.items.includes('Gallery review6') && side.items.includes('Blocks') && side.items.includes('App errors'), `sidebar groups, counts only where something waits: ${side.items.join(' | ')}`)
+    check(side.on.startsWith('Overview') && side.email === 'Joseey John' && !side.soon, `the open section is marked, the staff member is shown by name, no dead items: ${side.on} ${side.email}`)
+    // adminfix4: one grid. Every row 36 px; icons and labels share one left edge; the archive is in the
+    // command menu, not the sidebar; the account row opens a menu with the email, the site and Sign out.
+    const grid = await p.evaluate(() => {
+        const rows = [...document.querySelectorAll('.admin-sidebar__item')]
+        const lefts = (sel) => new Set(rows.map((r) => Math.round(r.querySelector(sel).getBoundingClientRect().left))).size
+        return {
+            heights: [...new Set(rows.map((r) => Math.round(r.getBoundingClientRect().height)))],
+            icons: lefts('.admin-sidebar__icon'),
+            labels: lefts('.admin-sidebar__label'),
+            archive: /Site visits|Waitlist|Partnerships|Archive/.test(document.querySelector('.admin-sidebar').textContent),
+            lines: [...document.querySelectorAll('.admin-sidebar__body *')].filter((e) => parseFloat(getComputedStyle(e).borderTopWidth) > 0).length,
+        }
+    })
+    check(grid.heights.join() === '36' && grid.icons === 1 && grid.labels === 1, `every row 36 px, one edge for icons and one for labels: ${JSON.stringify(grid)}`)
+    check(!grid.archive && grid.lines === 0, 'no archive and no dividing lines in the sections')
+    await p.click('.admin-sidebar__me'); await wait(200)
+    const acct = await p.evaluate(() => ({ items: [...document.querySelectorAll('.admin-sidebar__menu [role="menuitem"]')].map((m) => m.textContent.trim()), email: document.querySelector('.admin-sidebar__menu-email')?.textContent || '', focus: document.activeElement?.textContent.trim() || '' }))
+    check(acct.items.join('|') === 'Open locappoint.com|Sign out' && acct.email === 'joseey.john@locappoint.com' && acct.focus === 'Open locappoint.com', `the account menu: ${JSON.stringify(acct)}`)
+    await p.keyboard.press('Escape'); await wait(150)
+    check(!(await p.evaluate(() => document.querySelector('.admin-sidebar__menu'))) && (await p.evaluate(() => document.activeElement?.classList.contains('admin-sidebar__me'))), 'Escape closes it and focus goes back')
+    await p.keyboard.down('Control'); await p.keyboard.press('k'); await p.keyboard.up('Control'); await wait(200)
+    await p.keyboard.type('waitlist'); await wait(150)
+    check(await p.evaluate(() => [...document.querySelectorAll('.admin-cmd [role="option"]')].some((o) => /Waitlist/.test(o.textContent))), 'the archive is found from the command menu')
+    await p.keyboard.press('Escape'); await wait(150)
     check(!side.upper, 'nothing in capitals in the frame or the overview')
     await p.keyboard.down('Control'); await p.keyboard.press('k'); await p.keyboard.up('Control')
     await wait(200)
@@ -69,18 +81,24 @@ export default async ({ browser, url, check }) => {
     await wait(150)
     check(!(await p.evaluate(() => document.querySelector('.admin-cmd'))), '/ opens the menu and Escape closes it')
 
-    // adminfix3: every laptop, 1280 by 551 included, shows every section without the list scrolling.
+    // adminfix4: rows never shrink. On a short laptop the list scrolls, says so at its edge, and keeps
+    // the section you are in in view.
     {
         for (const [w, h] of [[1280, 551], [1366, 630], [1536, 660], [1470, 830]]) {
-            const lap = await shell('overview', w, h)
+            const lap = await shell('calls', w, h)
             const sb = await lap.evaluate(() => {
                 const nav = document.querySelector('.admin-sidebar__body')
-                const last = [...document.querySelectorAll('.admin-sidebar__item')].map((b) => b.getBoundingClientRect())
-                return { over: nav.scrollHeight - nav.clientHeight, more: nav.classList.contains('is-more'), seen: last.every((r) => r.bottom <= innerHeight), wide: document.documentElement.scrollWidth > window.innerWidth }
+                const on = document.querySelector('.admin-sidebar__item[aria-current="page"]').getBoundingClientRect()
+                const box = nav.getBoundingClientRect()
+                const over = nav.scrollHeight - nav.clientHeight
+                return { row: Math.round(document.querySelector('.admin-sidebar__item').getBoundingClientRect().height), seen: on.top >= box.top - 1 && on.bottom <= box.bottom + 1, edge: over > 0 ? /is-(up|down)/.test(nav.className) : !/is-(up|down)/.test(nav.className), wide: document.documentElement.scrollWidth > window.innerWidth }
             })
-            check(sb.over <= 0 && !sb.more && sb.seen && !sb.wide, `${w} x ${h}: every section shows, nothing scrolls: ${JSON.stringify(sb)}`)
+            check(sb.row === 36 && sb.seen && sb.edge && !sb.wide, `${w} x ${h}: 36 px rows, the open section in view, an edge only where it continues: ${JSON.stringify(sb)}`)
             await lap.close()
         }
+        const anon = await shell('overview', 1440, 900, '&noname=1')
+        check(await anon.evaluate(() => { const n = document.querySelector('.admin-sidebar__name'); return n.textContent === 'joseey.john@locappoint.com' && n.getBoundingClientRect().height < 40 }), 'with no name, the email shows and breaks only at the @')
+        await anon.close()
         for (const [sec, q] of [['bookings', '&booking=ab1'], ['businesses', '&business=b3']]) {
             const pg = await shell(sec, 1280, 551, q)
             const fit = await pg.evaluate(() => { const c = document.querySelector('.al-card'); return c.querySelector('.al-table').scrollWidth <= c.clientWidth })
