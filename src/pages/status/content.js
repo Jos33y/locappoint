@@ -1,12 +1,12 @@
-export const UPDATED = { iso: '2026-11-25T11:00:00Z', label: '25 November 2026' }
+export const UPDATED = { iso: '2026-11-26T12:00:00Z', label: '26 November 2026' }
 
-export const NEXT_FIX = 'Next: the clean-up pass on every screen'
+export const NEXT_FIX = 'Next: the clean-up pass on the public business page'
 
 export const NEXT_SWITCH = 'Next: a full test run of everything built'
 
 export const WAVES = [
     { key: 'w1', name: 'Wave 1', title: 'The launch product', sub: 'Payments, visits at home and online, the booking engine, WhatsApp, trust and policies.', state: 'done', tag: 'Done' },
-    { key: 'fixes', name: 'Now', title: 'Launch fixes and switch-ons', sub: 'Calls and chat inside a booking are built. Google Maps billing is on and the Android app is in internal testing on Google Play. Next: a clean-up pass on every screen, a full test run, then Google Play review and the App Store. Also before launch: the English copy, then Portuguese for Portugal.', state: 'now', tag: 'Building' },
+    { key: 'fixes', name: 'Now', title: 'Launch fixes and switch-ons', sub: 'Calls and chat inside a booking are built, and the chat now reaches people on WhatsApp. Google Maps billing is on and the Android app is in internal testing on Google Play. The clean-up pass has done the owner and admin screens; next the public page, a full test run, then Google Play review and the App Store. Also before launch: the English copy, then Portuguese for Portugal.', state: 'now', tag: 'Building' },
     { key: 'system', name: 'Built', title: 'Countries, and our own look', sub: 'Join and book anywhere in Nigeria and Portugal, search from where you are, travel priced by road, eight country worlds, Today in daylight.', state: 'done', tag: 'Done' },
     { key: 'calls', name: 'Built', title: 'Calls and chat inside a booking', sub: 'A video or audio room for every online booking, held on Locappoint, with up to two guests. A chat in every booking that closes a day after it, where you can move, cancel or be offered a service. Nothing recorded, for everyone; Support reads a chat only when you share it with a report.', state: 'done', tag: 'Done' },
     { key: 'w2', name: 'Wave 2', title: 'Why owners stay', sub: 'Fill the gap, Momentum and owner launch videos, Quote first.', state: 'planned', tag: 'After launch' },
@@ -45,7 +45,7 @@ export const BUILT = [
             'Android app with push, from locappoint.com/app',
             'WhatsApp for owners: accept, decline, on my way',
             'Calls and chat from the booking; offer any service as a free first call, up to 15 minutes, one per client',
-            'Work gallery: up to 12 photos of past work under the services, each checked before it shows',
+            'Work gallery: up to 12 photos of past work under the services, each checked before it shows, dragged into the order you want',
         ],
     },
     {
@@ -71,10 +71,10 @@ export const BUILT = [
             'The booking chat keeps phone numbers and other apps out; either side can share its number by choice',
             'When the chat holds a message back, we note the kind and the time, never the words, so we can see contact leaving the platform',
             'Client numbers stay private too: a business sees them only if the client shares, or it booked them in itself',
-            'Gallery photos are checked for unsafe content and contact details; a new business\'s first photos are seen by us, and clients can report any photo',
+            'Gallery photos are checked for unsafe content and contact details, and a photo showing a number or handle is stopped; a new business\'s first photos are seen by us, and clients can report any photo',
             'Booking policies in plain words',
             'Business pages found on Google, with link previews',
-            'Crash reports, spam limits, data kept only as promised',
+            'Crash reports grouped by problem and resolved when fixed, spam limits, data kept only as promised',
             'WhatsApp live: Meta verification, the 10 launch templates approved, app published',
         ],
     },
@@ -102,6 +102,8 @@ export const SLIP = [
             { n: '1.19', text: 'Chat inside a booking', state: 'done' },
             { n: '1.20', text: 'Work gallery with photo checks and a review queue', state: 'done' },
             { n: '1.21', text: 'Admin rebuilt: Overview, Support, Bookings and Businesses, search from anywhere', state: 'done' },
+            { n: '1.22', text: 'Admin: Reliability, the WhatsApp agent inbox, App errors resolved, Calls and chat in numbers', state: 'done' },
+            { n: '1.23', text: 'Gallery: a photo with contact details is stopped; drag to reorder', state: 'done' },
             { n: '1.16', text: 'English copy reviewed on every screen', state: 'open' },
             { n: '1.17', text: 'Portuguese for Portugal', state: 'open' },
             { n: '1.7', text: 'Test data clean-up script', state: 'open' },
@@ -120,7 +122,7 @@ export const SLIP = [
             { n: '7', text: 'Full test run of everything built', state: 'open' },
             { n: '8', text: 'Google Play: Android app in internal testing, then review', state: 'now' },
             { n: '9', text: 'Apple Developer Program: paid, waiting for activation', state: 'wait' },
-            { n: '10', text: 'WhatsApp chat nudge template: with Meta for review', state: 'wait' },
+            { n: '10', text: 'WhatsApp chat nudge: template approved, switched on', state: 'done' },
         ],
     },
     {
