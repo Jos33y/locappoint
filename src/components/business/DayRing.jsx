@@ -20,7 +20,8 @@ const arc = (c, r, from, to) => {
 // centre: 'figures' shows how full the day is and the money; 'hours' only the open hours (while loading);
 // 'fresh' the open hours and where the first booking will land, for a business with none yet;
 // 'pct' only how full the day was, for the small ring on the evening slip. paper draws it for the slip.
-// 'ahead' a day still to come (dayName, such as Tomorrow): how many are booked and what they bring.
+// 'ahead' a day still to come: how many are booked and what they bring. The panel around it names the
+// day; dayName is for the screen reader label.
 export const DayRing = ({ dateKey, bookings, hours, staff, figures, nowMinutes, money, country, onBook, centre = 'figures', paper = false, size = 248, dayName = 'Tomorrow' }) => {
     const windows = windowsFor(hours, staff?.id, parseDateKey(dateKey).getDay())
     const [drawn, setDrawn] = useState(false)
@@ -97,7 +98,7 @@ export const DayRing = ({ dateKey, bookings, hours, staff, figures, nowMinutes, 
         : `Open today from ${openSpan}.${centre === 'fresh' ? ' No bookings yet.' : ''}`
 
     return (
-        <div className={`biz-ring${drawn ? ' is-drawn' : ''}${counts && pct >= 100 ? ' is-full' : ''}${counts ? '' : ' is-quiet'}${paper ? ' is-paper' : ''}${centre === 'pct' ? ' is-small' : ''}`} style={{ width: size, height: size }}>
+        <div className={`biz-ring${drawn ? ' is-drawn' : ''}${counts && pct >= 100 ? ' is-full' : ''}${counts ? '' : ' is-quiet'}${paper ? ' is-paper' : ''}${centre === 'pct' ? ' is-small' : ''}${ahead ? ' is-ahead' : ''}`} style={{ width: size, height: size }}>
             <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label}>
                 <circle className="biz-ring__base" cx={c} cy={c} r={r} strokeWidth={stroke} />
                 {windows.map(([a, b]) => (
@@ -144,7 +145,6 @@ export const DayRing = ({ dateKey, bookings, hours, staff, figures, nowMinutes, 
             <span className="biz-ring__open-at biz-num" aria-hidden="true">{minutesToLabel(open)}</span>
             {ahead ? (
                 <div className="biz-ring__centre">
-                    <span className="biz-ring__sub">{dayName}</span>
                     <b className="biz-ring__pct biz-num"><RollNumber value={figures.count} /></b>
                     <span className="biz-ring__sub">booked</span>
                     {figures.toCome > 0 && <span className="biz-ring__money"><span><b className="biz-num"><RollMoney value={figures.toCome} country={country} /></b> expected</span></span>}

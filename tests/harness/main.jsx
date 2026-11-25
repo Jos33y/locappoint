@@ -79,6 +79,10 @@ if (params.get('setup') === '1') DATA.businesses[0].launched_at = null
 // A new owner on setup: signed in, no business anywhere yet.
 if (params.get('newowner') === '1') DATA.businesses.length = 0
 if (params.get('noservices') === '1') DATA.services.length = 0
+// ownerfix1: ?longname=1, a long business name (with &email= for a long email), to check nothing ends in dots.
+if (params.get('longname') === '1') {
+  DATA.businesses[0].business_name = 'Trimline Grooming and Beard Studio Lekki'
+}
 if (params.get('nohours') === '1') DATA.availability.length = 0
 if (params.get('lunch') === '1') DATA.availability.splice(0, DATA.availability.length, ...[1, 2, 3, 4, 5, 6].flatMap((d) => [['09:00:00', '13:00:00'], ['14:00:00', '19:00:00']].map(([s, e], i) => ({ id: `a${d}${i}`, business_id: 'b1', staff_id: null, day_of_week: d, start_time: s, end_time: e }))))
 if (params.get('noinbox') === '1') DATA.inbox.length = 0

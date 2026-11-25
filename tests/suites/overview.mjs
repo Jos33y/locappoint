@@ -134,7 +134,8 @@ export default async ({ browser, url, check }) => {
     await p.close()
 
     // A business with no booking ever: no zeros, the open day on the ring and the way to a first booking.
-    p = await open('/portal', 1272, 800, '&opentoday=1&fresh=1')
+    // At midday, so the wall clock never turns the first day into an evening.
+    p = await at('2026-10-16T12:00:00+01:00', '&opentoday=1&fresh=1')
     const fresh = await p.evaluate(() => ({
         centre: document.querySelector('.biz-ring__centre')?.textContent || '',
         label: document.querySelector('.biz-ring svg')?.getAttribute('aria-label') || '',
@@ -171,7 +172,8 @@ export default async ({ browser, url, check }) => {
     const eve = await p.evaluate(() => ({
         slip: document.querySelector('.biz-slip')?.textContent || '',
         money: document.querySelector('.biz-slip__money')?.textContent || document.querySelector('.biz-slip__money number-flow-react')?.getAttribute('aria-label') || '',
-        bigRing: Boolean(document.querySelector('.biz-ring:not(.is-small)')),
+        bigRing: Boolean(document.querySelector('.biz-ov__day .biz-ring:not(.is-small)')),
+        aheadRing: document.querySelector('.biz-ahead .biz-ring__centre')?.textContent || '',
         tomorrow: document.querySelector('.biz-tomorrow')?.textContent || '',
         share: document.querySelector('.biz-tomorrow a[href*="wa.me"]')?.getAttribute('href') || '',
         sky: document.querySelector('.biz-main')?.className || '',
@@ -180,9 +182,10 @@ export default async ({ browser, url, check }) => {
     }))
     check(/Today, in full/.test(eve.slip) && /earned from 1 visit/.test(eve.slip) && /Booked online/.test(eve.slip) && /No-shows/.test(eve.slip), `the evening slip: ${eve.slip}`)
     check(!eve.bigRing, 'after closing the big ring gives way to the slip')
-    check(/2 booked/.test(eve.tomorrow) && /First at 09:00 with Ana Ferreira/.test(eve.tomorrow) && /Still free 09:50 to 19:00/.test(eve.tomorrow), `tomorrow: ${eve.tomorrow}`)
+    check(/^2booked/.test(eve.aheadRing.replace(/\s/g, '')), `tomorrow's ring says what is booked: ${eve.aheadRing}`)
+    check(/^Tomorrow/.test(eve.tomorrow) && /open 09:00 to 19:00/.test(eve.tomorrow) && /First at 09:00 with Ana Ferreira, Haircut\./.test(eve.tomorrow) && /9 hours free/.test(eve.tomorrow) && /09:50 to 19:00/.test(eve.tomorrow) && /View in calendar/.test(eve.tomorrow), `tomorrow: ${eve.tomorrow}`)
     check(/Free%20tomorrow/.test(eve.share) && /src%3Dwa/.test(eve.share), 'tomorrow\'s free times go out on WhatsApp with the link')
-    check(/biz-main--(dusk|night)/.test(eve.sky) && /Closed for the day/.test(eve.status) && /^1 visit done, none missed\. You open tomorrow at 09:00 with 2 bookings\.$/.test(eve.line), `evening sky, status and line: ${eve.sky} / ${eve.status} / ${eve.line}`)
+    check(/biz-main--(dusk|night)/.test(eve.sky) && /Closed for the day/.test(eve.status) && /^1 visit done, none missed\.$/.test(eve.line), `evening sky, status and line: ${eve.sky} / ${eve.status} / ${eve.line}`)
     check(p.errors.length === 0, `no page errors in the evening: ${p.errors.join(' | ')}`)
     await p.close()
 
@@ -210,8 +213,9 @@ export default async ({ browser, url, check }) => {
             closedRings: [...document.querySelectorAll('.biz-weekrings__day.is-closed')].length,
             status: words('.biz-dayhead__status'),
             line: words('.biz-dayhead__line'),
-            ring: words('.biz-ov__day .biz-ring__centre'),
-            ringLabel: document.querySelector('.biz-ov__day .biz-ring svg')?.getAttribute('aria-label') || '',
+            ring: words('.biz-ahead .biz-ring__centre'),
+            ringLabel: document.querySelector('.biz-ahead .biz-ring svg')?.getAttribute('aria-label') || '',
+            title: words('.biz-ahead .biz-tomorrow__head'),
             week: words('.biz-ov__weekhead'),
             done: words('.biz-ov__weekdone'),
             firstDay: document.querySelector('.biz-weekrings__day')?.getAttribute('aria-label') || '',
@@ -221,20 +225,51 @@ export default async ({ browser, url, check }) => {
             veil: document.querySelector('.biz-dayhead')?.className || '',
         }
     })
-    check(sun.status === 'Closed today.' && /^Enjoy the day off\. You open tomorrow at 09:00 with 2 bookings\.$/.test(sun.line), `the band says closed once and what comes next: ${sun.status} / ${sun.line}`)
+    check(sun.status === 'Closed today.' && sun.line === 'Enjoy the day off.', `the band says closed once and leaves the next day to its panel: ${sun.status} / ${sun.line}`)
     check(/Closed/.test(sun.sign) && /back tomorrow/.test(sun.sign), `the door sign is turned to Closed: ${sun.sign}`)
     check(sun.closedCount - sun.closedRings === 1, `"Closed" is said once outside the week rings (${sun.closedCount} in all, ${sun.closedRings} rings)`)
-    check(/Tomorrow/.test(sun.ring) && /2/.test(sun.ring) && /booked/.test(sun.ring) && /Tomorrow: 2 booked/.test(sun.ringLabel), `the ring shows tomorrow, not a closed circle: ${sun.ring}`)
+    check(!/Tomorrow/.test(sun.ring) && /2/.test(sun.ring) && /booked/.test(sun.ring) && /Tomorrow: 2 booked/.test(sun.ringLabel) && /^Tomorrow/.test(sun.title) && /Monday 19 October/.test(sun.title), `the ring shows tomorrow under one title: ${sun.title} / ${sun.ring}`)
     check(/The week ahead/.test(sun.week) && /19 to 25 Oct/.test(sun.week) && /2 booked/.test(sun.week) && /Mon/.test(sun.firstDay) && /19/.test(sun.firstDay), `on Sunday the week ahead shows: ${sun.week} / ${sun.firstDay}`)
     check(/This week, in full/.test(sun.done) && /earned/.test(sun.done), `the week that ended is closed off in a line: ${sun.done}`)
-    check(/^2 booked, \d+ hours free$/.test(sun.fill) && !/%/.test(sun.fill), `tomorrow says booked and free time, not a percent: ${sun.fill}`)
+    check(/^\d+ hours free$/.test(sun.fill) && !/%/.test(sun.fill), `tomorrow says its free time, not a percent: ${sun.fill}`)
     check(sun.linkOneLine, 'the booking link stays on one line')
     check(sun.band && /is-(dusk|night)/.test(sun.veil) && /is-paper/.test(sun.veil), `the band wears the business's world under the evening light: ${sun.veil}`)
     check(p.errors.length === 0, `no page errors on Sunday evening: ${p.errors.join(' | ')}`)
     await p.close()
 
-    // Balanced at desktop width: the day beside the week, the same width.
-    p = await at('2026-10-18T19:40:00+01:00', '&tomorrow=1', 1440, 900)
+    // ownerfix1: closed at 1280 x 551 (a 13 inch laptop at 150%). The next day leads full width with its
+    // share button in the first screen, the week is one strip, and a quiet day drops the empty schedule.
+    for (const [w, h] of [[1280, 551], [1366, 630], [1536, 660], [1470, 830]]) {
+        p = await at('2026-10-18T19:40:00+01:00', '&tomorrow=1&emptyday=1', w, h)
+        const r = await p.evaluate(() => {
+            const box = (sel) => document.querySelector(sel)?.getBoundingClientRect()
+            const grid = box('.biz-ov__grid'), ahead = box('.biz-ahead'), week = box('.biz-ov__week')
+            const share = box('.biz-ahead a[href*="wa.me"]')
+            const rings = [...document.querySelectorAll('.biz-ov__week .biz-weekrings__day')].map((d) => Math.round(d.getBoundingClientRect().top))
+            const words = document.querySelector('.biz-page')?.innerText || ''
+            return {
+                overflow: document.documentElement.scrollWidth > window.innerWidth,
+                aheadFull: ahead && grid ? Math.abs(ahead.width - grid.width) <= 2 : false,
+                weekFull: week && grid ? Math.abs(week.width - grid.width) <= 2 : false,
+                strip: new Set(rings).size === 1 && rings.length === 7,
+                weekTall: week ? Math.round(week.height) : 0,
+                shareSeen: share ? share.bottom <= window.innerHeight : false,
+                timeline: Boolean(document.querySelector('.biz-ov__timeline')),
+                sideRow: getComputedStyle(document.querySelector('.biz-ov__side')).flexDirection,
+                oldButton: /Open tomorrow/.test(words),
+                tomorrows: (words.match(/\btomorrow\b/gi) || []).length - (document.querySelector('.biz-sign')?.innerText.match(/\btomorrow\b/gi) || []).length,
+                clipped: [...document.querySelectorAll('.biz-ahead .btn, .biz-tomorrow__chips li')].some((el) => el.scrollWidth > el.clientWidth + 1),
+            }
+        })
+        check(!r.overflow && !r.clipped && r.aheadFull && r.weekFull && r.strip && r.weekTall < 200, `closed at ${w}x${h}: the next day and the week run full width, the week is one strip (${r.weekTall}px)`)
+        check(r.shareSeen, `closed at ${w}x${h}: Share free times is in the first screen`)
+        check(!r.timeline && r.sideRow === 'row', `closed with nothing today at ${w}x${h}: no empty schedule, reviews beside the page card`)
+        check(!r.oldButton && r.tomorrows === 1, `"tomorrow" is said once, as the panel's title (${r.tomorrows})`)
+        await p.close()
+    }
+
+    // Balanced at desktop width: the day beside the week, the same width (an open day).
+    p = await at('2026-10-16T12:00:00+01:00', '&tomorrow=1', 1440, 900)
     const cols = await p.evaluate(() => {
         const w = (sel) => Math.round(document.querySelector(sel)?.getBoundingClientRect().width || 0)
         return { day: w('.biz-ov__day'), week: w('.biz-ov__week'), timeline: w('.biz-ov__timeline'), side: w('.biz-ov__side') }

@@ -227,6 +227,26 @@
     .biz-band.is-golden .biz-band__sun { left: 62%; }
 }
 
+/* Closed: a shorter cover under a heavier veil, so the words sit clear of the pattern and the next
+   day's panel comes up into view. Short laptop screens get the shorter cover at any hour. */
+.biz-band.is-shut .biz-band__veil { background: color-mix(in srgb, var(--lc-canvas) 90%, transparent); }
+
+@media (min-width: 720px) {
+    .biz-dayhead.is-shut {
+        min-height: 132px;
+        padding-block: var(--space-5);
+    }
+}
+
+@media (min-width: 1024px) and (max-height: 760px) {
+    .biz-dayhead {
+        min-height: 132px;
+        padding-block: var(--space-5);
+    }
+
+    .biz-dayhead .biz-sign { top: 4px; }
+}
+
 /* Setup steps: a plain card. Amber is kept for confirmation. */
 .biz-setup {
     padding: var(--space-4) var(--space-5);

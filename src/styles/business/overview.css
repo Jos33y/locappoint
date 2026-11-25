@@ -539,29 +539,43 @@
 
 .biz-ring.is-paper .biz-ring__pct { color: var(--lc-paper-ink); }
 
-/* Tomorrow, brought forward after closing. */
-.biz-tomorrow {
+/* After closing: the next open day leads in one wide panel. Its ring, then what the day holds and its
+   free times, then the two things worth doing tonight; anything waiting on the owner at the end. */
+.biz-ahead {
+    grid-area: ahead;
     display: flex;
     flex-direction: column;
+    gap: var(--space-4);
+}
+
+.biz-ahead__ring { display: flex; justify-content: center; }
+
+.biz-ahead__aside { min-width: 0; }
+
+.biz-ring.is-ahead .biz-ring__pct { font-size: var(--lc-t-title); }
+
+.biz-ring.is-ahead .biz-ring__money { margin-top: var(--space-1); }
+
+.biz-tomorrow {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     gap: var(--space-3);
-    padding: var(--space-4);
-    border-radius: var(--lc-r-xl);
-    background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    min-width: 0;
 }
 
 .biz-tomorrow__head {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-1) var(--space-3);
+    flex-direction: column;
+    gap: 2px;
 }
 
-.biz-tomorrow__fill {
-    color: var(--lc-ink-2);
+.biz-tomorrow__date {
+    color: var(--lc-ink-3);
     font-size: var(--lc-t-label);
 }
+
+.biz-tomorrow__date b { color: var(--lc-ink-2); font-weight: var(--font-weight-medium); }
 
 .biz-tomorrow__text {
     margin: 0;
@@ -572,18 +586,106 @@
 
 .biz-tomorrow__text b { color: var(--lc-ink-1); font-weight: var(--font-weight-medium); }
 
+.biz-tomorrow__free {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.biz-tomorrow__fill {
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-label);
+    font-weight: var(--font-weight-medium);
+}
+
+.biz-tomorrow__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.biz-tomorrow__chips li {
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    background: var(--lc-success-tint);
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-label);
+    white-space: nowrap;
+}
+
+.biz-tomorrow__chips b { color: var(--lc-ink-1); font-weight: var(--font-weight-medium); }
+
+.biz-tomorrow__chips .is-more {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--lc-line);
+    color: var(--lc-ink-3);
+}
+
 .biz-tomorrow__actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
     min-width: 0;
+    margin-top: var(--space-1);
 }
 
-/* Buttons share the card's width and wrap to a new row, never past its edge or cut short. */
+/* Buttons share the panel's width and wrap to a new row, never past its edge or cut short. */
 .biz-tomorrow__actions .btn {
     flex: 1 1 auto;
     min-width: 0;
     max-width: 100%;
+}
+
+@media (min-width: 560px) {
+    .biz-ahead { flex-direction: row; align-items: center; gap: var(--space-6); }
+
+    .biz-tomorrow__actions .btn { flex: 0 0 auto; }
+}
+
+/* The closed view's order on one column: the day in full (evening only), the next day, then the rest. */
+.biz-ov__grid.is-closed { grid-template-areas: "ahead" "timeline" "week" "side"; }
+
+.biz-ov__grid.is-closed.is-evening { grid-template-areas: "day" "ahead" "timeline" "week" "side"; }
+
+.biz-ov__grid.is-closed.is-quiet { grid-template-areas: "ahead" "week" "side"; }
+
+@media (min-width: 1024px) {
+    .biz-ov__grid.is-closed { grid-template-areas: "ahead ahead" "week week" "timeline side"; }
+
+    .biz-ov__grid.is-closed.is-evening { grid-template-areas: "ahead ahead" "day week" "timeline side"; }
+
+    .biz-ov__grid.is-closed.is-quiet { grid-template-areas: "ahead ahead" "week week" "side side"; }
+
+    .biz-ov__grid.is-closed.is-evening .biz-ov__day { align-self: stretch; }
+
+    .biz-ov__grid.is-closed.is-evening .biz-slip { flex: 1; }
+
+    .biz-ahead__aside { flex: 0 0 280px; }
+
+    /* Nothing on today's schedule: reviews and the page card share the row. */
+    .biz-ov__grid.is-quiet .biz-ov__side { flex-direction: row; align-items: stretch; }
+
+    .biz-ov__grid.is-quiet .biz-ov__side > * { flex: 1 1 0; min-width: 0; }
+
+    /* The week as a strip: what it holds on the left, its seven days across the rest. */
+    .biz-ov__week.is-strip {
+        display: grid;
+        grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+        grid-template-areas: "head rings" "done rings";
+        align-content: center;
+        align-items: center;
+        column-gap: var(--space-6);
+    }
+
+    .biz-ov__week.is-strip .biz-ov__weekhead { grid-area: head; margin-bottom: 0; }
+
+    .biz-ov__week.is-strip .biz-weekrings { grid-area: rings; margin-block: 0; }
+
+    .biz-ov__week.is-strip .biz-ov__weekdone { grid-area: done; align-self: start; margin-top: var(--space-3); }
 }
 
 /* After closing the day panel stacks: the slip, then what needs doing and tomorrow. */

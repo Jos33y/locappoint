@@ -2,10 +2,13 @@ export default async ({ browser, url, check, only }) => {
     const SCREENS = [
       ['phone-320', 320, 568, true], ['phone-360', 360, 740, true], ['phone-390', 390, 844, true],
       ['tab-768', 768, 1024, true], ['tab-820', 820, 1180, true], ['tab-1024', 1024, 768, true], ['tab-1180', 1180, 820, true], ['tab-1366', 1366, 1024, true],
+      ['lap-1280x551', 1280, 551, false], ['lap-1366x630', 1366, 630, false], ['lap-1536x660', 1536, 660, false], ['lap-1470x830', 1470, 830, false],
       ['lap-1272x588', 1272, 588, false], ['lap-1280x720', 1280, 720, false], ['lap-1280x800', 1280, 800, false], ['lap-1440x900', 1440, 900, false], ['lap-1920x1080', 1920, 1080, false],
     ]
-    const PAGES = ['/portal', '/portal/calendar', '/portal/bookings', '/portal/page', '/portal/services', '/portal/hours', '/portal/team', '/portal/channels', '/portal/insights', '/portal/reviews', '/portal/invite', '/portal/settings', '/portal/help', '/portal/support', '/portal/start']
-    const QUICK = ['phone-320', 'phone-390', 'tab-1024', 'lap-1272x588']
+    const PAGES = ['/portal', '/portal/calendar', '/portal/bookings', '/portal/page', '/portal/services', '/portal/hours', '/portal/team', '/portal/channels', '/portal/insights', '/portal/reviews', '/portal/invite', '/portal/settings', '/portal/help', '/portal/support', '/portal/start', '/portal/gallery']
+    // ownerfix1: the laptops people bring. 1280 x 551 is a 13 inch laptop at 150% with the browser's bars,
+    // 1366 x 630 and 1536 x 660 common Windows laptops, 1470 x 830 a 13 inch MacBook Air.
+    const QUICK = ['phone-320', 'phone-390', 'tab-1024', 'lap-1280x551', 'lap-1272x588']
     const chosen = SCREENS.filter(([name]) => (only === 'quick' ? QUICK.includes(name) : !only || name.includes(only)))
     const runScreen = async ([name, w, h, touch]) => {
       const page = await browser.newPage()
@@ -27,13 +30,14 @@ export default async ({ browser, url, check, only }) => {
           const side = q('.biz-sidebar')
           const sideOn = side && getComputedStyle(side).display !== 'none'
           const nav = q('.biz-sidebar__nav')
+          const dots = [...document.querySelectorAll('.biz-sidebar *')].filter((el) => getComputedStyle(el).textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 0.5).map((el) => el.textContent.trim())
           const rows = [...document.querySelectorAll('.biz-sidebar .biz-navlink, .biz-account__btn')].map((el) => ({ t: el.textContent.trim(), b: el.getBoundingClientRect().bottom, top: el.getBoundingClientRect().top, h: el.getBoundingClientRect().height }))
           const hub = q('.biz-hubnav__track')
           const tabs = [...document.querySelectorAll('.biz-hubnav__tab')].map((el) => { const l = el.querySelector('.biz-hubnav__label'); const b = el.getBoundingClientRect(); return { t: l.textContent, trunc: l.scrollWidth > l.clientWidth + 0.5, h: b.height, r: b.right, l: b.left, active: el.classList.contains('active') } })
           const activeRows = [...document.querySelectorAll('.biz-sidebar .biz-navlink.active')].map((el) => el.textContent.trim())
           return {
             vw: innerWidth, vh: innerHeight, docW: document.documentElement.scrollWidth,
-            sideOn, navScroll: nav ? nav.scrollHeight - nav.clientHeight : 0, rows,
+            sideOn, navScroll: nav ? nav.scrollHeight - nav.clientHeight : 0, rows, dots,
             hub: hub && { l: box(hub).left, r: box(hub).right, w: box(hub).width, scroll: hub.scrollWidth > hub.clientWidth + 1 },
             tabs, activeRows, path: window.__path,
             acctCurrent: q('.biz-account__btn')?.classList.contains('is-current'),
@@ -52,7 +56,7 @@ export default async ({ browser, url, check, only }) => {
           }
         })
         check(r.docW <= r.vw, `${tag} horizontal overflow ${r.docW} > ${r.vw}`)
-        const inHub = ['/portal/page', '/portal/services', '/portal/hours', '/portal/team', '/portal/channels', '/portal/insights', '/portal/reviews', '/portal/invite'].includes(path)
+        const inHub = ['/portal/page', '/portal/services', '/portal/hours', '/portal/team', '/portal/gallery', '/portal/channels', '/portal/insights', '/portal/reviews', '/portal/invite'].includes(path)
         check(Boolean(r.hub) === inHub, `${tag} hub nav presence ${Boolean(r.hub)}`)
         if (r.hub) {
           check(r.hub.l >= 0 && r.hub.r <= r.vw, `${tag} hub track off screen ${r.hub.l}-${r.hub.r}`)
@@ -82,10 +86,11 @@ export default async ({ browser, url, check, only }) => {
         if (w >= 1024) {
           check(r.sideOn, `${tag} sidebar shown`)
           check(r.navScroll <= 0, `${tag} nav scrolls by ${r.navScroll}px`)
+          check(r.dots.length === 0, `${tag} sidebar text cut with dots: ${r.dots.join(', ')}`)
           for (const row of r.rows) check(row.b <= r.vh && row.top >= 0, `${tag} row off screen ${row.t} ${row.b}`)
           const labels = r.rows.map((x) => x.t)
           for (const need of ['Today', 'Calendar', 'Your business', 'Grow']) check(labels.some((x) => x.startsWith(need)), `${tag} missing ${need}`)
-          const expectHub = path in { '/portal/page': 1, '/portal/services': 1, '/portal/hours': 1, '/portal/team': 1 } ? 'Your business' : ['/portal/channels', '/portal/insights', '/portal/reviews', '/portal/invite'].includes(path) ? 'Grow' : null
+          const expectHub = path in { '/portal/page': 1, '/portal/services': 1, '/portal/hours': 1, '/portal/team': 1, '/portal/gallery': 1 } ? 'Your business' : ['/portal/channels', '/portal/insights', '/portal/reviews', '/portal/invite'].includes(path) ? 'Grow' : null
           if (expectHub) check(r.activeRows.includes(expectHub) && r.activeRows.length === 1, `${tag} active rows ${r.activeRows}`)
           if (path === '/portal') check(r.activeRows.join() === 'Today', `${tag} active rows ${r.activeRows}`)
           check(r.acctCurrent === ['/portal/settings', '/portal/help', '/portal/support'].includes(path), `${tag} account current ${r.acctCurrent}`)
@@ -114,5 +119,7 @@ export default async ({ browser, url, check, only }) => {
     const worker = async () => {
       while (queue.length) await runScreen(queue.shift())
     }
-    await Promise.all(Array.from({ length: Math.min(4, queue.length) }, worker))
+    // Up to four screens at once, fewer on a small machine so no browser waits past its timeout.
+    const lanes = Math.max(1, Math.min(4, Math.floor((await import('node:os')).cpus().length / 2) + 1))
+    await Promise.all(Array.from({ length: Math.min(lanes, queue.length) }, worker))
 }

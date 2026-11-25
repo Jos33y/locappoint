@@ -127,9 +127,6 @@ const Today = () => {
         .filter((b) => b.appointment_date === tomorrowKey && ['pending', 'confirmed'].includes(b.status))
         .sort((a, b) => bookingStart(a) - bookingStart(b))
     const tomorrow = dayFigures({ bookings: scoped, hours, members, dateKey: tomorrowKey, now })
-    // A day with no hours, or one already closed with nothing in it: the ring shows the next open day
-    // instead of a closed circle or an empty day, so the state is said once, on the cover.
-    const closedDay = !loading && !fresh && (todayWindows.length === 0 || (closedNow && counted.length === 0))
     // Sunday once the doors are shut: the week that matters is the one starting tomorrow.
     const weekAhead = parseDateKey(now.dateKey).getDay() === 0 && closedNow
     const week = weekAhead ? weekFigures({ bookings: scoped, hours, members, now, anchor: addDays(now.dateKey, 1) }) : thisWeek
@@ -172,6 +169,8 @@ const Today = () => {
     const openNext = nextOpen
         ? <>You open {nextDay} at <b className="biz-num">{nextOpen}</b>{tomorrowRows.length ? <> with {booked(tomorrowRows.length)}</> : null}.</>
         : <>No opening hours set for the week ahead.</>
+    // Once closed, the next open day has its own panel right below, so the cover says the day and stops.
+    const openNextShort = nextOpen ? null : openNext
 
     // The cover says the day once: one status, one line, the door sign, and a button only when the
     // owner has to act. Order: no hours, paused, never booked, then the hour of the day. The line waits
@@ -195,7 +194,7 @@ const Today = () => {
         cover = {
             sign: { word: 'Closed', sub: nextOpen ? `back ${nextShort}` : null },
             status: <>Closed today.</>,
-            line: loading ? null : fresh ? <>Ready for your first booking. Send your link to people who already come to you.</> : <>Enjoy the day off. {openNext}</>,
+            line: loading ? null : fresh ? <>Ready for your first booking. Send your link to people who already come to you.</> : <>Enjoy the day off.{openNextShort ? <> {openNextShort}</> : null}</>,
         }
     } else if (!opened) {
         cover = {
@@ -212,8 +211,8 @@ const Today = () => {
             sign: { word: 'Closed', sub: nextOpen ? (nextName === 'Tomorrow' ? `open ${nextOpen}` : `open ${nextShort}`) : null },
             status: <>Closed for the day.</>,
             line: loading ? null : visits > 0
-                ? <>{visits === 1 ? '1 visit' : `${visits} visits`} done, {missed ? `${missed} missed` : 'none missed'}. {openNext}</>
-                : openNext,
+                ? <>{visits === 1 ? '1 visit' : `${visits} visits`} done, {missed ? `${missed} missed` : 'none missed'}.{openNextShort ? <> {openNextShort}</> : null}</>
+                : fresh ? openNext : openNextShort || <>Rest well.</>,
         }
     } else if (fresh) {
         cover = {
@@ -255,6 +254,29 @@ const Today = () => {
         }
     }
 
+    // Bookings waiting on the owner today. Once closed they sit at the end of the next-day panel.
+    const needs = pending.length > 0 ? (
+        <div className="biz-ov__needs">
+            <h2 className="biz-ov__h2">{pending.length === 1 ? '1 booking waits for you' : `${pending.length} bookings wait for you`}</h2>
+            <ul className="biz-pending">
+                {pending.map((b) => (
+                    <li key={b.id}>
+                        <button type="button" className="biz-pending__open" onClick={() => openBooking(b)}>
+                            <span className="biz-num">{b.appointment_time.slice(0, 5)}</span>
+                            <span>{b.client_name}</span>
+                        </button>
+                        <button type="button" className="btn btn--secondary btn--sm" onClick={() => confirm(b)}>Confirm</button>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    ) : null
+    // After closing: the next open day leads, full width; the week follows as a strip. With nothing
+    // booked today there is no schedule to show, so the staff filter moves above and reviews and the
+    // page card share a row.
+    const closedView = showTomorrow && hasHours
+    const quiet = closedView && counted.length === 0
+
     const book = (minutes, staffId) => openNewBooking({ staffId, date: now.dateKey, time: minutesToLabel(minutes) })
 
     return (
@@ -268,6 +290,7 @@ const Today = () => {
                 line={cover.line}
                 sign={cover.sign}
                 action={cover.action}
+                shut={closedView}
             />
 
             {!setupDone && (
@@ -289,36 +312,53 @@ const Today = () => {
 
             {call && <NextCall key={call.booking.id} booking={call.booking} timeZone={business.timezone} onOpen={openBooking} />}
 
-            <div className={`biz-ov__grid${fresh ? ' is-fresh' : ''}`}>
-                {hasHours && <section className={`biz-ovpanel biz-ov__day${evening ? ' is-evening' : ''}`} aria-label={closedDay ? `${nextName}, the next open day` : 'How today is going'}>
-                    {evening ? (
-                        <DaySlip dateKey={now.dateKey} bookings={visible} hours={hours} staff={staff} figures={day} money={money} country={business.country} visits={visits} online={online} />
-                    ) : closedDay ? (
-                        <DayRing
+            {quiet && <StaffFilter members={isOwner ? bookableMembers : []} value={staffFilter} onChange={setStaffFilter} />}
+
+            <div className={`biz-ov__grid${fresh ? ' is-fresh' : ''}${closedView ? ' is-closed' : ''}${closedView && evening ? ' is-evening' : ''}${quiet ? ' is-quiet' : ''}`}>
+                {closedView ? (
+                    <>
+                        {evening && (
+                            <div className="biz-ov__day is-evening">
+                                <DaySlip dateKey={now.dateKey} bookings={visible} hours={hours} staff={staff} figures={day} money={money} country={business.country} visits={visits} online={online} />
+                            </div>
+                        )}
+                        <Tomorrow
+                            business={business}
                             dateKey={tomorrowKey}
-                            bookings={tomorrowRows}
-                            hours={hours}
-                            staff={staff}
-                            figures={tomorrow}
-                            money={money}
-                            country={business.country}
-                            centre="ahead"
-                            dayName={nextName}
+                            rows={tomorrowRows}
+                            windows={tomorrowWindows}
+                            free={tomorrowFree}
+                            title={nextName}
+                            aside={needs}
+                            ring={
+                                <DayRing
+                                    dateKey={tomorrowKey}
+                                    bookings={tomorrowRows}
+                                    hours={hours}
+                                    staff={staff}
+                                    figures={tomorrow}
+                                    money={money}
+                                    country={business.country}
+                                    centre="ahead"
+                                    dayName={nextName}
+                                    size={168}
+                                />
+                            }
                         />
-                    ) : (
-                        <DayRing
-                            dateKey={now.dateKey}
-                            bookings={visible}
-                            hours={hours}
-                            staff={staff}
-                            figures={day}
-                            nowMinutes={now.minutes}
-                            money={money}
-                            country={business.country}
-                            centre={loading ? 'hours' : fresh ? 'fresh' : 'figures'}
-                            onBook={(minutes) => book(minutes, staff?.id || bookableMembers[0]?.id)}
-                        />
-                    )}
+                    </>
+                ) : hasHours && <section className="biz-ovpanel biz-ov__day" aria-label="How today is going">
+                    <DayRing
+                        dateKey={now.dateKey}
+                        bookings={visible}
+                        hours={hours}
+                        staff={staff}
+                        figures={day}
+                        nowMinutes={now.minutes}
+                        money={money}
+                        country={business.country}
+                        centre={loading ? 'hours' : fresh ? 'fresh' : 'figures'}
+                        onBook={(minutes) => book(minutes, staff?.id || bookableMembers[0]?.id)}
+                    />
                     <div className="biz-ov__dayside">
                         {fresh ? (
                             <div className="biz-first">
@@ -332,32 +372,12 @@ const Today = () => {
                                     </button>
                                 </div>
                             </div>
-                        ) : pending.length > 0 ? (
-                            <div className="biz-ov__needs">
-                                <h2 className="biz-ov__h2">{pending.length === 1 ? '1 booking waits for you' : `${pending.length} bookings wait for you`}</h2>
-                                <ul className="biz-pending">
-                                    {pending.map((b) => (
-                                        <li key={b.id}>
-                                            <button type="button" className="biz-pending__open" onClick={() => openBooking(b)}>
-                                                <span className="biz-num">{b.appointment_time.slice(0, 5)}</span>
-                                                <span>{b.client_name}</span>
-                                            </button>
-                                            <button type="button" className="btn btn--secondary btn--sm" onClick={() => confirm(b)}>Confirm</button>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        ) : showTomorrow || !counted.length ? null : (
-                            <p className="biz-ov__calm">Nothing needs you right now.</p>
-                        )}
-                        {showTomorrow && (
-                            <Tomorrow business={business} dateKey={tomorrowKey} rows={tomorrowRows} windows={tomorrowWindows} free={tomorrowFree} title={nextName} />
-                        )}
-                        {day.lost > 0 && !evening && <p className="biz-ov__lost">{money(day.lost)} lost to no-shows today</p>}
+                        ) : needs || (counted.length ? <p className="biz-ov__calm">Nothing needs you right now.</p> : null)}
+                        {day.lost > 0 && <p className="biz-ov__lost">{money(day.lost)} lost to no-shows today</p>}
                     </div>
                 </section>}
 
-                {!fresh && hasHours && <section className="biz-ovpanel biz-ov__week" aria-labelledby="week-title">
+                {!fresh && hasHours && <section className={`biz-ovpanel biz-ov__week${closedView && !evening ? ' is-strip' : ''}`} aria-labelledby="week-title">
                     <header className="biz-ov__weekhead">
                         <div className="biz-ov__weektitle">
                             <h2 id="week-title" className="biz-ov__h2">{weekAhead ? 'The week ahead' : 'This week'}</h2>
@@ -366,18 +386,19 @@ const Today = () => {
                         {weekAhead ? (
                             <p className="biz-ov__weekfigs">
                                 <span><b className="biz-num">{weekCount}</b> booked</span>
-                                <span><b className="biz-num">{money(week.ahead)}</b> expected</span>
+                                {week.ahead > 0 && <span><b className="biz-num">{money(week.ahead)}</b> expected</span>}
                             </p>
                         ) : (
                         <p className="biz-ov__weekfigs">
-                            <span><b className="biz-num">{money(week.earned)}</b> earned</span>
+                            {week.earned > 0 && <span><b className="biz-num">{money(week.earned)}</b> earned</span>}
                             {weekChange !== null && (
                                 <span className={`biz-ov__delta ${weekChange >= 0 ? 'is-good' : 'is-bad'}`}>
                                     {weekChange >= 0 ? <ArrowUpRight size={14} aria-hidden="true" /> : <ArrowDownRight size={14} aria-hidden="true" />}
                                     <b className="biz-num">{Math.abs(weekChange)}%</b> against last week so far
                                 </span>
                             )}
-                            <span><b className="biz-num">{money(week.ahead)}</b> booked ahead</span>
+                            {week.ahead > 0 && <span><b className="biz-num">{money(week.ahead)}</b> booked ahead</span>}
+                            {!week.earned && !week.ahead && <span>Nothing booked this week yet</span>}
                             {week.lost > 0 && <span className="is-bad"><b className="biz-num">{money(week.lost)}</b> lost to no-shows</span>}
                         </p>
                         )}
@@ -391,7 +412,7 @@ const Today = () => {
                     )}
                 </section>}
 
-                {hasHours && <section className="biz-ov__timeline" aria-label="Today's schedule">
+                {hasHours && !quiet && <section className="biz-ov__timeline" aria-label="Today's schedule">
                     <StaffFilter members={isOwner ? bookableMembers : []} value={staffFilter} onChange={setStaffFilter} />
                     {error && <p className="biz-error" role="alert">{error}</p>}
                     {loading ? (

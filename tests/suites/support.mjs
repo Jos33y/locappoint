@@ -56,6 +56,36 @@ export default async ({ browser, url, check }) => {
     check(p.errors.length === 0, `support page errors ${p.errors}`)
     await p.close()
 
+    // ownerfix1: on a 13 inch laptop at 150% (1280 x 551) the desk is one slim line and short choices,
+    // and the first ticket is in view without scrolling. Away wears a moon, not a grey dot.
+    for (const [w, h] of [[1280, 551], [1366, 630], [1536, 660], [1470, 830]]) {
+        p = await open('/portal/support', w, h)
+        const r = await p.evaluate(() => {
+            const desk = document.querySelector('.lc-sup-desk').getBoundingClientRect()
+            const row = document.querySelector('.lc-sup-row')?.getBoundingClientRect()
+            const titles = [...document.querySelectorAll('.lc-sup-start b')].map((b) => b.textContent)
+            const tiles = [...document.querySelectorAll('.lc-sup-start')].map((t) => Math.round(t.getBoundingClientRect().top))
+            return {
+                overflow: document.documentElement.scrollWidth > window.innerWidth,
+                deskTall: Math.round(desk.height),
+                rowSeen: row ? row.bottom <= window.innerHeight : false,
+                titles: titles.join('|'),
+                oneRow: new Set(tiles).size === 1,
+                wrapped: [...document.querySelectorAll('.lc-sup-start b')].some((b) => b.getClientRects().length > 1 || b.getBoundingClientRect().height > 26),
+                radio: Boolean(document.querySelector('.lc-sup-desk:not(.is-open) .lc-sup-desk__dot')),
+            }
+        })
+        check(!r.overflow && r.deskTall <= 150 && r.oneRow && !r.wrapped, `support desk at ${w}x${h}: slim, three choices on one row (${r.deskTall}px)`)
+        check(r.titles === 'A booking|Money|Something else', `short titles: ${r.titles}`)
+        check(r.rowSeen, `the first ticket is in view at ${w}x${h}`)
+        check(!r.radio, 'away has no grey dot that reads as a radio button')
+        await p.close()
+    }
+    p = await open('/portal/support', 390, 844)
+    const ph = await p.evaluate(() => ({ overflow: document.documentElement.scrollWidth > window.innerWidth, list: new Set([...document.querySelectorAll('.lc-sup-start')].map((t) => Math.round(t.getBoundingClientRect().left))).size === 1 }))
+    check(!ph.overflow && ph.list, 'on a phone the three choices are a list')
+    await p.close()
+
     p = await open('/portal/support', 1272, 900, '&paused=1')
     check(/paused by Locappoint/.test(await text(p, '.lc-sup-paused')) && /Two reports/.test(await text(p, '.lc-sup-paused')), 'a paused business sees why')
     await p.close()

@@ -20,10 +20,11 @@ const DoorSign = ({ word, sub }) => (
 // The top of Today: the business's own world under the light of the hour, its door sign, and the
 // day's state said once (status), with one line on what comes next. A button only when the owner
 // has to act. The pattern is brand art; the words keep the core palette.
-export const TodayBand = ({ business, daylight, hello, date, status, line, sign, action }) => {
+// shut: after closing the cover is shorter and quieter, since the next day's panel does the work.
+export const TodayBand = ({ business, daylight, hello, date, status, line, sign, action, shut = false }) => {
     const world = patternOf(business)
     return (
-        <header className={`biz-dayhead biz-band is-${daylight.light}${LIGHT_WORLDS.has(world) ? ' is-paper' : ''}`}>
+        <header className={`biz-dayhead biz-band is-${daylight.light}${LIGHT_WORLDS.has(world) ? ' is-paper' : ''}${shut ? ' is-shut' : ''}`}>
             <span className="biz-band__world" aria-hidden="true"><CityPattern world={world} centred size={32} /></span>
             <span className="biz-band__veil" aria-hidden="true" />
             <span className="biz-band__sun" aria-hidden="true" />

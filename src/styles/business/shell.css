@@ -123,9 +123,8 @@
 }
 
 .biz-bizcard__text strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    line-height: var(--lc-lh-snug);
     font-size: var(--text-sm);
     font-weight: var(--font-weight-semibold);
 }
@@ -267,17 +266,16 @@
 .biz-account__text strong {
     font-size: var(--text-sm);
     font-weight: var(--font-weight-medium);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: var(--lc-lh-snug);
+    overflow-wrap: anywhere;
 }
 
+/* Names and emails wrap whole, never cut with dots; an email breaks after the @. */
 .biz-account__text small {
     color: var(--lc-ink-3);
     font-size: 12px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: var(--lc-lh-snug);
+    overflow-wrap: anywhere;
 }
 
 
@@ -307,12 +305,13 @@
 }
 
 .biz-topbar__name {
+    min-width: 0;
     font-family: var(--font-display);
     font-weight: var(--font-weight-semibold);
     font-size: var(--text-base);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: var(--lc-lh-snug);
+    /* A long name takes a second line rather than ending in dots. */
+    overflow-wrap: anywhere;
 }
 
 .biz-topbar__title,

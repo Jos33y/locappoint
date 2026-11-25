@@ -66,9 +66,8 @@
 
 .biz-acctmenu__who strong,
 .biz-acctmenu__who small {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: var(--lc-lh-snug);
+    overflow-wrap: anywhere;
 }
 
 .biz-acctmenu__who strong {

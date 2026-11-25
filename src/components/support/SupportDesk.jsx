@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
     ArrowLeft, ArrowRight, CalendarDays, CalendarX, CreditCard, KeyRound, MessageCircle, Plus, Receipt, RotateCw, Scissors, Send,
-    ShieldAlert, Store, UserRound,
+    Moon, ShieldAlert, Store, UserRound,
 } from 'lucide-react'
 import { Button, Chip, ChipGroup, Field, Input, Sheet, Skeleton, Status, Textarea } from '../ui'
 import { CATEGORIES, SUPPORT, TICKET_STATUS } from '../../constants/support'
@@ -100,7 +100,13 @@ const Row = ({ t, active, onOpen }) => {
     )
 }
 
-// "We are online" or "Back Monday at 09:00", and how fast we answer.
+// One slim line on whether we are in ("We are online", or away and back Monday at 09:00), then three
+// short ways to start. Away wears a moon, not a grey dot, so it never reads as a radio button.
+const STARTS = {
+    business: { booking: 'Open it and tap Report a problem', money: 'Payouts, fees, refunds', other: 'Your page, your account, an idea' },
+    client: { booking: 'Open it and tap Report a problem', money: 'A charge, a refund', other: 'Your account, a question, an idea' },
+}
+
 const Desk = ({ side, onWrite }) => {
     const [now, setNow] = useState(() => Date.now())
     useEffect(() => {
@@ -109,47 +115,42 @@ const Desk = ({ side, onWrite }) => {
     }, [])
     const desk = useMemo(() => deskStatus(new Date(now)), [now])
     const bookingsTo = side === 'business' ? '/portal/bookings' : '/client/appointments'
+    const words = STARTS[side] || STARTS.client
+    const starts = [
+        { key: 'booking', icon: CalendarDays, title: 'A booking', sub: words.booking, to: bookingsTo },
+        { key: 'money', icon: CreditCard, title: 'Money', sub: words.money, write: 'payment' },
+        { key: 'other', icon: MessageCircle, title: 'Something else', sub: words.other, write: '' },
+    ]
     return (
         <section className={`lc-sup-desk${desk.open ? ' is-open' : ''}`} aria-labelledby="lc-sup-desk-title">
             <div className="lc-sup-desk__state">
-                <span className="lc-sup-desk__dot" aria-hidden="true" />
-                <div>
-                    <h2 id="lc-sup-desk-title" className="lc-sup-desk__title">{desk.open ? 'We are online' : 'We are away'}</h2>
-                    <p>{desk.open ? 'A person replies within one working day. Payment and safety come first.' : `${desk.text}. Write now and it is first in line.`}</p>
-                    <p className="lc-sup-desk__hours">{SUPPORT.hours}. <Link to="/legal/policies">Booking policies</Link></p>
-                </div>
+                <h2 id="lc-sup-desk-title" className="lc-sup-desk__title">
+                    {desk.open ? <span className="lc-sup-desk__dot" aria-hidden="true" /> : <Moon size={14} aria-hidden="true" />}
+                    {desk.open ? 'We are online' : 'We are away'}
+                </h2>
+                <p className="lc-sup-desk__text">{desk.open ? 'A person replies within one working day. Payment and safety come first.' : `${desk.text}. Write now and it is first in line.`}</p>
+                <p className="lc-sup-desk__hours">{SUPPORT.hours}. <Link to="/legal/policies">Booking policies</Link></p>
             </div>
-            <ul className="lc-sup-starts">
-                <li>
-                    <Link to={bookingsTo} className="lc-sup-start">
-                        <span className="lc-sup-start__icon" aria-hidden="true"><CalendarDays size={18} /></span>
-                        <span className="lc-sup-start__text">
-                            <b>A problem with a booking</b>
-                            <span>Open the booking and tap Report a problem.</span>
-                        </span>
-                        <ArrowRight size={16} aria-hidden="true" className="lc-sup-start__go" />
-                    </Link>
-                </li>
-                <li>
-                    <button type="button" className="lc-sup-start" onClick={() => onWrite('payment')}>
-                        <span className="lc-sup-start__icon" aria-hidden="true"><CreditCard size={18} /></span>
-                        <span className="lc-sup-start__text">
-                            <b>{side === 'business' ? 'Payments and payouts' : 'Payment or refund'}</b>
-                            <span>{side === 'business' ? 'Money that did not arrive, fees, refunds.' : 'A charge you do not recognise, a refund.'}</span>
-                        </span>
-                        <ArrowRight size={16} aria-hidden="true" className="lc-sup-start__go" />
-                    </button>
-                </li>
-                <li>
-                    <button type="button" className="lc-sup-start" onClick={() => onWrite('')}>
-                        <span className="lc-sup-start__icon" aria-hidden="true"><MessageCircle size={18} /></span>
-                        <span className="lc-sup-start__text">
-                            <b>Something else</b>
-                            <span>{side === 'business' ? 'Your page, your account, an idea.' : 'Your account, a question, an idea.'}</span>
-                        </span>
-                        <ArrowRight size={16} aria-hidden="true" className="lc-sup-start__go" />
-                    </button>
-                </li>
+            <ul className="lc-sup-starts" aria-label="Start a conversation">
+                {starts.map(({ key, icon: Icon, title, sub, to, write }) => {
+                    const inner = (
+                        <>
+                            <span className="lc-sup-start__icon" aria-hidden="true"><Icon size={18} /></span>
+                            <span className="lc-sup-start__text">
+                                <b>{title}</b>
+                                <span>{sub}</span>
+                            </span>
+                            <ArrowRight size={16} aria-hidden="true" className="lc-sup-start__go" />
+                        </>
+                    )
+                    return (
+                        <li key={key}>
+                            {to
+                                ? <Link to={to} className="lc-sup-start">{inner}</Link>
+                                : <button type="button" className="lc-sup-start" onClick={() => onWrite(write)}>{inner}</button>}
+                        </li>
+                    )
+                })}
             </ul>
         </section>
     )

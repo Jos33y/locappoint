@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, Check, ImagePlus, Info, Loader, RotateCw, ShieldAlert, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, GripVertical, ImagePlus, Info, Loader, RotateCw, ShieldAlert, Trash2 } from 'lucide-react'
 import { useWorkspace } from '../../components/business/WorkspaceContext'
 import { Button, Sheet } from '../../components/ui'
 import {
@@ -16,6 +16,18 @@ import {
 } from '../../services/gallery'
 import { USER_ERRORS } from '../../services/booking'
 import '../../styles/business/work-gallery.css'
+
+// Dragging to reorder: a mouse drags once it moves a few pixels; a finger holds still for a moment
+// first, so a swipe still scrolls the page. The keyboard picks a photo up with its handle.
+const HOLD_MS = 350
+const SLOP = 8
+const scrollerOf = (el) => {
+    for (let n = el?.parentElement; n; n = n.parentElement) {
+        const o = getComputedStyle(n).overflowY
+        if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight) return n
+    }
+    return document.scrollingElement
+}
 
 const failMessage = (err, fallback) => (USER_ERRORS.includes(err?.code) && err.message ? err.message : err?.message && !err?.code ? err.message : fallback)
 
@@ -171,6 +183,14 @@ const GalleryPage = () => {
     const [adding, setAdding] = useState(false)
     const [addError, setAddError] = useState('')
     const fileRef = useRef(null)
+    const gridRef = useRef(null)
+    const press = useRef(null)
+    const live = useRef(null)
+    const hush = useRef(false)
+    const [drag, setDrag] = useState(null)
+    const [picked1, setPicked1] = useState(null)
+    const [say, setSay] = useState('')
+    const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
     const retried = useRef(new Set())
     const polls = useRef(0)
 
@@ -260,6 +280,153 @@ const GalleryPage = () => {
         await load()
     }
 
+    // A new order goes on screen at once, then to the server; the gallery reloads either way.
+    const save = async (order) => {
+        if (order.join() === photos.map((p) => p.id).join()) return
+        setState((s) => ({ ...s, data: { ...s.data, photos: order.map((id) => s.data.photos.find((p) => p.id === id)).filter(Boolean) } }))
+        try {
+            await orderGallery(business.id, order)
+        } catch (err) {
+            notify(failMessage(err, 'The new order did not save. Try again.'))
+        }
+        await load()
+    }
+
+    const nameOf = (id) => photos.find((p) => p.id === id)?.service_name || 'photo'
+
+    const begin = (x, y) => {
+        const { id, el, type } = press.current
+        const box = el.getBoundingClientRect()
+        live.current = { id, order: photos.map((p) => p.id) }
+        setDrag({ id, order: live.current.order, x, y, dx: x - box.left, dy: y - box.top, w: box.width, url: photos.find((p) => p.id === id)?.url })
+        setSay(`Moving ${nameOf(id)}. Let go where it should sit.`)
+        document.body.classList.add('lc-dragging')
+        if (type !== 'mouse') navigator.vibrate?.(10)
+    }
+
+    // The place under the finger: the nearest tile's centre.
+    const follow = (x, y) => {
+        const cur = live.current
+        let best = -1
+        let bestD = Infinity
+        gridRef.current?.querySelectorAll('[data-photo]').forEach((t) => {
+            const r = t.getBoundingClientRect()
+            const d = (x - (r.left + r.width / 2)) ** 2 + (y - (r.top + r.height / 2)) ** 2
+            if (d < bestD) { bestD = d; best = cur.order.indexOf(t.dataset.photo) }
+        })
+        if (best >= 0 && cur.order.indexOf(cur.id) !== best) {
+            const order = cur.order.filter((id) => id !== cur.id)
+            order.splice(best, 0, cur.id)
+            cur.order = order
+        }
+        setDrag((d) => (d ? { ...d, order: cur.order, x, y } : d))
+        const edge = 64
+        if (y < edge || y > window.innerHeight - edge) scrollerOf(gridRef.current)?.scrollBy(0, y < edge ? -14 : 14)
+    }
+
+    const finish = (keep) => {
+        const p = press.current
+        if (p) {
+            clearTimeout(p.timer)
+            window.removeEventListener('pointermove', p.move)
+            window.removeEventListener('pointerup', p.up)
+            window.removeEventListener('pointercancel', p.cancel)
+        }
+        press.current = null
+        const cur = live.current
+        live.current = null
+        document.body.classList.remove('lc-dragging')
+        if (!cur) return
+        // The click that ends a drag does not open the photo; a stray one later still does.
+        hush.current = true
+        setTimeout(() => { hush.current = false }, 300)
+        setDrag(null)
+        if (keep) {
+            const at = cur.order.indexOf(cur.id)
+            setSay(`${nameOf(cur.id)} is now place ${at + 1} of ${cur.order.length}.`)
+            save(cur.order)
+        } else {
+            setSay('Move cancelled.')
+        }
+    }
+
+    const down = (event, id) => {
+        hush.current = false
+        if (event.button !== 0 || photos.length < 2 || picked1) return
+        const start = { id, el: event.currentTarget.closest('[data-photo]'), type: event.pointerType, x: event.clientX, y: event.clientY, pointer: event.pointerId }
+        start.move = (e) => {
+            if (e.pointerId !== start.pointer) return
+            if (!live.current) {
+                if (Math.hypot(e.clientX - start.x, e.clientY - start.y) <= SLOP) return
+                if (start.type === 'mouse') begin(e.clientX, e.clientY)
+                else { finish(false); return }
+            }
+            follow(e.clientX, e.clientY)
+        }
+        start.up = (e) => { if (e.pointerId === start.pointer) finish(true) }
+        start.cancel = (e) => { if (e.pointerId === start.pointer) finish(false) }
+        if (start.type !== 'mouse') start.timer = setTimeout(() => begin(start.x, start.y), HOLD_MS)
+        press.current = start
+        window.addEventListener('pointermove', start.move)
+        window.addEventListener('pointerup', start.up)
+        window.addEventListener('pointercancel', start.cancel)
+    }
+
+    // Once a finger is dragging, the page must not scroll under it.
+    useEffect(() => {
+        const grid = gridRef.current
+        if (!grid) return undefined
+        const stop = (e) => { if (live.current) e.preventDefault() }
+        grid.addEventListener('touchmove', stop, { passive: false })
+        return () => grid.removeEventListener('touchmove', stop)
+    }, [state.status])
+    useEffect(() => () => finish(false), []) // eslint-disable-line react-hooks/exhaustive-deps
+
+    // The keyboard: the handle picks a photo up, the arrows move it (up and down a row), the handle
+    // again drops it, Escape puts it back.
+    const grip = (id) => {
+        if (hush.current) { hush.current = false; return }
+        if (!picked1) {
+            setPicked1({ id, order: photos.map((p) => p.id) })
+            setSay(`Picked up ${nameOf(id)}, place ${photos.findIndex((p) => p.id === id) + 1} of ${photos.length}. Use the arrow keys to move it, Enter to drop it, Escape to cancel.`)
+            return
+        }
+        const at = picked1.order.indexOf(picked1.id)
+        setPicked1(null)
+        setSay(`${nameOf(picked1.id)} is now place ${at + 1} of ${picked1.order.length}.`)
+        save(picked1.order)
+    }
+    const gripKey = (event) => {
+        if (!picked1) return
+        const cols = gridRef.current ? getComputedStyle(gridRef.current).gridTemplateColumns.split(' ').length : 1
+        const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols, Home: -Infinity, End: Infinity }[event.key]
+        if (event.key === 'Escape') {
+            event.preventDefault()
+            setPicked1(null)
+            setSay('Move cancelled.')
+            return
+        }
+        if (step === undefined) return
+        event.preventDefault()
+        const order = picked1.order.filter((x) => x !== picked1.id)
+        const to = Math.max(0, Math.min(order.length, picked1.order.indexOf(picked1.id) + step))
+        order.splice(to, 0, picked1.id)
+        setPicked1({ ...picked1, order })
+        setSay(`Place ${to + 1} of ${order.length}.`)
+    }
+    // Tabbing away from a picked photo puts it back. A move drops focus for a moment too, so this
+    // looks once the handle has had the chance to take it back.
+    const pickedRef = useRef(null)
+    pickedRef.current = picked1
+    const leave = () => setTimeout(() => {
+        const cur = pickedRef.current
+        if (cur && document.activeElement?.dataset?.grip !== cur.id) { setPicked1(null); setSay('Move cancelled.') }
+    }, 60)
+    // Moving a node in the page drops its focus, so the picked handle takes it back.
+    useEffect(() => {
+        if (picked1) gridRef.current?.querySelector(`[data-grip="${picked1.id}"]`)?.focus()
+    }, [picked1])
+
     if (!isOwner) {
         return (
             <div className="biz-page lc-gal">
@@ -297,23 +464,48 @@ const GalleryPage = () => {
                 <>
                     <div className="lc-gal-bar">
                         <span><b className="biz-num">{photos.length}</b> of <span className="biz-num">{max}</span></span>
-                        {photos.length > 1 && <span className="lc-gal-bar__hint">Open a photo to change its place</span>}
+                        {photos.length > 1 && <span className="lc-gal-bar__hint">{coarse ? 'Hold a photo, then drag it to a new place' : 'Drag a photo to a new place'}</span>}
                     </div>
 
                     {!state.data.trusted && (photos.length === 0 || waiting) && (
                         <p className="lc-gal-info"><Info size={16} aria-hidden="true" />Your first photos are seen by our team before they go on your page, usually within a day. After that, new photos show as soon as they pass the checks.</p>
                     )}
 
-                    <ul className="lc-gal-grid">
-                        {photos.map((p) => (
-                            <li key={p.id}>
-                                <button type="button" className="lc-gal-tile" onClick={() => setOpenId(p.id)} aria-label={`${p.service_name || 'Photo'}${STATE_LABEL[p.state] ? `, ${STATE_LABEL[p.state]}` : ', on your page'}`}>
+                    <p className="lc-gal-say" aria-live="assertive">{say}</p>
+                    <ul className={`lc-gal-grid${drag ? ' is-dragging' : ''}`} ref={gridRef}>
+                        {(drag?.order || picked1?.order || photos.map((p) => p.id)).map((id) => photos.find((p) => p.id === id)).filter(Boolean).map((p, i, all) => (
+                            <li key={p.id} data-photo={p.id} className={`lc-gal-cell${drag?.id === p.id ? ' is-slot' : ''}${picked1?.id === p.id ? ' is-picked' : ''}`}>
+                                <button
+                                    type="button"
+                                    className="lc-gal-tile"
+                                    draggable={false}
+                                    onPointerDown={(e) => down(e, p.id)}
+                                    onContextMenu={(e) => { if (photos.length > 1) e.preventDefault() }}
+                                    onClick={() => { if (hush.current) { hush.current = false; return } setOpenId(p.id) }}
+                                    aria-label={`${p.service_name || 'Photo'}${STATE_LABEL[p.state] ? `, ${STATE_LABEL[p.state]}` : ', on your page'}`}
+                                >
                                     <span className="lc-gal-tile__img">
-                                        {p.url ? <img src={p.url} alt="" width="160" height="160" loading="lazy" /> : null}
+                                        {p.url ? <img src={p.url} alt="" width="160" height="160" loading="lazy" draggable={false} /> : null}
                                         {STATE_LABEL[p.state] && <span className={`lc-gal-tag is-${p.state}`}>{p.state === 'checking' && <Loader size={12} aria-hidden="true" />}{STATE_LABEL[p.state]}</span>}
                                     </span>
                                     <span className="lc-gal-tile__name">{p.service_name || 'No service'}</span>
                                 </button>
+                                {all.length > 1 && (
+                                    <button
+                                        type="button"
+                                        className="lc-gal-grip"
+                                        data-grip={p.id}
+                                        data-tip={picked1?.id === p.id ? 'Drop here' : 'Drag to move'}
+                                        aria-pressed={picked1?.id === p.id}
+                                        aria-label={`Move ${p.service_name || 'photo'}, place ${i + 1} of ${all.length}`}
+                                        onPointerDown={(e) => down(e, p.id)}
+                                        onClick={() => grip(p.id)}
+                                        onKeyDown={gripKey}
+                                        onBlur={leave}
+                                    >
+                                        <GripVertical size={16} aria-hidden="true" />
+                                    </button>
+                                )}
                             </li>
                         ))}
                         {left > 0 && (
@@ -332,6 +524,12 @@ const GalleryPage = () => {
             )}
 
             <input ref={fileRef} className="lc-gal-file" type="file" accept="image/*" multiple onChange={onFiles} tabIndex={-1} aria-hidden="true" />
+
+            {drag && (
+                <div className="lc-gal-ghost" style={{ left: drag.x - drag.dx, top: drag.y - drag.dy, width: drag.w }} aria-hidden="true">
+                    {drag.url && <img src={drag.url} alt="" />}
+                </div>
+            )}
 
             <AddSheet open={picked.length > 0} picked={picked} services={services} onClose={closeAdd} onAdd={add} adding={adding} error={addError} />
             <PhotoSheet

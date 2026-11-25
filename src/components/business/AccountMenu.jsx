@@ -4,6 +4,12 @@ import { ArrowLeftRight, ChevronsUpDown, CirclePlay, Inbox, LifeBuoy, LogOut, Se
 import { initials } from './Brand'
 import '../../styles/business/account-menu.css'
 
+// A long email breaks after the @ rather than being cut short with dots.
+const breakable = (email) => {
+    const at = email.indexOf('@')
+    return at < 1 ? email : <>{email.slice(0, at)}<wbr />{email.slice(at)}</>
+}
+
 const OWN_PAGES = ['/portal/settings', '/portal/help', '/portal/support']
 
 const AccountMenu = ({ name, email, onTour, onSignOut, links = null, ownPages = OWN_PAGES }) => {
@@ -65,7 +71,7 @@ const AccountMenu = ({ name, email, onTour, onSignOut, links = null, ownPages = 
                 <div ref={menuRef} id={menuId} className="biz-acctmenu" role="menu" aria-label="Account" onKeyDown={onMenuKey}>
                     <div className="biz-acctmenu__who" role="presentation">
                         <strong>{title}</strong>
-                        {name && email && <small>{email}</small>}
+                        {name && email && <small>{breakable(email)}</small>}
                     </div>
                     {links ? links.map(({ to, icon: Icon, label }) => (
                         <Link key={to} to={to} role="menuitem" tabIndex={-1} className="biz-acctmenu__item" onClick={() => close()}>
@@ -117,7 +123,7 @@ const AccountMenu = ({ name, email, onTour, onSignOut, links = null, ownPages = 
                 <span className="biz-avatar">{initials(title)}</span>
                 <span className="biz-account__text">
                     <strong>{title}</strong>
-                    {name && email && <small>{email}</small>}
+                    {name && email && <small>{breakable(email)}</small>}
                 </span>
                 <ChevronsUpDown size={16} aria-hidden="true" className="biz-account__chevron" />
             </button>

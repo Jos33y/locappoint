@@ -1,61 +1,81 @@
 /* Support: the inbox (list and conversation), Report a problem, and the booking-link section.
    Flat cards with 1px borders. Our replies sit on a quiet well; the person's own on the card. */
 
-/* The page: how to reach us on top, then the inbox. */
-.lc-sup-wrap { display: flex; flex-direction: column; gap: var(--space-5); width: 100%; max-width: 1120px; }
+/* The page: how to reach us on top, then the inbox. Sized by the room the page has, not the window, so a
+   laptop with the sidebar open gets the narrow layout when it needs it. */
+.lc-sup-wrap { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; max-width: 1120px; container-type: inline-size; }
 
 .lc-sup-desk {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-    padding: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
     border-radius: var(--lc-r-xl);
     background: var(--lc-card);
     box-shadow: inset 0 0 0 1px var(--lc-line);
 }
 
-@media (min-width: 1000px) {
-    .lc-sup-desk { grid-template-columns: minmax(240px, 0.8fr) minmax(0, 2fr); align-items: center; }
+/* The state, one line: a small pill, what it means, and the hours to the right. */
+.lc-sup-desk__state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
 }
-
-.lc-sup-desk__state { display: flex; gap: var(--space-3); align-items: flex-start; }
-.lc-sup-desk__state p { margin: 4px 0 0; color: var(--lc-ink-2); font-size: var(--lc-t-label); line-height: var(--lc-lh-snug); }
-.lc-sup-desk__state .lc-sup-desk__hours { color: var(--lc-ink-3); font-size: 12px; }
-
-.lc-sup-desk__dot {
-    flex: none;
-    width: 12px;
-    height: 12px;
-    margin-top: 7px;
-    border-radius: var(--radius-full);
-    background: var(--lc-ink-4, var(--lc-ink-3));
-    box-shadow: 0 0 0 4px var(--lc-well);
-}
-
-.lc-sup-desk.is-open .lc-sup-desk__dot { background: var(--lc-success); }
 
 .lc-sup-desk__title {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
     margin: 0;
-    color: var(--lc-ink-1);
-    font-family: var(--lc-font-display);
-    font-size: var(--lc-t-heading);
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    background: var(--lc-well);
+    box-shadow: inset 0 0 0 1px var(--lc-line);
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-label);
     font-weight: var(--font-weight-semibold);
 }
 
-.lc-sup-desk.is-open .lc-sup-desk__title { color: var(--lc-success); }
+.lc-sup-desk.is-open .lc-sup-desk__title { background: var(--lc-success-tint); box-shadow: none; color: var(--lc-success); }
 
+.lc-sup-desk__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--lc-success);
+}
+
+.lc-sup-desk__text {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-label);
+    line-height: var(--lc-lh-snug);
+}
+
+.lc-sup-desk__hours a { white-space: nowrap; }
+
+.lc-sup-desk__hours {
+    margin: 0 0 0 auto;
+    color: var(--lc-ink-3);
+    font-size: 12px;
+    line-height: var(--lc-lh-snug);
+}
+
+/* Three ways to start: tiles side by side with room, a list with dividers when the page is narrow. */
 .lc-sup-starts {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2);
+    gap: 0;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-@media (min-width: 720px) {
-    .lc-sup-starts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
+.lc-sup-starts li + li { border-top: 1px solid var(--lc-line); }
 
 .lc-sup-start {
     display: flex;
@@ -63,12 +83,11 @@
     gap: var(--space-3);
     width: 100%;
     height: 100%;
-    min-height: 64px;
-    padding: var(--space-3) var(--space-4);
+    min-height: 52px;
+    padding: var(--space-2) var(--space-1);
     border: 0;
-    border-radius: var(--lc-r-lg);
-    background: var(--lc-well);
-    box-shadow: inset 0 0 0 1px var(--lc-line);
+    border-radius: var(--lc-r-md);
+    background: none;
     color: inherit;
     font: inherit;
     text-align: left;
@@ -76,11 +95,26 @@
     cursor: pointer;
 }
 
-.lc-sup-start:hover { box-shadow: inset 0 0 0 1px var(--lc-line-strong); }
-.lc-sup-start:hover .lc-sup-start__go { color: var(--azure); }
+@container (min-width: 720px) {
+    .lc-sup-starts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+
+    .lc-sup-starts li + li { border-top: 0; }
+
+    .lc-sup-start {
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--lc-r-lg);
+        background: var(--lc-well);
+        box-shadow: inset 0 0 0 1px var(--lc-line);
+    }
+}
+
+@media (hover: hover) {
+    .lc-sup-start:hover { background: var(--lc-well); box-shadow: inset 0 0 0 1px var(--lc-line-strong); }
+    .lc-sup-start:hover .lc-sup-start__go { color: var(--azure); }
+}
+
 .lc-sup-start:focus-visible { outline: 2px solid var(--azure); outline-offset: 2px; }
 
-.lc-sup-start__icon,
 .lc-sup-row__icon {
     display: grid;
     place-items: center;
@@ -93,7 +127,19 @@
     color: var(--azure);
 }
 
-.lc-sup-start__text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.lc-sup-start__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--lc-r-md);
+    background: var(--lc-card);
+    box-shadow: inset 0 0 0 1px var(--lc-line);
+    color: var(--azure);
+}
+
+.lc-sup-start__text { display: flex; flex-direction: column; gap: 0; flex: 1; min-width: 0; }
 .lc-sup-start__text b { color: var(--lc-ink-1); font-size: var(--lc-t-body); font-weight: var(--font-weight-semibold); }
 .lc-sup-start__text span { color: var(--lc-ink-3); font-size: 12px; line-height: var(--lc-lh-snug); }
 .lc-sup-start__go { flex: none; color: var(--lc-ink-3); }

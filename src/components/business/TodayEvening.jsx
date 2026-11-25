@@ -4,6 +4,7 @@ import { DayRing } from './DayRing'
 import { RollMoney } from './Rolling'
 import { bookingStart, minutesToLabel } from '../../services/business'
 import { pageUrl } from '../../services/links'
+import { parseDateKey } from '../../services/dates'
 
 // Free stretches in a day, each long enough for the shortest service.
 export const freeGaps = (windows, bookings, length = 30) => {
@@ -32,8 +33,6 @@ export const freeWords = (free) => {
     return `${Math.round(total / 60)} hours free`
 }
 
-const and = (items) => (items.length < 2 ? items : [items[0], ' and ', items[1]])
-
 // After closing: the day on paper. What it made, how full it was, what went wrong.
 export const DaySlip = ({ dateKey, bookings, hours, staff, figures, money, country, visits, online }) => (
     <section className="biz-slip" aria-label="Today in full">
@@ -53,41 +52,60 @@ export const DaySlip = ({ dateKey, bookings, hours, staff, figures, money, count
     </section>
 )
 
-// Tomorrow (or the next open day, title) at a glance, with the free times worth sharing tonight.
-export const Tomorrow = ({ business, dateKey, rows, windows, free, title = 'Tomorrow' }) => {
+// The next open day (tomorrow, or a later day named in title) brought forward after closing: one wide
+// panel with its ring, the day's facts, its free times and the two things worth doing tonight. Anything
+// waiting on the owner (aside) sits at its end.
+export const Tomorrow = ({ business, dateKey, rows, windows, free, title = 'Tomorrow', ring = null, aside = null }) => {
     const first = rows[0]
     const shown = free.slice(0, 2).map(([a, b]) => `${minutesToLabel(a)} to ${minutesToLabel(b)}`)
     const day = title === 'Tomorrow' ? 'tomorrow' : `on ${title}`
     const text = `Free ${day} at ${business.business_name}: ${shown.join(' and ')}. Book here: ${pageUrl(business.slug, 'wa')}`
+    // The weekday is said once: in the title when the next open day is a later one, in the date for tomorrow.
+    const date = parseDateKey(dateKey).toLocaleDateString('en-GB', title === 'Tomorrow' ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long' })
+    const open = windows.length > 0
     return (
-        <section className="biz-tomorrow" aria-labelledby="tomorrow-title">
-            <header className="biz-tomorrow__head">
-                <h2 id="tomorrow-title" className="biz-ov__h2">{title}</h2>
-                <span className="biz-tomorrow__fill">
-                    {windows.length === 0 ? 'Closed' : `${rows.length} booked, ${freeWords(free)}`}
-                </span>
-            </header>
-            {windows.length === 0 ? (
-                <p className="biz-tomorrow__text">You are closed tomorrow. Clients can still book the days after.</p>
-            ) : (
-                <p className="biz-tomorrow__text">
-                    {first
-                        ? <>First at <b className="biz-num">{first.appointment_time.slice(0, 5)}</b> with {first.client_name}. </>
-                        : <>Nothing booked yet. Open <b className="biz-num">{minutesToLabel(windows[0][0])}</b> to <b className="biz-num">{minutesToLabel(windows[windows.length - 1][1])}</b>. </>}
-                    {free.length > 0 && first && <>Still free {and(free.slice(0, 2).map(([a, b]) => <span key={a}><b className="biz-num">{minutesToLabel(a)}</b> to <b className="biz-num">{minutesToLabel(b)}</b></span>))}{free.length > 2 ? ', and more' : ''}.</>}
-                    {shown.length === 0 && 'Every time is taken.'}
-                </p>
-            )}
-            <div className="biz-tomorrow__actions">
-                {windows.length > 0 && shown.length > 0 && (
-                    <a className="btn btn--primary" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
-                        <MessageCircle size={16} aria-hidden="true" /> <span>Share free times</span>
-                    </a>
+        <section className="biz-ovpanel biz-ahead" aria-labelledby="tomorrow-title">
+            {ring && open && <div className="biz-ahead__ring">{ring}</div>}
+            <div className="biz-tomorrow">
+                <header className="biz-tomorrow__head">
+                    <h2 id="tomorrow-title" className="biz-ov__h2">{title}</h2>
+                    <span className="biz-tomorrow__date">
+                        {date}{open && <>, open <b className="biz-num">{minutesToLabel(windows[0][0])}</b> to <b className="biz-num">{minutesToLabel(windows[windows.length - 1][1])}</b></>}
+                    </span>
+                </header>
+                {!open ? (
+                    <p className="biz-tomorrow__text">No opening hours in the week ahead. Clients cannot book until you set them.</p>
+                ) : (
+                    <p className="biz-tomorrow__text">
+                        {first
+                            ? <>First at <b className="biz-num">{first.appointment_time.slice(0, 5)}</b> with {first.client_name}{first.services?.service_name ? `, ${first.services.service_name}` : ''}.</>
+                            : <>Nothing booked yet.</>}
+                        {free.length === 0 && ' Every time is taken.'}
+                    </p>
                 )}
-                <Link className="btn btn--ghost" to={`/portal/calendar?date=${dateKey}`}>
-                    <CalendarDays size={16} aria-hidden="true" /> <span>{title === 'Tomorrow' ? 'Open tomorrow' : `Open ${title}`}</span>
-                </Link>
+                {open && free.length > 0 && (
+                    <div className="biz-tomorrow__free">
+                        <span className="biz-tomorrow__fill">{freeWords(free)}</span>
+                        <ul className="biz-tomorrow__chips" aria-label="Free times">
+                            {free.slice(0, 3).map(([a, b]) => (
+                                <li key={a}><b className="biz-num">{minutesToLabel(a)}</b> to <b className="biz-num">{minutesToLabel(b)}</b></li>
+                            ))}
+                            {free.length > 3 && <li className="is-more">{free.length - 3} more</li>}
+                        </ul>
+                    </div>
+                )}
+                <div className="biz-tomorrow__actions">
+                    {open && shown.length > 0 && (
+                        <a className="btn btn--primary" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
+                            <MessageCircle size={16} aria-hidden="true" /> <span>Share free times</span>
+                        </a>
+                    )}
+                    <Link className="btn btn--secondary" to={`/portal/calendar?date=${dateKey}`}>
+                        <CalendarDays size={16} aria-hidden="true" /> <span>View in calendar</span>
+                    </Link>
+                </div>
             </div>
+            {aside && <div className="biz-ahead__aside">{aside}</div>}
         </section>
     )
 }
