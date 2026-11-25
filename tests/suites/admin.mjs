@@ -28,14 +28,26 @@ export default async ({ browser, url, check }) => {
     let p = await shell('overview')
     const side = await p.evaluate(() => ({
         groups: [...document.querySelectorAll('.admin-sidebar__group-label')].map((g) => g.textContent),
-        items: [...document.querySelectorAll('.admin-sidebar__item')].map((b) => b.textContent.trim()),
+        items: [...document.querySelectorAll('.admin-sidebar__item')].map((b) => `${b.querySelector('.admin-sidebar__label').textContent}${b.querySelector('.admin-sidebar__count')?.textContent || ''}`),
         on: document.querySelector('.admin-sidebar__item[aria-current="page"]')?.textContent || '',
-        email: document.querySelector('.admin-sidebar__email')?.textContent || '',
+        email: document.querySelector('.admin-sidebar__name')?.textContent || '',
+        who: document.querySelector('.admin-sidebar__who')?.getAttribute('title') || '',
+        low: [...document.querySelectorAll('.admin-sidebar__low .admin-sidebar__item .admin-sidebar__label, .admin-sidebar__low button.admin-sidebar__group-label')].map((b) => b.textContent.trim()),
         soon: /Soon/.test(document.querySelector('.admin-sidebar')?.textContent || ''),
         upper: [...document.querySelectorAll('.admin-sidebar *, .admin-topbar *, .ap *')].some((e) => getComputedStyle(e).textTransform === 'uppercase'),
     }))
     check(side.groups.join(',') === 'Operations,Growth,System,Archive' && side.items.includes('Support3') && side.items.includes('Gallery review6') && side.items.includes('Blocks'), `sidebar groups, counts only where something waits: ${side.items.join(' | ')}`)
-    check(side.on === 'Overview' && side.email === 'joseey.john@locappoint.com' && !side.soon, `the open section is marked, the staff member is shown, no dead items: ${side.on} ${side.email}`)
+    check(side.on.startsWith('Overview') && side.email === 'Joseey John' && side.who === 'joseey.john@locappoint.com' && !side.soon, `the open section is marked, the staff member is shown by name, no dead items: ${side.on} ${side.email}`)
+    // adminfix3: App errors and the archive sit at the foot, the archive folded; the account is one line.
+    check(side.low.join('|') === 'App errors|Archive' && !side.items.some((i) => /Waitlist|Site visits|Partnerships/.test(i)), `the foot holds App errors and the folded archive: ${side.low.join('|')}`)
+    const foot = await p.evaluate(() => ({ acts: [...document.querySelectorAll('.admin-sidebar__foot [aria-label]')].map((a) => a.getAttribute('aria-label')), rows: document.querySelector('.admin-sidebar__foot').getBoundingClientRect().height }))
+    check(foot.acts.join('|') === 'Open locappoint.com|Sign out' && foot.rows < 60, `one line for the account, with the site and sign out: ${JSON.stringify(foot)}`)
+    await p.evaluate(() => [...document.querySelectorAll('button.admin-sidebar__group-label')].find((b) => /Archive/.test(b.textContent)).click()); await wait(200)
+    check(await p.evaluate(() => /Site visits/.test(document.querySelector('.admin-sidebar__low').textContent) && [...document.querySelectorAll('button.admin-sidebar__group-label')].find((b) => /Archive/.test(b.textContent))?.getAttribute('aria-expanded') === 'true'), 'the archive opens in place')
+    await p.evaluate(() => [...document.querySelectorAll('button.admin-sidebar__group-label')].find((b) => /Operations/.test(b.textContent)).click()); await wait(200)
+    const folded = await p.evaluate(() => ({ label: [...document.querySelectorAll('button.admin-sidebar__group-label')].find((b) => /Operations/.test(b.textContent)).textContent, support: [...document.querySelectorAll('.admin-sidebar__item')].some((b) => /Support/.test(b.textContent)), saved: localStorage.getItem('locappoint.admin.folds') }))
+    check(/10/.test(folded.label) && !folded.support && /"Operations":true/.test(folded.saved), `a folded group keeps its waiting count and is remembered: ${JSON.stringify(folded)}`)
+    await p.evaluate(() => { localStorage.removeItem('locappoint.admin.folds') })
     check(!side.upper, 'nothing in capitals in the frame or the overview')
     await p.keyboard.down('Control'); await p.keyboard.press('k'); await p.keyboard.up('Control')
     await wait(200)
@@ -57,20 +69,18 @@ export default async ({ browser, url, check }) => {
     await wait(150)
     check(!(await p.evaluate(() => document.querySelector('.admin-cmd'))), '/ opens the menu and Escape closes it')
 
-    // adminfix1: a 13 inch laptop at 150% (1280 by 551): the sidebar tightens and fades where it continues.
+    // adminfix3: every laptop, 1280 by 551 included, shows every section without the list scrolling.
     {
-        const lap = await shell('overview', 1280, 551)
-        const sb = await lap.evaluate(() => {
-            const nav = document.querySelector('.admin-sidebar__body')
-            const item = document.querySelector('.admin-sidebar__item').getBoundingClientRect().height
-            const more = nav.classList.contains('is-more')
-            nav.scrollTop = nav.scrollHeight
-            return { item, more, wide: document.documentElement.scrollWidth > window.innerWidth }
-        })
-        await wait(200)
-        const end = await lap.evaluate(() => document.querySelector('.admin-sidebar__body').classList.contains('is-more'))
-        check(sb.item <= 30 && sb.more && !end && !sb.wide, `short screen: tighter rows, a fade while more is below, gone at the end: ${JSON.stringify(sb)} ${end}`)
-        await lap.close()
+        for (const [w, h] of [[1280, 551], [1366, 630], [1536, 660], [1470, 830]]) {
+            const lap = await shell('overview', w, h)
+            const sb = await lap.evaluate(() => {
+                const nav = document.querySelector('.admin-sidebar__body')
+                const last = [...document.querySelectorAll('.admin-sidebar__item')].map((b) => b.getBoundingClientRect())
+                return { over: nav.scrollHeight - nav.clientHeight, more: nav.classList.contains('is-more'), seen: last.every((r) => r.bottom <= innerHeight), wide: document.documentElement.scrollWidth > window.innerWidth }
+            })
+            check(sb.over <= 0 && !sb.more && sb.seen && !sb.wide, `${w} x ${h}: every section shows, nothing scrolls: ${JSON.stringify(sb)}`)
+            await lap.close()
+        }
         for (const [sec, q] of [['bookings', '&booking=ab1'], ['businesses', '&business=b3']]) {
             const pg = await shell(sec, 1280, 551, q)
             const fit = await pg.evaluate(() => { const c = document.querySelector('.al-card'); return c.querySelector('.al-table').scrollWidth <= c.clientWidth })

@@ -66,7 +66,9 @@
     white-space: nowrap;
 }
 
-/* ===== SIDEBAR ===== */
+/* ===== SIDEBAR (adminfix3) =====
+   Calm by default: one surface, quiet group labels, rows that only light up when you point at them.
+   The section you are in has a raised row and a short azure bar at its edge. */
 .admin-sidebar {
     position: fixed;
     inset: 0 auto 0 0;
@@ -85,7 +87,6 @@
     gap: var(--space-2);
     height: 52px;
     padding: 0 var(--space-3) 0 var(--space-4);
-    border-bottom: 1px solid var(--lc-line);
     flex-shrink: 0;
 }
 
@@ -96,6 +97,7 @@
     color: var(--lc-ink-1);
     font-size: 14px;
     font-weight: var(--font-weight-semibold);
+    letter-spacing: -0.01em;
     text-decoration: none;
 }
 
@@ -103,7 +105,11 @@
 
 .admin-sidebar__tag {
     margin-left: auto;
+    padding: 2px 8px;
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--radius-full);
     font-size: 12px;
+    line-height: 1.3;
     color: var(--lc-ink-3);
 }
 
@@ -121,32 +127,77 @@
     cursor: pointer;
 }
 
+/* The sections: the everyday ones scroll if they must; System and the archive stay at the foot. */
+.admin-sidebar__nav-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
 .admin-sidebar__body {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: var(--space-2) var(--space-2) var(--space-3);
+    padding: var(--space-1) var(--space-2) var(--space-3);
     scrollbar-width: none;
 }
 
 .admin-sidebar__body::-webkit-scrollbar { display: none; }
 .admin-sidebar__body.is-more {
-    -webkit-mask-image: linear-gradient(to bottom, var(--lc-canvas) calc(100% - 40px), transparent);
-    mask-image: linear-gradient(to bottom, var(--lc-canvas) calc(100% - 40px), transparent);
+    -webkit-mask-image: linear-gradient(to bottom, var(--lc-canvas) calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to bottom, var(--lc-canvas) calc(100% - 32px), transparent);
 }
 
+.admin-sidebar__low {
+    flex-shrink: 0;
+    padding: var(--space-2);
+    border-top: 1px solid var(--lc-line);
+}
 
+.admin-sidebar__low .admin-sidebar__group-label:not(button) { display: none; }
+.admin-sidebar__low .admin-sidebar__group + .admin-sidebar__group { margin-top: 0; }
 
-.admin-sidebar__group + .admin-sidebar__group { margin-top: var(--space-3); }
+.admin-sidebar__group + .admin-sidebar__group { margin-top: var(--space-4); }
 
 .admin-sidebar__group-label {
-    margin: 0 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 24px;
+    margin: 0 0 2px;
     padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    font: inherit;
     font-size: 12px;
     font-weight: var(--font-weight-medium);
     color: var(--lc-ink-4);
+    text-align: left;
 }
+
+button.admin-sidebar__group-label { cursor: pointer; }
+button.admin-sidebar__group-label:hover { color: var(--lc-ink-2); }
+
+.admin-sidebar__chev {
+    margin-left: auto;
+    flex-shrink: 0;
+    color: var(--lc-ink-4);
+    transform: rotate(90deg);
+    transition: transform var(--lc-fast) var(--lc-ease);
+}
+
+.admin-sidebar__group.is-folded .admin-sidebar__chev { transform: rotate(0deg); }
+
+/* The archive is a row like the others, with its chevron. */
+.admin-sidebar__low button.admin-sidebar__group-label {
+    min-height: 32px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: var(--font-weight-normal);
+    color: var(--lc-ink-3);
+}
+
+.admin-sidebar__low button.admin-sidebar__group-label:hover { background: var(--lc-highlight); color: var(--lc-ink-1); }
+.admin-sidebar__low .admin-sidebar__group.is-fold .admin-sidebar__nav { padding-left: 12px; }
 
 .admin-sidebar__nav {
     list-style: none;
@@ -158,12 +209,13 @@
 }
 
 .admin-sidebar__item {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 10px;
     width: 100%;
     min-height: 32px;
-    padding: 0 10px;
+    padding: 0 8px 0 10px;
     border: 0;
     border-radius: 6px;
     background: none;
@@ -180,20 +232,34 @@
 .admin-sidebar__item.is-on {
     background: var(--lc-panel);
     color: var(--lc-ink-1);
+    font-weight: var(--font-weight-medium);
     box-shadow: inset 0 0 0 1px var(--lc-line);
 }
 
+.admin-sidebar__item.is-on::before {
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: -8px;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: var(--azure);
+    content: "";
+}
+
 .admin-sidebar__item:focus-visible,
+.admin-sidebar__group-label:focus-visible,
 .admin-sidebar__close:focus-visible,
-.admin-sidebar__out:focus-visible,
-.admin-sidebar__site:focus-visible {
+.admin-sidebar__act:focus-visible,
+.admin-sidebar__logo:focus-visible {
     outline: 2px solid var(--azure);
     outline-offset: 1px;
 }
 
-.admin-sidebar__icon { flex-shrink: 0; color: var(--lc-ink-3); }
+.admin-sidebar__icon { flex-shrink: 0; color: var(--lc-ink-3); transition: color var(--lc-fast) var(--lc-ease); }
+.admin-sidebar__item:hover .admin-sidebar__icon { color: var(--lc-ink-2); }
 .admin-sidebar__item.is-on .admin-sidebar__icon { color: var(--azure-link); }
-.admin-sidebar__label { flex: 1; min-width: 0; }
+.admin-sidebar__label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
 .admin-sidebar__count {
     min-width: 20px;
@@ -204,23 +270,38 @@
     color: var(--lc-warning);
     font-size: 12px;
     font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
     text-align: center;
 }
 
-.admin-sidebar__foot {
-    flex-shrink: 0;
-    padding: var(--space-2);
-    border-top: 1px solid var(--lc-line);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+.admin-sidebar__count.is-quiet { margin-left: auto; }
+.admin-sidebar__count.is-quiet + .admin-sidebar__chev { margin-left: 0; }
+
+/* The shortcut, shown only when you point at or move to a row. */
+.admin-sidebar__key {
+    padding: 0 4px;
+    border: 1px solid var(--lc-line);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--lc-ink-4);
+    opacity: 0;
+    transition: opacity var(--lc-fast) var(--lc-ease);
 }
 
-.admin-sidebar__me {
+.admin-sidebar__item:hover .admin-sidebar__key,
+.admin-sidebar__item:focus-visible .admin-sidebar__key { opacity: 1; }
+
+/* Who is signed in: one line, two quiet buttons. */
+.admin-sidebar__foot {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 6px 4px 6px 8px;
+    padding: 10px 8px 10px 14px;
+    border-top: 1px solid var(--lc-line);
 }
 
 .admin-sidebar__avatar {
@@ -232,44 +313,39 @@
     flex-shrink: 0;
     border-radius: 50%;
     background: var(--lc-overlay);
+    box-shadow: inset 0 0 0 1px var(--lc-line-strong);
     font-size: 12px;
     font-weight: var(--font-weight-semibold);
     color: var(--lc-ink-1);
 }
 
-.admin-sidebar__who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.admin-sidebar__role { font-size: 12px; color: var(--lc-ink-3); }
-.admin-sidebar__email { font-size: 13px; color: var(--lc-ink-1); overflow-wrap: break-word; line-height: 1.3; }
+.admin-sidebar__who { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.3; }
+.admin-sidebar__name { font-size: 13px; font-weight: var(--font-weight-medium); color: var(--lc-ink-1); overflow-wrap: anywhere; }
+.admin-sidebar__role { font-size: 12px; color: var(--lc-ink-4); }
 
-.admin-sidebar__out {
+.admin-sidebar__act {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     flex-shrink: 0;
     border: 0;
     border-radius: 6px;
     background: none;
     color: var(--lc-ink-3);
+    text-decoration: none;
     cursor: pointer;
 }
 
-.admin-sidebar__out:hover { background: var(--lc-highlight); color: var(--lc-danger); }
+.admin-sidebar__act:hover { background: var(--lc-highlight); color: var(--lc-ink-1); }
+.admin-sidebar__act.is-out:hover { color: var(--lc-danger); }
 
-.admin-sidebar__site {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 32px;
-    padding: 0 10px;
-    border-radius: 6px;
-    font-size: 12px;
-    color: var(--lc-ink-3);
-    text-decoration: none;
+@media (prefers-reduced-motion: reduce) {
+    .admin-sidebar__chev,
+    .admin-sidebar__key,
+    .admin-sidebar__icon { transition: none; }
 }
-
-.admin-sidebar__site:hover { background: var(--lc-highlight); color: var(--lc-ink-1); }
 
 /* ===== TOP BAR ===== */
 .admin-topbar {
@@ -470,8 +546,10 @@
     .admin-topbar__menu { display: inline-flex; }
 
     .admin-sidebar__item,
-    .admin-sidebar__site { min-height: 44px; font-size: 14px; }
-    .admin-sidebar__out { width: 44px; height: 44px; }
+    .admin-sidebar__low button.admin-sidebar__group-label { min-height: 44px; font-size: 14px; }
+    button.admin-sidebar__group-label { min-height: 40px; }
+    .admin-sidebar__act { width: 44px; height: 44px; }
+    .admin-sidebar__key { display: none; }
 
     .admin-topbar { padding: 0 var(--space-2) 0 var(--space-1); gap: var(--space-1); }
     .admin-topbar__crumb,
@@ -670,7 +748,8 @@
 .admin .al-head__tools [data-tip]::after,
 .admin .section-head__actions [data-tip]::after,
 .admin .admin-topbar__actions [data-tip]::after,
-.admin .ap-head__tools [data-tip]:last-child::after { left: auto; right: 0; transform: none; }
+.admin .ap-head__tools [data-tip]:last-child::after,
+.admin .admin-sidebar__foot [data-tip]::after { left: auto; right: 0; transform: none; }
 
 @media (hover: hover) {
     .admin [data-tip]:hover::after { opacity: 1; transition-delay: 350ms; }
@@ -686,13 +765,26 @@
     .al-ib { width: 44px; min-height: 44px; }
 }
 
-/* Short laptop screens (a 13 inch at 150% gives about 550 px): tighter rows, a lighter foot. */
+/* Short laptop screens (a 13 inch at 150% gives about 550 px): the same sidebar, a little closer. */
 @media (min-width: 1024px) and (max-height: 760px) {
-    .admin-sidebar__head { height: 48px; }
-    .admin-sidebar__item { min-height: 28px; }
-    .admin-sidebar__group + .admin-sidebar__group { margin-top: 6px; }
-    .admin-sidebar__group-label { margin-bottom: 2px; }
+    .admin-sidebar__head { height: 46px; }
+    .admin-sidebar__item,
+    .admin-sidebar__low button.admin-sidebar__group-label { min-height: 28px; }
+    .admin-sidebar__group + .admin-sidebar__group { margin-top: 10px; }
+    .admin-sidebar__group-label { min-height: 22px; }
+    .admin-sidebar__low { padding: 6px 8px; }
+    .admin-sidebar__foot { padding: 8px 8px 8px 14px; }
     .admin-sidebar__role { display: none; }
-    .admin-sidebar__me { padding: 2px 4px 2px 8px; }
-    .admin-sidebar__site { min-height: 26px; }
+}
+
+/* Under 600 px tall (that same laptop with its browser bars): rows a touch closer, so every section
+   shows without scrolling. */
+@media (min-width: 1024px) and (max-height: 600px) {
+    .admin-sidebar__item,
+    .admin-sidebar__low button.admin-sidebar__group-label { min-height: 26px; }
+    .admin-sidebar__group + .admin-sidebar__group { margin-top: 6px; }
+    .admin-sidebar__group-label { min-height: 20px; }
+    .admin-sidebar__body { padding-bottom: 4px; }
+    .admin-sidebar__low { padding: 4px 8px; }
+    .admin-sidebar__item.is-on::before { top: 6px; bottom: 6px; }
 }
