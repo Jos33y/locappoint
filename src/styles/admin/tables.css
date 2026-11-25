@@ -51,22 +51,22 @@
 }
 
 .section-head__title {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
+    font-family: var(--font-body);
+    font-size: var(--lc-t-heading);
     font-weight: var(--font-weight-semibold);
-    color: var(--text-primary);
-    letter-spacing: var(--tracking-tight);
+    color: var(--lc-ink-1);
+    letter-spacing: -0.01em;
     margin: 0;
-    line-height: 1.2;
+    line-height: 1.25;
 }
 
+/* admin1: the meta line in sentence case, readable, figures aligned. */
 .section-head__meta {
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    font-weight: var(--font-weight-medium);
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-widest);
+    font-family: var(--font-body);
+    font-size: var(--lc-t-micro);
+    font-weight: var(--font-weight-normal);
+    color: var(--lc-ink-3);
+    font-variant-numeric: tabular-nums;
 }
 
 .section-head__actions {
@@ -97,12 +97,10 @@
 .data-table th {
     padding: var(--space-3) var(--space-4);
     text-align: left;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-family: var(--font-body);
+    font-size: var(--lc-t-micro);
     font-weight: var(--font-weight-medium);
     color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-widest);
     border-bottom: 1px solid var(--border-subtle);
     white-space: nowrap;
 }
@@ -160,12 +158,11 @@
     background: var(--surface-3);
     border: 1px solid var(--border-medium);
     border-radius: var(--radius-md);
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 0.75rem;
     font-weight: var(--font-weight-semibold);
     color: var(--azure-link);
     line-height: 1;
-    text-transform: uppercase;
 }
 
 .cell-avatar--signal {
@@ -329,10 +326,9 @@
     padding: 0 var(--space-2);
     height: 22px;
     border-radius: var(--radius-full);
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-family: var(--font-body);
+    font-size: var(--lc-t-micro);
     font-weight: var(--font-weight-semibold);
-    text-transform: uppercase;
     letter-spacing: 0.06em;
     background: transparent;
     border: 1px solid;
@@ -368,10 +364,9 @@
     padding: 0 var(--space-2);
     height: 22px;
     border-radius: var(--radius-full);
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-family: var(--font-body);
+    font-size: var(--lc-t-micro);
     font-weight: var(--font-weight-semibold);
-    text-transform: uppercase;
     letter-spacing: 0.06em;
     background: transparent;
     border: 1px solid;
@@ -408,10 +403,9 @@
     appearance: none;
     padding: 0 24px 0 var(--space-3);
     height: 26px;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-family: var(--font-body);
+    font-size: var(--lc-t-micro);
     font-weight: var(--font-weight-semibold);
-    text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--text-secondary);
     background: transparent;
@@ -474,15 +468,14 @@
     min-width: 24px;
     height: 16px;
     padding: 0 4px;
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
+    font-family: var(--font-body);
+    font-size: var(--lc-t-micro);
     font-weight: var(--font-weight-semibold);
     letter-spacing: 0.06em;
     color: var(--azure-link);
     background: rgba(45, 127, 240, 0.12);
     border: 1px solid rgba(45, 127, 240, 0.28);
     border-radius: var(--radius-xs);
-    text-transform: uppercase;
 }
 
 .country-name {
@@ -568,12 +561,10 @@
 }
 
 .data-card__details dt {
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
+    font-family: var(--font-body);
+    font-size: var(--lc-t-micro);
     font-weight: var(--font-weight-medium);
     color: var(--text-subtle);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-widest);
     padding-top: 4px;
 }
 

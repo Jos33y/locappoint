@@ -2,36 +2,18 @@
 // Section persisted in URL hash. /admin#waitlist, /admin#bookings. Overview is default (no hash).
 
 import { useState, useEffect, useCallback } from 'react'
-import { Eye, EyeOff, Lock, Mail } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
+import LogoIcon from '../../components/LogoIcon'
 import { supabase } from '../../config/supabase'
 import { loadAdminTickets } from '../../services/admin'
 import { loadAdminBlocks } from '../../services/clientBlocks'
 import { loadAdminVerifications } from '../../services/verification'
 import { loadAdminGallery } from '../../services/gallery'
-import AdminSidebar from './AdminSidebar'
-import AdminTopbar from './AdminTopbar'
+import AdminShell from './AdminShell'
 import AdminDash from './AdminDash'
+import { ADMIN_SECTIONS as VALID_SECTIONS } from './adminNav'
 import '../../styles/admin/admin.css'
 
-const SECTION_LABELS = {
-    overview: 'Overview',
-    businesses: 'Businesses',
-    bookings: 'Bookings',
-    people: 'People',
-    support: 'Support',
-    blocks: 'Blocks',
-    reliability: 'Reliability',
-    verification: 'Verification',
-    gallery: 'Gallery review',
-    whatsapp: 'WhatsApp',
-    demand: 'Demand',
-    analytics: 'Analytics',
-    waitlist: 'Waitlist',
-    partnership: 'Partnerships',
-    errors: 'App errors'
-}
-
-const VALID_SECTIONS = ['overview', 'support', 'gallery', 'blocks', 'reliability', 'verification', 'whatsapp', 'demand', 'businesses', 'bookings', 'people', 'analytics', 'waitlist', 'partnership', 'errors']
 const DEFAULT_SECTION = 'overview'
 
 const getSectionFromHash = () => {
@@ -67,7 +49,6 @@ const AdminPage = () => {
 
     // Layout (section hash-synced)
     const [activeSection, setActiveSectionInternal] = useState(getSectionFromHash)
-    const [sidebarOpen, setSidebarOpen] = useState(false)
 
     const setActiveSection = useCallback((next) => {
         const normalized = (next || '').toLowerCase()
@@ -157,20 +138,6 @@ const AdminPage = () => {
         const t = setTimeout(hideLoader, 500)
         return () => clearTimeout(t)
     }, [])
-
-    // Escape closes sidebar drawer
-    useEffect(() => {
-        if (!sidebarOpen) return
-        const handler = (e) => { if (e.key === 'Escape') setSidebarOpen(false) }
-        window.addEventListener('keydown', handler)
-        return () => window.removeEventListener('keydown', handler)
-    }, [sidebarOpen])
-
-    // Body scroll lock when drawer open
-    useEffect(() => {
-        document.body.style.overflow = sidebarOpen ? 'hidden' : ''
-        return () => { document.body.style.overflow = '' }
-    }, [sidebarOpen])
 
     // Data fetching
     const getDateFilter = useCallback(() => {
@@ -470,7 +437,6 @@ const AdminPage = () => {
         setAdminEmail('')
         setEmail('')
         setPassword('')
-        setSidebarOpen(false)
     }
 
     // Initial session check
@@ -480,10 +446,8 @@ const AdminPage = () => {
                 <div className="admin-login__container">
                     <div className="admin-login__card">
                         <header className="admin-login__header">
-                            <span className="admin-login__eyebrow">
-                                <span>ADMIN</span>
-                            </span>
-                            <h1>Checking session</h1>
+                            <span className="admin-login__mark"><LogoIcon size={28} alt="" /><span>LocAppoint admin</span></span>
+                            <h1>Checking your session</h1>
                             <p>One moment.</p>
                         </header>
                     </div>
@@ -499,11 +463,9 @@ const AdminPage = () => {
                 <div className="admin-login__container">
                     <div className="admin-login__card">
                         <header className="admin-login__header">
-                            <span className="admin-login__eyebrow">
-                                <span>ADMIN</span>
-                            </span>
-                            <h1>Access Dashboard</h1>
-                            <p>Sign in with your admin account.</p>
+                            <span className="admin-login__mark"><LogoIcon size={28} alt="" /><span>LocAppoint admin</span></span>
+                            <h1>Sign in</h1>
+                            <p>For LocAppoint staff. Use your own account.</p>
                         </header>
 
                         <form onSubmit={handleLogin} className="admin-login__form" noValidate>
@@ -515,7 +477,6 @@ const AdminPage = () => {
 
                             <div className="admin-login__field">
                                 <label htmlFor="admin-email">
-                                    <Mail size={11} aria-hidden="true" />
                                     Email
                                 </label>
                                 <input
@@ -532,7 +493,6 @@ const AdminPage = () => {
 
                             <div className="admin-login__field">
                                 <label htmlFor="admin-password">
-                                    <Lock size={11} aria-hidden="true" />
                                     Password
                                 </label>
                                 <div className="admin-login__password-wrapper">
@@ -550,7 +510,6 @@ const AdminPage = () => {
                                         type="button"
                                         className="admin-login__toggle-password"
                                         onClick={() => setShowPassword(!showPassword)}
-                                        tabIndex={-1}
                                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                                     >
                                         {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -559,12 +518,12 @@ const AdminPage = () => {
                             </div>
 
                             <button type="submit" className="admin-login__submit" disabled={authLoading}>
-                                {authLoading ? 'Signing in' : 'Access Dashboard'}
+                                {authLoading ? 'Signing in' : 'Sign in'}
                             </button>
                         </form>
 
                         <a href="/" className="admin-login__back">
-                            Back to website
+                            Back to locappoint.com
                         </a>
                     </div>
                 </div>
@@ -574,66 +533,41 @@ const AdminPage = () => {
 
     // Authenticated layout
     return (
-        <div className={`admin ${sidebarOpen ? 'admin--sidebar-open' : ''}`}>
-            <div
-                className="admin__backdrop"
-                onClick={() => setSidebarOpen(false)}
-                aria-hidden="true"
-            />
-
-            <AdminSidebar
+        <AdminShell
+            activeSection={activeSection}
+            setActiveSection={setActiveSection}
+            counts={{ support: supportOpen, blocks: blocksPending, verification: toVerify, gallery: toReview }}
+            adminEmail={adminEmail}
+            onLogout={handleLogout}
+            onRefresh={fetchAllData}
+            refreshing={dataLoading}
+        >
+            <AdminDash
                 activeSection={activeSection}
                 setActiveSection={setActiveSection}
-                counts={{
-                    analytics: analyticsData.stats.totalVisitors || 0,
-                    waitlist: waitlistData.length,
-                    partnership: partnershipData.length,
-                    support: supportOpen,
-                    blocks: blocksPending,
-                    verification: toVerify,
-                    gallery: toReview
-                }}
-                onClose={() => setSidebarOpen(false)}
-                onLogout={handleLogout}
+                loading={dataLoading}
+                error={dataError}
+                onRetry={fetchAllData}
+                waitlistData={waitlistData}
+                partnershipData={partnershipData}
+                analyticsData={analyticsData}
+                dateRange={dateRange}
+                setDateRange={setDateRange}
+                formatDate={formatDate}
+                formatTime={formatTime}
+                onExportWaitlist={exportWaitlistCSV}
+                onExportPartnership={exportPartnershipCSV}
+                onExportSessions={exportSessionsCSV}
+                onExportEvents={exportEventsCSV}
+                onStatusChange={updatePartnershipStatus}
+                onDeleteWaitlist={deleteWaitlist}
+                onDeletePartnership={deletePartnership}
+                onSupportCount={setSupportOpen}
+                onBlocksCount={setBlocksPending}
+                onVerifyCount={setToVerify}
+                onGalleryCount={setToReview}
             />
-
-            <div className="admin__main">
-                <AdminTopbar
-                    sectionLabel={SECTION_LABELS[activeSection]}
-                    onMenuToggle={() => setSidebarOpen(true)}
-                    onRefresh={fetchAllData}
-                    refreshing={dataLoading}
-                />
-
-                <main className="admin__content">
-                    <AdminDash
-                        activeSection={activeSection}
-                        setActiveSection={setActiveSection}
-                        loading={dataLoading}
-                        error={dataError}
-                        onRetry={fetchAllData}
-                        waitlistData={waitlistData}
-                        partnershipData={partnershipData}
-                        analyticsData={analyticsData}
-                        dateRange={dateRange}
-                        setDateRange={setDateRange}
-                        formatDate={formatDate}
-                        formatTime={formatTime}
-                        onExportWaitlist={exportWaitlistCSV}
-                        onExportPartnership={exportPartnershipCSV}
-                        onExportSessions={exportSessionsCSV}
-                        onExportEvents={exportEventsCSV}
-                        onStatusChange={updatePartnershipStatus}
-                        onDeleteWaitlist={deleteWaitlist}
-                        onDeletePartnership={deletePartnership}
-                        onSupportCount={setSupportOpen}
-                        onBlocksCount={setBlocksPending}
-                        onVerifyCount={setToVerify}
-                        onGalleryCount={setToReview}
-                    />
-                </main>
-            </div>
-        </div>
+        </AdminShell>
     )
 }
 

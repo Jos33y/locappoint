@@ -65,6 +65,7 @@ import UpdateNotice from '@src/components/common/UpdateNotice'
 import DeleteAccount from '@src/pages/app/legal/DeleteAccount'
 import ErrorsTab from '@src/pages/admin/tabs/ErrorsTab'
 import AdminDash from '@src/pages/admin/AdminDash'
+import AdminShell from '@src/pages/admin/AdminShell'
 import AppDownload from '@src/pages/app/AppDownload'
 import AuthPage from '@src/pages/app/auth/AuthPage'
 import { installErrorHandlers } from '@src/services/errors'
@@ -128,6 +129,17 @@ const AdminView = () => {
   const { section } = useParams()
   const [active, setActive] = useState(section)
   return <div className="admin"><main className="admin__content"><AdminDash activeSection={active} setActiveSection={setActive} loading={false} formatDate={fmtDate} formatTime={fmtTime} /></main><span id="__admin" hidden>{active}</span></div>
+}
+// admin1: the whole admin frame, signed in as staff, for tests: /admin-shell/overview and so on.
+const AdminShellView = () => {
+  const { section } = useParams()
+  const [active, setActive] = useState(section)
+  return (
+    <AdminShell activeSection={active} setActiveSection={setActive} counts={{ support: 3, gallery: 6, verification: 1, blocks: 0 }} adminEmail="joseey.john@locappoint.com" onLogout={() => { window.__loggedOut = true }} onRefresh={() => { window.__refreshed = true }} refreshing={false}>
+      <AdminDash activeSection={active} setActiveSection={setActive} loading={false} formatDate={fmtDate} formatTime={fmtTime} />
+      <span id="__admin" hidden>{active}</span>
+    </AdminShell>
+  )
 }
 
 const Where = () => { const l = useLocation(); window.__path = l.pathname; window.__search = l.search; return <span id="__path" hidden>{l.pathname}</span> }
@@ -212,6 +224,7 @@ const App = () => (
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/legal/delete-account" element={<DeleteAccount />} />
         <Route path="/admin-view/:section" element={<AdminView />} />
+        <Route path="/admin-shell/:section" element={<AdminShellView />} />
         <Route path="/legal/policies" element={<Policies />} />
         <Route path="/businesses" element={<Suspense fallback={null}><Businesses /></Suspense>} />
         <Route path="/contact" element={<Suspense fallback={null}><Contact /></Suspense>} />

@@ -38,6 +38,7 @@ const ChatRoom = ({ guest = false }) => {
     const { id: routeId, token } = useParams()
     const src = useMemo(() => chatSource(guest ? { token } : { id: routeId }), [guest, token, routeId])
     const lastAt = useRef(null)
+    const stopAt = useRef(0)
     const [info, setInfo] = useState(null)
     const [failure, setFailure] = useState('')
     const [messages, setMessages] = useState([])
@@ -133,7 +134,13 @@ const ChatRoom = ({ guest = false }) => {
     const send = async (event) => {
         event?.preventDefault()
         const body = draft.trim()
-        if (!body || sending || findContact(body)) return
+        if (!body || sending) return
+        const kind = findContact(body)
+        if (kind) {
+            // admin1: the message stays here; we only note that the filter held it back.
+            if (Date.now() - stopAt.current > 60000) { stopAt.current = Date.now(); src.stop?.(kind) }
+            return
+        }
         setSending(true)
         setSendError('')
         try {
@@ -340,7 +347,7 @@ const ChatRoom = ({ guest = false }) => {
                         onChange={(e) => { setDraft(e.target.value); setSendError('') }}
                         onKeyDown={keyDown}
                     />
-                    <button type="submit" className="lc-chat__send" aria-label="Send" disabled={!draft.trim() || sending || Boolean(findContact(draft))}>
+                    <button type="submit" className="lc-chat__send" aria-label="Send" disabled={!draft.trim() || sending} aria-disabled={Boolean(findContact(draft)) || undefined}>
                         <ArrowUp size={20} aria-hidden="true" />
                     </button>
                 </form>

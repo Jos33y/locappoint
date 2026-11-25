@@ -57,6 +57,10 @@ export const chatLinkPath = (token) => `/b/${token}/chat`
 export const chatInfoLink = (token) => rpc('chat_info_link', { p_token: token })
 export const sendMessageLink = (token, body) => rpc('chat_send_link', { p_token: token, p_body: body })
 export const markChatReadLink = (token) => rpc('chat_read_link', { p_token: token }).catch(() => null)
+// admin1: Send pressed while the chat warns about contact details. Only that it happened is kept
+// (booking, side, kind, time), never the words; the server keeps one a minute. Never fails the page.
+export const noteContactStop = (appointmentId, kind) => rpc('chat_contact_stop', { p_appointment: appointmentId, p_kind: kind }).catch(() => null)
+export const noteContactStopLink = (token, kind) => rpc('chat_contact_stop_link', { p_token: token, p_kind: kind }).catch(() => null)
 export const loadMessagesLink = async (token, after = null) => (await rpc('chat_messages_link', { p_token: token, p_after: after })) || []
 
 const POLL_MS = 5000
@@ -79,6 +83,7 @@ export const chatSource = ({ id = null, token = null }) => (token ? {
         return () => { stopped = true; clearInterval(timer); document.removeEventListener('visibilitychange', wake) }
     },
     offer: null,
+    stop: (kind) => noteContactStopLink(token, kind),
 } : {
     info: () => chatInfo(id),
     messages: () => loadMessages(id),
@@ -86,6 +91,7 @@ export const chatSource = ({ id = null, token = null }) => (token ? {
     read: () => markChatRead(id),
     listen: (appointmentId, onInsert) => subscribeChat(appointmentId, onInsert),
     offer: (serviceId) => sendOffer(id, serviceId),
+    stop: (kind) => noteContactStop(id, kind),
 })
 
 // chat2a: unread messages for the current person, for the ways into a chat. Quietly zero on failure.

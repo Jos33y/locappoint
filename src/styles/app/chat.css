@@ -212,7 +212,8 @@
     cursor: pointer;
 }
 
-.lc-chat__send:disabled { background: var(--lc-line); color: var(--lc-ink-3); cursor: default; }
+.lc-chat__send:disabled,
+.lc-chat__send[aria-disabled='true'] { background: var(--lc-line); color: var(--lc-ink-3); cursor: default; }
 .lc-chat__send:focus-visible,
 .lc-chat__back:focus-visible,
 .lc-chat__call:focus-visible,

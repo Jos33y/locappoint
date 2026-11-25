@@ -236,7 +236,7 @@ export default async ({ browser, url, check }) => {
     const typeIn = async (pg, s) => {
         await pg.evaluate((v) => { const i = document.querySelector('.lc-chat__input'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })) }, s)
         await wait(150)
-        return pg.evaluate(() => ({ guard: document.querySelector('.lc-chat__guard')?.textContent || '', off: document.querySelector('.lc-chat__send')?.disabled }))
+        return pg.evaluate(() => ({ guard: document.querySelector('.lc-chat__guard')?.textContent || '', off: document.querySelector('.lc-chat__send')?.getAttribute('aria-disabled') === 'true' }))
     }
     let guard = await typeIn(p, 'Call me on 0803 123 4567')
     check(/can't be sent here/.test(guard.guard) && /Share my number/.test(guard.guard) && guard.off, `a phone number is stopped before sending, and the owner is shown the way to share: ${JSON.stringify(guard)}`)
@@ -250,6 +250,12 @@ export default async ({ browser, url, check }) => {
     await p.evaluate(() => document.querySelector('.lc-chat__compose')?.requestSubmit())
     await wait(300)
     check((await p.evaluate(() => window.__calls.filter((c) => c[0] === 'rpc' && c[1] === 'chat_send').length)) === sentBefore, 'an email is never sent, even by pressing Enter')
+    // admin1: pressing Send on a held-back message notes that it happened, its kind only, once a minute.
+    await p.evaluate(() => document.querySelector('.lc-chat__send')?.click())
+    await wait(300)
+    const stops = await p.evaluate(() => window.__calls.filter((c) => c[0] === 'rpc' && c[1] === 'chat_contact_stop').map((c) => c[2]))
+    check(stops.length === 1 && stops[0].p_kind === 'email' && Object.keys(stops[0]).sort().join(',') === 'p_appointment,p_kind', `a held-back send is noted once, without the words: ${JSON.stringify(stops)}`)
+    check((await p.evaluate(() => window.__calls.filter((c) => c[0] === 'rpc' && c[1] === 'chat_send').length)) === sentBefore, 'and still nothing is sent')
 
     // The owner shares the business number on purpose: a confirm first, then one note in the chat.
     await p.evaluate(() => document.querySelector('.lc-chat__more')?.click())

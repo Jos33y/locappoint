@@ -15,24 +15,121 @@ export default async ({ browser, url, check }) => {
     const rpcs = (p, name) => p.evaluate((n) => window.__calls.filter((c) => c[0] === 'rpc' && c[1] === n).map((c) => c[2]), name)
     const fits = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
 
-    // Overview
-    let p = await open('overview')
-    const cards = await p.evaluate(() => [...document.querySelectorAll('.stat-card')].map((c) => c.textContent))
-    check(cards.some((c) => /Live businesses\s*1/.test(c) && /1 setting up/.test(c)), `live and setting-up businesses are counted: ${cards[0]}`)
-    check(cards.some((c) => /Bookings today\s*4/.test(c)) && cards.some((c) => /App users, 30 days\s*6/.test(c) && /4 phones with notifications on/.test(c)), 'bookings today and app users show')
-    const attention = await text(p, '.adm-attention')
-    check(/2 bookings waiting/.test(attention) && /1 message failed/.test(attention) && /2 app errors this week, 16 times/.test(attention), `what needs a look is listed first: ${attention}`)
-    check(/€540/.test(await text(p, '.adm-facts')) && /₦135,000/.test(await text(p, '.adm-facts')), 'booked value shows in euros and naira separately')
-    check(/Android 1\.0\.7/.test(await p.evaluate(() => document.body.textContent)) && /Booking page or app/.test(await p.evaluate(() => document.body.textContent)), 'app versions and booking sources are named plainly')
-    await p.evaluate(() => [...document.querySelectorAll('.adm-attention .adm-link')].find((b) => b.closest('li').textContent.includes('waiting')).click())
+    // admin1: the frame. Sidebar groups with what is waiting, the command menu, G then a letter.
+    const shell = async (section, vw = 1440, vh = 900, extra = '') => {
+        const page = await browser.newPage()
+        page.errors = []
+        page.on('pageerror', (e) => page.errors.push(e.message))
+        await page.setViewport({ width: vw, height: vh, isMobile: vw < 1024, hasTouch: vw < 1024 })
+        await page.goto(`${url}/?path=${encodeURIComponent(`/admin-shell/${section}`)}&guest=1${extra}`, { waitUntil: 'networkidle0' })
+        await wait(900)
+        return page
+    }
+    let p = await shell('overview')
+    const side = await p.evaluate(() => ({
+        groups: [...document.querySelectorAll('.admin-sidebar__group-label')].map((g) => g.textContent),
+        items: [...document.querySelectorAll('.admin-sidebar__item')].map((b) => b.textContent.trim()),
+        on: document.querySelector('.admin-sidebar__item[aria-current="page"]')?.textContent || '',
+        email: document.querySelector('.admin-sidebar__email')?.textContent || '',
+        soon: /Soon/.test(document.querySelector('.admin-sidebar')?.textContent || ''),
+        upper: [...document.querySelectorAll('.admin-sidebar *, .admin-topbar *, .ap *')].some((e) => getComputedStyle(e).textTransform === 'uppercase'),
+    }))
+    check(side.groups.join(',') === 'Operations,Growth,System,Archive' && side.items.includes('Support3') && side.items.includes('Gallery review6') && side.items.includes('Blocks'), `sidebar groups, counts only where something waits: ${side.items.join(' | ')}`)
+    check(side.on === 'Overview' && side.email === 'joseey.john@locappoint.com' && !side.soon, `the open section is marked, the staff member is shown, no dead items: ${side.on} ${side.email}`)
+    check(!side.upper, 'nothing in capitals in the frame or the overview')
+    await p.keyboard.down('Control'); await p.keyboard.press('k'); await p.keyboard.up('Control')
+    await wait(200)
+    const cmd = await p.evaluate(() => ({ open: Boolean(document.querySelector('.admin-cmd [role="dialog"]')), focus: document.activeElement?.className || '', opts: document.querySelectorAll('.admin-cmd [role="option"]').length }))
+    check(cmd.open && /admin-cmd__input/.test(cmd.focus) && cmd.opts >= 15, `Ctrl K opens the menu with focus in it: ${JSON.stringify(cmd)}`)
+    await p.keyboard.type('photo')
+    await wait(150)
+    const found = await p.evaluate(() => [...document.querySelectorAll('.admin-cmd [role="option"]')].map((o) => o.querySelector('.admin-cmd__label').textContent))
+    check(found[0] === 'Gallery review', `typing finds the section by what it holds: ${found.join(', ')}`)
+    await p.keyboard.press('Enter')
+    await wait(500)
+    check((await text(p, '#__admin')) === 'gallery' && !(await p.evaluate(() => document.querySelector('.admin-cmd'))) && (await text(p, '.admin-topbar__title')) === 'Gallery review', 'Enter goes there and closes the menu')
+    await p.keyboard.press('g'); await p.keyboard.press('o')
+    await wait(500)
+    check((await text(p, '#__admin')) === 'overview', 'G then O goes back to the Overview')
+    await p.keyboard.press('/')
+    await wait(150)
+    await p.keyboard.press('Escape')
+    await wait(150)
+    check(!(await p.evaluate(() => document.querySelector('.admin-cmd'))), '/ opens the menu and Escape closes it')
+
+    // admin1: the Overview. One period, every figure set against the one before.
+    const ov = await p.evaluate(() => ({
+        head: document.querySelector('.ap-head p')?.textContent || '',
+        big: document.querySelector('.ap-bookings .ap-big')?.textContent || '',
+        attention: [...document.querySelectorAll('.ap-attention .ap-list__title')].map((e) => e.textContent),
+        metrics: [...document.querySelectorAll('.ap-metric')].map((m) => m.textContent),
+        slow: document.querySelector('.ap-row--two .ap-table tbody tr')?.textContent || '',
+        demand: [...document.querySelectorAll('.ap-row--two .ap-card:last-child tbody tr')].map((r) => r.textContent),
+        stops: document.querySelector('#ap-h-stops')?.closest('section')?.textContent || '',
+        value: document.querySelector('#ap-h-value')?.closest('section')?.textContent || '',
+    }))
+    check(/Nigeria and Portugal, demo business left out, updated \d\d:\d\d Lisbon time/.test(ov.head), `what the view covers and when: ${ov.head}`)
+    check(/\+\d+%/.test(ov.big) && /from \d+/.test(ov.big), `bookings made with the change and the number before: ${ov.big}`)
+    check(ov.attention[0] === 'Bookings waiting over 2 hours' && ov.attention[1] === 'Support tickets open' && ov.attention.length === 6, `what needs a person, most urgent first: ${ov.attention.join(' | ')}`)
+    check(/3\.1%/.test(ov.metrics[0]) && /\+0\.4 pt/.test(ov.metrics[0]) && /38 min/.test(ov.metrics[1]) && /\u22126 min/.test(ov.metrics[1]) && /4\.0%/.test(ov.metrics[2]) && /Calls held164/.test(ov.metrics[3]) && /Nothing recorded/.test(ov.metrics[3]), `the four measures, each against before: ${ov.metrics.join(' || ')}`)
+    check(/Adeola's Hair/.test(ov.slow) && /6 h 40 min/.test(ov.slow) && /4 h 5 min/.test(ov.slow), `slow to answer shows the wait and the usual: ${ov.slow}`)
+    check(ov.demand.length === 4 && /Abuja/.test(ov.demand[1]) && /100%/.test(ov.demand[1]), `demand against what is live: ${ov.demand.join(' | ')}`)
+    check(/23/.test(ov.stops) && /Numbers14/.test(ov.stops) && /never the words/.test(ov.stops), `contact kept in the chat, by kind: ${ov.stops.slice(0, 120)}`)
+    check(/\u20a64,250,000/.test(ov.value) && /\u20ac2,140/.test(ov.value), 'booked value in naira and euros, apart')
+    const first = (await rpcs(p, 'admin_pulse'))[0] || {}
+    check(first.p_days === 30 && first.p_country === null, `opens on 30 days, both countries: ${JSON.stringify(first)}`)
+    await p.evaluate(() => [...document.querySelectorAll('.ap-seg button')].find((b) => b.textContent === '7 days').click())
+    await wait(300)
+    await p.evaluate(() => [...document.querySelectorAll('.ap-seg button')].find((b) => b.textContent === 'Nigeria').click())
+    await wait(600)
+    const last = (await rpcs(p, 'admin_pulse')).pop() || {}
+    const addr = await p.evaluate(() => window.location.search)
+    check(last.p_days === 7 && last.p_country === 'NG' && /period=7/.test(addr) && /country=NG/.test(addr), `period and country are asked for and kept in the address: ${addr}`)
+    check(/Nigeria, demo business left out, updated \d\d:\d\d Lagos time/.test(await text(p, '.ap-head p')) && /against the 7 days before/.test(await text(p, '.ap-head__vs')), 'the head says Nigeria, Lagos time, 7 days')
+    // The chart reads out any day by keyboard.
+    await p.focus('.ap-chart')
+    await p.keyboard.press('ArrowLeft')
+    await wait(150)
+    check(/This period\d+Before\d+/.test(await text(p, '.ap-chart__tip')), `the chart reads a day against the one before: ${await text(p, '.ap-chart__tip')}`)
+    await p.evaluate(() => [...document.querySelectorAll('.ap-attention .ap-list__row')].find((b) => /Support tickets/.test(b.textContent)).click())
     await wait(700)
-    check((await text(p, '#__admin')) === 'bookings' && /Bookings/.test(await text(p, '.section-head__title')), 'Open goes straight to the list')
-    check(p.errors.length === 0, `no page errors on the overview: ${p.errors.join(' | ')}`)
+    check((await text(p, '#__admin')) === 'support', 'a row in Needs a person opens its section')
+    check(p.errors.length === 0, `no page errors in the frame or the overview: ${p.errors.join(' | ')}`)
     await p.close()
 
-    p = await open('overview', 1272, 900, '&adminempty=1')
-    check(!(await p.evaluate(() => document.querySelector('.adm-attention'))) && /Nobody has signed in on the app yet/.test(await p.evaluate(() => document.body.textContent)), 'a new platform shows calm empty states, no alarms')
+    // A period opened from a link opens as it was left.
+    p = await shell('overview', 1440, 900, '&period=90&country=PT')
+    check((await rpcs(p, 'admin_pulse'))[0]?.p_days === 90 && (await rpcs(p, 'admin_pulse'))[0]?.p_country === 'PT' && await p.evaluate(() => document.querySelector('.ap-seg button[aria-pressed="true"]')?.textContent) === '90 days', 'a shared link opens the same period and country')
     await p.close()
+
+    p = await shell('overview', 1440, 900, '&adminempty=1')
+    const calm = await p.evaluate(() => ({ text: document.querySelector('.ap')?.textContent || '', chips: document.querySelectorAll('.ap-delta').length }))
+    check(/All clear\. Nothing is waiting on us/.test(calm.text) && /Nobody tried to send/.test(calm.text) && /No business is keeping anyone waiting/.test(calm.text) && calm.chips === 0, `a new platform is calm: no alarms, no change chips on zeros (${calm.chips})`)
+    await p.close()
+
+    // Phones: the drawer, 44 px targets, Needs a person first, nothing sideways at 390 and 320.
+    for (const [w, h] of [[390, 844], [320, 640]]) {
+        p = await shell('overview', w, h)
+        const r = await p.evaluate(() => {
+            const att = document.querySelector('.ap-attention').getBoundingClientRect().top
+            const bk = document.querySelector('.ap-bookings').getBoundingClientRect().top
+            const small = [...document.querySelectorAll('.admin-topbar button, .ap-seg button, .ap-icon, .ap-list__row')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 42).map((b) => b.textContent || b.getAttribute('aria-label'))
+            const tiny = [...document.querySelectorAll('.ap *, .admin-topbar *')].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.textContent.slice(0, 20))
+            return { wide: document.documentElement.scrollWidth > window.innerWidth, first: att < bk, small, tiny }
+        })
+        check(!r.wide && r.first, `the overview fits ${w} and puts Needs a person first`)
+        check(r.small.length === 0, `touch targets at ${w} are 44 px: ${r.small.join(', ')}`)
+        check(r.tiny.length === 0, `no text under 12 px at ${w}: ${r.tiny.join(', ')}`)
+        await p.evaluate(() => document.querySelector('.admin-topbar__menu').click())
+        await wait(500)
+        const d = await p.evaluate(() => ({ seen: getComputedStyle(document.querySelector('.admin-sidebar')).visibility === 'visible' && document.querySelector('.admin-sidebar').getBoundingClientRect().left >= 0, focus: document.activeElement?.getAttribute('aria-label') }))
+        check(d.seen && d.focus === 'Close menu', `the menu opens as a drawer with focus on Close at ${w}`)
+        await p.keyboard.press('Escape')
+        await wait(500)
+        check(await p.evaluate(() => getComputedStyle(document.querySelector('.admin-sidebar')).visibility === 'hidden' && document.activeElement?.getAttribute('aria-label') === 'Open menu'), `Escape closes it and focus goes back to the menu button at ${w}`)
+        check(p.errors.length === 0, `no page errors at ${w}: ${p.errors.join(' | ')}`)
+        await p.close()
+    }
 
     // Businesses
     p = await open('businesses')

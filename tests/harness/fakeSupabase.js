@@ -569,6 +569,47 @@ const understandFn = ({ text = '' }) => {
 }
 
 // Demand (doc 35): searches from Nigeria, Portugal and Kenya, two misses, one "Tell me when".
+// admin1: the Overview. ?adminempty=1 is a new platform; the country filter keeps Lagos or Portugal only.
+adminRpc.admin_pulse = ({ p_days = 30, p_country = null }) => {
+  const n = p_days === 1 ? 24 : p_days
+  const step = p_days === 1 ? 3600000 : 86400000
+  const from = Date.now() - n * step
+  const empty = adminEmpty()
+  const ng = p_country !== 'PT'
+  const pt = p_country !== 'NG'
+  const series = Array.from({ length: n }, (_, i) => ({ at: new Date(from + i * step).toISOString(), cur: empty ? 0 : (i * 7) % 5 + Math.floor(i / 6), prev: empty ? 0 : (i * 3) % 4 }))
+  const cur = series.reduce((s, p) => s + p.cur, 0)
+  const prev = series.reduce((s, p) => s + p.prev, 0)
+  const ago = (min) => new Date(Date.now() - min * 60000).toISOString()
+  if (empty) return { days: p_days, country: p_country, timezone: p_country === 'NG' ? 'Africa/Lagos' : 'Europe/Lisbon', updated_at: new Date().toISOString(),
+    bookings: { cur: 0, prev: 0, series, sources: [], value: [] }, conversion: { views: 0, views_prev: 0, booked: 0, booked_prev: 0, trend: [0, 0, 0, 0, 0, 0, 0, 0] },
+    answer: { cur_min: null, prev_min: null, answered: 0 }, no_shows: { cur: 0, cur_of: 0, prev: 0, prev_of: 0 }, calls: { cur: 0, prev: 0, free_first: 0, video: 0 },
+    stops: { cur: 0, prev: 0, by_kind: { phone: 0, email: 0, handle: 0, link: 0 }, by_side: { client: 0, business: 0 }, bookings: 0 },
+    attention: { waiting: { count: 0, businesses: 0, oldest: null }, photos: { count: 0, businesses: 0, oldest: null }, tickets: { count: 0, urgent: 0, oldest: null }, verifications: { count: 0, oldest: null }, blocks: { count: 0, oldest: null }, messages: { count: 0, whatsapp: 0, email: 0, push: 0, oldest: null }, errors: { count: 0, times: 0, oldest: null } },
+    slow: [], demand: [], platform: { live: 0, setup: 0, paused: 0, went_live: 0, went_live_prev: 0, people: 0, people_prev: 0, push_phones: 0 } }
+  return { days: p_days, country: p_country, timezone: p_country === 'NG' ? 'Africa/Lagos' : 'Europe/Lisbon', updated_at: new Date().toISOString(),
+    bookings: { cur, prev, series,
+      sources: [{ source: 'web', cur: 164, prev: 98 }, { source: 'whatsapp', cur: 38, prev: 12 }, { source: 'manual', cur: 25, prev: 30 }, { source: 'google', cur: 0, prev: 0 }],
+      value: [...(ng ? [{ currency: 'NGN', cur: 4250000, prev: 2100000 }] : []), ...(pt ? [{ currency: 'EUR', cur: 2140, prev: 2380 }] : [])] },
+    conversion: { views: 8940, views_prev: 7100, booked: 277, booked_prev: 192, trend: [20, 25, 31, 30, 38, 40, 44, 49] },
+    answer: { cur_min: 38, prev_min: 44, answered: 212 },
+    no_shows: { cur: 9, cur_of: 224, prev: 6, prev_of: 171 },
+    calls: { cur: 164, prev: 90, free_first: 61, video: 120 },
+    stops: { cur: 23, prev: 31, by_kind: { phone: 14, email: 3, handle: 5, link: 1 }, by_side: { client: 9, business: 14 }, bookings: 17 },
+    attention: { waiting: ng ? { count: 5, businesses: 3, oldest: ago(400) } : { count: 0, businesses: 0, oldest: null }, photos: { count: 6, businesses: 2, oldest: ago(95) },
+      tickets: { count: 3, urgent: 1, oldest: ago(312) }, verifications: { count: 1, oldest: ago(1500) }, blocks: { count: 0, oldest: null },
+      messages: { count: 4, whatsapp: 4, email: 0, push: 0, oldest: ago(2000) }, errors: { count: 2, times: 31, oldest: ago(9000) } },
+    slow: ng ? [
+      { id: 'sb1', name: "Adeola's Hair, Nails and Lash Studio, Lekki Phase 1", slug: 'adeolas-hair', city: 'Lagos', waiting: 3, oldest: ago(400), median_min: 245 },
+      { id: 'sb2', name: 'Gele by Funmi', slug: 'gele-by-funmi', city: 'Lagos', waiting: 1, oldest: ago(135), median_min: 70 },
+      { id: 'sb3', name: 'Osas Braids', slug: null, city: null, waiting: 1, oldest: ago(30), median_min: null },
+    ] : [],
+    demand: [
+      ...(ng ? [{ code: 'lagos', name: 'Lagos', country: 'NG', searches: 1204, searches_prev: 920, empty: 373, live: 9 }, { code: 'abuja', name: 'Abuja', country: 'NG', searches: 212, searches_prev: 140, empty: 212, live: 0 }] : []),
+      ...(pt ? [{ code: 'porto', name: 'Porto', country: 'PT', searches: 340, searches_prev: 360, empty: 41, live: 4 }, { code: 'lisbon', name: 'Lisbon', country: 'PT', searches: 118, searches_prev: 90, empty: 47, live: 1 }] : []),
+    ],
+    platform: { live: 14, setup: 6, paused: 1, went_live: 3, went_live_prev: 1, people: 212, people_prev: 140, push_phones: 41 } }
+}
 adminRpc.admin_demand_place = ({ p_zone }) => (p_zone === 'Ibadan'
   ? { queries: [{ query: 'lash tech', times: 3 }, { query: 'lashes bodija', times: 1 }], busiest: 'Saturday', waiting: [{ created_at: new Date().toISOString(), query: 'lashes', email: 'tola@x.ng', phone: null }] }
   : { queries: [], busiest: null, waiting: [] })

@@ -8,6 +8,8 @@ const call = async (name, args) => {
 }
 
 export const loadOverview = () => call('admin_overview')
+// admin1: the Overview, one period and one country, every figure beside the same period before.
+export const loadPulse = ({ days = 30, country = null } = {}) => call('admin_pulse', { p_days: days, p_country: country })
 export const loadDemand = (days = 30) => call('admin_demand', { p_days: days })
 export const loadAdminBusinesses = () => call('admin_businesses')
 export const loadAdminBookings = ({ search = '', status = '', offset = 0, limit = 50 } = {}) =>
