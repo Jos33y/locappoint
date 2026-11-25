@@ -19,6 +19,8 @@ export const loadBusinessesList = ({ search = '', stage = '', country = '', sort
 export const loadBusiness = (id) => call('admin_business', { p_id: id })
 export const adminFind = (q) => call('admin_find', { p_q: q })
 // adminfix2: app errors grouped across releases, open or resolved; resolve one, or open it again.
+// admin4: calls and chat, counts only, one period and one country against the period before.
+export const loadCallsChat = ({ days = 30, country = null } = {}) => call('admin_calls_chat', { p_days: days, p_country: country })
 export const loadAdminErrors = (view = 'open') => call('admin_errors', { p_view: view })
 export const resolveError = (key, resolved = true) => call('admin_error_resolve', { p_key: key, p_resolved: resolved })
 export const loadDemand = (days = 30) => call('admin_demand', { p_days: days })

@@ -44,8 +44,8 @@ const since = (iso) => (iso ? span((Date.now() - new Date(iso).getTime()) / 6000
 const rate = (a, b) => (b ? (a / b) * 100 : null)
 const pctText = (v) => (v == null ? 'None yet' : `${v < 10 ? v.toFixed(1) : Math.round(v)}%`)
 
-// One change chip. better: 'up' (more is good), 'down' (less is good) or 'none' (just a change).
-const Delta = ({ cur, prev, kind = 'count', better = 'up' }) => {
+// One change chip (Calls and chat uses these too). better: 'up' (more is good), 'down' (less is good) or 'none' (just a change).
+export const Delta = ({ cur, prev, kind = 'count', better = 'up' }) => {
     if (cur == null || prev == null) return null
     let text
     let diff
@@ -82,7 +82,7 @@ const Versus = ({ cur, prev, show = (v) => num.format(v) }) => {
     )
 }
 
-const Card = ({ id, title, meta, action, className = '', children }) => (
+export const Card = ({ id, title, meta, action, className = '', children }) => (
     <section className={`ap-card ${className}`} aria-labelledby={id}>
         <header className="ap-card__head">
             <h3 id={id}>{title}</h3>
@@ -93,7 +93,7 @@ const Card = ({ id, title, meta, action, className = '', children }) => (
     </section>
 )
 
-const Seg = ({ label, value, options, onChange }) => (
+export const Seg = ({ label, value, options, onChange }) => (
     <div className="ap-seg" role="group" aria-label={label}>
         {options.map(([v, text]) => (
             <button key={text} type="button" aria-pressed={value === v} className={value === v ? 'is-on' : ''} onClick={() => onChange(v)}>{text}</button>

@@ -604,6 +604,25 @@ adminRpc.admin_wa_inbox = ({ p_search = null, p_view = null }) => {
     numbers: { people_7d: 4, people_30d: 11, booked_30d: 3, booked_people_30d: 3, failed_7d: 1, calls_30d: 42, cost_30d: 1.52, agent_on: true, live: new URLSearchParams(window.location.search).get('walive') === '1', cap_eur: 5, today_eur: 0.42 },
   }
 }
+// admin4: calls and chat. ?callsquiet=1 is a period with no calls or chats at all.
+adminRpc.admin_calls_chat = ({ p_days = 30 }) => {
+  const quietNow = new URLSearchParams(window.location.search).get('callsquiet') === '1'
+  const steps = p_days === 1 ? 24 : p_days
+  const step = p_days === 1 ? 3600000 : 86400000
+  const from = Date.now() - steps * step
+  const series = Array.from({ length: steps }, (_, i) => ({ at: new Date(from + i * step).toISOString(), cur: quietNow ? 0 : [0, 1, 0, 2, 1, 0, 3][i % 7], prev: quietNow ? 0 : [1, 0, 0, 1, 0, 1, 1][i % 7] }))
+  if (quietNow) return { days: p_days, country: null, updated_at: new Date().toISOString(), calls: { held: 0, held_prev: 0, video: 0, free: 0, free_prev: 0, free_booked: 0, client_waited: 0, team_waited: 0, nobody: 0, missed_prev: 0, booked: 0, guests: 0, series }, chat: { chats: 0, chats_prev: 0, from_client: 0, from_business: 0, offers: 0, asked: 0, answered: 0, answered_prev: 0, asked_prev: 0, median_min: null, median_prev: null, stops: 0, stops_prev: 0, stops_by_kind: { phone: 0, email: 0, handle: 0, link: 0 }, stops_by_side: { client: 0, business: 0 }, shared: 0, reads: 0 }, businesses: [] }
+  return {
+    days: p_days, country: null, updated_at: new Date().toISOString(),
+    calls: { held: 18, held_prev: 11, video: 12, free: 9, free_prev: 4, free_booked: 4, client_waited: 2, team_waited: 1, nobody: 3, missed_prev: 4, booked: 26, guests: 2, series },
+    chat: { chats: 41, chats_prev: 30, from_client: 96, from_business: 88, offers: 7, asked: 35, answered: 29, answered_prev: 20, asked_prev: 27, median_min: 38, median_prev: 65, stops: 6, stops_prev: 9, stops_by_kind: { phone: 4, email: 0, handle: 2, link: 0 }, stops_by_side: { client: 4, business: 2 }, shared: 1, reads: 2 },
+    businesses: [
+      { id: 'b3', name: 'Trimline Grooming Studio', city: 'Lagos', calls: 7, missed: 3, client_waited: 2, chats: 14, asked: 12, answered: 8, median_min: 190, stops: 4, activity: 28 },
+      { id: 'b1', name: 'Femtos Barbearia', city: 'Lisbon', calls: 6, missed: 1, client_waited: 0, chats: 15, asked: 13, answered: 13, median_min: 22, stops: 1, activity: 23 },
+      { id: 'b2', name: 'Nove Unhas', city: 'Porto', calls: 2, missed: 0, client_waited: 0, chats: 6, asked: 0, answered: 0, median_min: null, stops: 0, activity: 8 },
+    ],
+  }
+}
 adminRpc.admin_pulse = ({ p_days = 30, p_country = null }) => {
   const n = p_days === 1 ? 24 : p_days
   const step = p_days === 1 ? 3600000 : 86400000

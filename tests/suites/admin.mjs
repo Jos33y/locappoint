@@ -283,6 +283,48 @@ export default async ({ browser, url, check }) => {
         }
     }
 
+    // admin4: Calls and chat. In the menu, counts against the period before, nothing anyone said,
+    // a business row opens that business, and it fits a 13 inch laptop and a phone.
+    p = await shell('calls', 1280, 551)
+    const cc = await p.evaluate(() => ({
+        menu: [...document.querySelectorAll('.admin-sidebar a, .admin-sidebar button')].some((b) => /Calls and chat/.test(b.textContent)),
+        title: document.querySelector('.ap-head h2')?.textContent || '',
+        held: document.querySelector('#cc-h-calls')?.closest('section')?.textContent || '',
+        missed: document.querySelector('.cc-missed')?.textContent || '',
+        free: document.querySelector('#cc-h-free')?.closest('section')?.textContent || '',
+        answer: document.querySelector('#cc-h-answer')?.closest('section')?.textContent || '',
+        stops: document.querySelector('#cc-h-stops')?.closest('section')?.textContent || '',
+        privacy: document.querySelector('.cc-private')?.textContent || '',
+        rows: [...document.querySelectorAll('.cc-table tbody tr')].map((r) => r.textContent),
+        chart: Boolean(document.querySelector('#cc-h-calls')?.closest('section')?.querySelector('svg')),
+        wide: document.documentElement.scrollWidth > innerWidth,
+        clipped: (() => { const card = document.querySelector('.cc-table')?.closest('.ap-card').getBoundingClientRect(); return [...document.querySelectorAll('.cc-table th')].filter((t) => t.offsetParent).some((t) => t.getBoundingClientRect().right > card.right + 1) })(),
+        all: document.querySelector('.cc')?.textContent || '',
+    }))
+    check(cc.menu && cc.title === 'Calls and chat', 'Calls and chat is in the menu and opens')
+    check(/18/.test(cc.held) && /\+64%/.test(cc.held) && /from 11/.test(cc.held) && cc.chart && /With video\s*12/.test(cc.held), `calls held against before, with a chart and video: ${cc.held.slice(0, 120)}`)
+    check(/The client waited.*2/.test(cc.missed) && /The business waited.*1/.test(cc.missed) && /Nobody came.*3/.test(cc.missed), `calls that did not connect, by who waited: ${cc.missed}`)
+    check(/4 of 9 booked something paid after, 44%/.test(cc.free), `free first calls and what they led to: ${cc.free}`)
+    check(/38 min/.test(cc.answer) && /29 of 35/.test(cc.answer) && /Before: 20 of 27, 74%/.test(cc.answer), `businesses answering in chat: ${cc.answer}`)
+    check(/Phone numbers4/.test(cc.stops.replace(/\s+(?=\d)/g, '')) && /from 9/.test(cc.stops), `contact held back, by kind: ${cc.stops}`)
+    check(/shared with us in a report1/.test(cc.privacy.replace(/\s+(?=\d)/g, '')) && /every read is logged/.test(cc.privacy), 'privacy: shared chats and reads, counted')
+    check(cc.rows.length === 3 && /Trimline/.test(cc.rows[0]) && /2 left waiting/.test(cc.rows[0]) && /3 h 10 min/.test(cc.rows[0]), `businesses, most activity first: ${cc.rows[0]}`)
+    check(!cc.wide && !cc.clipped, 'it fits 1280 x 551 with nothing cut on the right')
+    check(!/NaN|undefined|\.\.\./.test(cc.all), 'no NaN, no undefined, no dots')
+    await p.evaluate(() => [...document.querySelectorAll('.ap-seg button')].find((b) => b.textContent === '7 days')?.click()); await wait(500)
+    check((await rpcs(p, 'admin_calls_chat')).some((a) => a.p_days === 7), 'the period goes to the server')
+    await p.evaluate(() => document.querySelector('.cc-table tbody tr')?.click()); await wait(900)
+    check((await text(p, '#__admin')) === 'businesses' && /business=b3/.test(await p.evaluate(() => window.location.search)), 'a business row opens that business')
+    check(p.errors.length === 0, `no page errors on calls and chat: ${p.errors.join(' | ')}`)
+    await p.close()
+    p = await shell('calls', 1440, 900, '&callsquiet=1')
+    check(/Every call connected/.test(await text(p, '.cc-missed')) && /No calls or chats in this period/.test(await text(p, '.cc')), 'a quiet period says so instead of zeros everywhere')
+    await p.close()
+    p = await shell('calls', 390, 844)
+    check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.ap-seg button, .ap-icon')].every((b) => b.getBoundingClientRect().height >= 42)), 'calls and chat fits a phone, with big enough buttons')
+    check(p.errors.length === 0, `no page errors on calls and chat at 390: ${p.errors.join(' | ')}`)
+    await p.close()
+
     // People
     p = await open('people')
     rows = await p.evaluate(() => [...document.querySelectorAll('.adm-table tbody tr')].map((r) => r.textContent))
