@@ -143,7 +143,7 @@ const liveCount = async (meetingId: string | null) => {
     }
 }
 
-const PUBLIC_KEYS = ['appointment_id', 'role', 'name', 'other_name', 'business_name', 'service_name', 'state', 'opens_at', 'starts_at', 'ends_at', 'closes_at', 'ways', 'free_minutes']
+const PUBLIC_KEYS = ['appointment_id', 'role', 'name', 'other_name', 'business_name', 'service_name', 'state', 'opens_at', 'starts_at', 'ends_at', 'closes_at', 'ways', 'free_minutes', 'kind']
 const pick = (entry: Record<string, unknown>) => Object.fromEntries(PUBLIC_KEYS.map((k) => [k, entry[k]]))
 
 const join = async (entry: Record<string, any>, way: Way) => {
@@ -213,11 +213,19 @@ Deno.serve(async (req) => {
             const asked: Way = input.way === 'audio' ? 'audio' : 'video'
             const way: Way = ways.includes(asked) ? asked : ways[0]
             if (!KEY || !ACCOUNT || !APP) return reply(503, { error: 'Calls are not switched on yet. Try again soon.' })
-            if (entry.state === 'early') return reply(409, { error: 'The room opens 10 minutes before the start', ...pick(entry) })
+            if (entry.state === 'early') return reply(409, { error: entry.kind === 'visit' ? 'You can call from 2 hours before the visit' : 'The room opens 10 minutes before the start', ...pick(entry) })
             if (entry.state === 'ended') return reply(409, { error: 'This call has ended', ...pick(entry) })
             if (entry.state !== 'open') return reply(409, { error: 'This booking has no call room', ...pick(entry) })
             if (!entry.joined_before && Number(entry.people) >= MAX_PEOPLE) return reply(409, { error: 'This call is full: 4 people at most' })
+            // contact2d: a visit call rings the other side when nobody is in it yet: a note in the
+            // chat and a push to their phone. A ring that fails never stops the call itself.
+            // When the count cannot be read, ring anyway: a missed ring is worse than an extra one.
+            const alone = entry.kind === 'visit' && entry.role !== 'guest' ? !(Number(await liveCount(entry.meeting_id)) > 0) : false
             const { token: authToken } = await join(entry, way)
+            if (alone) {
+                const { error: ringError } = await db.rpc('call_ring', { p_appointment: entry.appointment_id, p_from: entry.role === 'client' ? 'client' : 'business' })
+                if (ringError) console.error('Ring failed:', ringError.message)
+            }
             return reply(200, { ...pick(entry), way, auth_token: authToken })
         }
 

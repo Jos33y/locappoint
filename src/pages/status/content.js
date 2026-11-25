@@ -28,6 +28,7 @@ export const BUILT = [
             'Reviews from real visits, one-tap rebooking',
             'On my way: minutes, never a position',
             'Chat with the business in every booking, with or without an account',
+            'Call the business about a visit through LocAppoint, no numbers needed',
             'Video or audio calls for online bookings, nothing recorded',
         ],
     },

@@ -64,7 +64,9 @@ const CallStage = ({ entry, authToken, way, media, onLeft, onSwitch }) => {
                         {other === 'audio' ? 'Audio only' : 'Video'}
                     </button>
                 )}
-                {lastMinute ? (
+                {entry.kind === 'visit' ? (
+                    <span className="lc-call__chip">Through LocAppoint, no numbers</span>
+                ) : lastMinute ? (
                     <span className="lc-call__chip is-ending" role="status">
                         Free call ends in <b>{Math.max(0, Math.ceil((closesAt - now) / 1000))}</b> s
                     </span>

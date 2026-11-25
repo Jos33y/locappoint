@@ -24,6 +24,7 @@ import { TripControl } from './TripControl'
 import { CallCard } from '../client/bookings/CallCard'
 import { isCallRoom } from '../../services/formats'
 import { chatOpen, chatPath, useUnread } from '../../services/chat'
+import { callPath, visitCallOpen } from '../../services/calls'
 import { ReportSheet } from '../support/ReportSheet'
 import { ClientBlockSheet } from '../blocks/ClientBlockSheet'
 import { bookingBlock } from '../../services/clientBlocks'
@@ -231,7 +232,10 @@ const BookingDetailSheet = ({ booking, onClose }) => {
     const others = actions.filter((a) => a !== primary)
     const reach = [
         whatsapp && { key: 'wa', label: 'WhatsApp', icon: MessageCircle, href: whatsapp, external: true },
-        booking.client_phone && { key: 'call', label: 'Call', icon: Phone, href: `tel:${booking.client_phone}` },
+        // contact2d: with no number to dial (private) a visit is called through LocAppoint instead.
+        booking.client_phone
+            ? { key: 'call', label: 'Call', icon: Phone, href: `tel:${booking.client_phone}` }
+            : visitCallOpen(booking, business.timezone) && { key: 'call', label: 'Call', icon: Phone, to: callPath({ appointmentId: booking.id }) },
         // chat1a: a client with an account gets the booking chat while it is open; otherwise email.
         canChat
             ? { key: 'chat', label: 'Chat', icon: MessagesSquare, to: chatPath(booking.id), count: unread }

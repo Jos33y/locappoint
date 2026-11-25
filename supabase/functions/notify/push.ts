@@ -93,8 +93,22 @@ const chatPush = (row: Row): Push => {
     }
 }
 
+// contact2d: someone is calling about a visit, through LocAppoint. Tapping opens the call.
+const visitCallPush = (row: Row): Push => {
+    const p = (row.payload || {}) as Record<string, unknown>
+    const raw = String(p.call || row.appointment_id || '')
+    const id = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw) ? raw : ''
+    const time = /^\d\d:\d\d$/.test(String(p.time || '')) ? ` at ${p.time}` : ''
+    return {
+        title: clip(`${oneLine(p.from_name) || 'Someone'} is calling`, 60),
+        body: clip(`About ${oneLine(p.service_name) || 'your booking'}${time}. Tap to answer.`, 180),
+        link: id ? `/call/${id}` : '/',
+    }
+}
+
 export const renderPush = (row: Row): Push | null => {
     if (row.kind === 'chat_message') return chatPush(row)
+    if (row.kind === 'visit_call') return visitCallPush(row)
     if (Object.prototype.hasOwnProperty.call(SUPPORT, row.kind)) return supportPush(row)
     const table = (row.payload as Record<string, unknown>)?.audience === 'business' ? BUSINESS : { ...CLIENT, ...TRIP }
     const make = table[row.kind]
@@ -107,4 +121,4 @@ export const renderPush = (row: Row): Push | null => {
 export const PUSH_KINDS = { business: Object.keys(BUSINESS), client: Object.keys(CLIENT) }
 export const TRIP_KINDS = Object.keys(TRIP)
 export const SUPPORT_KINDS = Object.keys(SUPPORT)
-export const CHAT_KINDS = ['chat_message']
+export const CHAT_KINDS = ['chat_message', 'visit_call']

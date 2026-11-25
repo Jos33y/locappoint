@@ -50,6 +50,17 @@ export const callWindow = (booking, timeZone) => {
     return { opensAt: startsAt - OPENS_BEFORE, startsAt, endsAt, closesAt: endsAt + CLOSES_AFTER }
 }
 
+// contact2d: a visit (at the business or the client's place) has an audio call through LocAppoint,
+// so neither needs the other's number: from 2 hours before until 1 hour after. call_entry decides.
+const VISIT_OPENS_BEFORE = 2 * 3600000
+const VISIT_CLOSES_AFTER = 3600000
+export const isVisit = (booking) => ['at_business', 'at_client'].includes(booking?.mode || 'at_business')
+export const visitCallOpen = (booking, timeZone, now = Date.now()) => {
+    if (!isVisit(booking) || booking.status !== 'confirmed') return false
+    const win = callWindow(booking, timeZone)
+    return Boolean(win) && now >= win.startsAt - VISIT_OPENS_BEFORE && now <= win.endsAt + VISIT_CLOSES_AFTER
+}
+
 export const windowFrom = (entry) => entry && {
     opensAt: Date.parse(entry.opens_at),
     startsAt: Date.parse(entry.starts_at),

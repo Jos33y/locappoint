@@ -10,7 +10,7 @@ import { CONTACT_NOTE, findContact, spotIntent } from '../../services/chatWords'
 import { cancelByLink, cancelMyBooking, loadByLink, loadMyBookings, rescheduleByLink, rescheduleMyBooking } from '../../services/booking'
 import { useAuth } from '../../hooks/useAuth'
 import { CancelCard, MoveCard, OfferCard, OfferPicker } from '../../components/chat/ChatCards'
-import { callPath, callWindow, phaseOf } from '../../services/calls'
+import { callPath, callWindow, phaseOf, visitCallOpen } from '../../services/calls'
 import { shortDay } from '../../services/inbox'
 import { callWayShort } from '../../services/formats'
 import '../../styles/app/chat.css'
@@ -178,6 +178,8 @@ const ChatRoom = ({ guest = false }) => {
     const closesAt = Date.parse(info.closes_at)
     const win = info.call_room ? callWindow({ appointment_date: info.date, appointment_time: info.time, duration_minutes: info.minutes }, info.timezone) : null
     const callOpen = win && ['soon', 'on', 'overtime'].includes(phaseOf(win, now)) && info.status === 'confirmed'
+    // contact2d: a visit is called through LocAppoint, audio only, around the time of the visit.
+    const visitCall = !info.call_room && visitCallOpen({ mode: info.mode, status: info.status, appointment_date: info.date, appointment_time: info.time, duration_minutes: info.minutes }, info.timezone, now)
     const endClock = (() => { const [h, m] = info.time.split(':').map(Number); const t = h * 60 + m + Number(info.minutes || 0); return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` })()
     const way = info.mode === 'online'
         ? (info.call_room ? `${callWayShort({ call_ways: info.call_ways })} call` : 'online')
@@ -200,6 +202,9 @@ const ChatRoom = ({ guest = false }) => {
                 <div className="lc-chat__tools" ref={toolsRef}>
                     {callOpen && (
                         <Link to={guest ? callPath({ token }) : callPath({ appointmentId: id })} className="lc-chat__call" aria-label="Join the call"><Video size={20} aria-hidden="true" /></Link>
+                    )}
+                    {visitCall && (
+                        <Link to={guest ? callPath({ token }) : callPath({ appointmentId: id })} className="lc-chat__call" aria-label={`Call ${String(other).split(' ')[0]} through LocAppoint`}><Phone size={20} aria-hidden="true" /></Link>
                     )}
                     <button type="button" className="lc-chat__more" aria-label="More" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
                         <MoreHorizontal size={20} aria-hidden="true" />

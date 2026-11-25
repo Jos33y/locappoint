@@ -103,13 +103,13 @@ export const CallLobby = ({ entry, live, back, joining, error, onJoin }) => {
 
                     <p className={`lc-call__who${live > 0 ? ' is-in' : ''}`}>
                         <span className="lc-call__avatar" aria-hidden="true">{initials(entry.other_name)}</span>
-                        <span>{live > 0 ? peopleInRoom(live) : `${who} has not joined yet`}</span>
+                        <span>{live > 0 ? peopleInRoom(live) : entry.kind === 'visit' ? `With the LocAppoint app, ${who}'s phone rings when you call. The chat shows you called.` : `${who} has not joined yet`}</span>
                     </p>
 
                     <div className="lc-call__go">
                         {error && <p className="lc-call__error" role="alert">{error}</p>}
-                        <Button size="lg" full loading={joining} onClick={join}>Join now</Button>
-                        <p className="lc-call__private"><Lock size={13} aria-hidden="true" />Never recorded or transcribed</p>
+                        <Button size="lg" full loading={joining} onClick={join}>{entry.kind === 'visit' && live === 0 ? `Call ${String(who).split(' ')[0]}` : 'Join now'}</Button>
+                        <p className="lc-call__private"><Lock size={13} aria-hidden="true" />{entry.kind === 'visit' ? 'No numbers shared. Never recorded or transcribed' : 'Never recorded or transcribed'}</p>
                     </div>
                 </div>
             </main>

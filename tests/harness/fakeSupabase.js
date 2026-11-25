@@ -881,6 +881,11 @@ const callFn = (body) => {
     ways: (new URLSearchParams(window.location.search).get('callways') || 'video,audio').split(','),
     state: state === 'joinslow' ? 'open' : state, opens_at: iso(starts - 10 * 60000), starts_at: iso(starts), ends_at: iso(starts + 15 * 60000), closes_at: iso(starts + 30 * 60000),
   }
+  // contact2d: ?callkind=visit is a visit's call: audio only, open from 2 hours before to 1 hour after.
+  if (new URLSearchParams(window.location.search).get('callkind') === 'visit') {
+    const s = state === 'early' ? now + 3 * 3600000 : state === 'ended' ? now - 3 * 3600000 : now + 60 * 60000
+    Object.assign(entry, { kind: 'visit', ways: ['audio'], service_name: 'Haircut', opens_at: iso(s - 2 * 3600000), starts_at: iso(s), ends_at: iso(s + 30 * 60000), closes_at: iso(s + 90 * 60000) })
+  }
   // contact2c: ?callfree=1 is a free first call: it ends at its cap, with no time after.
   if (new URLSearchParams(window.location.search).get('callfree') === '1') Object.assign(entry, { free_minutes: 15, closes_at: entry.ends_at })
   // call1c: a guest's link (64 c's) is a guest; guests live in window.__guests for the page's life.

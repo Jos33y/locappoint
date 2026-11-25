@@ -1,4 +1,4 @@
-import { CalendarClock, Flag, Globe2, House, MessagesSquare, Navigation, Video, X } from 'lucide-react'
+import { CalendarClock, Flag, Globe2, House, MessagesSquare, Navigation, Phone, Video, X } from 'lucide-react'
 import { Button } from '../../ui'
 import { BookingTicket } from '../../booking/sheet/BookingTicket'
 import { AddToCalendar } from '../../booking/AddToCalendar'
@@ -9,7 +9,7 @@ import { PaidRule, ReceiptLinks } from './PaymentNote'
 import { LiveTrip } from './LiveTrip'
 import { paidQuote } from '../../../services/payments'
 import { isCallRoom, isHomeVisit, isOnlineBooking, joinLink, visitPlace, withPeople, yourTime } from '../../../services/formats'
-import { callPath } from '../../../services/calls'
+import { callPath, visitCallOpen } from '../../../services/calls'
 import { CallCard } from './CallCard'
 import { chatLinkPath, chatOpen, chatPath, useUnread } from '../../../services/chat'
 import '../../../styles/client/client-bookings.css'
@@ -93,6 +93,9 @@ export const UpcomingBooking = ({ booking, token = null, lead = false, focused =
             {moved && <p className="lc-cl-bk__moved">Moved from {moved}</p>}
             {booking.notes?.trim() && <p className="lc-cl-bk__note"><b>Your note:</b> {booking.notes.trim()}</p>}
             <div className="lc-cl-bk__actions">
+                {visitCallOpen(booking, business.timezone || 'Europe/Lisbon') && (
+                    <Button variant="secondary" icon={Phone} to={callPath({ token, appointmentId: booking.id })}>Call</Button>
+                )}
                 {canChat && (
                     <Button variant="secondary" icon={MessagesSquare} to={token ? chatLinkPath(token) : chatPath(booking.id)} aria-label={unread ? `Chat, ${unread} unread` : undefined}>
                         Chat{unread > 0 && <span className="ui-count lc-cl-bk__count" aria-hidden="true">{unread}</span>}

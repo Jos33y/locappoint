@@ -173,6 +173,47 @@ export default async ({ browser, url, check, server, root }) => {
     check(/Free first calls last up to 15 minutes/.test(await text(p, '.lc-call')), 'an ended free call says it lasts up to 15 minutes')
     await p.close()
 
+    // contact2d: a visit is called through LocAppoint, audio only, from 2 hours before to 1 hour after.
+    // The page's clock is pinned so Jameson's 10:00 visit is 30 minutes away, or 4 hours away.
+    const pinned = async (route, hhmm, extra = '', vw = 390, vh = 844) => {
+        const pg = await browser.newPage()
+        pg.errors = []
+        pg.on('pageerror', (e) => pg.errors.push(e.message))
+        await pg.setViewport({ width: vw, height: vh, isMobile: vw < 1024, hasTouch: vw < 1024 })
+        const at = new Date(); at.setUTCHours(Number(hhmm.slice(0, 2)), Number(hhmm.slice(3)), 0, 0)
+        await pg.evaluateOnNewDocument((target) => {
+            const Real = Date
+            const shift = target - Real.now()
+            class Shifted extends Real {
+                constructor(...a) { super(...(a.length ? a : [Real.now() + shift])) }
+                static now() { return Real.now() + shift }
+            }
+            window.Date = Shifted
+        }, at.getTime())
+        await pg.goto(`${url}/?path=${encodeURIComponent(route)}${extra}`, { waitUntil: 'networkidle0' })
+        await wait(1200)
+        return pg
+    }
+    p = await pinned('/portal?booking=p1', '09:30', '&chat=1')
+    const tile = await p.evaluate(() => [...document.querySelectorAll('.biz-bks__tile')].find((a) => /^Call$/.test(a.textContent.trim()))?.getAttribute('href') || '')
+    check(tile === '/call/p1', `with no number to dial, the owner calls the visit through LocAppoint: ${tile}`)
+    await p.close()
+    p = await pinned('/portal?booking=p1', '05:30', '&chat=1')
+    check(!(await p.evaluate(() => [...document.querySelectorAll('.biz-bks__tile')].some((a) => /^Call$/.test(a.textContent.trim())))), 'more than 2 hours before, there is no call yet')
+    await p.close()
+    p = await pinned('/chat/p1', '09:30', '&chat=1')
+    const ring = await p.evaluate(() => document.querySelector('.lc-chat__call[aria-label^="Call"]')?.getAttribute('aria-label') || '')
+    check(/^Call Jameson through LocAppoint$/.test(ring), `the chat offers the call too: ${ring}`)
+    await p.close()
+    p = await open(callAt, '&callkind=visit')
+    const vlobby = await text(p, '.lc-call')
+    check(/phone rings when you call\. The chat shows you called/.test(vlobby) && /Call Lawrence/.test(vlobby) && /No numbers shared/.test(vlobby) && /An audio call/.test(vlobby), `the lobby says it rings them, audio only, no numbers: ${vlobby.slice(0, 200)}`)
+    await p.close()
+    p = await open(callAt, '&callkind=visit&callstate=early')
+    check(/You can call from \d\d:\d\d/.test(await text(p, '.lc-call')) && /2 hours before the visit/.test(await text(p, '.lc-call')), 'before the window, it says when calling opens')
+    check(p.errors.length === 0, `no page errors on a visit call: ${p.errors.join(' | ')}`)
+    await p.close()
+
     // Today brings the next room call forward: when, who, the way in, and the free first call tagged.
     // The page's clock is moved to midday so the call is always 8 minutes away, whatever the hour.
     p = await browser.newPage()
