@@ -83,8 +83,15 @@ export const DayRing = ({ dateKey, bookings, hours, staff, figures, nowMinutes, 
     const ahead = centre === 'ahead'
     const counts = centre === 'figures' || centre === 'pct' || ahead
     const openSpan = `${minutesToLabel(open)} to ${minutesToLabel(close)}`
+    // Nothing booked today: the centre shows the free time left instead of 0% and zero money.
+    // The cover already says the day is empty; the ring says how much of it is still to fill.
+    const empty = centre === 'figures' && live.length === 0
+    const freeMinutes = gaps.reduce((s, [a, b]) => s + (b - a), 0)
+    const freeFigure = freeMinutes >= 120 ? [Math.round(freeMinutes / 30) / 2, 'h'] : [freeMinutes, 'min']
     const label = ahead
         ? `${dayName}: ${figures.count} booked, ${money(figures.toCome)} expected. Open ${openSpan}.`
+        : empty
+        ? `${freeFigure.join(' ')} free today, open ${openSpan}.`
         : counts
         ? `${pct}% of today's open time is booked. ${money(figures.earned)} earned, ${money(figures.toCome)} still to come.`
         : `Open today from ${openSpan}.${centre === 'fresh' ? ' No bookings yet.' : ''}`
@@ -113,7 +120,7 @@ export const DayRing = ({ dateKey, bookings, hours, staff, figures, nowMinutes, 
                         style={a.status === 'confirmed' || a.status === 'completed' ? { stroke: `color-mix(in srgb, var(--signal) ${a.mix}%, var(--azure))` } : undefined}
                     />
                 ))}
-                {!counts && gaps.map(([a, b]) => (
+                {(!counts || empty) && gaps.map(([a, b]) => (
                     <path key={`f${a}`} className="biz-ring__free" d={arc(c, r, turn(a), turn(b))} strokeWidth={stroke} />
                 ))}
                 {onBook && gaps.map(([a, b]) => (
@@ -141,6 +148,12 @@ export const DayRing = ({ dateKey, bookings, hours, staff, figures, nowMinutes, 
                     <b className="biz-ring__pct biz-num"><RollNumber value={figures.count} /></b>
                     <span className="biz-ring__sub">booked</span>
                     {figures.toCome > 0 && <span className="biz-ring__money"><span><b className="biz-num"><RollMoney value={figures.toCome} country={country} /></b> expected</span></span>}
+                </div>
+            ) : empty ? (
+                <div className="biz-ring__centre">
+                    <b className="biz-ring__pct biz-num">{freeFigure[0]}<small> {freeFigure[1]}</small></b>
+                    <span className="biz-ring__sub">free today</span>
+                    <span className="biz-ring__sub biz-num">{openSpan}</span>
                 </div>
             ) : centre === 'pct' ? (
                 <div className="biz-ring__centre">

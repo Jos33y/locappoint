@@ -57,20 +57,13 @@
 
 .biz-ov__needs .biz-ov__h2 { font-size: var(--lc-t-body); }
 
-/* A business with no booking yet: the ring shows the open day, and beside it the way to fill it. */
+/* A business with no booking yet: the ring shows the open day, and beside it the link and poster.
+   The cover says what to do; this card holds the means. */
 .biz-first {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
     min-width: 0;
-}
-
-.biz-first__lede {
-    margin: 0;
-    max-width: 46ch;
-    color: var(--lc-ink-2);
-    font-size: var(--lc-t-body);
-    line-height: var(--lc-lh-body);
 }
 
 .biz-first__more {
@@ -83,41 +76,6 @@
     margin: 0;
     color: var(--lc-ink-2);
     font-size: var(--lc-t-body);
-}
-
-.biz-ov__next {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2);
-    min-height: 44px;
-    padding: var(--space-2) var(--space-4);
-    border: 0;
-    border-radius: var(--lc-r-lg);
-    background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
-    color: var(--lc-ink-1);
-    font: inherit;
-    font-size: var(--lc-t-body);
-    text-align: left;
-    cursor: pointer;
-}
-
-.biz-ov__next span { min-width: 0; overflow-wrap: anywhere; }
-
-.biz-ov__nextlabel {
-    color: var(--lc-ink-3);
-    font-size: 12px;
-    font-weight: var(--font-weight-semibold);
-}
-
-.biz-ov__next:focus-visible {
-    outline: 2px solid var(--azure);
-    outline-offset: 2px;
-}
-
-@media (hover: hover) {
-    .biz-ov__next:hover { background: var(--lc-raised-hover); }
 }
 
 .biz-ov__lost {
@@ -621,17 +579,11 @@
     min-width: 0;
 }
 
-/* Buttons share the card's width and never run past its edge, on the narrowest phone too. */
+/* Buttons share the card's width and wrap to a new row, never past its edge or cut short. */
 .biz-tomorrow__actions .btn {
     flex: 1 1 auto;
     min-width: 0;
     max-width: 100%;
-}
-
-.biz-tomorrow__actions .btn span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 /* After closing the day panel stacks: the slip, then what needs doing and tomorrow. */

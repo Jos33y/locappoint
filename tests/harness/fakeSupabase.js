@@ -257,6 +257,15 @@ if (quiet('joined')) {
     ;[0, 1, 2, 3, 4, 5, 6].forEach((d) => DATA.availability.push({ id: `a${id}${d}`, business_id: id, staff_id: null, day_of_week: d, start_time: '08:00:00', end_time: '20:00:00' }))
   })
 }
+// today1: ?bizpaused=1, the owner has paused bookings. ?fullday=1, today taken from 09:00 to 19:00,
+// half-hour visits back to back, so the cover says full and finds the next free time.
+if (quiet('bizpaused')) DATA.businesses[0].is_active = false
+// ?emptyday=1: today's two bookings move two days on, so today is open and empty but the business is not new.
+if (quiet('emptyday')) DATA.appointments.forEach((a) => { if (a.appointment_date === key) a.appointment_date = dk(2) })
+if (quiet('fullday')) DATA.appointments = [...DATA.appointments.filter((a) => a.appointment_date !== key), ...Array.from({ length: 20 }, (_, i) => {
+  const m = 9 * 60 + i * 30
+  return { id: `f${i}`, business_id: 'b1', staff_id: 'm1', service_id: 's1', appointment_date: key, appointment_time: `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:00`, duration_minutes: 30, status: 'confirmed', source: 'online', client_name: i % 2 ? 'Oluwaseun Adebayo-Okonkwo' : 'Ana Ferreira', client_phone: '', client_email: '', notes: '', services: { service_name: 'Haircut', price: 18 } }
+})]
 // ?opentoday=1: open today as well (the test business is closed on Sundays).
 if (quiet('opentoday')) {
   const dow = new Date(`${key}T12:00:00Z`).getUTCDay()

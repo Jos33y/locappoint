@@ -26,6 +26,7 @@ import {
     loadBookings,
     minutesToLabel,
     setBookingStatus,
+    shortTime,
     windowsFor,
     zonedNow,
 } from '../../services/business'
@@ -106,7 +107,8 @@ const Today = () => {
 
     const hasService = activeServices.length > 0
     const hasHours = hours.some((h) => !h.staff_id)
-    const setupDone = hasService && hasHours && business.is_active
+    // Paused is said on the cover with its own action, so it is not a setup step.
+    const setupDone = hasService && hasHours
 
     const todayWindows = windowsFor(hours, staff?.id, parseDateKey(now.dateKey).getDay())
     const closedNow = todayWindows.length === 0 || now.minutes >= todayWindows[todayWindows.length - 1][1]
@@ -125,9 +127,9 @@ const Today = () => {
         .filter((b) => b.appointment_date === tomorrowKey && ['pending', 'confirmed'].includes(b.status))
         .sort((a, b) => bookingStart(a) - bookingStart(b))
     const tomorrow = dayFigures({ bookings: scoped, hours, members, dateKey: tomorrowKey, now })
-    // A day with no hours at all: the ring shows the next open day instead of a closed circle, so
-    // "closed" is said once, at the top.
-    const closedDay = !loading && !fresh && todayWindows.length === 0
+    // A day with no hours, or one already closed with nothing in it: the ring shows the next open day
+    // instead of a closed circle or an empty day, so the state is said once, on the cover.
+    const closedDay = !loading && !fresh && (todayWindows.length === 0 || (closedNow && counted.length === 0))
     // Sunday once the doors are shut: the week that matters is the one starting tomorrow.
     const weekAhead = parseDateKey(now.dateKey).getDay() === 0 && closedNow
     const week = weekAhead ? weekFigures({ bookings: scoped, hours, members, now, anchor: addDays(now.dateKey, 1) }) : thisWeek
@@ -146,25 +148,98 @@ const Today = () => {
     const weekday = date.toLocaleDateString('en-GB', { weekday: 'long' })
     const dayMonth = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
     const firstName = String(me?.display_name || '').trim().split(/\s+/)[0]
-    const status = todayWindows.length === 0
-        ? <>Closed today.</>
-        : now.minutes < todayWindows[0][0]
-            ? <>You open at <span className="biz-num">{opensAt}</span>.</>
-            : closedNow ? <>Closed for the day.</> : <>Open until <span className="biz-num">{closesAt}</span>.</>
-    const sunAt = daylight.light === 'dawn' ? daylight.sunrise : daylight.light === 'golden' ? daylight.sunset : null
-    const sun = sunAt && <> {daylight.light === 'dawn' ? 'Sunrise' : 'Sunset'} <b className="biz-num">{sunAt}</b>{daylight.place ? ` in ${daylight.place}` : ''}.</>
+    const firstWord = (name) => String(name || '').trim().split(/\s+/)[0]
     const booked = (n) => (n === 1 ? '1 booking' : `${n} bookings`)
     const nextOpen = tomorrowWindows.length ? minutesToLabel(tomorrowWindows[0][0]) : null
-    // What comes next, in one sentence.
-    const ahead = closedNow
-        ? (nextOpen
-            ? <>You open {nextName === 'Tomorrow' ? 'tomorrow' : `on ${nextName}`} at <b className="biz-num">{nextOpen}</b>{tomorrowRows.length ? <> with {booked(tomorrowRows.length)}.</> : ', nothing booked yet.'}</>
-            : <>No opening hours set for the week ahead.</>)
-        : now.minutes < (todayWindows[0]?.[0] ?? 0)
-            ? (counted.length ? <>{booked(counted.length)} today.</> : <>Nothing booked yet.</>)
-            : next
-                ? <>Next at <b className="biz-num">{next.appointment_time.slice(0, 5)}</b> with {next.client_name}.</>
-                : counted.length ? <>Nothing else booked today.</> : <>Nothing booked today yet.</>
+    const nextDay = nextName === 'Tomorrow' ? 'tomorrow' : `on ${nextName}`
+    const nextShort = nextName === 'Tomorrow' ? 'tomorrow' : parseDateKey(tomorrowKey).toLocaleDateString('en-GB', { weekday: 'short' })
+    const ahead = ['pending', 'confirmed']
+    const firstToday = counted.filter((b) => ahead.includes(b.status)).sort((a, b) => bookingStart(a) - bookingStart(b))[0]
+    const later = next ? counted.filter((b) => ahead.includes(b.status) && bookingStart(b) > bookingStart(next)).length : 0
+    const missed = visible.filter((b) => b.status === 'no_show').length
+    // Free time left today, from the next quarter hour, long enough for the shortest service.
+    const floor = Math.ceil(now.minutes / 15) * 15
+    const freeToday = freeGaps(todayWindows, visible, shortest).filter(([a, b]) => b - Math.max(a, floor) >= shortest)
+    const opened = todayWindows.length > 0 && now.minutes >= todayWindows[0][0]
+    const full = !loading && !fresh && opened && !closedNow && counted.length > 0 && freeToday.length === 0
+    // The next free time on a later day, for a full day. Bookings are loaded a week ahead.
+    const nextFree = full ? [1, 2, 3, 4, 5, 6, 7].map((n) => {
+        const key = addDays(now.dateKey, n)
+        const gaps = freeGaps(windowsFor(hours, staff?.id, parseDateKey(key).getDay()), scoped.filter((b) => b.appointment_date === key), shortest)
+        return gaps.length ? { key, at: gaps[0][0] } : null
+    }).find(Boolean) : null
+    const dayWord = (key) => (key === addDays(now.dateKey, 1) ? 'tomorrow' : parseDateKey(key).toLocaleDateString('en-GB', { weekday: 'long' }))
+    const openNext = nextOpen
+        ? <>You open {nextDay} at <b className="biz-num">{nextOpen}</b>{tomorrowRows.length ? <> with {booked(tomorrowRows.length)}</> : null}.</>
+        : <>No opening hours set for the week ahead.</>
+
+    // The cover says the day once: one status, one line, the door sign, and a button only when the
+    // owner has to act. Order: no hours, paused, never booked, then the hour of the day. The line waits
+    // for the bookings, so nothing is said that the next second takes back.
+    let cover
+    if (!hasHours) {
+        cover = {
+            sign: { word: 'Hours?', sub: 'not set' },
+            status: <>Your sign is up. It needs hours.</>,
+            line: <>Your page is live, but nobody can pick a time until you say when you are open.</>,
+            action: isOwner ? { label: 'Set your hours', to: '/portal/hours' } : null,
+        }
+    } else if (!business.is_active) {
+        cover = {
+            sign: { word: 'Back soon', sub: 'paused' },
+            status: <>Bookings are paused.</>,
+            line: <>Your page says you are taking a break. Nobody can book until you switch it back on.</>,
+            action: isOwner ? { label: 'Turn bookings back on', to: '/portal/page' } : null,
+        }
+    } else if (todayWindows.length === 0) {
+        cover = {
+            sign: { word: 'Closed', sub: nextOpen ? `back ${nextShort}` : null },
+            status: <>Closed today.</>,
+            line: loading ? null : fresh ? <>Ready for your first booking. Send your link to people who already come to you.</> : <>Enjoy the day off. {openNext}</>,
+        }
+    } else if (!opened) {
+        cover = {
+            sign: { word: 'Opens', sub: opensAt },
+            status: fresh ? <>Ready for your first booking.</> : <>You open at <span className="biz-num">{opensAt}</span>.</>,
+            line: loading ? null : fresh
+                ? <>Send your link to three people who already come to you. The first one lands right here.</>
+                : firstToday
+                    ? <>{booked(counted.length)} today. The first is {firstWord(firstToday.client_name)} at <b className="biz-num">{shortTime(firstToday.appointment_time)}</b>{firstToday.services?.service_name ? `, ${firstToday.services.service_name}` : ''}.</>
+                    : <>Nothing booked yet. Every free hour is on your page.</>,
+        }
+    } else if (closedNow) {
+        cover = {
+            sign: { word: 'Closed', sub: nextOpen ? (nextName === 'Tomorrow' ? `open ${nextOpen}` : `open ${nextShort}`) : null },
+            status: <>Closed for the day.</>,
+            line: loading ? null : visits > 0
+                ? <>{visits === 1 ? '1 visit' : `${visits} visits`} done, {missed ? `${missed} missed` : 'none missed'}. {openNext}</>
+                : openNext,
+        }
+    } else if (fresh) {
+        cover = {
+            sign: { word: 'Open', sub: `till ${closesAt}` },
+            status: <>Ready for your first booking.</>,
+            line: <>Send your link to three people who already come to you. The first one lands right here.</>,
+        }
+    } else if (full) {
+        cover = {
+            sign: { word: 'Full', sub: 'today' },
+            status: <>Fully booked today.</>,
+            line: <>Every hour until <b className="biz-num">{closesAt}</b> is taken. {nextFree
+                ? <>Next free time is {dayWord(nextFree.key)} at <b className="biz-num">{minutesToLabel(nextFree.at)}</b>.</>
+                : <>Nothing is free in the week ahead.</>}</>,
+        }
+    } else {
+        cover = {
+            sign: { word: 'Open', sub: `till ${closesAt}` },
+            status: <>Open until <span className="biz-num">{closesAt}</span>.</>,
+            line: loading ? null : next
+                ? <>Next at <b className="biz-num">{shortTime(next.appointment_time)}</b> with {next.client_name}.{later ? ` ${later} more after.` : ''}</>
+                : counted.length
+                    ? <>Nothing else booked today. Every free hour is on your page.</>
+                    : <>The day is still yours to fill. Every free hour is on your page.</>,
+        }
+    }
     const fmt = (key, opts) => parseDateKey(key).toLocaleDateString('en-GB', opts)
     const weekRange = `${fmt(week.keys[0], { day: 'numeric' })} to ${fmt(week.keys[6], { day: 'numeric', month: 'short' })}`
 
@@ -185,10 +260,12 @@ const Today = () => {
             <TodayBand
                 business={business}
                 daylight={daylight}
-                minutes={now.minutes}
                 hello={firstName ? `${daylight.greeting}, ${firstName}` : daylight.greeting}
-                status={status}
-                line={<>{weekday} {dayMonth}. {ahead}{sun}</>}
+                date={`${weekday} ${dayMonth}`}
+                status={cover.status}
+                line={cover.line}
+                sign={cover.sign}
+                action={cover.action}
             />
 
             {!setupDone && (
@@ -204,12 +281,6 @@ const Today = () => {
                             {hasHours ? <Check size={16} aria-hidden="true" /> : <span className="biz-setup__dot" />}
                             {hasHours ? 'Opening hours set' : <Link to="/portal/hours">Set your opening hours</Link>}
                         </li>
-                        {!business.is_active && (
-                            <li>
-                                <span className="biz-setup__dot" />
-                                <Link to="/portal/page">Bookings are paused. Turn them back on</Link>
-                            </li>
-                        )}
                     </ol>
                 </section>
             )}
@@ -217,7 +288,7 @@ const Today = () => {
             {call && <NextCall key={call.booking.id} booking={call.booking} timeZone={business.timezone} onOpen={openBooking} />}
 
             <div className={`biz-ov__grid${fresh ? ' is-fresh' : ''}`}>
-                <section className={`biz-ovpanel biz-ov__day${evening ? ' is-evening' : ''}`} aria-label={closedDay ? `${nextName}, the next open day` : 'How today is going'}>
+                {hasHours && <section className={`biz-ovpanel biz-ov__day${evening ? ' is-evening' : ''}`} aria-label={closedDay ? `${nextName}, the next open day` : 'How today is going'}>
                     {evening ? (
                         <DaySlip dateKey={now.dateKey} bookings={visible} hours={hours} staff={staff} figures={day} money={money} country={business.country} visits={visits} online={online} />
                     ) : closedDay ? (
@@ -249,8 +320,6 @@ const Today = () => {
                     <div className="biz-ov__dayside">
                         {fresh ? (
                             <div className="biz-first">
-                                <h2 className="biz-ov__h2">Get your first booking</h2>
-                                <p className="biz-first__lede">Clients pick a free time on your page, day or night, and it lands on this ring. Start with the people who already come to you.</p>
                                 <ShareLink business={business} />
                                 <div className="biz-first__more">
                                     <button type="button" className="btn btn--secondary" onClick={() => setPoster(true)}>
@@ -276,24 +345,17 @@ const Today = () => {
                                     ))}
                                 </ul>
                             </div>
-                        ) : showTomorrow ? null : (
-                            <p className="biz-ov__calm">{counted.length ? 'Nothing needs you right now.' : 'Nothing booked today yet. Share your link to fill the ring.'}</p>
-                        )}
-                        {next && (
-                            <button type="button" className="biz-ov__next" onClick={() => openBooking(next)}>
-                                <span className="biz-ov__nextlabel">Next</span>
-                                <b className="biz-num">{next.appointment_time.slice(0, 5)}</b>
-                                <span>{next.client_name}{next.services?.service_name ? `, ${next.services.service_name}` : ''}</span>
-                            </button>
+                        ) : showTomorrow || !counted.length ? null : (
+                            <p className="biz-ov__calm">Nothing needs you right now.</p>
                         )}
                         {showTomorrow && (
                             <Tomorrow business={business} dateKey={tomorrowKey} rows={tomorrowRows} windows={tomorrowWindows} free={tomorrowFree} title={nextName} />
                         )}
                         {day.lost > 0 && !evening && <p className="biz-ov__lost">{money(day.lost)} lost to no-shows today</p>}
                     </div>
-                </section>
+                </section>}
 
-                {!fresh && <section className="biz-ovpanel biz-ov__week" aria-labelledby="week-title">
+                {!fresh && hasHours && <section className="biz-ovpanel biz-ov__week" aria-labelledby="week-title">
                     <header className="biz-ov__weekhead">
                         <div className="biz-ov__weektitle">
                             <h2 id="week-title" className="biz-ov__h2">{weekAhead ? 'The week ahead' : 'This week'}</h2>
@@ -327,7 +389,7 @@ const Today = () => {
                     )}
                 </section>}
 
-                <section className="biz-ov__timeline" aria-label="Today's schedule">
+                {hasHours && <section className="biz-ov__timeline" aria-label="Today's schedule">
                     <StaffFilter members={isOwner ? bookableMembers : []} value={staffFilter} onChange={setStaffFilter} />
                     {error && <p className="biz-error" role="alert">{error}</p>}
                     {loading ? (
@@ -336,16 +398,6 @@ const Today = () => {
                         </div>
                     ) : (
                         <>
-                            {counted.length === 0 && closedNow && (
-                                <div className="biz-closed">
-                                    <span>No bookings today. Share your link so {nextName === 'Tomorrow' ? 'tomorrow' : nextName} fills up.</span>
-                                </div>
-                            )}
-                            {counted.length === 0 && !closedNow && (
-                                <p className="biz-empty">
-                                    Nothing booked yet{opensAt && now.minutes < todayWindows[0][0] ? `. You open at ${opensAt}` : ''}. Your free time is below, ready to book.
-                                </p>
-                            )}
                             {!(closedNow && counted.length === 0) && (
                                 <Agenda
                                     dateKey={now.dateKey}
@@ -362,7 +414,7 @@ const Today = () => {
                             )}
                         </>
                     )}
-                </section>
+                </section>}
 
                 <aside className="biz-ov__side">
                     {isOwner && !fresh && <ReviewsCard reviews={reviews} />}

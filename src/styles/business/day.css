@@ -4,12 +4,11 @@
 .biz-dayhead {
     position: relative;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-5);
+    flex-direction: column;
+    justify-content: flex-end;
     min-height: 168px;
     margin-bottom: var(--space-5);
-    padding: var(--space-5);
+    padding: 124px var(--space-5) var(--space-5);
     overflow: hidden;
     border-radius: var(--lc-r-xl);
     box-shadow: inset 0 0 0 1px var(--lc-line-strong);
@@ -62,12 +61,24 @@
     max-width: 560px;
 }
 
-/* The greeting follows the shop's clock; the status says the day once; the line says what comes next. */
+/* The greeting follows the shop's clock, with the date beside it; the status says the day once; the
+   line says what comes next. */
 .biz-dayhead__hello {
     margin: 0;
     color: var(--lc-ink-2);
     font-size: var(--lc-t-label);
     font-weight: var(--font-weight-medium);
+}
+
+.biz-dayhead__date { color: var(--lc-ink-3); font-weight: var(--font-weight-normal); white-space: nowrap; }
+
+.biz-dayhead__date::before { padding: 0 0.4em; content: "\00B7"; }
+
+/* On the narrowest phones the date takes its own line, whole, rather than breaking after the day. */
+@media (max-width: 359px) {
+    .biz-dayhead__date { display: block; }
+
+    .biz-dayhead__date::before { display: none; }
 }
 
 .biz-dayhead__status {
@@ -79,6 +90,12 @@
     letter-spacing: var(--lc-track-display);
     line-height: var(--lc-lh-tight);
     overflow-wrap: anywhere;
+}
+
+/* Times in the headline keep the display face, with figures that line up, not the mono. */
+.biz-dayhead__status .biz-num {
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
 }
 
 .biz-dayhead__line {
@@ -93,98 +110,129 @@
     font-weight: var(--font-weight-medium);
 }
 
-.biz-band__arc {
-    display: none;
-    flex: none;
-    width: 360px;
-    height: auto;
+.biz-band__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+}
+
+/* The shop's door sign: paper on two strings from a nail, a little crooked, as a real one hangs. */
+.biz-sign {
+    position: absolute;
+    top: 10px;
+    right: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: rotate(-3deg);
+    transform-origin: 50% 0;
+    pointer-events: none;
+}
+
+.biz-sign__nail {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: var(--lc-ink-3);
+}
+
+.biz-sign__strings {
+    display: block;
+    width: 96px;
+    height: 22px;
+    margin-top: -3px;
     overflow: visible;
 }
 
-.biz-band__horizon { stroke: var(--lc-line-strong); stroke-width: 1; }
-
-.biz-band__path {
-    fill: none;
-    stroke: var(--lc-ink-3);
-    stroke-dasharray: 2 6;
-    stroke-linecap: round;
-    stroke-width: 1.5;
-}
-
-.biz-band__walked {
+.biz-sign__strings path {
     fill: none;
     stroke: var(--lc-ink-2);
-    stroke-width: 1.5;
+    stroke-width: 1.2;
 }
 
-.biz-band__evening {
-    stroke: var(--signal);
-    stroke-dasharray: 2 4;
-    stroke-opacity: 0.6;
-    stroke-width: 2;
+.biz-sign__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 112px;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--lc-r-sm);
+    background: var(--lc-paper);
+    box-shadow: var(--lc-shadow-raised);
+    color: var(--lc-paper-ink);
+    text-align: center;
 }
 
-.biz-band__moon { fill: var(--lc-ink-2); }
-
-.biz-band__now { fill: var(--signal); }
-
-.biz-band__nowring {
-    fill: none;
-    stroke: var(--signal);
-    stroke-opacity: 0.35;
+.biz-sign__word {
+    font-family: var(--lc-font-display);
+    font-size: 20px;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--lc-track-title);
+    line-height: var(--lc-lh-tight);
+    white-space: nowrap;
 }
 
-.biz-band__time {
-    fill: var(--lc-ink-3);
+.biz-sign__sub {
+    margin-top: 2px;
+    color: var(--lc-paper-ink-2);
     font-family: var(--lc-font-mono);
-    font-size: 12px;
+    font-size: var(--lc-t-micro);
+    white-space: nowrap;
 }
 
-.biz-band__time.is-now { fill: var(--lc-ink-1); }
+/* The sun for the hour: high by day, low and warm at dawn and before sunset, a moon after dark.
+   A still picture chosen at load, never animated. */
+.biz-band__sun {
+    position: absolute;
+    top: 24px;
+    left: var(--space-5);
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-full);
+    background: var(--lc-paper);
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--lc-paper) 10%, transparent);
+}
+
+.biz-band.is-dawn .biz-band__sun,
+.biz-band.is-golden .biz-band__sun {
+    top: 64px;
+    background: var(--lc-lagos-sand);
+    box-shadow: 0 0 0 8px var(--lc-glow-dawn);
+}
+
+.biz-band.is-golden .biz-band__sun { left: 38%; }
+
+.biz-band.is-dusk .biz-band__sun,
+.biz-band.is-night .biz-band__sun {
+    background: none;
+    box-shadow: -8px 4px 0 0 var(--lc-ink-2);
+}
 
 @media (min-width: 720px) {
-    .biz-dayhead { padding: var(--space-5) var(--space-6); }
+    .biz-dayhead {
+        justify-content: center;
+        min-height: 184px;
+        padding: var(--space-6) 220px var(--space-6) var(--space-6);
+    }
 
-    .biz-band__arc { display: block; }
+    .biz-sign { right: var(--space-8); }
+
+    .biz-sign__card { min-width: 132px; }
+
+    .biz-sign__word { font-size: 24px; }
+
+    .biz-band__sun { left: 50%; }
+
+    .biz-band.is-golden .biz-band__sun { left: 62%; }
 }
 
-.biz-stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    margin: 0;
-    border-top: 1px solid var(--lc-line);
-    border-bottom: 1px solid var(--lc-line);
-}
-
-.biz-stats div {
-    padding: var(--space-3) 0;
-}
-
-.biz-stats div + div {
-    padding-left: var(--space-4);
-    border-left: 1px solid var(--lc-line);
-}
-
-.biz-stats dt {
-    color: var(--lc-ink-3);
-    font-size: var(--text-xs);
-}
-
-.biz-stats dd {
-    margin: var(--space-1) 0 0;
-    font-size: var(--text-xl);
-    font-weight: var(--font-weight-medium);
-}
-
-.biz-stats .is-warn dd {
-    color: var(--signal);
-}
-
+/* Setup steps: a plain card. Amber is kept for confirmation. */
 .biz-setup {
-    padding: var(--space-5);
+    padding: var(--space-4) var(--space-5);
     border-radius: var(--lc-r-lg);
-    background: var(--lc-warning-tint);
-    box-shadow: inset 0 0 0 1px rgba(232, 154, 62, 0.35);
+    background: var(--lc-card);
+    box-shadow: inset 0 0 0 1px var(--lc-line);
 }
 
 .biz-setup__list {
@@ -201,7 +249,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    min-height: 32px;
+    min-height: 44px;
 }
 
 .biz-setup__list li.is-done {
@@ -213,6 +261,9 @@
 }
 
 .biz-setup__list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--azure-link);
 }
 
@@ -305,8 +356,6 @@
     box-shadow: inset 0 0 0 1px var(--lc-line-strong);
     font-family: var(--font-mono);
     font-size: var(--text-sm);
-    white-space: nowrap;
-    overflow: hidden;
 }
 
 .biz-share__host {
@@ -316,50 +365,22 @@
 
 .biz-share__slug {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
     color: var(--lc-ink-1);
 }
 
-.biz-closed {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-5);
-    border-radius: var(--lc-r-lg);
-    background: var(--lc-card);
-    box-shadow: inset 0 0 0 1px var(--lc-line);
-}
-
-.biz-closed strong {
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-    font-weight: var(--font-weight-semibold);
-}
-
-.biz-closed span {
-    color: var(--lc-ink-2);
-    font-size: var(--text-sm);
-}
-
 .biz-share__actions {
-    display: grid;
+    display: flex;
     flex: 1 1 auto;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
+    flex-wrap: wrap;
     gap: var(--space-2);
     min-width: 0;
 }
 
 .biz-share__actions .btn {
+    flex: 1 1 auto;
     min-width: 0;
     max-width: 100%;
-}
-
-.biz-share__actions .btn span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 
@@ -434,9 +455,7 @@
     font-family: var(--font-display);
     font-size: var(--text-lg);
     font-weight: var(--font-weight-semibold);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 
 .biz-agenda__what {
@@ -823,11 +842,6 @@
 }
 
 @media (min-width: 1024px) {
-    .biz-stats {
-        min-width: 420px;
-        border: 0;
-    }
-
     .biz-today__grid {
         grid-template-columns: minmax(0, 1fr) 320px;
         align-items: start;
@@ -849,9 +863,6 @@
 }
 
 @media (min-width: 1024px) {
-    .biz-stats dt { font-size: 11px; }
-    .biz-stats dd { font-size: 20px; }
-    .biz-stats div { padding: 8px 0; }
     .biz-agenda__row { grid-template-columns: 56px 1fr; gap: 12px; padding: 4px 0; }
     .biz-agenda__time { padding-top: 12px; font-size: 15px; }
     .biz-agenda__open { padding: 12px 16px; }
@@ -861,5 +872,10 @@
     .biz-agenda__gap { min-height: 44px; }
     .biz-agenda__book { min-height: 30px; }
     .biz-panel { padding: 18px; }
-    .biz-closed { padding: 16px; }
+}
+
+/* After the desktop sizes, so a touch screen of any width keeps 44 px for Confirm and Book. */
+@media (pointer: coarse) {
+    .biz-agenda__confirm,
+    .biz-agenda__book { min-height: 44px; }
 }

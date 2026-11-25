@@ -42,7 +42,72 @@ export default async ({ browser, url, check }) => {
     check(ring.arcs === 2 && ring.pending === 1, `each booking is an arc, waiting ones marked: ${ring.arcs}/${ring.pending}`)
     check(/earned/.test(ring.money) && /to come/.test(ring.money), 'earned and still to come are shown apart')
     check(/Closes/.test(await text(p, '.biz-agenda')), 'the timeline ends with closing time')
+    // today1: open with bookings, the cover says what is next once; no second "Next" card under the ring.
+    const openDay = await p.evaluate(() => ({
+        status: document.querySelector('.biz-dayhead__status')?.textContent || '',
+        line: document.querySelector('.biz-dayhead__line')?.textContent || '',
+        sign: document.querySelector('.biz-sign')?.textContent || '',
+        nextCard: Boolean(document.querySelector('.biz-ov__next')),
+        signHidden: document.querySelector('.biz-sign')?.getAttribute('aria-hidden') === 'true',
+    }))
+    check(openDay.status === 'Open until 19:00.' && /^Next at 15:00 with Rui\.$/.test(openDay.line), `open: ${openDay.status} / ${openDay.line}`)
+    check(/Open/.test(openDay.sign) && /till 19:00/.test(openDay.sign) && openDay.signHidden, `the door sign reads Open, hidden from screen readers: ${openDay.sign}`)
+    check(!openDay.nextCard, 'the next booking is said on the cover, not again under the ring')
     await p.close()
+
+    // today1: open with nothing booked today. Said once, on the cover; the ring shows free hours, not 0%.
+    p = await at('2026-10-16T14:20:00+01:00', '&opentoday=1&emptyday=1')
+    const empty = await p.evaluate(() => ({
+        line: document.querySelector('.biz-dayhead__line')?.textContent || '',
+        centre: document.querySelector('.biz-ov__day .biz-ring__centre')?.textContent || '',
+        page: document.querySelector('.biz-page')?.innerText || '',
+    }))
+    check(/still yours to fill/.test(empty.line), `an empty open day: ${empty.line}`)
+    check(/\d+ h/.test(empty.centre) && /free today/.test(empty.centre) && !/0%/.test(empty.page), `the ring shows free hours, not 0%: ${empty.centre}`)
+    check((empty.page.match(/nothing booked|no bookings/gi) || []).length <= 1, 'an empty day is said once at most')
+    await p.close()
+
+    // today1: fully booked. The cover says so and finds the next free time on a later day.
+    p = await at('2026-10-16T14:20:00+01:00', '&opentoday=1&fullday=1')
+    const full = await p.evaluate(() => ({
+        status: document.querySelector('.biz-dayhead__status')?.textContent || '',
+        line: document.querySelector('.biz-dayhead__line')?.textContent || '',
+        sign: document.querySelector('.biz-sign__word')?.textContent || '',
+    }))
+    check(full.status === 'Fully booked today.' && /Every hour until 19:00 is taken\. Next free time is tomorrow at 09:00\./.test(full.line), `full: ${full.status} / ${full.line}`)
+    check(full.sign === 'Full', `the sign reads Full: ${full.sign}`)
+    await p.close()
+
+    // today1: paused. The cover says it with the one action; the setup list no longer repeats it.
+    p = await at('2026-10-16T14:20:00+01:00', '&opentoday=1&bizpaused=1')
+    const paused = await p.evaluate(() => ({
+        status: document.querySelector('.biz-dayhead__status')?.textContent || '',
+        action: document.querySelector('.biz-band__actions a')?.getAttribute('href') || '',
+        label: document.querySelector('.biz-band__actions a')?.textContent || '',
+        sign: document.querySelector('.biz-sign__word')?.textContent || '',
+        setup: document.querySelector('.biz-setup')?.textContent || '',
+    }))
+    check(paused.status === 'Bookings are paused.' && paused.label === 'Turn bookings back on' && /\/portal\/page$/.test(paused.action), `paused: ${paused.status} / ${paused.label} ${paused.action}`)
+    check(paused.sign === 'Back soon' && !/paused/i.test(paused.setup), `paused once, on the cover: ${paused.sign} / ${paused.setup}`)
+    await p.close()
+
+    // The cover at the narrowest phones: the sign never sits on the words, and long names wrap.
+    for (const flags of ['&opentoday=1&fullday=1', '&opentoday=1&bizpaused=1', '&nohours=1']) {
+        for (const [w, h] of [[320, 640], [390, 844]]) {
+            p = await at('2026-10-16T14:20:00+01:00', flags, w, h)
+            const r = await p.evaluate(() => {
+                const sign = document.querySelector('.biz-sign__card')?.getBoundingClientRect()
+                const words = document.querySelector('.biz-band__words')?.getBoundingClientRect()
+                return {
+                    overflow: document.documentElement.scrollWidth > window.innerWidth,
+                    clear: sign && words ? sign.bottom <= words.top : false,
+                    cut: [...document.querySelectorAll('.biz-agenda__who, .biz-dayhead__status, .biz-dayhead__line')].some((el) => el.scrollWidth > el.clientWidth + 1),
+                }
+            })
+            check(!r.overflow && r.clear && !r.cut, `cover fits at ${w}px with ${flags}: ${JSON.stringify(r)}`)
+            await p.close()
+        }
+    }
 
     p = await open('/portal')
     check(/1 booking waits for you/.test(await text(p, '.biz-ov__needs')), 'what needs the owner sits beside the ring')
@@ -63,8 +128,8 @@ export default async ({ browser, url, check }) => {
         line: document.querySelector('.biz-dayhead__line')?.textContent || '',
         sky: [...(document.querySelector('.biz-main')?.classList || [])].join(' '),
     }))
-    check(/^Good (morning|afternoon|evening), Miles$/.test(head.hello), `greets the owner by first name: ${head.hello}`)
-    check(/October|January|February|March|April|May|June|July|August|September|November|December/.test(head.line) && /\./.test(head.line), `the line under says the date and the day: ${head.line}`)
+    check(/^Good (morning|afternoon|evening), Miles/.test(head.hello), `greets the owner by first name: ${head.hello}`)
+    check(/(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) \d+ (January|February|March|April|May|June|July|August|September|October|November|December)$/.test(head.hello), `the date sits beside the greeting: ${head.hello}`)
     check(/biz-main--(night|dawn|day|golden|dusk)/.test(head.sky) && /is-today/.test(head.sky), `the sky is set from the sun: ${head.sky}`)
     await p.close()
 
@@ -74,6 +139,7 @@ export default async ({ browser, url, check }) => {
         centre: document.querySelector('.biz-ring__centre')?.textContent || '',
         label: document.querySelector('.biz-ring svg')?.getAttribute('aria-label') || '',
         first: document.querySelector('.biz-first')?.textContent || '',
+        status: document.querySelector('.biz-dayhead__status')?.textContent || '',
         week: Boolean(document.querySelector('.biz-ov__week')),
         reviews: Boolean(document.querySelector('.biz-ovcard--link')),
         shares: document.querySelectorAll('.biz-share').length,
@@ -81,7 +147,7 @@ export default async ({ browser, url, check }) => {
     }))
     check(/Open today/.test(fresh.centre) && /first booking lands here/.test(fresh.centre), `the ring shows the open day, not zeros: ${fresh.centre}`)
     check(/No bookings yet/.test(fresh.label) && !/earned/.test(fresh.label), `the ring's label says so too: ${fresh.label}`)
-    check(/Get your first booking/.test(fresh.first) && /Copy link/.test(fresh.first) && /QR poster/.test(fresh.first), 'the first-booking card has the link and the poster')
+    check(fresh.status === 'Ready for your first booking.' && /Copy link/.test(fresh.first) && /QR poster/.test(fresh.first) && !/first booking/.test(fresh.first), `the cover says what to do, the card holds the link and the poster: ${fresh.status}`)
     check(!fresh.week && !fresh.reviews && fresh.shares === 1, 'no week of zeros, no empty reviews, the link once')
     check(!fresh.money, 'no zero money and no 0% anywhere on the first day')
     await p.evaluate(() => [...document.querySelectorAll('.biz-first button')].find((b) => /QR poster/.test(b.textContent))?.click())
@@ -116,13 +182,14 @@ export default async ({ browser, url, check }) => {
     check(!eve.bigRing, 'after closing the big ring gives way to the slip')
     check(/2 booked/.test(eve.tomorrow) && /First at 09:00 with Ana Ferreira/.test(eve.tomorrow) && /Still free 09:50 to 19:00/.test(eve.tomorrow), `tomorrow: ${eve.tomorrow}`)
     check(/Free%20tomorrow/.test(eve.share) && /src%3Dwa/.test(eve.share), 'tomorrow\'s free times go out on WhatsApp with the link')
-    check(/biz-main--(dusk|night)/.test(eve.sky) && /Closed for the day/.test(eve.status) && /You open tomorrow at 09:00 with 2 bookings/.test(eve.line), `evening sky, status and line: ${eve.sky} / ${eve.status} / ${eve.line}`)
+    check(/biz-main--(dusk|night)/.test(eve.sky) && /Closed for the day/.test(eve.status) && /^1 visit done, none missed\. You open tomorrow at 09:00 with 2 bookings\.$/.test(eve.line), `evening sky, status and line: ${eve.sky} / ${eve.status} / ${eve.line}`)
     check(p.errors.length === 0, `no page errors in the evening: ${p.errors.join(' | ')}`)
     await p.close()
 
     p = await at('2026-10-16T08:10:00+01:00', '')
-    const morning = await p.evaluate(() => ({ hello: document.querySelector('.biz-dayhead__hello')?.textContent || '', status: document.querySelector('.biz-dayhead__status')?.textContent || '', line: document.querySelector('.biz-dayhead__line')?.textContent || '', sky: document.querySelector('.biz-main')?.className || '' }))
-    check(/^Good morning/.test(morning.hello) && /You open at 09:00/.test(morning.status) && /Sunrise \d\d:\d\d in Porto/.test(morning.line), `morning: ${morning.hello} / ${morning.status} / ${morning.line}`)
+    const morning = await p.evaluate(() => ({ hello: document.querySelector('.biz-dayhead__hello')?.textContent || '', status: document.querySelector('.biz-dayhead__status')?.textContent || '', line: document.querySelector('.biz-dayhead__line')?.textContent || '', sky: document.querySelector('.biz-main')?.className || '', sign: document.querySelector('.biz-sign')?.textContent || '' }))
+    check(/^Good morning/.test(morning.hello) && /You open at 09:00/.test(morning.status) && /^2 bookings today\. The first is Jameson at 10:00, Haircut\.$/.test(morning.line), `morning: ${morning.hello} / ${morning.status} / ${morning.line}`)
+    check(/Opens/.test(morning.sign) && /09:00/.test(morning.sign), `before opening the sign reads Opens 09:00: ${morning.sign}`)
     check(/biz-main--dawn/.test(morning.sky), `first light is dawn: ${morning.sky}`)
     await p.close()
 
@@ -138,7 +205,8 @@ export default async ({ browser, url, check }) => {
         const link = document.querySelector('.biz-ov__side .biz-share__link')
         const lh = link ? parseFloat(getComputedStyle(link).fontSize) * 2 : 0
         return {
-            closedCount: (document.querySelector('.biz-page')?.innerText.match(/\bClosed\b/g) || []).length,
+            closedCount: (document.querySelector('.biz-page')?.innerText.match(/\bClosed\b/g) || []).length - (document.querySelector('.biz-sign')?.innerText.match(/\bClosed\b/g) || []).length,
+            sign: document.querySelector('.biz-sign')?.textContent || '',
             closedRings: [...document.querySelectorAll('.biz-weekrings__day.is-closed')].length,
             status: words('.biz-dayhead__status'),
             line: words('.biz-dayhead__line'),
@@ -150,11 +218,11 @@ export default async ({ browser, url, check }) => {
             fill: words('.biz-tomorrow__fill'),
             linkOneLine: link ? link.getBoundingClientRect().height < lh + 24 && link.scrollHeight <= link.clientHeight + 1 : false,
             band: Boolean(document.querySelector('.biz-dayhead .biz-band__world .lc-pattern--calcada')),
-            arc: document.querySelector('.biz-band__arc')?.getAttribute('aria-label') || '',
             veil: document.querySelector('.biz-dayhead')?.className || '',
         }
     })
-    check(sun.status === 'Closed today.' && /You open tomorrow at 09:00 with 2 bookings/.test(sun.line), `the band says closed once and what comes next: ${sun.status} / ${sun.line}`)
+    check(sun.status === 'Closed today.' && /^Enjoy the day off\. You open tomorrow at 09:00 with 2 bookings\.$/.test(sun.line), `the band says closed once and what comes next: ${sun.status} / ${sun.line}`)
+    check(/Closed/.test(sun.sign) && /back tomorrow/.test(sun.sign), `the door sign is turned to Closed: ${sun.sign}`)
     check(sun.closedCount - sun.closedRings === 1, `"Closed" is said once outside the week rings (${sun.closedCount} in all, ${sun.closedRings} rings)`)
     check(/Tomorrow/.test(sun.ring) && /2/.test(sun.ring) && /booked/.test(sun.ring) && /Tomorrow: 2 booked/.test(sun.ringLabel), `the ring shows tomorrow, not a closed circle: ${sun.ring}`)
     check(/The week ahead/.test(sun.week) && /19 to 25 Oct/.test(sun.week) && /2 booked/.test(sun.week) && /Mon/.test(sun.firstDay) && /19/.test(sun.firstDay), `on Sunday the week ahead shows: ${sun.week} / ${sun.firstDay}`)
@@ -162,7 +230,6 @@ export default async ({ browser, url, check }) => {
     check(/^2 booked, \d+ hours free$/.test(sun.fill) && !/%/.test(sun.fill), `tomorrow says booked and free time, not a percent: ${sun.fill}`)
     check(sun.linkOneLine, 'the booking link stays on one line')
     check(sun.band && /is-(dusk|night)/.test(sun.veil) && /is-paper/.test(sun.veil), `the band wears the business's world under the evening light: ${sun.veil}`)
-    check(/Sunrise \d\d:\d\d, sunset \d\d:\d\d\. Now 19:40, after sunset/.test(sun.arc), `the sun's path, with now after sunset: ${sun.arc}`)
     check(p.errors.length === 0, `no page errors on Sunday evening: ${p.errors.join(' | ')}`)
     await p.close()
 
@@ -199,8 +266,16 @@ export default async ({ browser, url, check }) => {
         await p.close()
     }
 
+    // No hours at all: the cover asks for them, and there is no ring, week or timeline to draw yet.
     p = await open('/portal', 1272, 800, '&nohours=1')
-    check(/Closed/.test(await text(p, '.biz-ring')), 'no hours today: the ring says closed')
+    const none = await p.evaluate(() => ({
+        status: document.querySelector('.biz-dayhead__status')?.textContent || '',
+        action: document.querySelector('.biz-band__actions a')?.getAttribute('href') || '',
+        sign: document.querySelector('.biz-sign__word')?.textContent || '',
+        drawn: document.querySelectorAll('.biz-ring, .biz-weekrings, .biz-agenda').length,
+    }))
+    check(none.status === 'Your sign is up. It needs hours.' && /\/portal\/hours$/.test(none.action) && none.sign === 'Hours?', `no hours: ${none.status} / ${none.action} / ${none.sign}`)
+    check(none.drawn === 0, `no ring, week or timeline before there are hours: ${none.drawn}`)
     await p.close()
 
     // Calendar: the date is the title, one line says what the day holds, free time can be booked from the rail.
