@@ -12,6 +12,7 @@ import { Button, EmptyState, Skeleton } from '../../components/ui'
 import { weekFromRows } from '../../services/hours'
 import { clearPending, readBookParam, readPending } from '../../services/booking'
 import { loadPublicReviews } from '../../services/reviews'
+import { loadPublicPhotos } from '../../services/gallery'
 import { loadTrust } from '../../services/reliability'
 import { bookOnWhatsApp, loadBookNumber } from '../../services/whatsapp'
 import { trackPage, visitSource } from '../../services/pageStats'
@@ -109,6 +110,10 @@ const PublicBusinessPage = () => {
                 loadPublicReviews(business.id)
                     .then((reviews) => { if (!cancelled && reviews) setState((s) => (s.business?.id === business.id ? { ...s, reviews } : s)) })
                     .catch((err) => console.error('Reviews failed:', err))
+                // gallery1: past work, never holding the page up either.
+                loadPublicPhotos(business.id)
+                    .then((photos) => { if (!cancelled && photos.length) setState((s) => (s.business?.id === business.id ? { ...s, photos } : s)) })
+                    .catch((err) => console.error('Gallery failed:', err))
                 loadTrust().then((all) => {
                     const trust = all.get(business.id)
                     if (!cancelled && trust) setState((s) => (s.business?.id === business.id ? { ...s, trust } : s))
@@ -202,6 +207,7 @@ const PublicBusinessPage = () => {
                         services={state.services}
                         week={state.week}
                         reviews={state.reviews}
+                        photos={state.photos}
                         trust={state.trust}
                         bookOnWhatsApp={state.waBook || null}
                         onMoreReviews={moreReviews}

@@ -933,15 +933,63 @@ const tripFn = (body) => {
   if (body.action === 'stop') { delete TRIPS[id]; return { data: { trip: null }, error: null } }
   return { data: { trip: TRIPS[id] || null }, error: null }
 }
+// gallery1: ?gallery=1 seeds the work gallery (two live photos with services, one live without, one in
+// review, one stopped for a number, one checking); ?gallerybig=1 adds four more live ones, so the public
+// page shows "+N more". ?galleryfirst=1 is a new business: nothing approved yet. Photos point at the brand icon.
+const PHOTO = (id, state, extra = {}) => ({ id, business_id: 'b1', service_id: null, inbox_path: `b1/${id}.jpg`, public_path: state === 'live' ? `b1/${id}.jpg` : null, width: 1200, height: 1200, sort_order: 0, state, reason: null, asked_review: false, created_at: new Date().toISOString(), ...extra })
+DATA.business_photos = quiet('gallery') || quiet('gallerybig') ? [
+  PHOTO('g1', 'live', { service_id: 's1', sort_order: 0 }),
+  PHOTO('g2', 'live', { service_id: 's2', sort_order: 1 }),
+  PHOTO('g3', 'live', { sort_order: 2 }),
+  PHOTO('g4', 'review', { service_id: 's1', sort_order: 3 }),
+  PHOTO('g5', 'stopped', { reason: 'contact', sort_order: 4 }),
+  PHOTO('g6', 'checking', { sort_order: 5 }),
+  ...(quiet('gallerybig') ? ['g7', 'g8', 'g9', 'g10'].map((id, i) => PHOTO(id, 'live', { service_id: 's1', sort_order: 6 + i })) : []),
+] : []
+const GAL = () => DATA.business_photos.filter((p) => p.state !== 'removed').sort((a, b) => a.sort_order - b.sort_order)
+  .map((p) => ({ ...p, service_name: DATA.services.find((s) => s.id === p.service_id)?.service_name || null }))
+const galleryRpc = (name, args) => {
+  const find = (id) => DATA.business_photos.find((p) => p.id === id)
+  if (name === 'gallery_mine') return { data: { max: 12, trusted: !quiet('galleryfirst'), photos: GAL() }, error: null }
+  if (name === 'gallery_add') {
+    if (GAL().length >= 12) return { data: null, error: { code: '22023', message: 'Your gallery is full: 12 photos. Delete one to add another.' } }
+    const p = PHOTO(args.p_id, 'checking', { service_id: args.p_service, width: args.p_width, height: args.p_height, sort_order: GAL().length })
+    DATA.business_photos.push(p)
+    return { data: p, error: null }
+  }
+  if (name === 'gallery_set_service') { const p = find(args.p_photo); p.service_id = args.p_service; return { data: p, error: null } }
+  if (name === 'gallery_order') { args.p_ids.forEach((id, i) => { const p = find(id); if (p) p.sort_order = i }); return { data: null, error: null } }
+  if (name === 'gallery_ask_review') { const p = find(args.p_photo); Object.assign(p, { state: 'review', asked_review: true }); return { data: p, error: null } }
+  if (name === 'gallery_report') { window.__reports = [...(window.__reports || []), args]; return { data: null, error: null } }
+  if (name === 'admin_gallery') {
+    const view = args.p_view || 'first'
+    const pick = { first: (p) => p.state === 'review', reported: (p) => p.id === 'g1', stopped: (p) => p.state === 'stopped', removed: (p) => p.state === 'removed' }[view]
+    const photos = DATA.business_photos.filter(pick).map((p) => ({ ...p, service_name: DATA.services.find((s) => s.id === p.service_id)?.service_name || null, check_safe: 'yes', check_text: p.state === 'stopped' ? 'Book now 0803 123 4567' : 'TOLA BRAIDS', check_note: p.state === 'stopped' ? 'Contact rules: phone' : null, reports: p.id === 'g1' && view === 'reported' ? [{ reason: 'contact', at: new Date().toISOString() }] : [] }))
+    return { data: { view, counts: { first: DATA.business_photos.filter((p) => p.state === 'review').length, reported: 1, stopped: 1, removed: 0 }, last_decision: { at: new Date().toISOString(), by: 'Joseey John' },
+      groups: photos.length ? [{ business_id: 'b1', name: 'Femtos Barbearia', slug: 'femtos-barbearia', city: 'Lisbon', launched_at: '2026-09-25T10:00:00Z', trusted: true, oldest: new Date().toISOString(), photos }] : [] }, error: null }
+  }
+  if (name === 'admin_gallery_keep') return { data: null, error: null }
+  return null
+}
+const galleryFn = (body) => {
+  const p = DATA.business_photos.find((x) => x.id === body.photo_id)
+  if (!p) return { data: null, error: { message: 'no', context: { status: 404, json: async () => ({ error: 'We could not find that photo' }) } } }
+  if (body.action === 'check') { if (p.state === 'checking') Object.assign(p, { state: 'live', public_path: p.inbox_path }); return { data: { state: p.state }, error: null } }
+  if (body.action === 'delete') { p.state = 'removed'; return { data: { removed: true }, error: null } }
+  if (body.action === 'approve') { Object.assign(p, { state: 'live', public_path: p.inbox_path }); return { data: p, error: null } }
+  if (body.action === 'remove') { Object.assign(p, { state: 'stopped', reason: body.reason, public_path: null }); return { data: { state: 'stopped' }, error: null } }
+  return { data: null, error: null }
+}
+
 const checkoutFn = (body) => (body.action === 'start' && body.appointment_id
   ? { data: { url: `/?path=${encodeURIComponent('/pay/return')}&ref=${PAY_REF}&paystate=paid`, ref: PAY_REF, test: true }, error: null }
   : failed('Unknown action'))
 
 export const supabase = {
-  functions: { invoke: async (name, { body } = {}) => { calls.push(['fn', name, body]); if (name === 'checkout') return checkoutFn(body || {}); if (name === 'places') return placesFn(body || {}); if (name === 'trip') return tripFn(body || {}); if (name === 'call') return callFn(body || {}); if (name === 'understand') return understandFn(body || {}); if (name === 'verify') return { data: body?.action === 'start' ? { url: '#stripe-identity' } : MY_VER(), error: null }; return name === 'payouts' ? payouts(body || {}) : { data: null, error: null } } },
+  functions: { invoke: async (name, { body } = {}) => { calls.push(['fn', name, body]); if (name === 'checkout') return checkoutFn(body || {}); if (name === 'places') return placesFn(body || {}); if (name === 'trip') return tripFn(body || {}); if (name === 'call') return callFn(body || {}); if (name === 'understand') return understandFn(body || {}); if (name === 'verify') return { data: body?.action === 'start' ? { url: '#stripe-identity' } : MY_VER(), error: null }; if (name === 'gallery') return galleryFn(body || {}); return name === 'payouts' ? payouts(body || {}) : { data: null, error: null } } },
   from: builder,
-  rpc: async (name, args) => { calls.push(['rpc', name, args]); const tripping = tripRpc(name, args); if (tripping) return tripping; const relying = relRpc(name); if (relying) return relying; const chatting = waRpc(name, args); if (chatting) return chatting; const booked = chatRpc(name, args); if (booked) return booked; const verifying = verRpc(name); if (verifying) return verifying; const supporting = supportRpc(name, args); if (supporting) return supporting; const blocking = blockRpc(name, args); if (blocking) return blocking; const matching = engineRpc(name, args); if (matching) return matching; const paying = payRpc(name, args); if (paying) return paying; if (name === 'slug_status') return { data: args.p_slug === 'taken-one' ? 'taken' : 'available', error: null }; if (name === 'business_insights') return { data: insights(args.p_days), error: null }; if (name === 'reminder_effect') return { data: reminderEffect(), error: null }; if (name === 'week_statement') return { data: weekStatement(args.p_weeks_back), error: null }; if (name === 'account_deletion_check') return { data: deletionCheck(), error: null }; if (name === 'delete_my_account') return { data: null, error: null }; if (adminRpc[name]) return { data: adminRpc[name](args || {}), error: null }; if (clientRpc[name]) return { data: clientRpc[name](args), error: null }; if (reviewRpc[name]) return { data: reviewRpc[name](args), error: null }; if (referralRpc[name]) return { data: referralRpc[name](args), error: null }; if (clientRpc2[name]) return { data: clientRpc2[name](args), error: null }; if (teamRpc[name]) { try { return { data: teamRpc[name](args), error: null } } catch (e) { return { data: null, error: { code: 'P0001', message: e.message } } } } return { data: null, error: null } },
-  storage: { from: () => ({ getPublicUrl: (path) => ({ data: { publicUrl: `/brand/loca-app-icon.svg?${path}` } }), upload: async (path) => { calls.push(['upload', path]); return { data: {}, error: null } }, remove: async (paths) => { calls.push(['remove', paths]); return { error: null } }, createSignedUrl: async (path) => ({ data: { signedUrl: `/brand/loca-app-icon.svg?${path}` }, error: null }) }) },
+  rpc: async (name, args) => { calls.push(['rpc', name, args]); const galleried = galleryRpc(name, args || {}); if (galleried) return galleried; const tripping = tripRpc(name, args); if (tripping) return tripping; const relying = relRpc(name); if (relying) return relying; const chatting = waRpc(name, args); if (chatting) return chatting; const booked = chatRpc(name, args); if (booked) return booked; const verifying = verRpc(name); if (verifying) return verifying; const supporting = supportRpc(name, args); if (supporting) return supporting; const blocking = blockRpc(name, args); if (blocking) return blocking; const matching = engineRpc(name, args); if (matching) return matching; const paying = payRpc(name, args); if (paying) return paying; if (name === 'slug_status') return { data: args.p_slug === 'taken-one' ? 'taken' : 'available', error: null }; if (name === 'business_insights') return { data: insights(args.p_days), error: null }; if (name === 'reminder_effect') return { data: reminderEffect(), error: null }; if (name === 'week_statement') return { data: weekStatement(args.p_weeks_back), error: null }; if (name === 'account_deletion_check') return { data: deletionCheck(), error: null }; if (name === 'delete_my_account') return { data: null, error: null }; if (adminRpc[name]) return { data: adminRpc[name](args || {}), error: null }; if (clientRpc[name]) return { data: clientRpc[name](args), error: null }; if (reviewRpc[name]) return { data: reviewRpc[name](args), error: null }; if (referralRpc[name]) return { data: referralRpc[name](args), error: null }; if (clientRpc2[name]) return { data: clientRpc2[name](args), error: null }; if (teamRpc[name]) { try { return { data: teamRpc[name](args), error: null } } catch (e) { return { data: null, error: { code: 'P0001', message: e.message } } } } return { data: null, error: null } },
+  storage: { from: () => ({ getPublicUrl: (path) => ({ data: { publicUrl: `/brand/loca-app-icon.svg?${path}` } }), upload: async (path) => { calls.push(['upload', path]); return { data: {}, error: null } }, remove: async (paths) => { calls.push(['remove', paths]); return { error: null } }, createSignedUrl: async (path) => ({ data: { signedUrl: `/brand/loca-app-icon.svg?${path}` }, error: null }), createSignedUrls: async (paths) => ({ data: paths.map((path) => ({ path, signedUrl: `/brand/loca-app-icon.svg?${path}` })), error: null }) }) },
   auth: {
     getSession: async () => ({ data: { session: null } }),
     getUser: async () => ({ data: { user: { id: 'u1', email: 'milesfarra@gmail.com' } } }),

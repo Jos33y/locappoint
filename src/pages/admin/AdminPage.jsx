@@ -7,6 +7,7 @@ import { supabase } from '../../config/supabase'
 import { loadAdminTickets } from '../../services/admin'
 import { loadAdminBlocks } from '../../services/clientBlocks'
 import { loadAdminVerifications } from '../../services/verification'
+import { loadAdminGallery } from '../../services/gallery'
 import AdminSidebar from './AdminSidebar'
 import AdminTopbar from './AdminTopbar'
 import AdminDash from './AdminDash'
@@ -21,6 +22,7 @@ const SECTION_LABELS = {
     blocks: 'Blocks',
     reliability: 'Reliability',
     verification: 'Verification',
+    gallery: 'Gallery review',
     whatsapp: 'WhatsApp',
     demand: 'Demand',
     analytics: 'Analytics',
@@ -29,7 +31,7 @@ const SECTION_LABELS = {
     errors: 'App errors'
 }
 
-const VALID_SECTIONS = ['overview', 'support', 'blocks', 'reliability', 'verification', 'whatsapp', 'demand', 'businesses', 'bookings', 'people', 'analytics', 'waitlist', 'partnership', 'errors']
+const VALID_SECTIONS = ['overview', 'support', 'gallery', 'blocks', 'reliability', 'verification', 'whatsapp', 'demand', 'businesses', 'bookings', 'people', 'analytics', 'waitlist', 'partnership', 'errors']
 const DEFAULT_SECTION = 'overview'
 
 const getSectionFromHash = () => {
@@ -91,6 +93,7 @@ const AdminPage = () => {
     const [supportOpen, setSupportOpen] = useState(0)
     const [blocksPending, setBlocksPending] = useState(0)
     const [toVerify, setToVerify] = useState(0)
+    const [toReview, setToReview] = useState(0)
 
     // Open tickets for the sidebar. Quietly zero until support-desk.sql has been run.
     useEffect(() => {
@@ -104,6 +107,10 @@ const AdminPage = () => {
         loadAdminVerifications({ view: 'submitted', limit: 1 })
             .then((data) => setToVerify(Number(data?.counts?.submitted) || 0))
             .catch(() => setToVerify(0))
+        // gallery1: first photos waiting for staff. Quietly zero until gallery1.sql has been run.
+        loadAdminGallery('first')
+            .then((data) => setToReview(Number(data?.counts?.first) || 0))
+            .catch(() => setToReview(0))
     }, [isAuthenticated])
 
     // Session restore + initial loader dismissal
@@ -583,7 +590,8 @@ const AdminPage = () => {
                     partnership: partnershipData.length,
                     support: supportOpen,
                     blocks: blocksPending,
-                    verification: toVerify
+                    verification: toVerify,
+                    gallery: toReview
                 }}
                 onClose={() => setSidebarOpen(false)}
                 onLogout={handleLogout}
@@ -621,6 +629,7 @@ const AdminPage = () => {
                         onSupportCount={setSupportOpen}
                         onBlocksCount={setBlocksPending}
                         onVerifyCount={setToVerify}
+                        onGalleryCount={setToReview}
                     />
                 </main>
             </div>

@@ -13,6 +13,7 @@ import { PublicMenu } from './public/PublicMenu'
 import { FirstOffer, firstService } from './public/FirstOffer'
 import { PublicHours } from './public/PublicHours'
 import { PublicFind } from './public/PublicFind'
+import { PublicGallery } from './public/PublicGallery'
 import { PublicReviews, RatingLine } from '../reviews/PublicReviews'
 import { zonedNow } from '../../services/business'
 import { parseDateKey } from '../../services/dates'
@@ -71,7 +72,7 @@ const CityFoot = ({ business, name }) => {
 // bookOnWhatsApp: the link that opens the Locappoint WhatsApp with the business named, once WhatsApp is live.
 // nextFree: the next real free time (useNextFree); onBookNext opens the booking at that time.
 // onBookAt(service, slot) opens the booking for the service offered first, at one of its free times.
-export const PublicPageView = ({ business, services, week, preview = false, onBook, reviews, onMoreReviews, trust = null, bookOnWhatsApp = null, nextFree = null, onBookNext, onBookAt, bookBar = true }) => {
+export const PublicPageView = ({ business, services, week, preview = false, onBook, reviews, photos = null, onMoreReviews, trust = null, bookOnWhatsApp = null, nextFree = null, onBookNext, onBookAt, bookBar = true }) => {
     const name = business.business_name?.trim() || 'Your business'
     const timeZone = business.timezone || 'Europe/Lisbon'
     const now = useNow(timeZone)
@@ -159,6 +160,7 @@ export const PublicPageView = ({ business, services, week, preview = false, onBo
                         <FirstOffer business={business} service={first} name={name} week={week} currency={currency} onBook={onBook || (() => {})} onBookAt={onBookAt || (() => {})} preview={preview || business.is_demo} />
                     )}
                     <PublicMenu services={services} preview={preview} onBook={onBook} currency={currency} />
+                    {photos?.length > 0 && <PublicGallery photos={photos} services={services} currency={currency} onBook={bookable ? onBook : null} preview={preview} />}
                     {firstTicket && <TicketPreview business={business} name={name} nextFree={nextFree} currency={currency} />}
                     {(hasHours || address || online) && (
                         <div className="lc-pub__visit">

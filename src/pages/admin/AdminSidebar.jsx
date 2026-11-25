@@ -18,7 +18,8 @@ import {
     ShieldCheck,
     BadgeCheck,
     MessagesSquare,
-    Radar
+    Radar,
+    Images
 } from 'lucide-react'
 import LogoIcon from '../../components/LogoIcon'
 
@@ -101,6 +102,15 @@ const AdminSidebar = ({ activeSection, setActiveSection, counts, onClose, onLogo
                             <LifeBuoy size={16} className="admin-sidebar__item-icon" aria-hidden="true" />
                             <span className="admin-sidebar__item-label">Support</span>
                             {counts.support > 0 && <span className="admin-sidebar__item-count">{counts.support}</span>}
+                        </button>
+                        <button
+                            type="button"
+                            className={`admin-sidebar__item ${activeSection === 'gallery' ? 'admin-sidebar__item--active' : ''}`}
+                            onClick={() => goTo('gallery')}
+                        >
+                            <Images size={16} className="admin-sidebar__item-icon" aria-hidden="true" />
+                            <span className="admin-sidebar__item-label">Gallery review</span>
+                            {counts.gallery > 0 && <span className="admin-sidebar__item-count">{counts.gallery}</span>}
                         </button>
                         <button
                             type="button"

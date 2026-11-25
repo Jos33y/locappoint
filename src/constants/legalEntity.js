@@ -61,8 +61,8 @@ export const SUBPROCESSORS = [
     },
     {
         name: 'Anthropic, PBC (Claude)',
-        purpose: 'Understands booking messages sent to Locappoint on WhatsApp and suggests replies; it cannot book or change anything on its own',
-        data: 'Message content, first name, the booking details in the conversation',
+        purpose: 'Understands booking messages sent to Locappoint on WhatsApp and suggests replies, and checks work gallery photos before they are shown; it cannot book, publish or change anything on its own',
+        data: 'Message content, first name, the booking details in the conversation; work gallery photos',
         location: 'United States',
         status: 'Active',
     },
@@ -71,6 +71,13 @@ export const SUBPROCESSORS = [
         purpose: 'Carries video and audio calls inside a booking; calls are never recorded',
         data: 'Name shown in the call, audio and video while the call is live, connection details',
         location: 'Global network, company in the United States',
+        status: 'Active',
+    },
+    {
+        name: 'Google (Maps Platform)',
+        purpose: 'Address search and map points for businesses and visits at home, and travel time by road for visits',
+        data: 'Address or place typed, map coordinates',
+        location: 'United States',
         status: 'Active',
     },
     {

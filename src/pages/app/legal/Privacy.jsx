@@ -34,6 +34,7 @@ const sections = [
                     <li><strong>Business page counts.</strong> How many times each business page is opened, a booking is started and a time is picked, per day, by source (such as Instagram or a QR code) and by phone or computer. No identifier, cookie or IP address is kept, so a count cannot be traced back to you.</li>
                     <li><strong>Abuse limits.</strong> To stop floods of fake bookings and form spam, we count requests per connection for up to 2 days. We store a one-way hash of the IP address, not the address itself.</li>
                     <li><strong>Calls and chat in a booking.</strong> The messages written in a booking&apos;s chat, who wrote them and when, and who has read them. For calls: that a call room was opened for the booking, and the email addresses of guests invited to it. Calls are never recorded; we do not keep what is said or shown, or who joined.</li>
+                    <li><strong>Work gallery photos.</strong> Photos a business adds to show its work, the service each one shows, and the result of our automatic check: the text read in the photo and whether it is fit to show. If you report a photo, the reason you picked and, if you are signed in, your account.</li>
                     <li><strong>Crash reports.</strong> When the app fails on your device, it sends the error message, the page, the browser type and, if you are signed in, your account identifier, so we can fix it.</li>
                 </ul>
             </>
@@ -54,6 +55,7 @@ const sections = [
                     <li><strong>Search records</strong>, to see where people want Locappoint and which businesses to bring on. Basis: our legitimate interest in growing the service where it is needed.</li>
                     <li><strong>Tell me when.</strong> Basis: your request.</li>
                     <li><strong>Reading a booking chat when a problem is reported</strong>, only if the person reporting chose to share it. Basis: our legitimate interest in settling disputes fairly and keeping people safe.</li>
+                    <li><strong>Checking work gallery photos</strong> for unsafe content and for contact details written in them, before they are shown. Basis: our legitimate interest in keeping business pages safe and keeping contact inside bookings.</li>
                     <li><strong>Security, fraud and abuse prevention</strong>, including server logs. Basis: our legitimate interest in keeping the platform safe.</li>
                     <li><strong>Meeting legal duties</strong>, such as tax records once billing starts or lawful requests from authorities. Basis: legal obligation.</li>
                 </ul>
@@ -107,6 +109,21 @@ const sections = [
         ),
     },
     {
+        id: 'gallery',
+        label: 'Work gallery photos',
+        body: (
+            <>
+                <p>A business can show up to 12 photos of its work on its page.</p>
+                <ul className="legal__list">
+                    <li><strong>Checked before they are shown.</strong> Each photo is kept private until it passes an automatic check. Claude, from Anthropic, reads the text in the photo and says whether it is fit for a public page; our own rules then decide whether that text holds a phone number, an email or a social handle, the same rules as the booking chat. A photo that fails is not shown, and the business is told why. Under its commercial terms, Anthropic does not use these photos to train its models.</li>
+                    <li><strong>Seen by our team.</strong> A new business&apos;s first photos, a photo the check is unsure about, a photo the business asks us to look at again, and a photo someone reports are seen by our staff, who approve or stop it. Every decision is kept with who made it and when.</li>
+                    <li><strong>Photos of people.</strong> A business may only add photos it has the right to show, of its own work, with the consent of anyone recognisable in them. A person in a photo can ask the business, or us, to take it down.</li>
+                    <li><strong>How long we keep them.</strong> A photo stays while it is on the page. When the business deletes it, both copies are deleted at once, and our record of the check 90 days later.</li>
+                </ul>
+            </>
+        ),
+    },
+    {
         id: 'sharing',
         label: 'Who we share data with',
         body: (
@@ -142,6 +159,7 @@ const sections = [
                 <li><strong>WhatsApp messages.</strong> 90 days, then deleted automatically every night.</li>
                 <li><strong>Booking chats.</strong> 90 days after the chat closes (it closes 24 hours after the booked time ends). The record of Support reads is deleted with the chat.</li>
                 <li><strong>Calls.</strong> Never recorded. That a call room existed: 90 days. Guest invitations: 90 days.</li>
+                <li><strong>Work gallery photos.</strong> While they are on the page. A deleted photo&apos;s files at once; the record of its check after 90 days. Photo reports: 12 months after we act on them.</li>
                 <li><strong>Email and notification records.</strong> Names and email addresses are removed after 90 days; we keep a note that the message was sent so it is never sent twice.</li>
                 <li><strong>Crash reports.</strong> 60 days from the last time the error happened.</li>
                 <li><strong>Abuse limit counts.</strong> 2 days.</li>

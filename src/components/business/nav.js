@@ -1,4 +1,4 @@
-import { BadgeCheck, Bell, Bot, CalendarDays, ChartColumn, Clock, Gift, Inbox, LifeBuoy, ListChecks, Radio, Rocket, Scissors, Settings, Sprout, Star, Store, Sun, Users, UsersRound, Wallet } from 'lucide-react'
+import { BadgeCheck, Bell, Bot, CalendarDays, ChartColumn, Clock, Gift, Images, Inbox, LifeBuoy, ListChecks, Radio, Rocket, Scissors, Settings, Sprout, Star, Store, Sun, Users, UsersRound, Wallet } from 'lucide-react'
 
 export const NAV_GROUPS = [
     {
@@ -21,6 +21,8 @@ export const HUBS = [
         pages: [
             { to: '/portal/page', label: 'Page', name: 'Business page', icon: Store, keywords: ['profile', 'photos', 'logo', 'cover', 'address', 'description'] },
             { to: '/portal/services', label: 'Services', name: 'Services', icon: Scissors, keywords: ['prices', 'menu', 'duration'] },
+            // gallery1: past work under the services on the public page.
+            { to: '/portal/gallery', label: 'Gallery', name: 'Work gallery', icon: Images, keywords: ['photos', 'pictures', 'portfolio', 'past work', 'styles'] },
             { to: '/portal/hours', label: 'Hours', name: 'Opening hours', icon: Clock, keywords: ['schedule', 'open', 'closed', 'lunch'] },
             { to: '/portal/team', label: 'Team', name: 'Team', icon: UsersRound, keywords: ['staff', 'barbers', 'people', 'login'] },
             { to: '/portal/payments', label: 'Payments', name: 'Payments', icon: Wallet, keywords: ['payouts', 'getting paid', 'bank', 'iban', 'stripe', 'paystack', 'money'] },

@@ -15,6 +15,7 @@ import ReliabilityTab from './tabs/ReliabilityTab'
 import VerificationTab from './tabs/VerificationTab'
 import WhatsAppTab from './tabs/WhatsAppTab'
 import DemandTab from './tabs/DemandTab'
+import GalleryTab from './tabs/GalleryTab'
 
 const AdminDash = ({
     activeSection,
@@ -38,7 +39,8 @@ const AdminDash = ({
     onDeletePartnership,
     onSupportCount,
     onBlocksCount,
-    onVerifyCount
+    onVerifyCount,
+    onGalleryCount
 }) => {
     // These load their own data, so they never wait for the waitlist and analytics.
     if (activeSection === 'overview') return <div className="admin-dashboard"><OverviewTab onGo={setActiveSection} /></div>
@@ -49,6 +51,7 @@ const AdminDash = ({
     if (activeSection === 'blocks') return <div className="admin-dashboard"><BlocksTab onCount={onBlocksCount} /></div>
     if (activeSection === 'reliability') return <div className="admin-dashboard"><ReliabilityTab /></div>
     if (activeSection === 'verification') return <div className="admin-dashboard"><VerificationTab onCount={onVerifyCount} /></div>
+    if (activeSection === 'gallery') return <div className="admin-dashboard"><GalleryTab onCount={onGalleryCount} /></div>
     if (activeSection === 'whatsapp') return <div className="admin-dashboard"><WhatsAppTab /></div>
     if (activeSection === 'demand') return <div className="admin-dashboard"><DemandTab /></div>
 

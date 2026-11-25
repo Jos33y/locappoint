@@ -22,3 +22,6 @@ verify_jwt = false
 
 [functions.call]
 verify_jwt = true
+
+[functions.gallery]
+verify_jwt = true

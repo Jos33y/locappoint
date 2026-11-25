@@ -45,6 +45,7 @@ export const BUILT = [
             'Android app with push, from locappoint.com/app',
             'WhatsApp for owners: accept, decline, on my way',
             'Calls and chat from the booking; offer any service as a free first call, up to 15 minutes, one per client',
+            'Work gallery: up to 12 photos of past work under the services, each checked before it shows',
         ],
     },
     {
@@ -69,6 +70,7 @@ export const BUILT = [
             'Business numbers stay private: clients book, then write in the booking chat',
             'The booking chat keeps phone numbers and other apps out; either side can share its number by choice',
             'Client numbers stay private too: a business sees them only if the client shares, or it booked them in itself',
+            'Gallery photos are checked for unsafe content and contact details; a new business\'s first photos are seen by us, and clients can report any photo',
             'Booking policies in plain words',
             'Business pages found on Google, with link previews',
             'Crash reports, spam limits, data kept only as promised',
@@ -97,6 +99,7 @@ export const SLIP = [
             { n: '1.15', text: 'Clean-up pass on every screen', state: 'now' },
             { n: '1.18', text: 'Video and audio rooms for online bookings', state: 'done' },
             { n: '1.19', text: 'Chat inside a booking', state: 'done' },
+            { n: '1.20', text: 'Work gallery with photo checks and a review queue', state: 'done' },
             { n: '1.16', text: 'English copy reviewed on every screen', state: 'open' },
             { n: '1.17', text: 'Portuguese for Portugal', state: 'open' },
             { n: '1.7', text: 'Test data clean-up script', state: 'open' },

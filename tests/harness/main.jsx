@@ -54,6 +54,7 @@ import PayReturn from '@src/pages/app/PayReturn'
 import ReceiptPage from '@src/pages/app/ReceiptPage'
 import PaymentsPage from '@src/pages/business/PaymentsPage'
 import Verified from '@src/pages/business/Verified'
+import GalleryPage from '@src/pages/business/GalleryPage'
 import PublicBusinessPage from '@src/pages/app/PublicBusinessPage'
 import { InboxProvider } from '@src/components/inbox/InboxContext'
 import '@src/styles/client/client-shell.css'
@@ -172,6 +173,7 @@ const App = () => (
           <Route path="bookings" element={<Bookings />} />
           <Route path="services" element={<ServicesPage />} />
           <Route path="page" element={<BusinessPage />} />
+          <Route path="gallery" element={<GalleryPage />} />
           
           <Route path="hours" element={<HoursPage />} />
           

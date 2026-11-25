@@ -1,0 +1,267 @@
+/* gallery1: Past work on the public page, and the full-screen view. The photos are the colour here; the
+   frame stays the core palette. */
+
+.lc-pubgal {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.lc-pubgal__filters {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    margin: 0 calc(var(--space-4) * -1);
+    padding: 2px var(--space-4);
+    scrollbar-width: none;
+}
+
+.lc-pubgal__filters::-webkit-scrollbar { display: none; }
+
+.lc-pubgal__chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--radius-full);
+    background: none;
+    color: var(--lc-ink-2);
+    font: inherit;
+    font-size: var(--lc-t-label);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.lc-pubgal__chip span { color: var(--lc-ink-3); }
+
+.lc-pubgal__chip.is-on {
+    border-color: var(--lc-line-strong);
+    background: var(--lc-raised);
+    color: var(--lc-ink-1);
+}
+
+.lc-pubgal__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lc-pubgal__tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--lc-r-sm);
+    background: var(--lc-raised);
+    cursor: zoom-in;
+}
+
+.lc-pubgal__tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--lc-base) var(--lc-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .lc-pubgal__tile:hover img { transform: scale(1.03); }
+}
+
+.lc-pubgal__more { cursor: pointer; }
+
+.lc-pubgal__more span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--lc-canvas) 64%, transparent);
+    color: var(--lc-ink-1);
+    font-size: var(--lc-t-label);
+    font-weight: var(--font-weight-semibold);
+}
+
+.lc-pubgal__tile:focus-visible,
+.lc-pubgal__chip:focus-visible {
+    outline: 2px solid var(--azure);
+    outline-offset: 2px;
+}
+
+/* The full-screen view: above the page and its booking bar. */
+.lc-view {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    background: var(--lc-well);
+    color: var(--lc-ink-1);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.lc-view__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 56px;
+    padding: 0 var(--space-1);
+}
+
+.lc-view__icon,
+.lc-view__nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    color: var(--lc-ink-1);
+    cursor: pointer;
+}
+
+.lc-view__count { color: var(--lc-ink-2); font-size: var(--lc-t-label); }
+
+.lc-view__report,
+.lc-view__done {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: 0;
+    background: none;
+    color: var(--lc-ink-2);
+    font: inherit;
+    font-size: var(--lc-t-label);
+}
+
+.lc-view__report { cursor: pointer; }
+
+.lc-view__done { color: var(--lc-ink-3); }
+
+.lc-view__stage {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    touch-action: pan-y;
+}
+
+.lc-view__stage img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.lc-view__nav {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    background: color-mix(in srgb, var(--lc-canvas) 70%, transparent);
+    transform: translateY(-50%);
+}
+
+.lc-view__nav.is-prev { left: var(--space-2); }
+
+.lc-view__nav.is-next { right: var(--space-2); }
+
+.lc-view__foot,
+.lc-view__sheet {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    border-top: 1px solid var(--lc-line);
+}
+
+.lc-view__foot { align-items: center; }
+
+.lc-view__sheet { flex-direction: column; gap: var(--space-2); }
+
+.lc-view__svc { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+
+.lc-view__name {
+    font-size: var(--lc-t-body);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--lc-lh-snug);
+    overflow-wrap: anywhere;
+}
+
+.lc-view__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-label);
+}
+
+.lc-view__book {
+    flex: none;
+    min-height: 44px;
+    padding: 0 var(--space-5);
+    border: 0;
+    border-radius: var(--lc-r-md);
+    background: var(--lc-azure-button);
+    color: var(--lc-on-accent);
+    font: inherit;
+    font-size: var(--lc-t-body);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .lc-view__book:hover { background: var(--lc-azure-hover); }
+}
+
+.lc-view__ask { margin: 0 0 var(--space-1); color: var(--lc-ink-1); font-size: var(--lc-t-body); font-weight: var(--font-weight-semibold); }
+
+.lc-view__reason {
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--lc-r-md);
+    background: none;
+    color: var(--lc-ink-1);
+    font: inherit;
+    font-size: var(--lc-t-label);
+    text-align: left;
+    cursor: pointer;
+}
+
+.lc-view__error { margin: 0; color: var(--lc-danger); font-size: var(--lc-t-label); }
+
+.lc-view button:focus-visible {
+    outline: 2px solid var(--azure);
+    outline-offset: 2px;
+}
+
+@media (min-width: 720px) {
+    .lc-pubgal__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+
+    .lc-pubgal__filters { margin: 0; padding: 2px 0; flex-wrap: wrap; overflow: visible; }
+
+    .lc-view__foot,
+    .lc-view__sheet { width: 100%; max-width: 720px; margin: 0 auto; box-sizing: border-box; border-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lc-pubgal__tile img { transition: none; }
+}
