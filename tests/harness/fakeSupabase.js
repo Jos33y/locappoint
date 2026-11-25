@@ -765,13 +765,22 @@ const chatRpc = (name, args) => {
       closes_at: new Date(Date.now() + 40 * 3600000).toISOString(), status: g.status, client_name: g.client_name, staff_name: 'Miles Farra', business_name: 'Femtos Barbearia', business_slug: 'femtos-barbearia',
       logo_url: null, timezone: 'Europe/Lisbon', service_name: 'Haircut', date: g.appointment_date, time: '10:00', minutes: 30, mode: 'at_business', people: 1, call_room: false, call_ways: ['video', 'audio'],
       unread: DATA.booking_messages.filter((m) => m.appointment_id === 'g1' && m.side === 'business').length,
+      number_shared: false, my_number: '+351933444555',
     }, error: null }
   }
   // chat2c: sharing with a report, and Support reading a shared chat (?chatshared=0 for not shared).
   if (name === 'chat_share' || name === 'chat_share_link') return { data: true, error: null }
   // contact2a: the owner shares the business number, as the server does it: one note in the chat.
+  if (name === 'chat_share_number_link') {
+    const m = { id: `ng${DATA.booking_messages.length + 1}x`, appointment_id: 'g1', side: 'client', sender_name: 'Ana Silva', kind: 'event', body: 'Ana Silva shared their number: +351933444555', payload: { event: 'number', side: 'client', phone: '+351933444555' }, created_at: new Date().toISOString() }
+    DATA.booking_messages.push(m)
+    return { data: m, error: null }
+  }
   if (name === 'chat_share_number') {
-    const m = { id: `n${DATA.booking_messages.length + 1}x`, appointment_id: args.p_appointment, side: 'business', sender_name: 'Femtos Barbearia', kind: 'event', body: 'Femtos Barbearia shared their number: +351912345678', payload: { event: 'number', side: 'business', phone: '+351912345678' }, created_at: new Date().toISOString() }
+    const biz = DATA.appointments.some((x) => x.id === args.p_appointment)
+    const who = biz ? 'Femtos Barbearia' : 'Ana Silva'
+    const phone = biz ? '+351912345678' : '+351911222333'
+    const m = { id: `n${DATA.booking_messages.length + 1}x`, appointment_id: args.p_appointment, side: biz ? 'business' : 'client', sender_name: who, kind: 'event', body: `${who} shared their number: ${phone}`, payload: { event: 'number', side: biz ? 'business' : 'client', phone }, created_at: new Date().toISOString() }
     DATA.booking_messages.push(m)
     return { data: m, error: null }
   }
@@ -807,12 +816,23 @@ const chatRpc = (name, args) => {
     status: a.status, client_name: a.client_name || 'Ana Silva', staff_name: side === 'client' ? 'Lawrence Philip' : 'Miles Farra', business_name: 'Femtos Barbearia', business_slug: 'femtos-barbearia', logo_url: null, timezone: 'Europe/Lisbon',
     service_name: a.services?.service_name || 'Haircut', date: a.appointment_date, time: String(a.appointment_time).slice(0, 5), minutes: a.duration_minutes || 30, mode: a.mode || 'at_business', people: a.people || 1,
     call_room: a.mode === 'online', call_ways: ['video', 'audio'], unread: 0,
-    number_shared: new URLSearchParams(window.location.search).get('numshared') === '1', my_number: side === 'business' ? '+351912345678' : null,
+    number_shared: new URLSearchParams(window.location.search).get('numshared') === '1' && side === 'business', my_number: side === 'business' ? '+351912345678' : '+351911222333',
     is_owner: side === 'business', blocked: side === 'business' && new URLSearchParams(window.location.search).get('chatblocked') === '1',
   }, error: null }
 }
 
 const waRpc = (name, args) => {
+  // contact2b: a client's phone and email, as the server gives them. ?privatecontact=1 makes p1 a client
+  // who booked through LocAppoint and has not shared: private, with only an opaque reference.
+  if (name === 'booking_contacts') {
+    const priv = new URLSearchParams(window.location.search).get('privatecontact') === '1'
+    return { data: (args?.p_ids || []).map((id) => {
+      const a = [...DATA.appointments, ...DATA.my_appointments].find((x) => x.id === id) || {}
+      if (priv && id === 'p1') return { id, client_phone: null, client_email: null, contact_private: true, client_ref: 'k:p1ref' }
+      return { id, client_phone: a.client_phone || null, client_email: a.client_email || null, contact_private: false, client_ref: `k:${id}` }
+    }), error: null }
+  }
+  if (name === 'my_booking_ids') return { data: DATA.my_appointments.map((a) => a.id), error: null }
   // contact1: the owner's own contact details, read through business_contact (the columns are closed).
   if (name === 'business_contact') {
     const b = DATA.businesses.find((x) => x.id === args?.p_business)

@@ -306,3 +306,16 @@
     .biz-bks__tile,
     .biz-bks__quiet { transition: none; }
 }
+
+/* contact2b: a client who booked through LocAppoint keeps their phone and email; the sheet says why. */
+.biz-bks__private {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-label);
+    line-height: 1.5;
+}
+
+.biz-bks__private svg { flex: none; margin-top: 3px; }

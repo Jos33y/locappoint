@@ -426,7 +426,8 @@ export const BOOKING: Record<string, Render> = {
             place: f.biz,
             slot: { state: 'booked', time: f.time, title: f.client, sub: f.businessDetails, button: CALENDAR(f) },
             where: awayFromShop(f),
-            small: f.p.client_phone ? `Their number is ${esc(f.p.client_phone)}, if you need to reach them.` : 'You do not need to do anything.',
+            // contact2b: the client's number stays private; the booking chat reaches them.
+            small: 'You do not need to do anything. To reach them, write in the booking chat.',
         }
         return bookingMessage(row, f, false, `New booking: ${f.clientRaw}, ${f.short}`, o,
             [`${f.clientRaw} booked ${f.serviceRaw}.`, f.long, plainText(f.businessDetails), awayFromShop(f) ? f.whereText || plainText(awayFromShop(f)!) : ''].filter(Boolean))

@@ -66,7 +66,7 @@ const sections = [
         label: 'When you book a business',
         body: (
             <>
-                <p>When you book an appointment, the business you book with receives your name, contact details and booking details so it can provide the service. That business is responsible for how it uses them. We keep and process the booking on its behalf.</p>
+                <p>When you book an appointment, the business you book with receives your name and the booking details so it can provide the service. If you found the business through LocAppoint, your phone number and email stay private: the business reaches you through the booking&apos;s chat, and sees your number only if you choose to share it there. A business that books you in itself, for example when you call or walk in, already has the details you gave it. That business is responsible for how it uses what it receives. We keep and process the booking on its behalf.</p>
                 <p>For questions about a specific booking, contact the business first. You can also write to us and we will pass your request on.</p>
             </>
         ),
@@ -98,7 +98,7 @@ const sections = [
                     <li><strong>Calls.</strong> Calls run through Cloudflare. They are never recorded, transcribed or summarised, and we keep no copy of what is said or shown. We keep only that a call room existed for the booking. Either side can invite guests by email, up to two per booking; a guest&apos;s email and link are kept so the invitation works.</li>
                     <li><strong>Who can read the chat.</strong> The client, the business owner and the staff member assigned to the booking. Nobody at Locappoint reads it, with one exception below.</li>
                     <li><strong>When Support can read it.</strong> Only when you report a problem from the chat and leave &quot;Let Support read this chat&quot; switched on. That permission covers that report only. Every time someone at Locappoint opens the chat, we write down who and when.</li>
-                    <li><strong>Contact details stay out.</strong> Before a message is sent, it is checked automatically for phone numbers, emails and links to other apps, and a message with them is not sent. This is a check by software; nobody reads your messages for it. A business can choose to share its own number with you in a booking; we record that it did, and when.</li>
+                    <li><strong>Contact details stay out.</strong> Before a message is sent, it is checked automatically for phone numbers, emails and links to other apps, and a message with them is not sent. This is a check by software; nobody reads your messages for it. Either of you can choose to share your own number in a booking; we record who shared it, and when.</li>
                     <li><strong>Notifications.</strong> When a message arrives we may tell you by push notification, with the sender&apos;s name and the start of the message, or by email or WhatsApp, which say only that there is a new message, never what it says.</li>
                     <li><strong>How long we keep it.</strong> The chat closes 24 hours after the booked time ends and is deleted 90 days after it closes. The record of who read it goes with it. Guest invitations are deleted 90 days after they were sent.</li>
                 </ul>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CalendarPlus, ChevronRight, Mail, MessageCircle, NotebookPen, Phone, RotateCw, Search, Share2 } from 'lucide-react'
+import { CalendarPlus, ChevronRight, Lock, Mail, MessageCircle, NotebookPen, Phone, RotateCw, Search, Share2 } from 'lucide-react'
 import { useWorkspace } from '../../components/business/WorkspaceContext'
 import { Avatar, Button, Input, Segmented, Sheet, Skeleton, Textarea } from '../../components/ui'
 import { shortTime, whatsappLink, zonedNow } from '../../services/business'
@@ -141,6 +141,9 @@ const ClientSheet = ({ client, money, onClose, onBook, onNoted }) => {
                             <a key={key} className="biz-bks__tile" href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><Icon size={18} aria-hidden="true" />{label}</a>
                         ))}
                     </nav>
+                )}
+                {client.private && (
+                    <p className="biz-bks__private"><Lock size={14} aria-hidden="true" />{firstName(client.name) || 'Their'}&apos;s phone and email stay private: they booked through LocAppoint. Write to them in a booking&apos;s chat; they can share their number there.</p>
                 )}
 
                 <Button variant="primary" size="lg" full icon={CalendarPlus} onClick={() => onBook(client)}>Book {firstName(client.name) || 'again'}</Button>

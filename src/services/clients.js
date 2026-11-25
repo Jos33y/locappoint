@@ -11,14 +11,8 @@ export const loadClients = (businessId) => rpc('business_clients', { p_business_
 export const loadClientHistory = (businessId, key) => rpc('client_history', { p_business_id: businessId, p_key: key })
 export const saveClientNote = (businessId, key, body) => rpc('save_client_note', { p_business_id: businessId, p_key: key, p_body: body })
 
-// Same rule as client_key in the database: phone first, then email, then account, then name.
-export const clientKey = ({ client_phone: phone, client_email: email, client_id: id, client_name: name }) => {
-    const digits = String(phone || '').replace(/\D/g, '')
-    if (digits.length >= 6) return `p:${digits.slice(-9)}`
-    if (String(email || '').trim()) return `e:${email.trim().toLowerCase()}`
-    if (id) return `u:${id}`
-    return `n:${String(name || '').trim().toLowerCase()}`
-}
+// contact2b: a client is known to the page only by the opaque reference (k:...) the server gives,
+// on the Clients list and on each booking (client_ref); never by a key made of a phone or email.
 
 // Due back: a regular whose usual gap has run out, up to three days ahead, and not yet lapsed for good.
 export const isDueBack = (client, today) =>

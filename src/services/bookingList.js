@@ -1,9 +1,10 @@
 import { supabase } from '../config/supabase'
+import { withContacts } from './business'
 
 // Every booking made with a business, as a list: upcoming, waiting for a yes, past, cancelled and
 // no-shows, searched by client. The calendar shows time; this shows the record.
 
-const FIELDS = 'id, staff_id, service_id, client_id, appointment_date, appointment_time, duration_minutes, status, source, client_name, client_phone, client_email, notes, price, mode, people, meeting_url, client_address, client_landmark, client_zone, travel_fee, payment_status, total, client_fee, currency, cancelled_by, rescheduled_from, addons, created_at, services(service_name, price, call_via, call_ways, is_first)'
+const FIELDS = 'id, staff_id, service_id, client_id, appointment_date, appointment_time, duration_minutes, status, source, client_name, notes, price, mode, people, meeting_url, client_address, client_landmark, client_zone, travel_fee, payment_status, total, client_fee, currency, cancelled_by, rescheduled_from, addons, created_at, services(service_name, price, call_via, call_ways, is_first)'
 
 export const BOOKING_VIEWS = [
     { value: 'upcoming', label: 'Upcoming' },
@@ -29,7 +30,8 @@ const query = ({ businessId, view, today, search, staffId, columns = FIELDS, cou
     if (view === 'no_show') q = q.eq('status', 'no_show')
     if (staffId) q = q.eq('staff_id', staffId)
     const s = clean(search)
-    if (s) q = q.or(`client_name.ilike.%${s}%,client_email.ilike.%${s}%,client_phone.ilike.%${s}%`)
+    // contact2b: by name only; phone and email are not the team's to search unless shared.
+    if (s) q = q.ilike('client_name', `%${s}%`)
     return q
 }
 
@@ -40,7 +42,7 @@ export const loadBookingList = async ({ businessId, view = 'upcoming', today, se
         .order('appointment_time', { ascending: ahead })
         .range(offset, offset + limit - 1)
     if (error) throw error
-    return data || []
+    return withContacts(data || [])
 }
 
 // How many in each view, for the counts on the tabs.
@@ -58,7 +60,7 @@ export const bookingsCsv = (rows, { staffName = () => '' } = {}) => {
     const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
     const head = ['Date', 'Time', 'Client', 'Phone', 'Email', 'Service', 'With', 'Status', 'Price', 'Paid online', 'Booked']
     const lines = rows.map((b) => [
-        b.appointment_date, String(b.appointment_time || '').slice(0, 5), b.client_name, b.client_phone, b.client_email,
+        b.appointment_date, String(b.appointment_time || '').slice(0, 5), b.client_name, b.client_phone || (b.contact_private ? 'Private' : ''), b.client_email || (b.contact_private ? 'Private' : ''),
         b.services?.service_name || '', staffName(b.staff_id), b.status, b.price ?? '',
         ['paid', 'refunded', 'partly_refunded'].includes(b.payment_status) ? 'yes' : 'no',
         b.created_at ? String(b.created_at).slice(0, 10) : '',

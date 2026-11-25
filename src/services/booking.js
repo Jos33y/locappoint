@@ -118,20 +118,22 @@ export const readBookParam = (search) => {
     return { serviceId: match[1], dateKey: match[2], minutes: Number(match[3]) * 60 + Number(match[4]), mode, people }
 }
 
-// Your bookings: made while signed in, or as a guest with your email. Filtered to you, because a
-// business owner can also read their own business's bookings.
-const mine = async (email) => {
-    const { data } = await supabase.auth.getSession()
-    const id = data?.session?.user?.id
-    const safe = String(email || '').replace(/[,()]/g, '')
-    return id ? `client_id.eq.${id},client_email.eq.${safe}` : `client_email.eq.${safe}`
+// Your bookings: made while signed in, or as a guest with your confirmed email. Filtered to you, because
+// a business owner can also read their own business's bookings. contact2b: the email is closed in the
+// bookings table, so the server finds them (my_booking_ids) and the page asks for those.
+const mine = async () => {
+    const { data, error } = await supabase.rpc('my_booking_ids')
+    if (error) throw error
+    return data || []
 }
 
-export const loadNextBooking = async (email) => {
+export const loadNextBooking = async () => {
+    const ids = await mine()
+    if (ids.length === 0) return null
     const { data, error } = await supabase
         .from('appointments')
         .select('id, appointment_date, appointment_time, status, businesses (business_name, slug), services (service_name)')
-        .or(await mine(email))
+        .in('id', ids)
         .gte('appointment_date', todayKey())
         .in('status', ['pending', 'confirmed'])
         .neq('payment_status', 'awaiting')
@@ -144,11 +146,13 @@ export const loadNextBooking = async (email) => {
 
 const BOOKING_FIELDS = 'id, service_id, appointment_date, appointment_time, duration_minutes, status, notes, price, mode, people, meeting_url, client_address, client_landmark, client_zone, travel_fee, payment_status, total, client_fee, currency, cancelled_by, rescheduled_from, addons, businesses (id, business_name, slug, address, city, country, currency, timezone, banner_url, logo_url, category, category_detail, auto_confirm, cancel_cutoff_minutes), services (id, service_name, duration_minutes, price, modes, travel_fee, max_people, price_per, extra_person_minutes, call_via, call_ways, is_first), reviews (id, rating, body, reply, replied_at, created_at, status), receipts (kind, number, token)'
 
-export const loadMyBookings = async (email) => {
+export const loadMyBookings = async () => {
+    const ids = await mine()
+    if (ids.length === 0) return []
     const { data, error } = await supabase
         .from('appointments')
         .select(BOOKING_FIELDS)
-        .or(await mine(email))
+        .in('id', ids)
         .neq('payment_status', 'awaiting')
         .order('appointment_date', { ascending: true })
         .order('appointment_time', { ascending: true })

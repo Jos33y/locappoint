@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Ban, CalendarClock, Check, ChevronRight, Flag, History, House, Mail, MessageCircle, MessagesSquare, Navigation, Phone, Video } from 'lucide-react'
+import { Ban, CalendarClock, Check, ChevronRight, Flag, History, House, Lock, Mail, MessageCircle, MessagesSquare, Navigation, Phone, Video } from 'lucide-react'
 import { Button, Sheet } from '../ui'
 import { useWorkspace } from './WorkspaceContext'
 import {
@@ -18,7 +18,6 @@ import {
     zonedNow,
 } from '../../services/business'
 import { toMinutes } from '../../services/dates'
-import { clientKey } from '../../services/clients'
 import { loadBookingMoney, paidOnline, payMoney, refundOf, shareLabel } from '../../services/payments'
 import { RECEIPT_KIND, loadReceipts, receiptUrl } from '../../services/receipts'
 import { TripControl } from './TripControl'
@@ -237,7 +236,7 @@ const BookingDetailSheet = ({ booking, onClose }) => {
         canChat
             ? { key: 'chat', label: 'Chat', icon: MessagesSquare, to: chatPath(booking.id), count: unread }
             : booking.client_email && { key: 'mail', label: 'Email', icon: Mail, href: `mailto:${booking.client_email}` },
-        { key: 'history', label: 'History', icon: History, to: `/portal/clients?client=${encodeURIComponent(clientKey(booking))}` },
+        booking.client_ref && { key: 'history', label: 'History', icon: History, to: `/portal/clients?client=${encodeURIComponent(booking.client_ref)}` },
     ].filter(Boolean)
     const hasFacts = (booking.mode === 'online' && !room) || booking.mode === 'at_client' || (paid && refund) || receipts.length > 0 || booking.notes
 
@@ -352,6 +351,9 @@ const BookingDetailSheet = ({ booking, onClose }) => {
                     )))}
                 </nav>
             )}
+            {!moving && booking.contact_private && (
+                <p className="biz-bks__private"><Lock size={14} aria-hidden="true" />{String(name).split(' ')[0]}&apos;s phone and email stay private: they booked through LocAppoint. {canChat ? 'Write to them in the chat; they can share their number there.' : 'They can share their number with you in the booking chat, if they choose.'}</p>
+            )}
 
             {!moving && actions.length > 0 && (
                 <div className="biz-bks__do">
@@ -462,7 +464,7 @@ const BookingDetailSheet = ({ booking, onClose }) => {
             {!moving && blocked && (
                 <p className="lc-cbk-note"><Ban size={14} aria-hidden="true" />Blocked from booking you online. Manage it in Clients.</p>
             )}
-            {!moving && (canReport(booking) || (isOwner && !blocked && (booking.client_email || booking.client_phone || booking.client_id)) || (started && booking.status === 'confirmed')) && (
+            {!moving && (canReport(booking) || (isOwner && !blocked && (booking.client_email || booking.client_phone || booking.client_id || booking.contact_private)) || (started && booking.status === 'confirmed')) && (
                 <ul className="biz-bks__more">
                     {started && booking.status === 'confirmed' && (
                         <li><button type="button" className="biz-bks__row" onClick={() => setMoving(true)}><CalendarClock size={16} aria-hidden="true" /><span>Move to another time</span><ChevronRight size={16} aria-hidden="true" /></button></li>
@@ -470,7 +472,7 @@ const BookingDetailSheet = ({ booking, onClose }) => {
                     {canReport(booking) && (
                         <li><button type="button" className="biz-bks__row" onClick={() => setReporting(true)}><Flag size={16} aria-hidden="true" /><span>Report a problem</span><ChevronRight size={16} aria-hidden="true" /></button></li>
                     )}
-                    {isOwner && !blocked && (booking.client_email || booking.client_phone || booking.client_id) && (
+                    {isOwner && !blocked && (booking.client_email || booking.client_phone || booking.client_id || booking.contact_private) && (
                         <li><button type="button" className="biz-bks__row" onClick={() => setBlocking(true)}><Ban size={16} aria-hidden="true" /><span>Block from booking online</span><ChevronRight size={16} aria-hidden="true" /></button></li>
                     )}
                 </ul>

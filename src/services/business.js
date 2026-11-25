@@ -127,10 +127,26 @@ export const hasAnyBooking = async (businessId) => {
     return (data || []).length > 0
 }
 
+// contact2b: a client's phone and email are closed in the bookings table. booking_contacts gives them
+// to the team only for clients it brought in itself or who shared; otherwise contact_private is true.
+// client_ref is the opaque reference the Clients page uses for this client.
+export const withContacts = async (rows) => {
+    const list = Array.isArray(rows) ? rows : rows ? [rows] : []
+    if (list.length === 0) return rows
+    const { data, error } = await supabase.rpc('booking_contacts', { p_ids: list.map((r) => r.id).slice(0, 500) })
+    if (error) throw error
+    const by = new Map((data || []).map((c) => [c.id, c]))
+    const merged = list.map((r) => {
+        const c = by.get(r.id) || {}
+        return { ...r, client_phone: c.client_phone || null, client_email: c.client_email || null, contact_private: Boolean(c.contact_private), client_ref: c.client_ref || null }
+    })
+    return Array.isArray(rows) ? merged : merged[0]
+}
+
 export const loadBookings = async (businessId, fromKey, toKey) => {
     const { data, error } = await supabase
         .from('appointments')
-        .select('id, staff_id, service_id, client_id, appointment_date, appointment_time, duration_minutes, status, source, client_name, client_phone, client_email, notes, price, mode, people, meeting_url, client_address, client_landmark, client_zone, travel_fee, payment_status, total, client_fee, currency, cancelled_by, rescheduled_from, addons, services(service_name, price, call_via, call_ways, is_first)')
+        .select('id, staff_id, service_id, client_id, appointment_date, appointment_time, duration_minutes, status, source, client_name, notes, price, mode, people, meeting_url, client_address, client_landmark, client_zone, travel_fee, payment_status, total, client_fee, currency, cancelled_by, rescheduled_from, addons, services(service_name, price, call_via, call_ways, is_first)')
         .eq('business_id', businessId)
         .neq('payment_status', 'awaiting')
         .gte('appointment_date', fromKey)
@@ -138,18 +154,18 @@ export const loadBookings = async (businessId, fromKey, toKey) => {
         .order('appointment_date')
         .order('appointment_time')
     if (error) throw error
-    return data
+    return withContacts(data)
 }
 
 export const loadBooking = async (businessId, id) => {
     const { data, error } = await supabase
         .from('appointments')
-        .select('id, staff_id, service_id, client_id, appointment_date, appointment_time, duration_minutes, status, source, client_name, client_phone, client_email, notes, price, mode, people, meeting_url, client_address, client_landmark, client_zone, travel_fee, payment_status, total, client_fee, currency, cancelled_by, rescheduled_from, addons, services(service_name, price, call_via, call_ways, is_first)')
+        .select('id, staff_id, service_id, client_id, appointment_date, appointment_time, duration_minutes, status, source, client_name, notes, price, mode, people, meeting_url, client_address, client_landmark, client_zone, travel_fee, payment_status, total, client_fee, currency, cancelled_by, rescheduled_from, addons, services(service_name, price, call_via, call_ways, is_first)')
         .eq('business_id', businessId)
         .eq('id', id)
         .maybeSingle()
     if (error) throw error
-    return data
+    return data ? withContacts(data) : data
 }
 
 export const loadBlocks = async (businessId, fromKey, toKey) => {
