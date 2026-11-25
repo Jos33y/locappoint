@@ -16,12 +16,14 @@ const rpc = async (name, args) => {
 
 export const chatInfo = (appointmentId) => rpc('chat_info', { p_appointment: appointmentId })
 export const sendMessage = (appointmentId, body) => rpc('chat_send', { p_appointment: appointmentId, p_body: body })
+// chat1b: the business suggests one of its services as a card in the chat.
+export const sendOffer = (appointmentId, serviceId) => rpc('chat_offer', { p_appointment: appointmentId, p_service: serviceId })
 export const markChatRead = (appointmentId) => rpc('chat_read', { p_appointment: appointmentId }).catch(() => null)
 
 export const loadMessages = async (appointmentId) => {
     const { data, error } = await supabase
         .from('booking_messages')
-        .select('id, appointment_id, side, sender_name, kind, body, created_at')
+        .select('id, appointment_id, side, sender_name, kind, body, payload, created_at')
         .eq('appointment_id', appointmentId)
         .order('created_at', { ascending: true })
         .limit(PAGE)

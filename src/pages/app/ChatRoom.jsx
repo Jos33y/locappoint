@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowUp, ChevronLeft, Lock, MessageCircle, Video } from 'lucide-react'
-import { chatInfo, loadMessages, markChatRead, sendMessage, subscribeChat } from '../../services/chat'
+import { ArrowUp, CalendarClock, ChevronLeft, CircleX, Lock, MessageCircle, Sparkles, Video } from 'lucide-react'
+import { chatInfo, loadMessages, markChatRead, sendMessage, sendOffer, subscribeChat } from '../../services/chat'
+import { spotIntent } from '../../services/chatWords'
+import { loadMyBookings } from '../../services/booking'
+import { useAuth } from '../../hooks/useAuth'
+import { CancelCard, MoveCard, OfferCard, OfferPicker } from '../../components/chat/ChatCards'
 import { callPath, callWindow, phaseOf } from '../../services/calls'
 import { shortDay } from '../../services/inbox'
 import { callWayShort } from '../../services/formats'
@@ -34,6 +38,9 @@ const ChatRoom = () => {
     const [sending, setSending] = useState(false)
     const [sendError, setSendError] = useState('')
     const [now, setNow] = useState(() => Date.now())
+    const [card, setCard] = useState(null)
+    const [booking, setBooking] = useState(null)
+    const { user } = useAuth()
     const listRef = useRef(null)
     const inputRef = useRef(null)
 
@@ -69,7 +76,13 @@ const ChatRoom = () => {
     useLayoutEffect(() => {
         const list = listRef.current
         if (list) list.scrollTop = list.scrollHeight
-    }, [messages.length])
+    }, [messages.length, card])
+
+    // chat1b: the client's own booking, with its policy and money, for the move and cancel cards.
+    useEffect(() => {
+        if (!card || info?.side !== 'client' || booking || !user?.email) return
+        loadMyBookings(user.email).then((rows) => setBooking(rows.find((r) => r.id === id) || null)).catch(() => setBooking(null))
+    }, [card, info, booking, user, id])
 
     const grouped = useMemo(() => {
         if (!info) return []
@@ -97,6 +110,9 @@ const ChatRoom = () => {
             setMessages((list) => (list.some((x) => x.id === m.id) ? list : [...list, m]))
             setDraft('')
             inputRef.current?.focus()
+            // A wish to move or cancel gets its card at once; only the writer sees it.
+            const wish = info.side === 'client' && info.status === 'confirmed' ? spotIntent(body) : null
+            if (wish) setCard(wish)
         } catch (err) {
             setSendError(err?.message || 'We could not send it. Try again.')
         } finally {
@@ -158,6 +174,19 @@ const ChatRoom = () => {
                 </p>
                 <span className={`lc-chat__status is-${info.status}`}><span className="lc-chat__dot" aria-hidden="true" />{STATUS[info.status] || info.status}</span>
                 <Link to={back} className="lc-chat__open">Booking</Link>
+                {info.open && (
+                    <div className="lc-chat__acts">
+                        {!business && info.status === 'confirmed' && (
+                            <>
+                                <button type="button" className="lc-chat__act" onClick={() => setCard('move')}><CalendarClock size={14} aria-hidden="true" />Move</button>
+                                <button type="button" className="lc-chat__act is-danger" onClick={() => setCard('cancel')}><CircleX size={14} aria-hidden="true" />Cancel</button>
+                            </>
+                        )}
+                        {business && (
+                            <button type="button" className="lc-chat__act" onClick={() => setCard('offer')}><Sparkles size={14} aria-hidden="true" />Suggest a service</button>
+                        )}
+                    </div>
+                )}
             </section>
 
             <div className="lc-chat__window">
@@ -172,13 +201,20 @@ const ChatRoom = () => {
             </div>
 
             <main className="lc-chat__list" ref={listRef} aria-label="Messages" aria-live="polite">
-                {grouped.length === 0 && (
+                {grouped.length === 0 && !card && (
                     <p className="lc-chat__empty">
                         {info.open ? `Say hello to ${String(other).split(' ')[0]}. Questions, directions, anything about this booking.` : 'No messages.'}
                     </p>
                 )}
                 {grouped.map((item) => item.kind === 'day' ? (
                     <p key={item.key} className="lc-chat__day">{item.day === dayOf(new Date(now).toISOString(), info.timezone) ? 'Today' : shortDay(item.day)}</p>
+                ) : item.m.kind === 'event' ? (
+                    <p key={item.key} className={`lc-chat__event is-${item.m.payload?.event || 'note'}`}>
+                        {item.m.payload?.event === 'cancelled' ? <CircleX size={13} aria-hidden="true" /> : <CalendarClock size={13} aria-hidden="true" />}
+                        {item.m.body} <span className="lc-chat__num">{clockOf(item.m.created_at, info.timezone)}</span>
+                    </p>
+                ) : item.m.kind === 'offer' ? (
+                    <OfferCard key={item.key} m={item.m} info={info} mine={item.m.side === mine} />
                 ) : (
                     <div key={item.key} className={`lc-chat__msg ${item.m.side === mine ? 'is-mine' : 'is-theirs'}${item.tail ? ' is-tail' : ''}`}>
                         {item.m.side !== mine && <span className="lc-chat__mface" aria-hidden="true">{item.tail ? initials(item.m.sender_name || other) : ''}</span>}
@@ -191,6 +227,19 @@ const ChatRoom = () => {
                         </div>
                     </div>
                 ))}
+                {card === 'move' && info.open && <MoveCard info={info} booking={booking} onClose={() => setCard(null)} />}
+                {card === 'cancel' && info.open && <CancelCard info={info} booking={booking} onClose={() => setCard(null)} />}
+                {card === 'offer' && info.open && business && (
+                    <OfferPicker
+                        info={info}
+                        onClose={() => setCard(null)}
+                        onSend={async (serviceId) => {
+                            const m = await sendOffer(id, serviceId)
+                            setMessages((list) => (list.some((x) => x.id === m.id) ? list : [...list, m]))
+                            setCard(null)
+                        }}
+                    />
+                )}
             </main>
 
             {info.open ? (

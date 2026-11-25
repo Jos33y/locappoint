@@ -59,6 +59,62 @@ export default async ({ browser, url, check }) => {
     check(/another booking/.test(await text(p, '.lc-chat')), 'a chat that is not yours says so')
     await p.close()
 
+    // chat1b: a move or cancellation shows as a line both sides see.
+    p = await open('/chat/p1', '&chat=1')
+    check(/Moved to Thu 26 Nov, 11:00\./.test(await text(p, '.lc-chat__event')), 'a move shows in the chat as an event line')
+
+    // The business suggests the real service; it lands in the chat as a card.
+    check(!(await p.evaluate(() => [...document.querySelectorAll('.lc-chat__act')].some((b) => /Move|Cancel/.test(b.textContent)))), 'the business side has no client move or cancel buttons here')
+    await p.evaluate(() => [...document.querySelectorAll('.lc-chat__act')].find((b) => /Suggest a service/.test(b.textContent))?.click())
+    await wait(600)
+    const rows = await p.evaluate(() => [...document.querySelectorAll('.lc-card__row-name')].map((e) => e.textContent))
+    check(rows.includes('Beard trim') && rows.includes('Haircut'), `the business picks from its own services: ${JSON.stringify(rows)}`)
+    await p.evaluate(() => [...document.querySelectorAll('.lc-card__row')].find((b) => /Beard trim/.test(b.textContent))?.click())
+    await wait(600)
+    const offered = await p.evaluate(() => window.__calls.filter((c) => c[0] === 'rpc' && c[1] === 'chat_offer').map((c) => c[2]))
+    check(offered.length === 1 && offered[0].p_service === 's2', 'the suggestion goes through chat_offer')
+    check(/You suggested/.test(await text(p, '.lc-card.is-offer')) && /Beard trim/.test(await text(p, '.lc-card.is-offer')), 'and shows in the chat as the business\'s card')
+    check(p.errors.length === 0, `no page errors on the business side: ${p.errors.join(' | ')}`)
+    await p.close()
+
+    // The client sees the suggestion with real free times, each one opening the booking at that time.
+    p = await open('/chat/on2', '&onlinebooking=1&chatoffer=1')
+    await wait(800)
+    const offer = await p.evaluate(() => ({ head: document.querySelector('.lc-card.is-offer .lc-card__head')?.textContent || '', times: [...document.querySelectorAll('.lc-card.is-offer a.lc-card__time')].map((a) => a.getAttribute('href')) }))
+    check(/Lawrence suggests/.test(offer.head) && offer.times.length > 0 && offer.times.every((h) => /^\/femtos-barbearia\?book=s2\.\d{4}-\d{2}-\d{2}\.\d{4}$/.test(h)), `the client's card books the suggested service at a real time: ${JSON.stringify(offer.times)}`)
+    await p.close()
+
+    // The client writes that they want to move: the Move card offers real days and times.
+    p = await open('/chat/on2', '&onlinebooking=1')
+    const say = async (words) => {
+        await p.evaluate((v) => { const i = document.querySelector('.lc-chat__input'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })) }, words)
+        await p.evaluate(() => document.querySelector('.lc-chat__send')?.click())
+        await wait(900)
+    }
+    await say('Can we move it to another day?')
+    const move = await p.evaluate(() => ({ card: Boolean(document.querySelector('.lc-card.is-move')), days: document.querySelectorAll('.lc-card__day').length, times: document.querySelectorAll('.lc-card.is-move .lc-card__time').length }))
+    check(move.card && move.days > 0 && move.times > 0, `asking to move offers the Move card with days and times: ${JSON.stringify(move)}`)
+    await p.evaluate(() => document.querySelectorAll('.lc-card.is-move .lc-card__time')[1]?.click())
+    await p.evaluate(() => [...document.querySelectorAll('.lc-card.is-move button')].find((b) => /^Move to \d\d:\d\d$/.test(b.textContent.trim()))?.click())
+    await wait(600)
+    const moved = await p.evaluate(() => window.__calls.filter((c) => c[0] === 'rpc' && c[1] === 'reschedule_appointment').map((c) => c[2]))
+    check(moved.length === 1 && moved[0].p_appointment_id === 'on2' && /^\d\d:\d\d/.test(moved[0].p_time), `the move goes through the usual reschedule: ${JSON.stringify(moved)}`)
+    check(/Moved to .* was told\./.test(await text(p, '.lc-card__ok')), 'and the card says it is done')
+
+    // Then that they may have to cancel: the Cancel card, with the policy, and Keep it closes it.
+    await say('If the light goes off I may have to cancel')
+    await wait(500)
+    const cancel = await text(p, '.lc-card.is-cancel')
+    check(/Cancel this booking/.test(cancel) && /refund|comes back|keeps/.test(cancel) && /Only you see this card/.test(cancel), `mentioning cancel offers the Cancel card with the policy: ${cancel.slice(0, 90)}`)
+    await p.evaluate(() => document.querySelector('.lc-card__keep')?.click())
+    await wait(200)
+    check(!(await p.$('.lc-card.is-cancel')), 'Keep it closes the card without cancelling')
+    check(!(await p.evaluate(() => window.__calls.some((c) => c[0] === 'rpc' && c[1] === 'cancel_my_booking'))), 'nothing was cancelled')
+    await say('See you then')
+    check(!(await p.$('.lc-card')), 'an ordinary message offers no card')
+    check(p.errors.length === 0, `no page errors on the client's cards: ${p.errors.join(' | ')}`)
+    await p.close()
+
     // The client opens it from their booking.
     p = await open('/client/appointments?booking=on2', '&onlinebooking=1')
     check(await p.evaluate(() => [...document.querySelectorAll('#booking-on2 .ui-btn')].some((b) => b.textContent.trim() === 'Chat' && b.getAttribute('href') === '/chat/on2')), 'the client\'s booking offers the chat')

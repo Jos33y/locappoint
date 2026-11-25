@@ -726,16 +726,27 @@ if (new URLSearchParams(window.location.search).get('chat') === '1') {
   DATA.booking_messages.push(
     { id: 'm1', appointment_id: 'p1', side: 'client', sender_name: 'Jameson', kind: 'text', body: 'Hi, is there parking near you?', created_at: at(50) },
     { id: 'm2', appointment_id: 'p1', side: 'business', sender_name: 'Miles Farra', kind: 'text', body: 'Yes, the garage on Rua Morais Soares, two minutes away.', created_at: at(45) },
+    { id: 'm3', appointment_id: 'p1', side: 'client', sender_name: null, kind: 'event', body: 'Moved to Thu 26 Nov, 11:00.', payload: { event: 'moved' }, created_at: at(30) },
   )
 }
+// ?chatoffer=1: the business suggested Beard trim in the client's chat about on2.
+if (new URLSearchParams(window.location.search).get('chatoffer') === '1') {
+  DATA.booking_messages.push({ id: 'o1', appointment_id: 'on2', side: 'business', sender_name: 'Lawrence Philip', kind: 'offer', body: 'Suggested: Beard trim', payload: { service_id: 's2', service_name: 'Beard trim', price: 10, duration_minutes: 20, modes: ['at_business'], business_id: 'b1', slug: 'femtos-barbearia', currency: 'EUR', timezone: 'Europe/Lisbon' }, created_at: new Date(Date.now() - 600000).toISOString() })
+}
 const chatRpc = (name, args) => {
-  if (!['chat_info', 'chat_send', 'chat_read'].includes(name)) return null
+  if (!['chat_info', 'chat_send', 'chat_read', 'chat_offer'].includes(name)) return null
   const id = args.p_appointment
   const a = DATA.appointments.find((x) => x.id === id) || DATA.my_appointments.find((x) => x.id === id)
   if (!a) return { data: { error: 'not_yours' }, error: null }
   const side = DATA.appointments.some((x) => x.id === id) ? 'business' : 'client'
   const closed = new URLSearchParams(window.location.search).get('chatclosed') === '1'
   if (name === 'chat_read') return { data: null, error: null }
+  if (name === 'chat_offer') {
+    const s = DATA.services.find((x) => x.id === args.p_service)
+    const m = { id: `o${DATA.booking_messages.length + 1}x`, appointment_id: id, side: 'business', sender_name: 'Miles Farra', kind: 'offer', body: `Suggested: ${s.service_name}`, payload: { service_id: s.id, service_name: s.service_name, price: s.price, duration_minutes: s.duration_minutes, modes: s.modes || ['at_business'], business_id: 'b1', slug: 'femtos-barbearia', currency: 'EUR', timezone: 'Europe/Lisbon' }, created_at: new Date().toISOString() }
+    DATA.booking_messages.push(m)
+    return { data: m, error: null }
+  }
   if (name === 'chat_send') {
     if (closed) return { data: null, error: { code: 'P0001', message: 'This chat is closed. Write to us from the booking instead.' } }
     const m = { id: `m${DATA.booking_messages.length + 1}x`, appointment_id: id, side, sender_name: side === 'business' ? 'Miles Farra' : 'Ana Silva', kind: 'text', body: String(args.p_body).trim(), created_at: new Date().toISOString() }
@@ -744,7 +755,7 @@ const chatRpc = (name, args) => {
   }
   const closes = new Date(Date.now() + (closed ? -3600000 : 20 * 3600000)).toISOString()
   return { data: {
-    appointment_id: id, side, open: !closed && ['confirmed', 'completed', 'no_show'].includes(a.status), state: closed ? 'closed' : a.status === 'pending' ? 'not_confirmed' : 'open', closes_at: closes,
+    appointment_id: id, business_id: 'b1', service_id: a.service_id || a.services?.id || 's1', staff_id: a.staff_id || null, currency: 'EUR', side, open: !closed && ['confirmed', 'completed', 'no_show'].includes(a.status), state: closed ? 'closed' : a.status === 'pending' ? 'not_confirmed' : 'open', closes_at: closes,
     status: a.status, client_name: a.client_name || 'Ana Silva', staff_name: side === 'client' ? 'Lawrence Philip' : 'Miles Farra', business_name: 'Femtos Barbearia', business_slug: 'femtos-barbearia', logo_url: null, timezone: 'Europe/Lisbon',
     service_name: a.services?.service_name || 'Haircut', date: a.appointment_date, time: String(a.appointment_time).slice(0, 5), minutes: a.duration_minutes || 30, mode: a.mode || 'at_business', people: a.people || 1,
     call_room: a.mode === 'online', call_ways: ['video', 'audio'], unread: 0,

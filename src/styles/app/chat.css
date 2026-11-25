@@ -67,7 +67,7 @@
 .lc-chat__booking {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'what status' 'what open';
+    grid-template-areas: 'what status' 'what open' 'acts acts';
     column-gap: var(--space-3);
     align-items: start;
     margin: var(--space-3) var(--space-3) 0;
@@ -246,3 +246,247 @@
 @media (min-width: 768px) {
     .lc-chat { box-shadow: 1px 0 0 var(--lc-line), -1px 0 0 var(--lc-line); }
 }
+
+/* chat1b: the booking's actions under it, the events both sides see, and the cards. */
+.lc-chat__acts {
+    grid-area: acts;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: var(--space-1) 0 0 calc(var(--space-2) * -1);
+}
+
+.lc-chat__act {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 40px;
+    padding: 0 var(--space-2);
+    border: 0;
+    border-radius: var(--lc-r-md);
+    background: none;
+    color: var(--lc-info);
+    font: var(--font-weight-semibold) var(--lc-t-label) var(--lc-font-body);
+    cursor: pointer;
+}
+
+.lc-chat__act.is-danger { color: var(--lc-danger); }
+.lc-chat__act:hover { background: var(--lc-raised); }
+.lc-chat__act:focus-visible { outline: 2px solid var(--lc-info); outline-offset: 2px; }
+
+.lc-chat__event {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    align-self: center;
+    max-width: 92%;
+    margin: var(--space-2) 0;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--lc-raised);
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-micro);
+    text-align: center;
+}
+
+.lc-chat__event .lc-chat__num { color: var(--lc-ink-3); }
+.lc-chat__event.is-cancelled svg { color: var(--lc-danger); }
+.lc-chat__event.is-moved svg { color: var(--lc-info); }
+
+.lc-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    align-self: stretch;
+    margin: var(--space-2) 0;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--lc-r-lg);
+    background: var(--lc-card);
+    box-shadow: inset 0 0 0 1px var(--lc-line);
+}
+
+.lc-card.is-move,
+.lc-card.is-offer { box-shadow: inset 0 0 0 1px var(--lc-info-tint), inset 0 0 0 1px var(--lc-line); }
+.lc-card.is-cancel { box-shadow: inset 0 0 0 1px var(--lc-danger-tint), inset 0 0 0 1px var(--lc-line); }
+
+.lc-card__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--lc-info);
+    font-size: var(--lc-t-micro);
+    font-weight: var(--font-weight-semibold);
+}
+
+.lc-card.is-cancel .lc-card__head { color: var(--lc-danger); }
+
+.lc-card__title {
+    margin: 0;
+    font-family: var(--lc-font-display);
+    font-size: 1.0625rem;
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--lc-lh-snug);
+}
+
+.lc-card__meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: 0;
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-label);
+}
+
+.lc-card__price { color: var(--lc-ink-1); font-family: var(--lc-font-display); font-size: 1.0625rem; font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+.lc-card__text { margin: 0; color: var(--lc-ink-2); font-size: var(--lc-t-label); }
+.lc-card__note { margin: 0; color: var(--lc-ink-3); font-size: var(--lc-t-micro); }
+.lc-card__error { margin: 0; color: var(--lc-danger); font-size: var(--lc-t-label); }
+.lc-card__num { font-family: var(--lc-font-mono); font-variant-numeric: tabular-nums; }
+
+.lc-card__ok {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--lc-success);
+    font-size: var(--lc-t-label);
+}
+
+.lc-card__days {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 calc(var(--space-4) * -1);
+    padding: 0 var(--space-4);
+}
+
+.lc-card__day {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 52px;
+    min-height: 52px;
+    border: 0;
+    border-radius: var(--lc-r-md);
+    background: var(--lc-raised);
+    color: var(--lc-ink-1);
+    font: inherit;
+    cursor: pointer;
+}
+
+.lc-card__day span { color: var(--lc-ink-3); font-size: var(--lc-t-micro); }
+.lc-card__day b { font-size: 0.9375rem; }
+.lc-card__day[aria-checked='true'] { background: var(--lc-azure-button); color: var(--lc-on-accent); }
+.lc-card__day[aria-checked='true'] span { color: var(--lc-on-accent); }
+
+.lc-card__times {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    gap: var(--space-2);
+}
+
+.lc-card__times.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.lc-card__time {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    border: 0;
+    border-radius: var(--lc-r-md);
+    background: var(--lc-raised);
+    color: var(--lc-ink-1);
+    font: var(--font-weight-semibold) 0.875rem var(--lc-font-mono);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.lc-card__time.is-stack { min-height: 52px; line-height: 1.2; }
+.lc-card__time.is-stack span { color: var(--lc-ink-3); font: var(--lc-t-micro) var(--lc-font-body); }
+.lc-card__time[aria-checked='true'] { background: var(--lc-azure-button); color: var(--lc-on-accent); }
+
+.lc-card__times.is-loading span { min-height: 44px; border-radius: var(--lc-r-md); background: var(--lc-raised); opacity: 0.6; }
+
+.lc-card__do { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.lc-card__do.is-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.lc-card__quiet,
+.lc-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--lc-ink-3);
+    font: var(--font-weight-semibold) var(--lc-t-label) var(--lc-font-body);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.lc-card__link { color: var(--lc-info); }
+
+.lc-card__keep,
+.lc-card__danger {
+    min-height: 44px;
+    border: 0;
+    border-radius: var(--lc-r-md);
+    font: var(--font-weight-semibold) 0.875rem var(--lc-font-body);
+    cursor: pointer;
+}
+
+.lc-card__keep { background: var(--lc-raised); color: var(--lc-ink-1); }
+.lc-card__danger { background: var(--lc-danger-tint); box-shadow: inset 0 0 0 1px var(--lc-danger); color: var(--lc-danger); }
+.lc-card__danger:disabled { opacity: 0.6; cursor: default; }
+
+.lc-card__money {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-1);
+    margin: 0;
+    font-size: var(--lc-t-label);
+}
+
+.lc-card__money dt { color: var(--lc-ink-3); }
+.lc-card__money dd { margin: 0; text-align: right; }
+.lc-card__money .is-strong { color: var(--lc-ink-1); font-weight: var(--font-weight-semibold); }
+
+.lc-card__list { margin: 0; padding: 0; list-style: none; border-radius: var(--lc-r-md); box-shadow: inset 0 0 0 1px var(--lc-line); }
+.lc-card__list li + li { border-top: 1px solid var(--lc-line); }
+
+.lc-card__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: var(--space-3);
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--space-3);
+    border: 0;
+    background: none;
+    color: var(--lc-ink-1);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.lc-card__row:hover { background: var(--lc-raised); }
+.lc-card__row-name { font-size: var(--lc-t-label); font-weight: var(--font-weight-semibold); overflow-wrap: anywhere; }
+.lc-card__row-meta { color: var(--lc-ink-3); font-size: var(--lc-t-micro); }
+.lc-card__row-price { font-size: var(--lc-t-label); font-variant-numeric: tabular-nums; }
+
+.lc-card__day:focus-visible,
+.lc-card__time:focus-visible,
+.lc-card__quiet:focus-visible,
+.lc-card__link:focus-visible,
+.lc-card__keep:focus-visible,
+.lc-card__danger:focus-visible,
+.lc-card__row:focus-visible { outline: 2px solid var(--lc-info); outline-offset: 2px; }
