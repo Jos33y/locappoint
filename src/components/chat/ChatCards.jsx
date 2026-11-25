@@ -14,7 +14,7 @@ const firstWord = (name) => String(name || '').split(/\s+/)[0]
 
 // Move: the real free times, a few open days ahead, from the same function the server books with.
 // Only the person asking sees this card; the chat is told once the booking actually moves.
-export const MoveCard = ({ info, booking, onClose }) => {
+export const MoveCard = ({ info, booking, mover = rescheduleMyBooking, onClose }) => {
     const [week, setWeek] = useState(null)
     const [day, setDay] = useState(null)
     const [slots, setSlots] = useState(null)
@@ -65,7 +65,7 @@ export const MoveCard = ({ info, booking, onClose }) => {
         setBusy(true)
         setError('')
         try {
-            await rescheduleMyBooking({ id: info.appointment_id, dateKey: day, minutes: pick })
+            await mover({ id: info.appointment_id, dateKey: day, minutes: pick })
             setDone({ day, time: clock(pick) })
         } catch (err) {
             setError(err?.message || 'We could not move it. Try another time.')
@@ -119,7 +119,7 @@ export const MoveCard = ({ info, booking, onClose }) => {
 }
 
 // Cancel: the booking's own policy, in money, before anything happens.
-export const CancelCard = ({ info, booking, onClose }) => {
+export const CancelCard = ({ info, booking, canceller = cancelMyBooking, onClose }) => {
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
     const [done, setDone] = useState(false)
@@ -144,7 +144,7 @@ export const CancelCard = ({ info, booking, onClose }) => {
         setBusy(true)
         setError('')
         try {
-            await cancelMyBooking(info.appointment_id)
+            await canceller(info.appointment_id)
             setDone(true)
         } catch (err) {
             setError(err?.message || 'We could not cancel it. Try again.')

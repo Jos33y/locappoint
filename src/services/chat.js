@@ -42,6 +42,43 @@ export const subscribeChat = (appointmentId, onInsert) => {
 }
 
 export const chatPath = (appointmentId) => `/chat/${appointmentId}`
+// chat2b: a guest's way into the chat is their own manage link.
+export const chatLinkPath = (token) => `/b/${token}/chat`
+
+// chat2b: the link path. Guests have no account, so no live updates: the page asks every few seconds.
+export const chatInfoLink = (token) => rpc('chat_info_link', { p_token: token })
+export const sendMessageLink = (token, body) => rpc('chat_send_link', { p_token: token, p_body: body })
+export const markChatReadLink = (token) => rpc('chat_read_link', { p_token: token }).catch(() => null)
+export const loadMessagesLink = async (token, after = null) => (await rpc('chat_messages_link', { p_token: token, p_after: after })) || []
+
+const POLL_MS = 5000
+
+// One place the page gets its chat from, signed in or by link; the page does not care which.
+export const chatSource = ({ id = null, token = null }) => (token ? {
+    info: () => chatInfoLink(token),
+    messages: () => loadMessagesLink(token),
+    send: (body) => sendMessageLink(token, body),
+    read: () => markChatReadLink(token),
+    listen: (appointmentId, onInsert, lastAt) => {
+        let stopped = false
+        const tick = async () => {
+            if (stopped || document.visibilityState === 'hidden') return
+            try { (await loadMessagesLink(token, lastAt())).forEach(onInsert) } catch { /* the next tick tries again */ }
+        }
+        const timer = setInterval(tick, POLL_MS)
+        const wake = () => { if (document.visibilityState === 'visible') tick() }
+        document.addEventListener('visibilitychange', wake)
+        return () => { stopped = true; clearInterval(timer); document.removeEventListener('visibilitychange', wake) }
+    },
+    offer: null,
+} : {
+    info: () => chatInfo(id),
+    messages: () => loadMessages(id),
+    send: (body) => sendMessage(id, body),
+    read: () => markChatRead(id),
+    listen: (appointmentId, onInsert) => subscribeChat(appointmentId, onInsert),
+    offer: (serviceId) => sendOffer(id, serviceId),
+})
 
 // chat2a: unread messages for the current person, for the ways into a chat. Quietly zero on failure.
 export const loadUnread = async (ids) => {
@@ -56,15 +93,18 @@ export const loadUnread = async (ids) => {
     }
 }
 
-// One booking's unread count, refreshed when it is shown.
-export const useUnread = (id, on = true) => {
+// One booking's unread count, refreshed when it is shown. With a token, the guest's own count.
+export const useUnread = (id, on = true, token = null) => {
     const [count, setCount] = useState(0)
     useEffect(() => {
-        if (!on || !id) return undefined
+        if (!on || (!id && !token)) return undefined
         let cancelled = false
-        loadUnread([id]).then((m) => { if (!cancelled) setCount(m.get(id) || 0) })
+        const ask = token
+            ? chatInfoLink(token).then((i) => Number(i?.unread) || 0).catch(() => 0)
+            : loadUnread([id]).then((m) => m.get(id) || 0)
+        ask.then((n) => { if (!cancelled) setCount(n) })
         return () => { cancelled = true }
-    }, [id, on])
+    }, [id, on, token])
     return count
 }
 

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowUp, CalendarClock, ChevronLeft, CircleX, Lock, MessageCircle, Sparkles, Video } from 'lucide-react'
-import { chatInfo, loadMessages, markChatRead, sendMessage, sendOffer, subscribeChat } from '../../services/chat'
+import { chatSource } from '../../services/chat'
 import { spotIntent } from '../../services/chatWords'
-import { loadMyBookings } from '../../services/booking'
+import { cancelByLink, cancelMyBooking, loadByLink, loadMyBookings, rescheduleByLink, rescheduleMyBooking } from '../../services/booking'
 import { useAuth } from '../../hooks/useAuth'
 import { CancelCard, MoveCard, OfferCard, OfferPicker } from '../../components/chat/ChatCards'
 import { callPath, callWindow, phaseOf } from '../../services/calls'
@@ -28,9 +28,12 @@ const Notice = ({ title, text, back }) => (
 )
 
 // The chat for one booking: the other person, the booking, how long the chat stays open, the
-// messages, and a way to write. Built around the booking, not an inbox.
-const ChatRoom = () => {
-    const { id } = useParams()
+// messages, and a way to write. Built around the booking, not an inbox. Signed in at /chat/:id, or a
+// guest at /b/:token/chat (chat2b), where the link is the key and new messages are asked for.
+const ChatRoom = ({ guest = false }) => {
+    const { id: routeId, token } = useParams()
+    const src = useMemo(() => chatSource(guest ? { token } : { id: routeId }), [guest, token, routeId])
+    const lastAt = useRef(null)
     const [info, setInfo] = useState(null)
     const [failure, setFailure] = useState('')
     const [messages, setMessages] = useState([])
@@ -44,29 +47,33 @@ const ChatRoom = () => {
     const listRef = useRef(null)
     const inputRef = useRef(null)
 
+    const id = routeId || info?.appointment_id
+
     const load = useCallback(async () => {
         try {
-            const next = await chatInfo(id)
+            const next = await src.info()
             if (next?.error) { setFailure(next.error); return }
             setInfo(next)
-            setMessages(await loadMessages(id))
-            markChatRead(id)
+            setMessages(await src.messages())
+            src.read()
         } catch (err) {
             console.error('Chat failed:', err)
             setFailure('failed')
         }
-    }, [id])
+    }, [src])
+
+    useEffect(() => { lastAt.current = messages.length ? messages[messages.length - 1].created_at : null }, [messages])
 
     useEffect(() => { load() }, [load])
 
     useEffect(() => {
         if (!info) return undefined
-        const stop = subscribeChat(id, (m) => {
+        const stop = src.listen(info.appointment_id, (m) => {
             setMessages((list) => (list.some((x) => x.id === m.id) ? list : [...list, m]))
-            markChatRead(id)
-        })
+            src.read()
+        }, () => lastAt.current)
         return stop
-    }, [id, info])
+    }, [src, info])
 
     useEffect(() => {
         const timer = setInterval(() => setNow(Date.now()), 60000)
@@ -79,10 +86,15 @@ const ChatRoom = () => {
     }, [messages.length, card])
 
     // chat1b: the client's own booking, with its policy and money, for the move and cancel cards.
+    // A guest's comes from their link, as the manage page loads it.
     useEffect(() => {
-        if (!card || info?.side !== 'client' || booking || !user?.email) return
+        if (!card || info?.side !== 'client' || booking) return
+        if (guest) { loadByLink(token).then(setBooking).catch(() => setBooking(null)); return }
+        if (!user?.email) return
         loadMyBookings(user.email).then((rows) => setBooking(rows.find((r) => r.id === id) || null)).catch(() => setBooking(null))
-    }, [card, info, booking, user, id])
+    }, [card, info, booking, user, id, guest, token])
+    const mover = guest ? ({ dateKey, minutes }) => rescheduleByLink({ token, dateKey, minutes }) : rescheduleMyBooking
+    const canceller = guest ? () => cancelByLink(token) : cancelMyBooking
 
     const grouped = useMemo(() => {
         if (!info) return []
@@ -106,7 +118,7 @@ const ChatRoom = () => {
         setSending(true)
         setSendError('')
         try {
-            const m = await sendMessage(id, body)
+            const m = await src.send(body)
             setMessages((list) => (list.some((x) => x.id === m.id) ? list : [...list, m]))
             setDraft('')
             inputRef.current?.focus()
@@ -125,6 +137,7 @@ const ChatRoom = () => {
     }
 
     if (failure === 'not_yours') return <Notice title="This chat is for another booking" text="Open it from your own booking." back="/" />
+    if (failure === 'not_found') return <Notice title="This link has expired" text="Open the chat from your latest booking email." back="/" />
     if (failure) return <Notice title="We could not open the chat" text="Check your connection and try again." back="/" />
     if (!info) {
         return (
@@ -139,7 +152,7 @@ const ChatRoom = () => {
     const business = mine === 'business'
     const other = business ? info.client_name : (info.staff_name || info.business_name)
     const otherSub = business ? 'Your client' : info.staff_name ? info.business_name : 'The business'
-    const back = business ? `/portal/calendar?booking=${id}` : `/client/appointments?booking=${id}`
+    const back = guest ? `/b/${token}` : business ? `/portal/calendar?booking=${id}` : `/client/appointments?booking=${id}`
     const closesAt = Date.parse(info.closes_at)
     const win = info.call_room ? callWindow({ appointment_date: info.date, appointment_time: info.time, duration_minutes: info.minutes }, info.timezone) : null
     const callOpen = win && ['soon', 'on', 'overtime'].includes(phaseOf(win, now)) && info.status === 'confirmed'
@@ -163,7 +176,7 @@ const ChatRoom = () => {
                     <p className="lc-chat__sub">{otherSub}</p>
                 </div>
                 {callOpen && (
-                    <Link to={callPath({ appointmentId: id })} className="lc-chat__call" aria-label="Join the call"><Video size={20} aria-hidden="true" /></Link>
+                    <Link to={guest ? callPath({ token }) : callPath({ appointmentId: id })} className="lc-chat__call" aria-label="Join the call"><Video size={20} aria-hidden="true" /></Link>
                 )}
             </header>
 
@@ -200,6 +213,13 @@ const ChatRoom = () => {
                 </p>
             </div>
 
+            {guest && !info.has_account && info.open && (
+                <p className="lc-chat__upgrade">
+                    <span>Keep this chat and hear about replies in the app.</span>
+                    <Link to={`/auth?tab=signup${info.client_email ? `&email=${encodeURIComponent(info.client_email)}` : ''}&next=${encodeURIComponent(`/chat/${info.appointment_id}`)}`}>Create a free account</Link>
+                </p>
+            )}
+
             <main className="lc-chat__list" ref={listRef} aria-label="Messages" aria-live="polite">
                 {grouped.length === 0 && !card && (
                     <p className="lc-chat__empty">
@@ -227,14 +247,14 @@ const ChatRoom = () => {
                         </div>
                     </div>
                 ))}
-                {card === 'move' && info.open && <MoveCard info={info} booking={booking} onClose={() => setCard(null)} />}
-                {card === 'cancel' && info.open && <CancelCard info={info} booking={booking} onClose={() => setCard(null)} />}
+                {card === 'move' && info.open && <MoveCard info={info} booking={booking} mover={mover} onClose={() => setCard(null)} />}
+                {card === 'cancel' && info.open && <CancelCard info={info} booking={booking} canceller={canceller} onClose={() => setCard(null)} />}
                 {card === 'offer' && info.open && business && (
                     <OfferPicker
                         info={info}
                         onClose={() => setCard(null)}
                         onSend={async (serviceId) => {
-                            const m = await sendOffer(id, serviceId)
+                            const m = await src.offer(serviceId)
                             setMessages((list) => (list.some((x) => x.id === m.id) ? list : [...list, m]))
                             setCard(null)
                         }}

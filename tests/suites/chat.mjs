@@ -128,6 +128,49 @@ export default async ({ browser, url, check }) => {
     check(p.errors.length === 0, `no page errors on the client's cards: ${p.errors.join(' | ')}`)
     await p.close()
 
+    // chat2b: a guest chats from their manage link, with no account.
+    const tok = 'tok-1234567890abcdef1234567890abcdef'
+    p = await open(`/b/${tok}`, '&guestchat=1')
+    const guestBtn = await p.evaluate(() => { const b = [...document.querySelectorAll('.ui-btn')].find((x) => /Chat/.test(x.textContent)); return { href: b?.getAttribute('href') || '', count: b?.querySelector('.ui-count')?.textContent || '' } })
+    check(guestBtn.href === `/b/${tok}/chat` && guestBtn.count === '1', `the manage page offers the guest their chat, with what is unread: ${JSON.stringify(guestBtn)}`)
+    await p.close()
+
+    p = await open(`/b/${tok}/chat`, '&guestchat=1')
+    const g = await p.evaluate(() => ({
+        name: document.querySelector('.lc-chat__name')?.textContent || '',
+        first: document.querySelector('.lc-chat__msg.is-theirs .lc-chat__bubble')?.textContent || '',
+        back: document.querySelector('.lc-chat__back')?.getAttribute('href') || '',
+        upgrade: document.querySelector('.lc-chat__upgrade a')?.getAttribute('href') || '',
+    }))
+    check(g.name === 'Miles Farra' && /bring a photo/.test(g.first), `the guest sees who wrote and what: ${g.name}`)
+    check(g.back === `/b/${tok}`, 'and goes back to their manage page, not a sign-in')
+    check(g.upgrade === '/auth?tab=signup&email=ana%40guest.pt&next=%2Fchat%2Fg1', `the account that keeps the chat is offered with their email: ${g.upgrade}`)
+    await p.evaluate(() => { const i = document.querySelector('.lc-chat__input'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(i, 'I will, thanks'); i.dispatchEvent(new Event('input', { bubbles: true })) })
+    await p.evaluate(() => document.querySelector('.lc-chat__send')?.click())
+    await wait(500)
+    const viaLink = await p.evaluate(() => window.__calls.filter((c) => c[0] === 'rpc' && c[1] === 'chat_send_link').map((c) => c[2]))
+    check(viaLink.length === 1 && viaLink[0].p_token === 'tok-1234567890abcdef1234567890abcdef' && viaLink[0].p_body === 'I will, thanks', 'the guest writes through their own link')
+    check(!(await p.evaluate(() => window.__calls.some((c) => c[0] === 'rpc' && c[1] === 'chat_send'))), 'never through the signed-in path')
+    // No live updates without an account: the page asks every few seconds.
+    await p.evaluate(() => window.__chatPush({ id: 'gm9', appointment_id: 'g1', side: 'business', sender_name: 'Miles Farra', body: 'See you tomorrow' }))
+    await wait(5600)
+    check(/See you tomorrow/.test(await p.evaluate(() => [...document.querySelectorAll('.lc-chat__msg')].pop()?.textContent || '')), 'a new message from the business reaches the guest within seconds')
+    // Moving through the link.
+    await p.evaluate(() => { const i = document.querySelector('.lc-chat__input'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(i, 'Can we move it to another day?'); i.dispatchEvent(new Event('input', { bubbles: true })) })
+    await p.evaluate(() => document.querySelector('.lc-chat__send')?.click())
+    await wait(1500)
+    await p.evaluate(() => document.querySelectorAll('.lc-card.is-move .lc-card__time')[0]?.click())
+    await p.evaluate(() => [...document.querySelectorAll('.lc-card.is-move button')].find((b) => /^Move to \d\d:\d\d$/.test(b.textContent.trim()))?.click())
+    await wait(600)
+    const linkMove = await p.evaluate(() => window.__calls.filter((c) => c[0] === 'rpc' && c[1] === 'reschedule_by_link').map((c) => c[2]))
+    check(linkMove.length === 1 && linkMove[0].p_token === 'tok-1234567890abcdef1234567890abcdef', `a guest moves through their link: ${JSON.stringify(linkMove)}`)
+    check(p.errors.length === 0, `no page errors for a guest: ${p.errors.join(' | ')}`)
+    await p.close()
+
+    p = await open('/b/short/chat', '&guestchat=1')
+    check(/This link has expired/.test(await text(p, '.lc-chat')), 'a wrong link opens nothing and says so')
+    await p.close()
+
     // The client opens it from their booking.
     p = await open('/client/appointments?booking=on2', '&onlinebooking=1')
     check(await p.evaluate(() => [...document.querySelectorAll('#booking-on2 .ui-btn')].some((b) => b.textContent.trim() === 'Chat' && b.getAttribute('href') === '/chat/on2')), 'the client\'s booking offers the chat')

@@ -347,6 +347,8 @@ export default async ({ browser, url, check, server, root }) => {
     check(!JSON.stringify([outside, inside]).includes('SECRET'), 'neither carries the message itself')
     check(/Tem uma nova mensagem de/.test(chat.chatNudge({ ...nudgeOf, lang: 'pt' }, true).text), 'in Portuguese for a Portuguese thread')
     check(chat.chatLink({ chat: '../../evil' }) === 'https://locappoint.com/', 'a bad chat id never becomes a link')
+    check(chat.chatLink({ chat: nudgeOf.chat, link_token: 'e'.repeat(64) }) === `https://locappoint.com/b/${'e'.repeat(64)}/chat`, 'a guest is sent to their own link, not a sign-in')
+    check(chat.chatLink({ chat: nudgeOf.chat, link_token: 'x/../y' }) === 'https://locappoint.com/chat/0c1d2e3f-4a5b-4c6d-8e7f-8091a2b3c4d5', 'a bad link token is ignored')
     check(chat.CHAT_TEMPLATE.lc_chat_message.body.split('{{').length - 1 === 3, 'the template has exactly three values')
     check(notify.includes("event === 'chat_message' ? chatNudge(p, open)"), 'the notify function sends chat nudges through it')
     const chatSql = fs.readFileSync(path.join(root, 'supabase', 'migrations', 'chat2a.sql'), 'utf8')

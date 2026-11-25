@@ -137,7 +137,8 @@ const guestBooking0 = () => ({
   id: 'g1', status: 'confirmed', appointment_date: dk(-1), appointment_time: '10:00:00', duration_minutes: 30, price: 18, notes: '', client_name: 'Ana Guest', client_email: 'ana@guest.pt',
   cancelled_by: null, rescheduled_from: null, service_id: 's1', has_account: false, services: haircut, businesses: femtos(),
 })
-const guestBooking = () => ({ ...guestBooking0(), ...guestPaid() })
+// chat2b: ?guestchat=1 moves the guest's booking to tomorrow, so its chat is open.
+const guestBooking = () => ({ ...guestBooking0(), ...guestPaid(), ...(new URLSearchParams(window.location.search).get('guestchat') === '1' ? { appointment_date: dk(1) } : {}) })
 const slots = (staff) => {
   const from = staff === 'm2' ? 14 * 60 : 9 * 60
   const out = []
@@ -729,6 +730,12 @@ if (new URLSearchParams(window.location.search).get('chat') === '1') {
     { id: 'm3', appointment_id: 'p1', side: 'client', sender_name: null, kind: 'event', body: 'Moved to Thu 26 Nov, 11:00.', payload: { event: 'moved' }, created_at: at(30) },
   )
 }
+// Tests add a message as if the other side wrote it: window.__chatPush({ ... }).
+window.__chatPush = (m) => DATA.booking_messages.push({ created_at: new Date().toISOString(), kind: 'text', ...m })
+// ?guestchat=1: the business wrote to the guest, Ana, about g1.
+if (new URLSearchParams(window.location.search).get('guestchat') === '1') {
+  DATA.booking_messages.push({ id: 'gm1', appointment_id: 'g1', side: 'business', sender_name: 'Miles Farra', kind: 'text', body: 'Hi Ana, bring a photo of the cut you want.', created_at: new Date(Date.now() - 900000).toISOString() })
+}
 // ?chatoffer=1: the business suggested Beard trim in the client's chat about on2.
 if (new URLSearchParams(window.location.search).get('chatoffer') === '1') {
   DATA.booking_messages.push({ id: 'o1', appointment_id: 'on2', side: 'business', sender_name: 'Lawrence Philip', kind: 'offer', body: 'Suggested: Beard trim', payload: { service_id: 's2', service_name: 'Beard trim', price: 10, duration_minutes: 20, modes: ['at_business'], business_id: 'b1', slug: 'femtos-barbearia', currency: 'EUR', timezone: 'Europe/Lisbon' }, created_at: new Date(Date.now() - 600000).toISOString() })
@@ -738,6 +745,24 @@ const chatRpc = (name, args) => {
   if (name === 'chat_unread') {
     const n = Number(new URLSearchParams(window.location.search).get('unread')) || 0
     return { data: (args.p_ids || []).map((x) => ({ appointment_id: x, unread: n })), error: null }
+  }
+  // chat2b: the guest's link path. Any token of 32 or more characters is Ana's booking, g1.
+  if (['chat_info_link', 'chat_send_link', 'chat_messages_link', 'chat_read_link'].includes(name)) {
+    if (String(args.p_token || '').length < 32) return { data: name === 'chat_messages_link' ? [] : { error: 'not_found' }, error: null }
+    const g = guestBooking()
+    if (name === 'chat_read_link') return { data: null, error: null }
+    if (name === 'chat_messages_link') return { data: DATA.booking_messages.filter((m) => m.appointment_id === 'g1' && (!args.p_after || m.created_at > args.p_after)), error: null }
+    if (name === 'chat_send_link') {
+      const m = { id: `g${DATA.booking_messages.length + 1}x`, appointment_id: 'g1', side: 'client', sender_name: g.client_name, kind: 'text', body: String(args.p_body).trim(), created_at: new Date().toISOString() }
+      DATA.booking_messages.push(m)
+      return { data: m, error: null }
+    }
+    return { data: {
+      appointment_id: 'g1', business_id: 'b1', service_id: 's1', staff_id: 'm1', currency: 'EUR', side: 'client', open: true, state: 'open', has_account: false, client_email: g.client_email, via_link: true,
+      closes_at: new Date(Date.now() + 40 * 3600000).toISOString(), status: g.status, client_name: g.client_name, staff_name: 'Miles Farra', business_name: 'Femtos Barbearia', business_slug: 'femtos-barbearia',
+      logo_url: null, timezone: 'Europe/Lisbon', service_name: 'Haircut', date: g.appointment_date, time: '10:00', minutes: 30, mode: 'at_business', people: 1, call_room: false, call_ways: ['video', 'audio'],
+      unread: DATA.booking_messages.filter((m) => m.appointment_id === 'g1' && m.side === 'business').length,
+    }, error: null }
   }
   if (!['chat_info', 'chat_send', 'chat_read', 'chat_offer'].includes(name)) return null
   const id = args.p_appointment

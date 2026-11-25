@@ -88,6 +88,7 @@ const CASES = [
     ['receipt', { audience: 'client', ...RECEIPT, kind: 'visit', number: 'FEM-00014', method: 'at_visit', lines: [{ label: 'Skin fade', amount: 18.5 }], total: 18.5, client_name: null }],
     ['trip_on_way', { audience: 'client', mode: 'at_client', client_zone: 'Matosinhos', client_address: 'Rua das Flores 12, 2 Esq', minutes: 14, eta: '10:16', by: 'Rui' }],
     ['trip_on_way', { audience: 'client', mode: 'at_client', client_zone: 'Matosinhos', client_address: 'Rua das Flores 12, 2 Esq', minutes: 0, eta: null, by: null, manage_token: null, client_name: null }],
+    ['chat_message', { audience: 'client', from_name: 'Lawrence <b>Philip</b>', business_name: 'Femtos Barbearia', service_name: 'Haircut', time: '11:00', link_token: 'd'.repeat(64), preview: 'SECRET words' }],
     ['call_invite', { audience: 'guest', guest_token: 'c'.repeat(64), by: 'Ana <b>Silva</b>', client_name: 'Ana Silva', service_name: 'Hairlook Call', time: '11:00', minutes: 30, ways: ['video', 'audio'], city: 'Lisbon' }],
     ['call_invite', { audience: 'guest', guest_token: 'c'.repeat(64), by: 'Femtos Barbearia', client_name: 'Ana Silva', service_name: 'Hairlook Call', time: '11:00', minutes: 15, ways: ['audio'], city: null }],
     ['support_reply', { audience: 'client', ticket_id: 'aaaa-bbbb', number: 1042, subject: 'Skin fade <b>at</b> Femtos, 1 Oct', status: 'waiting', body: 'We checked.\nOne charge, one hold that drops in 3 days. <b>bold</b>', guest: false, manage_token: null }],
@@ -211,6 +212,14 @@ export default async ({ browser, check, server, root }) => {
             check(/never where they are/.test(msg.html) && /never where they are/.test(msg.text), `${label} says only minutes are shared`)
             check(!extra.eta || (msg.html.includes(extra.eta) && msg.text.includes(extra.eta)), `${label} gives the arrival time`)
             check(!msg.attachments, `${label} carries no calendar invite`)
+        }
+        if (kind === 'chat_message') {
+            const link = `/b/${'d'.repeat(64)}/chat`
+            check(msg.html.includes(link) && msg.text.includes(link), `${label} opens the guest's own chat`)
+            check(!msg.html.includes('SECRET') && !msg.text.includes('SECRET'), `${label} never carries the message itself`)
+            check(!msg.html.includes('<b>Philip</b>'), `${label} escapes who wrote`)
+            check(/tab=signup&amp;email=|tab=signup&email=/.test(msg.html) && /tab=signup&email=/.test(msg.text), `${label} offers the account that keeps the chat`)
+            check(/sent you a message about your booking/.test(msg.subject), `${label} subject: ${msg.subject}`)
         }
         if (kind === 'call_invite') {
             const link = `/join/${'c'.repeat(64)}`

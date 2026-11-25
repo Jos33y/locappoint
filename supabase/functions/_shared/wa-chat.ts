@@ -24,12 +24,16 @@ export type ChatNudge = {
     time?: string
     timezone?: string
     chat?: string
+    link_token?: string
     lang?: string
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-export const chatLink = (v: ChatNudge) => (UUID.test(String(v.chat || '')) ? `${SITE}/chat/${v.chat}` : `${SITE}/`)
+// A guest has no account: their way in is their own manage link (chat2b). Everyone else signs in.
+export const chatLink = (v: ChatNudge) => (/^[a-f0-9]{32,64}$/i.test(String(v.link_token || ''))
+    ? `${SITE}/b/${v.link_token}/chat`
+    : UUID.test(String(v.chat || '')) ? `${SITE}/chat/${v.chat}` : `${SITE}/`)
 
 // "Friday 28 November at 11:00", "tomorrow at 10:30"
 const whenOf = (v: ChatNudge) => {

@@ -13,7 +13,7 @@ import { paidQuote } from '../../../services/payments'
 import { isCallRoom, isHomeVisit, isOnlineBooking, joinLink, visitPlace, withPeople, yourTime } from '../../../services/formats'
 import { callPath } from '../../../services/calls'
 import { CallCard } from './CallCard'
-import { chatOpen, chatPath, useUnread } from '../../../services/chat'
+import { chatLinkPath, chatOpen, chatPath, useUnread } from '../../../services/chat'
 import '../../../styles/client/client-bookings.css'
 import '../../../styles/client/formats.css'
 
@@ -39,8 +39,9 @@ export const UpcomingBooking = ({ booking, token = null, lead = false, focused =
     const quote = paidQuote(booking)
     const online = isOnlineBooking(booking)
     const join = joinLink(booking)
-    const canChat = !token && chatOpen(booking, business.timezone || 'Europe/Lisbon')
-    const unread = useUnread(booking.id, canChat)
+    // chat2b: a guest chats from their manage link too.
+    const canChat = chatOpen(booking, business.timezone || 'Europe/Lisbon')
+    const unread = useUnread(booking.id, canChat, token)
     const room = isCallRoom(booking)
     const home = isHomeVisit(booking)
     const homePlace = home ? visitPlace(booking) : ''
@@ -97,7 +98,7 @@ export const UpcomingBooking = ({ booking, token = null, lead = false, focused =
             {booking.notes?.trim() && <p className="lc-cl-bk__note"><b>Your note:</b> {booking.notes.trim()}</p>}
             <div className="lc-cl-bk__actions">
                 {canChat && (
-                    <Button variant="secondary" icon={MessagesSquare} to={chatPath(booking.id)} aria-label={unread ? `Chat, ${unread} unread` : undefined}>
+                    <Button variant="secondary" icon={MessagesSquare} to={token ? chatLinkPath(token) : chatPath(booking.id)} aria-label={unread ? `Chat, ${unread} unread` : undefined}>
                         Chat{unread > 0 && <span className="ui-count lc-cl-bk__count" aria-hidden="true">{unread}</span>}
                     </Button>
                 )}

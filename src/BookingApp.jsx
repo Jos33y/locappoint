@@ -113,6 +113,7 @@ const BookingApp = () => (
                     <Route path="/auth/confirm" element={<AuthConfirm />} />
                     <Route path="/b/:token" element={<ManageBooking />} />
                     <Route path="/b/:token/call" element={<CallRoom />} />
+                    <Route path="/b/:token/chat" element={<ChatRoom guest />} />
                     <Route path="/join/:token" element={<CallRoom guest />} />
                     <Route path="/chat/:id" element={<ProtectedRoute><ChatRoom /></ProtectedRoute>} />
                     <Route path="/call/:id" element={<ProtectedRoute><CallRoom /></ProtectedRoute>} />
