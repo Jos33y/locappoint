@@ -3,7 +3,7 @@ import { supabase } from '../config/supabase'
 // Every booking made with a business, as a list: upcoming, waiting for a yes, past, cancelled and
 // no-shows, searched by client. The calendar shows time; this shows the record.
 
-const FIELDS = 'id, staff_id, service_id, appointment_date, appointment_time, duration_minutes, status, source, client_name, client_phone, client_email, notes, price, mode, people, meeting_url, client_address, client_landmark, client_zone, travel_fee, payment_status, total, client_fee, currency, cancelled_by, rescheduled_from, addons, created_at, services(service_name, price, call_via, call_ways, is_first)'
+const FIELDS = 'id, staff_id, service_id, client_id, appointment_date, appointment_time, duration_minutes, status, source, client_name, client_phone, client_email, notes, price, mode, people, meeting_url, client_address, client_landmark, client_zone, travel_fee, payment_status, total, client_fee, currency, cancelled_by, rescheduled_from, addons, created_at, services(service_name, price, call_via, call_ways, is_first)'
 
 export const BOOKING_VIEWS = [
     { value: 'upcoming', label: 'Upcoming' },

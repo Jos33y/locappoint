@@ -1,4 +1,4 @@
-import { CalendarClock, Flag, Globe2, House, MessageCircle, Navigation, Phone, Video, X } from 'lucide-react'
+import { CalendarClock, Flag, Globe2, House, MessageCircle, MessagesSquare, Navigation, Phone, Video, X } from 'lucide-react'
 import { Button } from '../../ui'
 import { BookingTicket } from '../../booking/sheet/BookingTicket'
 import { AddToCalendar } from '../../booking/AddToCalendar'
@@ -13,6 +13,7 @@ import { paidQuote } from '../../../services/payments'
 import { isCallRoom, isHomeVisit, isOnlineBooking, joinLink, visitPlace, withPeople, yourTime } from '../../../services/formats'
 import { callPath } from '../../../services/calls'
 import { CallCard } from './CallCard'
+import { chatOpen, chatPath } from '../../../services/chat'
 import '../../../styles/client/client-bookings.css'
 import '../../../styles/client/formats.css'
 
@@ -93,6 +94,9 @@ export const UpcomingBooking = ({ booking, token = null, lead = false, focused =
             {moved && <p className="lc-cl-bk__moved">Moved from {moved}</p>}
             {booking.notes?.trim() && <p className="lc-cl-bk__note"><b>Your note:</b> {booking.notes.trim()}</p>}
             <div className="lc-cl-bk__actions">
+                {!token && chatOpen(booking, business.timezone || 'Europe/Lisbon') && (
+                    <Button variant="secondary" icon={MessagesSquare} to={chatPath(booking.id)}>Chat</Button>
+                )}
                 {join && (
                     <Button icon={Video} href={join} target="_blank" rel="noopener noreferrer">Join online</Button>
                 )}

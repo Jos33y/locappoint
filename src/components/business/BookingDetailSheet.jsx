@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Ban, CalendarClock, Check, ChevronRight, Flag, History, House, Mail, MessageCircle, Navigation, Phone, Video } from 'lucide-react'
+import { Ban, CalendarClock, Check, ChevronRight, Flag, History, House, Mail, MessageCircle, MessagesSquare, Navigation, Phone, Video } from 'lucide-react'
 import { Button, Sheet } from '../ui'
 import { useWorkspace } from './WorkspaceContext'
 import {
@@ -24,6 +24,7 @@ import { RECEIPT_KIND, loadReceipts, receiptUrl } from '../../services/receipts'
 import { TripControl } from './TripControl'
 import { CallCard } from '../client/bookings/CallCard'
 import { isCallRoom } from '../../services/formats'
+import { chatOpen, chatPath } from '../../services/chat'
 import { ReportSheet } from '../support/ReportSheet'
 import { ClientBlockSheet } from '../blocks/ClientBlockSheet'
 import { bookingBlock } from '../../services/clientBlocks'
@@ -228,7 +229,10 @@ const BookingDetailSheet = ({ booking, onClose }) => {
     const reach = [
         whatsapp && { key: 'wa', label: 'WhatsApp', icon: MessageCircle, href: whatsapp, external: true },
         booking.client_phone && { key: 'call', label: 'Call', icon: Phone, href: `tel:${booking.client_phone}` },
-        booking.client_email && { key: 'mail', label: 'Email', icon: Mail, href: `mailto:${booking.client_email}` },
+        // chat1a: a client with an account gets the booking chat while it is open; otherwise email.
+        booking.client_id && chatOpen(booking, business.timezone)
+            ? { key: 'chat', label: 'Chat', icon: MessagesSquare, to: chatPath(booking.id) }
+            : booking.client_email && { key: 'mail', label: 'Email', icon: Mail, href: `mailto:${booking.client_email}` },
         { key: 'history', label: 'History', icon: History, to: `/portal/clients?client=${encodeURIComponent(clientKey(booking))}` },
     ].filter(Boolean)
     const hasFacts = (booking.mode === 'online' && !room) || booking.mode === 'at_client' || (paid && refund) || receipts.length > 0 || booking.notes

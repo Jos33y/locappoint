@@ -716,6 +716,41 @@ const waState = () => {
 window.__waLink = () => { const s = waState(); WA = { ...s, code: null, linked: { ends: '678', since: new Date().toISOString(), stopped: false } } }
 // The WhatsApp agent: ?wabook=1 puts Book on WhatsApp on business pages (WhatsApp live); the admin sees two conversations.
 const WA_MSGS = [['in', 'text', 'Book at Femtos Barbearia (femtos-barbearia)'], ['out', 'buttons', '*Book this?*\nFemtos Barbearia\nHaircut, tomorrow at 10:30'], ['in', 'interactive', 'Yes, book it [yes:abcdef012345]'], ['out', 'failed', 'Reminder\n[WhatsApp 400 131026: undeliverable]']]
+// chat1a: ?chat=1 gives Jameson's booking (p1) an account and two messages; ?chatclosed=1 closes it.
+// Sides: the business on its own bookings, the client on theirs.
+DATA.booking_messages = []
+if (new URLSearchParams(window.location.search).get('chat') === '1') {
+  const p1 = DATA.appointments.find((x) => x.id === 'p1')
+  if (p1) p1.client_id = 'u-jameson'
+  const at = (min) => new Date(Date.now() - min * 60000).toISOString()
+  DATA.booking_messages.push(
+    { id: 'm1', appointment_id: 'p1', side: 'client', sender_name: 'Jameson', kind: 'text', body: 'Hi, is there parking near you?', created_at: at(50) },
+    { id: 'm2', appointment_id: 'p1', side: 'business', sender_name: 'Miles Farra', kind: 'text', body: 'Yes, the garage on Rua Morais Soares, two minutes away.', created_at: at(45) },
+  )
+}
+const chatRpc = (name, args) => {
+  if (!['chat_info', 'chat_send', 'chat_read'].includes(name)) return null
+  const id = args.p_appointment
+  const a = DATA.appointments.find((x) => x.id === id) || DATA.my_appointments.find((x) => x.id === id)
+  if (!a) return { data: { error: 'not_yours' }, error: null }
+  const side = DATA.appointments.some((x) => x.id === id) ? 'business' : 'client'
+  const closed = new URLSearchParams(window.location.search).get('chatclosed') === '1'
+  if (name === 'chat_read') return { data: null, error: null }
+  if (name === 'chat_send') {
+    if (closed) return { data: null, error: { code: 'P0001', message: 'This chat is closed. Write to us from the booking instead.' } }
+    const m = { id: `m${DATA.booking_messages.length + 1}x`, appointment_id: id, side, sender_name: side === 'business' ? 'Miles Farra' : 'Ana Silva', kind: 'text', body: String(args.p_body).trim(), created_at: new Date().toISOString() }
+    DATA.booking_messages.push(m)
+    return { data: m, error: null }
+  }
+  const closes = new Date(Date.now() + (closed ? -3600000 : 20 * 3600000)).toISOString()
+  return { data: {
+    appointment_id: id, side, open: !closed && ['confirmed', 'completed', 'no_show'].includes(a.status), state: closed ? 'closed' : a.status === 'pending' ? 'not_confirmed' : 'open', closes_at: closes,
+    status: a.status, client_name: a.client_name || 'Ana Silva', staff_name: side === 'client' ? 'Lawrence Philip' : 'Miles Farra', business_name: 'Femtos Barbearia', business_slug: 'femtos-barbearia', logo_url: null, timezone: 'Europe/Lisbon',
+    service_name: a.services?.service_name || 'Haircut', date: a.appointment_date, time: String(a.appointment_time).slice(0, 5), minutes: a.duration_minutes || 30, mode: a.mode || 'at_business', people: a.people || 1,
+    call_room: a.mode === 'online', call_ways: ['video', 'audio'], unread: 0,
+  }, error: null }
+}
+
 const waRpc = (name, args) => {
   if (name === 'wa_book_number') return { data: new URLSearchParams(window.location.search).get('wabook') === '1' ? '15556461337' : null, error: null }
   if (name === 'admin_wa_threads') return { data: { total: 2, rows: [
@@ -801,7 +836,7 @@ const checkoutFn = (body) => (body.action === 'start' && body.appointment_id
 export const supabase = {
   functions: { invoke: async (name, { body } = {}) => { calls.push(['fn', name, body]); if (name === 'checkout') return checkoutFn(body || {}); if (name === 'places') return placesFn(body || {}); if (name === 'trip') return tripFn(body || {}); if (name === 'call') return callFn(body || {}); if (name === 'understand') return understandFn(body || {}); if (name === 'verify') return { data: body?.action === 'start' ? { url: '#stripe-identity' } : MY_VER(), error: null }; return name === 'payouts' ? payouts(body || {}) : { data: null, error: null } } },
   from: builder,
-  rpc: async (name, args) => { calls.push(['rpc', name, args]); const tripping = tripRpc(name, args); if (tripping) return tripping; const relying = relRpc(name); if (relying) return relying; const chatting = waRpc(name, args); if (chatting) return chatting; const verifying = verRpc(name); if (verifying) return verifying; const supporting = supportRpc(name, args); if (supporting) return supporting; const blocking = blockRpc(name, args); if (blocking) return blocking; const matching = engineRpc(name, args); if (matching) return matching; const paying = payRpc(name, args); if (paying) return paying; if (name === 'slug_status') return { data: args.p_slug === 'taken-one' ? 'taken' : 'available', error: null }; if (name === 'business_insights') return { data: insights(args.p_days), error: null }; if (name === 'reminder_effect') return { data: reminderEffect(), error: null }; if (name === 'week_statement') return { data: weekStatement(args.p_weeks_back), error: null }; if (name === 'account_deletion_check') return { data: deletionCheck(), error: null }; if (name === 'delete_my_account') return { data: null, error: null }; if (adminRpc[name]) return { data: adminRpc[name](args || {}), error: null }; if (clientRpc[name]) return { data: clientRpc[name](args), error: null }; if (reviewRpc[name]) return { data: reviewRpc[name](args), error: null }; if (referralRpc[name]) return { data: referralRpc[name](args), error: null }; if (clientRpc2[name]) return { data: clientRpc2[name](args), error: null }; if (teamRpc[name]) { try { return { data: teamRpc[name](args), error: null } } catch (e) { return { data: null, error: { code: 'P0001', message: e.message } } } } return { data: null, error: null } },
+  rpc: async (name, args) => { calls.push(['rpc', name, args]); const tripping = tripRpc(name, args); if (tripping) return tripping; const relying = relRpc(name); if (relying) return relying; const chatting = waRpc(name, args); if (chatting) return chatting; const booked = chatRpc(name, args); if (booked) return booked; const verifying = verRpc(name); if (verifying) return verifying; const supporting = supportRpc(name, args); if (supporting) return supporting; const blocking = blockRpc(name, args); if (blocking) return blocking; const matching = engineRpc(name, args); if (matching) return matching; const paying = payRpc(name, args); if (paying) return paying; if (name === 'slug_status') return { data: args.p_slug === 'taken-one' ? 'taken' : 'available', error: null }; if (name === 'business_insights') return { data: insights(args.p_days), error: null }; if (name === 'reminder_effect') return { data: reminderEffect(), error: null }; if (name === 'week_statement') return { data: weekStatement(args.p_weeks_back), error: null }; if (name === 'account_deletion_check') return { data: deletionCheck(), error: null }; if (name === 'delete_my_account') return { data: null, error: null }; if (adminRpc[name]) return { data: adminRpc[name](args || {}), error: null }; if (clientRpc[name]) return { data: clientRpc[name](args), error: null }; if (reviewRpc[name]) return { data: reviewRpc[name](args), error: null }; if (referralRpc[name]) return { data: referralRpc[name](args), error: null }; if (clientRpc2[name]) return { data: clientRpc2[name](args), error: null }; if (teamRpc[name]) { try { return { data: teamRpc[name](args), error: null } } catch (e) { return { data: null, error: { code: 'P0001', message: e.message } } } } return { data: null, error: null } },
   storage: { from: () => ({ getPublicUrl: (path) => ({ data: { publicUrl: `/brand/loca-app-icon.svg?${path}` } }), upload: async (path) => { calls.push(['upload', path]); return { data: {}, error: null } }, remove: async (paths) => { calls.push(['remove', paths]); return { error: null } }, createSignedUrl: async (path) => ({ data: { signedUrl: `/brand/loca-app-icon.svg?${path}` }, error: null }) }) },
   auth: {
     getSession: async () => ({ data: { session: null } }),

@@ -49,6 +49,7 @@ import ClientSearch from '@src/pages/client/Search'
 import ClientProfile from '@src/pages/client/Profile'
 import ManageBooking from '@src/pages/app/ManageBooking'
 import CallRoom from '@src/pages/app/CallRoom'
+import ChatRoom from '@src/pages/app/ChatRoom'
 import PayReturn from '@src/pages/app/PayReturn'
 import ReceiptPage from '@src/pages/app/ReceiptPage'
 import PaymentsPage from '@src/pages/business/PaymentsPage'
@@ -199,6 +200,7 @@ const App = () => (
         <Route path="/b/:token" element={<ManageBooking />} />
         <Route path="/b/:token/call" element={<CallRoom />} />
         <Route path="/join/:token" element={<CallRoom guest />} />
+        <Route path="/chat/:id" element={<ChatRoom />} />
         <Route path="/pay/return" element={<PayReturn />} />
         <Route path="/r/:token" element={<ReceiptPage />} />
         <Route path="/team/:token" element={<TeamJoin />} />
