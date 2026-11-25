@@ -1,5 +1,4 @@
-import { ChevronRight, House, MessageCircle, Users, Video } from 'lucide-react'
-import { Button } from '../../ui'
+import { ChevronRight, House, Users, Video } from 'lucide-react'
 import { DurationDial } from '../DurationDial'
 import { durationLabel, shownPrice } from '../../../services/business'
 import { groupTag } from '../../../services/formats'
@@ -28,7 +27,7 @@ const GhostMenu = ({ children }) => (
     </div>
 )
 
-export const PublicMenu = ({ services, name, whatsapp, preview, onBook, currency = 'EUR' }) => {
+export const PublicMenu = ({ services, preview, onBook, currency = 'EUR' }) => {
     const visible = services.filter((s) => s.is_active !== false && s.service_name?.trim())
     return (
         <section className="lc-pub__menu" aria-labelledby="lc-pub-menu">
@@ -42,8 +41,7 @@ export const PublicMenu = ({ services, name, whatsapp, preview, onBook, currency
                         <p>Your services appear here as you add them.</p>
                     ) : (
                         <>
-                            <p><b>The menu is being updated.</b> {whatsapp ? `Message ${name} to book in the meantime.` : 'Check back soon.'}</p>
-                            {whatsapp && <Button variant="secondary" icon={MessageCircle} href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</Button>}
+                            <p><b>The menu is being updated.</b> Check back soon.</p>
                         </>
                     )}
                 </GhostMenu>

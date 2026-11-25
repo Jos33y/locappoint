@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Download, Eye, ImagePlus, MessageCircle, Share2 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import {
-    AffixInput, Button, Field, ImagePicker, Input, PhoneField, PhoneFrame, Picker, QrCode, Ring, Sheet, Status, Stepper, Switch, Textarea,
+    AffixInput, Button, Field, ImagePicker, Input, PhoneField, PhoneFrame, Picker, QrCode, Ring, Sheet, Status, Stepper, Textarea,
     downloadQr, useCountUp,
 } from '../../components/ui'
 import { Mark, Wordmark, AppLoader } from '../../components/business/Brand'
@@ -281,7 +281,7 @@ const Setup = () => {
         country: details.country,
         currency: details.country === 'NG' ? 'NGN' : 'EUR',
         phone: details.phone,
-        whatsapp: details.whatsappSame ? details.phone : business?.whatsapp || null,
+        whatsapp: details.phone,
         description: extras.description,
         address: extras.address,
     }), [business, details, extras])
@@ -298,7 +298,6 @@ const Setup = () => {
         const missing = []
         if (!draftBusiness.description?.trim()) missing.push('A description')
         if (!draftBusiness.address?.trim()) missing.push('Your address')
-        if (!draftBusiness.whatsapp?.trim()) missing.push('Your WhatsApp')
         if (!draftBusiness.logo_url) missing.push('A logo')
         if (!draftBusiness.banner_url) missing.push('A cover photo')
         return { ...s, missing }
@@ -545,7 +544,7 @@ const Setup = () => {
                                     onCountry={(country) => { if (!details.phone) setDetail({ phoneCountry: country }) }}
                                 />
 
-                                <Field label="Business phone" error={problems.phone} hint="Shown on your page so clients can call you">
+                                <Field label="Business phone" error={problems.phone} hint="So we can reach you about bookings. Never shown to clients">
                                     <PhoneField
                                         value={details.phone}
                                         country={details.phoneCountry}
@@ -555,12 +554,6 @@ const Setup = () => {
                                         placeholder={details.phoneCountry === 'NG' ? '801 234 5678' : details.phoneCountry === 'PT' ? '912 345 678' : ''}
                                     />
                                 </Field>
-                                <Switch
-                                    checked={details.whatsappSame}
-                                    onChange={(on) => setDetail({ whatsappSame: on })}
-                                    label="Clients can WhatsApp this number"
-                                    description="Adds a WhatsApp button to your page"
-                                />
                             </div>
                         )}
 

@@ -82,9 +82,9 @@ export const shownPrice = (value, currency = 'EUR') => (Number(String(value).rep
 export const currencySign = (currency) => (currency === 'NGN' ? '\u20a6' : '\u20ac')
 
 export const loadWorkspace = async (businessId) => {
-    const [business, members, services, hours] = await Promise.all([
+    const [business, members, services, hours, contact] = await Promise.all([
         supabase.from('businesses')
-            .select('id, business_name, slug, timezone, is_active, city, country, market, currency, phone, whatsapp, description, address, logo_url, banner_url')
+            .select('id, business_name, slug, timezone, is_active, city, country, market, currency, description, address, logo_url, banner_url')
             .eq('id', businessId)
             .single(),
         supabase.from('business_members')
@@ -102,12 +102,14 @@ export const loadWorkspace = async (businessId) => {
             .select('id, staff_id, day_of_week, start_time, end_time')
             .eq('business_id', businessId)
             .eq('is_active', true),
+        // contact1: the owner's own phone and WhatsApp, closed to everyone else (staff get nothing).
+        supabase.rpc('business_contact', { p_business: businessId }),
     ])
-    for (const result of [business, members, services, hours]) {
+    for (const result of [business, members, services, hours, contact]) {
         if (result.error) throw result.error
     }
     return {
-        business: business.data,
+        business: { ...business.data, ...(contact.data || {}) },
         members: members.data,
         services: services.data,
         hours: hours.data,
@@ -254,7 +256,7 @@ export const pageSteps = ({ business, services, hours }) => [
     { done: true, label: 'Business details', hint: 'Name, category and city' },
     { done: Boolean(business.description?.trim()), label: 'Add a description', to: '/portal/page#about', hint: 'Two lines on what makes you worth the visit' },
     { done: Boolean(business.address?.trim()), label: 'Add your address', to: '/portal/page#location', hint: 'So clients can find you' },
-    { done: Boolean(business.whatsapp?.trim()), label: 'Add your WhatsApp', to: '/portal/page#contact', hint: 'Clients can message you before they book' },
+    { done: Boolean(business.phone?.trim()), label: 'Add your phone', to: '/portal/page#contact', hint: 'So we can reach you about bookings. Never shown to clients' },
     { done: Boolean(business.logo_url), label: 'Add a logo', to: '/portal/page#photos', hint: 'A logo makes your page unmistakably yours' },
     { done: Boolean(business.banner_url), label: 'Add a cover photo', to: '/portal/page#photos', hint: 'A photo of your space is the first thing clients look at' },
     { done: services.some((s) => s.is_active), label: 'Add a service', to: '/portal/services', hint: 'Name, price and how long it takes' },

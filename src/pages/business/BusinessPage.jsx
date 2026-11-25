@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowUpRight, Camera, Check, ChevronRight, Copy, ImagePlus, Plus, Trash2, TriangleAlert } from 'lucide-react'
+import { ArrowUpRight, Camera, Check, ChevronRight, Copy, ImagePlus, Lock, Plus, Trash2, TriangleAlert } from 'lucide-react'
 import {
     AffixInput, Button, Card, Field, Input, PhoneField, Picker, Ring, Sheet, Skeleton, Status, Switch, useCountUp,
 } from '../../components/ui'
@@ -8,13 +8,12 @@ import { useAuth } from '../../hooks/useAuth'
 import { useWorkspace } from '../../components/business/WorkspaceContext'
 import { BusinessCover, BusinessMark } from '../../components/brand/BusinessFace'
 import { AddressField } from '../../components/business/AddressField'
-import { nationalFormat, parsePhone } from '../../components/ui/PhoneField'
 import { CATEGORIES, POPULAR_CATEGORIES, categoryLabel } from '../../constants/categories'
 import { POPULAR_COUNTRIES, timezoneForPlace } from '../../constants/locations'
 import { LocationFields } from '../../components/business/LocationFields'
 import { ShopPin } from '../../components/business/ShopPin'
 import { slugProblem } from '../../constants/reservedSlugs'
-import { ABOUT_MAX, aboutExample, cityOf, countryName, detailProblems, detailsFromBusiness } from '../../services/businessDetails'
+import { ABOUT_MAX, aboutExample, cityOf, detailProblems, detailsFromBusiness } from '../../services/businessDetails'
 import { useSlugStatus } from '../../hooks/useSlugStatus'
 import SaveState from '../../components/business/SaveState'
 import { useAutosave } from '../../components/business/useAutosave'
@@ -47,16 +46,10 @@ const WIDE = 880
 
 const formFromBusiness = (b) => {
     const details = detailsFromBusiness(b)
-    const whatsapp = b.whatsapp ? parsePhone(b.whatsapp, details.country) : null
     return {
         ...details,
         description: b.description || '',
         address: b.address || '',
-        whatsappOn: Boolean(b.whatsapp),
-        whatsappSame: !b.whatsapp || b.whatsapp === b.phone,
-        whatsapp: whatsapp?.e164 || b.whatsapp || '',
-        whatsappValid: whatsapp ? whatsapp.valid : false,
-        whatsappCountry: whatsapp?.country || details.country,
     }
 }
 
@@ -65,9 +58,6 @@ const clean = (value) => (typeof value === 'string' ? value.trim() : value) || n
 const formProblems = (form) => {
     const p = detailProblems(form, 'available')
     delete p.slug
-    const ownNumber = form.whatsappOn && !form.whatsappSame
-    if (ownNumber && !form.whatsapp) p.whatsapp = 'Enter the number clients can message'
-    else if (ownNumber && !form.whatsappValid) p.whatsapp = `That does not look like a ${countryName(form.whatsappCountry)} number.`
     return p
 }
 
@@ -75,8 +65,7 @@ const GROUPS = [
     { key: 'name', fields: ['business_name'], problems: ['business_name'] },
     { key: 'category', fields: ['category', 'category_detail'], problems: ['category', 'categoryDetail'] },
     { key: 'place', fields: ['country', 'region', 'city', 'neighbourhood'], problems: ['region', 'city'], extra: (v) => ({ timezone: timezoneForPlace(v.country, v.city), locality: (v.neighbourhood || v.city || '').slice(0, 80) || null, currency: v.country === 'NG' ? 'NGN' : v.country === 'PT' ? 'EUR' : undefined }) },
-    { key: 'phone', fields: ['phone'], problems: ['phone'] },
-    { key: 'whatsapp', fields: ['whatsapp'], problems: ['whatsapp'] },
+    { key: 'phone', fields: ['phone', 'whatsapp'], problems: ['phone'] },
     { key: 'description', fields: ['description'], problems: [] },
     { key: 'address', fields: ['address'], problems: [] },
 ]
@@ -90,7 +79,8 @@ const valuesFromForm = (form) => ({
     city: cityOf(form),
     neighbourhood: clean(form.neighbourhood),
     phone: form.phone,
-    whatsapp: !form.whatsappOn ? null : form.whatsappSame ? form.phone : form.whatsapp,
+    // contact1: the number LocAppoint reaches the business on; never shown to clients.
+    whatsapp: form.phone,
     description: clean(form.description),
     address: clean(form.address),
 })
@@ -357,7 +347,7 @@ const Strength = ({ steps, onStep, onCopy, copied }) => {
 const STEP_KEYS = {
     'Add a description': { key: 'about' },
     'Add your address': { key: 'address' },
-    'Add your WhatsApp': { key: 'whatsapp' },
+    'Add your phone': { key: 'phone' },
     'Add a logo': { key: 'logo' },
     'Add a cover photo': { key: 'cover' },
     'Add a service': { route: '/portal/services' },
@@ -624,10 +614,7 @@ const BusinessPage = () => {
             aboutRef.current?.focus({ preventScroll: true })
         }
         if (key === 'address') jump('location', () => document.querySelector('#location .biz-bp__address input'))
-        if (key === 'whatsapp') {
-            set({ whatsappOn: true, whatsappSame: true })
-            jump('contact')
-        }
+        if (key === 'phone') jump('contact', () => document.querySelector('#contact input[type="tel"], #contact input'))
     }
 
     const steps = useMemo(() => {
@@ -652,7 +639,6 @@ const BusinessPage = () => {
     const city = cityOf(form)
     const live = business.is_active !== false
     const hasAddress = Boolean(form.address.trim())
-    const hasWhatsapp = form.whatsappOn && !problems.whatsapp
 
     return (
         <div ref={rootRef} className={`biz-page biz-bp${wide ? ' is-wide' : ''}`}>
@@ -751,8 +737,8 @@ const BusinessPage = () => {
                         </div>
                     </Section>
 
-                    <Section id="contact" title="Contact" description="How clients reach you before and after they book." done={hasWhatsapp && !problems.phone} todo={!form.whatsappOn ? 'WhatsApp off' : undefined}>
-                        <Field label="Business phone" error={problems.phone} hint={form.phone ? undefined : 'Shown on your page with a Call button'}>
+                    <Section id="contact" title="Your phone" description="How LocAppoint and Support reach you about bookings." done={Boolean(form.phone) && !problems.phone}>
+                        <Field label="Business phone" error={problems.phone}>
                             <PhoneField
                                 value={form.phone}
                                 country={form.phoneCountry}
@@ -762,42 +748,7 @@ const BusinessPage = () => {
                                 placeholder={form.phoneCountry === 'NG' ? '801 234 5678' : form.phoneCountry === 'PT' ? '912 345 678' : ''}
                             />
                         </Field>
-                        <div className="biz-bp__whatsapp">
-                            <Switch
-                                checked={form.whatsappOn}
-                                onChange={(on) => set({ whatsappOn: on })}
-                                label="WhatsApp button"
-                                description={form.whatsappOn && form.whatsappSame && form.phone
-                                    ? `Clients message ${nationalFormat(form.phone)} before they book`
-                                    : 'Clients can message you before they book'}
-                            />
-                            {form.whatsappOn && form.whatsappSame && (
-                                <button
-                                    type="button"
-                                    className="biz-bp__textbtn"
-                                    onClick={() => set({ whatsappSame: false, whatsapp: '', whatsappValid: false, whatsappCountry: form.phoneCountry })}
-                                >
-                                    Use another number
-                                </button>
-                            )}
-                        </div>
-                        {form.whatsappOn && !form.whatsappSame && (
-                            <Field label="WhatsApp number" error={problems.whatsapp}>
-                                <PhoneField
-                                    value={form.whatsapp}
-                                    country={form.whatsappCountry}
-                                    popular={POPULAR_COUNTRIES}
-                                    onCountryChange={(whatsappCountry) => set({ whatsappCountry })}
-                                    onChange={({ e164, valid }) => set({ whatsapp: e164, whatsappValid: valid })}
-                                    placeholder={form.whatsappCountry === 'NG' ? '801 234 5678' : form.whatsappCountry === 'PT' ? '912 345 678' : ''}
-                                />
-                            </Field>
-                        )}
-                        {form.whatsappOn && !form.whatsappSame && (
-                            <button type="button" className="biz-bp__textbtn" onClick={() => set({ whatsappSame: true })}>
-                                Use my business phone instead
-                            </button>
-                        )}
+                        <p className="biz-bp__private"><Lock size={14} aria-hidden="true" />Never shown to clients. They reach you through LocAppoint: they book, then write to you in the booking&apos;s chat.</p>
                     </Section>
 
                     <Section id="bookings" title="Bookings" description="How new bookings arrive, and how late clients can cancel or change them.">

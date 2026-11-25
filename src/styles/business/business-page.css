@@ -598,16 +598,18 @@
     color: var(--lc-ink-3);
 }
 
-.biz-bp__whatsapp {
+/* contact1: the business number is private; this says so where it is entered. */
+.biz-bp__private {
     display: flex;
-    flex-direction: column;
     align-items: flex-start;
     gap: var(--space-2);
+    margin: 0;
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-label);
+    line-height: 1.5;
 }
 
-.biz-bp__whatsapp .ui-switchrow {
-    align-self: stretch;
-}
+.biz-bp__private svg { flex: none; margin-top: 3px; }
 
 .biz-bp__textbtn {
     align-self: flex-start;

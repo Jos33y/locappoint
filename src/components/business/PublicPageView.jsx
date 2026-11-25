@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { MessageCircle, Navigation, Phone } from 'lucide-react'
+import { MessageCircle, Navigation } from 'lucide-react'
 import { Button } from '../ui'
 import { Mark, Wordmark } from './Brand'
 import { BusinessCover, BusinessMark } from '../brand/BusinessFace'
@@ -14,7 +14,7 @@ import { FirstOffer, firstService } from './public/FirstOffer'
 import { PublicHours } from './public/PublicHours'
 import { PublicFind } from './public/PublicFind'
 import { PublicReviews, RatingLine } from '../reviews/PublicReviews'
-import { whatsappLink, zonedNow } from '../../services/business'
+import { zonedNow } from '../../services/business'
 import { parseDateKey } from '../../services/dates'
 import { categoryLabel } from '../../constants/categories'
 import { TrustLine } from '../trust/Trust'
@@ -61,7 +61,7 @@ const CityFoot = ({ business, name }) => {
             <span className="lc-pub__cityband" aria-hidden="true"><CityPattern world={pattern} centred /></span>
             <span className="lc-pub__citymark" aria-hidden="true"><BusinessMark business={business} /></span>
             <p className="lc-pub__citytext">
-                <b>{name} takes bookings on Locappoint in {business.city || CITY_NAME[world]}.</b>
+                <b>{name} takes bookings on LocAppoint in {business.city || CITY_NAME[world]}.</b>
                 <span>Reminders before your visit, and a link to move or cancel.</span>
             </p>
         </footer>
@@ -75,8 +75,6 @@ export const PublicPageView = ({ business, services, week, preview = false, onBo
     const name = business.business_name?.trim() || 'Your business'
     const timeZone = business.timezone || 'Europe/Lisbon'
     const now = useNow(timeZone)
-    const whatsapp = whatsappLink(business.whatsapp, `Hi ${name}, `)
-    const phone = business.phone?.replace(/\s+/g, '')
     const online = onlineOnly(business, services)
     const address = online ? null : business.address?.trim()
     const maps = address ? mapsLink(address, business.city) : null
@@ -144,23 +142,23 @@ export const PublicPageView = ({ business, services, week, preview = false, onBo
                     </aside>
                 ) : null}
 
-                {(whatsapp || phone || maps) && (
+                {/* contact1: no phone or WhatsApp to the business here. Clients book, and then write to the
+                    business in the booking's chat; questions before booking go to Book on WhatsApp. */}
+                {maps && (
                     <div className="lc-pub__actions">
-                        {whatsapp && <Button variant="secondary" size="sm" icon={MessageCircle} href={whatsapp} target="_blank" rel="noopener noreferrer">{bookOnWhatsApp ? 'Message' : 'WhatsApp'}</Button>}
-                        {phone && <Button variant="secondary" size="sm" icon={Phone} href={`tel:${phone}`}>Call</Button>}
-                        {maps && <Button variant="secondary" size="sm" icon={Navigation} href={maps} target="_blank" rel="noopener noreferrer">Directions</Button>}
+                        <Button variant="secondary" size="sm" icon={Navigation} href={maps} target="_blank" rel="noopener noreferrer">Directions</Button>
                     </div>
                 )}
 
                 <div className="lc-pub__main">
                     {business.is_demo && !preview && (
-                        <p className="lc-pub__demo" role="note">This is a demo business that shows how Locappoint works. Please do not book it for a real visit.</p>
+                        <p className="lc-pub__demo" role="note">This is a demo business that shows how LocAppoint works. Please do not book it for a real visit.</p>
                     )}
                     {business.description?.trim() && <p className="lc-pub__about">{business.description.trim()}</p>}
                     {first && (onBookAt || preview) && (
                         <FirstOffer business={business} service={first} name={name} week={week} currency={currency} onBook={onBook || (() => {})} onBookAt={onBookAt || (() => {})} preview={preview || business.is_demo} />
                     )}
-                    <PublicMenu services={services} name={name} whatsapp={whatsapp} preview={preview} onBook={onBook} currency={currency} />
+                    <PublicMenu services={services} preview={preview} onBook={onBook} currency={currency} />
                     {firstTicket && <TicketPreview business={business} name={name} nextFree={nextFree} currency={currency} />}
                     {(hasHours || address || online) && (
                         <div className="lc-pub__visit">

@@ -52,7 +52,6 @@ const bookingFacts = (row: Row) => {
     const home = p.mode === 'at_client'
     const homePlace = home ? [oneLine(p.client_address), oneLine(p.client_zone)].filter(Boolean) : []
     const homeNote = home ? oneLine(p.client_landmark) : ''
-    const contact = oneLine(p.business_whatsapp) || oneLine(p.business_phone)
     const movedFrom = p.moved_from ? String(p.moved_from) : ''
     const manage = token ? `${SITE}/b/${token}` : ''
     let event: CalendarEvent | null = null
@@ -65,7 +64,7 @@ const bookingFacts = (row: Row) => {
                 start: zonedToUtc(date, time, String(p.timezone || 'Europe/Lisbon')),
                 minutes: Number(p.duration_minutes) || 30,
                 location: online ? (joinable ? meet : 'Online') : home ? homePlace.join(', ') : place.join(', '),
-                details: [joinable ? `Join online: ${meet}` : '', manage ? `Change or cancel: ${manage}` : '', contact ? `${bizRaw}: ${contact}` : ''].filter(Boolean).join('\n'),
+                details: [joinable ? `Join online: ${meet}` : '', manage ? `Change or cancel: ${manage}` : ''].filter(Boolean).join('\n'),
                 url: manage || `${SITE}/${String(p.slug || '').replace(/[^a-z0-9-]/gi, '')}`,
             }
         } catch {
@@ -101,7 +100,6 @@ const bookingFacts = (row: Row) => {
             : place.length ? esc(place.join(', ')) : '',
         whereText: online && room && joinable ? `Online, in a LocAppoint room. Join the call from 10 minutes before: ${meet}` : '',
         was: movedFrom ? `${shortDay(movedFrom)}, ${movedFrom.slice(11, 16)}` : '',
-        contact: contact ? esc(contact) : '',
         cutoff: cutoffText(Number(p.cancel_cutoff_minutes) || 0),
         mine: `${SITE}/client/appointments?booking=${row.appointment_id}`,
         calendar: `${SITE}/portal/calendar?booking=${row.appointment_id}`,
@@ -173,8 +171,8 @@ const bookingMessage = (row: Row, f: Facts, forClient: boolean, subject: string,
     ...(withInvite && invite(f) ? { attachments: invite(f) } : {}),
 })
 
-const clientSmall = (f: Facts, lead: string, extra = '') =>
-    `${lead}${f.contact ? ` Need to reach ${f.biz}? Message them on ${f.contact}.` : ''}${extra}`
+// contact1: a business's number is never in a client's email. They reach it in the booking's chat.
+const clientSmall = (f: Facts, lead: string, extra = '') => `${lead}${extra}`
 
 const changeVia = (f: Facts) => (f.manage ? 'with Manage booking' : 'from your bookings')
 

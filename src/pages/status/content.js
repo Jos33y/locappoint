@@ -65,6 +65,7 @@ export const BUILT = [
             'Report a problem, Support desk and admin queue',
             'Blocks need a reason, and we review every one',
             'Support reads a booking chat only when it is shared with a report, and every read is logged',
+            'Business numbers stay private: clients book, then write in the booking chat',
             'Booking policies in plain words',
             'Business pages found on Google, with link previews',
             'Crash reports, spam limits, data kept only as promised',

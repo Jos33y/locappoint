@@ -42,6 +42,16 @@ export default async ({ browser, url, check }) => {
     check(channels.link > 250, `booking link card uses the phone width: ${Math.round(channels.link)}px`)
     await p.close()
 
+    // contact1: once LocAppoint's WhatsApp takes bookings, the channel says Live and gives the link to share.
+    p = await browser.newPage()
+    await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
+    await p.goto(`${url}/?path=${encodeURIComponent('/portal/channels')}&wabook=1`, { waitUntil: 'networkidle0' })
+    await wait(600)
+    const wa = await p.evaluate(() => { const c = [...document.querySelectorAll('.lc-channel')].find((x) => /WhatsApp/.test(x.querySelector('h2')?.textContent || '')); return { text: c?.textContent || '', live: document.querySelector('.ui-stat__value, .ui-stat')?.textContent || '' } })
+    check(/Live/.test(wa.text) && /Copy WhatsApp link/.test(wa.text) && /\+1 555 646 1337/.test(wa.text) && /number stays private/.test(wa.text), `WhatsApp shows as live when it is: ${wa.text.slice(0, 160)}`)
+    check(/2 of 4/.test(wa.live), `two channels live: ${wa.live}`)
+    await p.close()
+
     for (const [path, fab] of [['/portal', true], ['/portal/calendar', true], ['/portal/page', false], ['/portal/hours', false], ['/portal/settings', false]]) {
         p = await open(path)
         check((await p.evaluate(() => Boolean(document.querySelector('.biz-fab')))) === fab, `${path} ${fab ? 'has' : 'has no'} floating + button`)

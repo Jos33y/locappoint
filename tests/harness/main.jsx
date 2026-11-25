@@ -80,7 +80,7 @@ if (params.get('noservices') === '1') DATA.services.length = 0
 if (params.get('nohours') === '1') DATA.availability.length = 0
 if (params.get('lunch') === '1') DATA.availability.splice(0, DATA.availability.length, ...[1, 2, 3, 4, 5, 6].flatMap((d) => [['09:00:00', '13:00:00'], ['14:00:00', '19:00:00']].map(([s, e], i) => ({ id: `a${d}${i}`, business_id: 'b1', staff_id: null, day_of_week: d, start_time: s, end_time: e }))))
 if (params.get('noinbox') === '1') DATA.inbox.length = 0
-if (params.get('empty') === '1') Object.assign(DATA.businesses[0], { banner_url: null, logo_url: null, description: null, address: null, whatsapp: null })
+if (params.get('empty') === '1') Object.assign(DATA.businesses[0], { banner_url: null, logo_url: null, description: null, address: null, phone: null, whatsapp: null })
 // The country every screen follows: Portugal unless ?country= (or an old ?city=) says otherwise,
 // never the PC's own clock.
 try {

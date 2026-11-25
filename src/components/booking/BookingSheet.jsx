@@ -452,7 +452,7 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
         duration,
         timeZone,
         location: [business.address, business.city].filter(Boolean).join(', '),
-        details: business.phone ? `${business.business_name}: ${business.whatsapp || business.phone}` : '',
+        details: '',
     }
 
     return (

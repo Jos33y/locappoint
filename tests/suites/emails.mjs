@@ -162,6 +162,11 @@ export default async ({ browser, check, server, root }) => {
         check(/41\.1579&deg;N/.test(msg.html), `${label} is stamped with Porto`)
         check(![...msg.html.matchAll(/href="([^"]+)"/g)].some(([, href]) => !/^(https:\/\/|mailto:)/.test(href)), `${label} links are https`)
         check(!/<\/?(p|span|td|tr|table|a|br|strong)\b|&[a-z]+;|&#\d+;/i.test(msg.text), `${label} plain text has no markup or entities`)
+        // contact1: the business's number never reaches a client, not in the email nor in the invite.
+        if (extra.audience !== 'business') {
+            const ics0 = msg.attachments?.[0] ? Buffer.from(msg.attachments[0].content, 'base64').toString('utf8') : ''
+            check(!/912 345 678|912345678/.test(all + ics0), `${label} carries no business number`)
+        }
         if (['booking_confirmed', 'booking_moved'].includes(kind) && extra.audience === 'client') {
             const ics = msg.attachments?.[0] ? Buffer.from(msg.attachments[0].content, 'base64').toString('utf8') : ''
             check(/BEGIN:VEVENT/.test(ics) && /DTSTART:20261001T0930\d{2}Z/.test(ics), `${label} carries a calendar invite at the right UTC time`)

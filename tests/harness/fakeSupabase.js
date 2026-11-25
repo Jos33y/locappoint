@@ -803,6 +803,11 @@ const chatRpc = (name, args) => {
 }
 
 const waRpc = (name, args) => {
+  // contact1: the owner's own contact details, read through business_contact (the columns are closed).
+  if (name === 'business_contact') {
+    const b = DATA.businesses.find((x) => x.id === args?.p_business)
+    return { data: b ? { phone: b.phone ?? null, whatsapp: b.whatsapp ?? null, email: b.email ?? null } : null, error: null }
+  }
   if (name === 'wa_book_number') return { data: new URLSearchParams(window.location.search).get('wabook') === '1' ? '15556461337' : null, error: null }
   if (name === 'admin_wa_threads') return { data: { total: 2, rows: [
     { phone: '351911222333', profile_name: 'Ana', linked_name: null, messages: 4, inbound: 2, last_at: new Date(Date.now() - 600000).toISOString(), last_body: 'Reminder', bookings: 1 },

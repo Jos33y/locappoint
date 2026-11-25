@@ -1,19 +1,30 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Bot, Copy, Link2, MapPin, MessageCircle, QrCode as QrIcon } from 'lucide-react'
 import { useWorkspace } from '../../components/business/WorkspaceContext'
 import PosterSheet from '../../components/business/PosterSheet'
 import { Button, Card, Stat, Status } from '../../components/ui'
 import '../../styles/business/support.css'
 import { pageUrl } from '../../services/links'
+import { bookOnWhatsApp, loadBookNumber, showNumber } from '../../services/whatsapp'
 
 const Channels = () => {
     const { business, notify } = useWorkspace()
     const link = pageUrl(business.slug)
     const [poster, setPoster] = useState(false)
+    // contact1: WhatsApp is live when LocAppoint's WhatsApp takes bookings (the same check as the
+    // Book on WhatsApp button on business pages) and this business is taking bookings.
+    const [waNumber, setWaNumber] = useState(null)
+    useEffect(() => {
+        let gone = false
+        loadBookNumber().then((n) => { if (!gone) setWaNumber(n || null) })
+        return () => { gone = true }
+    }, [])
+    const waLive = Boolean(waNumber) && business.is_active !== false
+    const waLink = waLive ? bookOnWhatsApp(waNumber, business.business_name, business.slug) : null
 
-    const copy = async () => {
+    const copy = async (text = link) => {
         try {
-            await navigator.clipboard.writeText(link)
+            await navigator.clipboard.writeText(text)
             notify('Link copied')
         } catch {
             notify('Copy did not work. Select the link and copy it.')
@@ -29,7 +40,7 @@ const Channels = () => {
             status: { tone: 'success', label: 'Live' },
             action: (
                 <>
-                    <Button variant="secondary" icon={Copy} onClick={copy}>Copy link</Button>
+                    <Button variant="secondary" icon={Copy} onClick={() => copy()}>Copy link</Button>
                     <Button variant="secondary" icon={QrIcon} onClick={() => setPoster(true)}>QR poster</Button>
                 </>
             ),
@@ -39,14 +50,18 @@ const Channels = () => {
             key: 'whatsapp',
             icon: MessageCircle,
             name: 'WhatsApp',
-            body: 'Clients will book by sending a message to Locappoint on WhatsApp. No app, no form.',
-            status: { tone: 'neutral', label: 'Planned' },
+            body: waLive
+                ? `Clients message LocAppoint on WhatsApp, say what they need and when, and our assistant books you. Your own number stays private.`
+                : 'Clients will book by sending a message to LocAppoint on WhatsApp. No app, no form.',
+            status: waLive ? { tone: 'success', label: 'Live' } : { tone: 'neutral', label: business.is_active === false ? 'Paused' : 'Planned' },
+            action: waLive ? <Button variant="secondary" icon={Copy} onClick={() => copy(waLink)}>Copy WhatsApp link</Button> : null,
+            detail: waLive ? `LocAppoint on WhatsApp, ${showNumber(waNumber)}` : null,
         },
         {
             key: 'google',
             icon: MapPin,
             name: 'Google Maps and Search',
-            body: 'A Book button on your Google listing that opens your Locappoint page.',
+            body: 'A Book button on your Google listing that opens your LocAppoint page.',
             status: { tone: 'neutral', label: 'Planned' },
         },
         {
@@ -65,7 +80,7 @@ const Channels = () => {
             <header className="biz-page__head">
                 <div>
                     <h1 className="biz-page__title">Channels</h1>
-                    <p className="biz-page__sub">Everywhere clients can book you. More open as Locappoint grows.</p>
+                    <p className="biz-page__sub">Everywhere clients can book you. More open as LocAppoint grows.</p>
                 </div>
                 <Stat label="Live now" value={`${live} of ${channels.length}`} size="sm" animate={false} />
             </header>

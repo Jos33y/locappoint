@@ -5,7 +5,16 @@ import { rowsFromWeek } from './hours'
 import { claimStoredReferral } from './referrals'
 
 export const BUSINESS_FIELDS =
-    'id, business_name, slug, category, category_detail, city, neighbourhood, region, locality, country, timezone, phone, whatsapp, description, address, logo_url, banner_url, is_active, launched_at, auto_confirm, cancel_cutoff_minutes, buffer_minutes, meeting_url, market, currency, service_zones, service_radius_km, lat, lng, base_zone, travel_base, travel_per_km, travel_min, travel_max'
+    'id, business_name, slug, category, category_detail, city, neighbourhood, region, locality, country, timezone, description, address, logo_url, banner_url, is_active, launched_at, auto_confirm, cancel_cutoff_minutes, buffer_minutes, meeting_url, market, currency, service_zones, service_radius_km, lat, lng, base_zone, travel_base, travel_per_km, travel_min, travel_max'
+
+// contact1: a business's phone, WhatsApp and email are closed to everyone but its owner, so they are
+// never in BUSINESS_FIELDS; the owner gets them through business_contact and they are merged in here.
+export const withContact = async (row) => {
+    if (!row?.id) return row
+    const { data, error } = await supabase.rpc('business_contact', { p_business: row.id })
+    if (error) throw error
+    return { ...row, ...(data || {}) }
+}
 
 export const slugFrom = (name) =>
     (name || '')
@@ -39,7 +48,7 @@ export const loadSetup = async (businessId) => {
     for (const result of [business, services, hours]) {
         if (result.error) throw result.error
     }
-    return { business: business.data, services: services.data, hours: hours.data }
+    return { business: await withContact(business.data), services: services.data, hours: hours.data }
 }
 
 const detailsPayload = (details) => ({
@@ -56,7 +65,8 @@ const detailsPayload = (details) => ({
     currency: details.country === 'NG' ? 'NGN' : details.country === 'PT' ? 'EUR' : undefined,
     timezone: timezoneForPlace(details.country, details.city.trim()),
     phone: details.phone,
-    whatsapp: details.whatsappSame ? details.phone : null,
+    // The number LocAppoint reaches the business on. Never shown to clients.
+    whatsapp: details.phone,
 })
 
 export const findOwnBusiness = async (userId) => {
@@ -77,7 +87,7 @@ export const createDraft = async (userId, details) => {
         .single()
     if (error) throw error
     claimStoredReferral().catch((err) => console.error('Referral claim failed:', err))
-    return data
+    return withContact(data)
 }
 
 export const updateBusiness = async (businessId, patch) => {
@@ -88,7 +98,7 @@ export const updateBusiness = async (businessId, patch) => {
         .select(BUSINESS_FIELDS)
     if (error) throw error
     if (!data || data.length === 0) throw new Error('Update returned 0 rows for business ' + businessId)
-    return data[0]
+    return withContact(data[0])
 }
 
 export const saveDetails = (businessId, details) => updateBusiness(businessId, detailsPayload(details))

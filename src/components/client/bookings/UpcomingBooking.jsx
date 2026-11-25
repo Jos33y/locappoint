@@ -1,11 +1,9 @@
-import { CalendarClock, Flag, Globe2, House, MessageCircle, MessagesSquare, Navigation, Phone, Video, X } from 'lucide-react'
+import { CalendarClock, Flag, Globe2, House, MessagesSquare, Navigation, Video, X } from 'lucide-react'
 import { Button } from '../../ui'
 import { BookingTicket } from '../../booking/sheet/BookingTicket'
 import { AddToCalendar } from '../../booking/AddToCalendar'
-import { whatsappLink } from '../../../services/business'
 import { parseDateKey, toMinutes } from '../../../services/dates'
 import { bookingPrice, canChange, monthShort } from '../../../services/booking'
-import { clock } from '../../../services/hours'
 import { whenLabel } from '../NextBooking'
 import { PaidRule, ReceiptLinks } from './PaymentNote'
 import { LiveTrip } from './LiveTrip'
@@ -32,8 +30,6 @@ export const UpcomingBooking = ({ booking, token = null, lead = false, focused =
     const service = { ...booking.services, service_name: withPeople(booking.services?.service_name || 'Booking', booking.people), duration_minutes: booking.duration_minutes || booking.services?.duration_minutes, price: bookingPrice(booking) }
     const minutes = toMinutes(booking.appointment_time)
     const confirmed = booking.status === 'confirmed'
-    const whatsapp = whatsappLink(business.whatsapp, `Hi ${business.business_name}, about my booking on ${booking.appointment_date} at ${clock(minutes)}: `)
-    const phone = business.phone?.replace(/\s+/g, '')
     const open = canChange(booking)
     const moved = booking.rescheduled_from ? movedLabel(booking.rescheduled_from) : null
     const quote = paidQuote(booking)
@@ -108,18 +104,13 @@ export const UpcomingBooking = ({ booking, token = null, lead = false, focused =
                 {!online && !home && business.address?.trim() && (
                     <Button variant="secondary" icon={Navigation} href={mapsLink(business.address, business.city)} target="_blank" rel="noopener noreferrer">Directions</Button>
                 )}
-                {whatsapp ? (
-                    <Button variant="secondary" icon={MessageCircle} href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</Button>
-                ) : phone && (
-                    <Button variant="secondary" icon={Phone} href={`tel:${phone}`}>Call</Button>
-                )}
                 {open && booking.services?.id && (
                     <Button variant="secondary" icon={CalendarClock} onClick={() => onMove(booking)}>Change time</Button>
                 )}
                 {open ? (
                     <Button variant="quiet" icon={X} className="lc-cl-bk__cancel" onClick={() => onCancel(booking)}>Cancel booking</Button>
                 ) : (
-                    <p className="lc-cl-bk__late">Too late to change online. Message {business.business_name} if your plans change.</p>
+                    <p className="lc-cl-bk__late">Too late to change online.{canChat ? ` If your plans change, write to ${business.business_name} in the chat.` : ''}</p>
                 )}
                 {onReport && (
                     <Button variant="quiet" icon={Flag} className="lc-cl-bk__report" onClick={() => onReport(booking)}>Report a problem</Button>
@@ -136,7 +127,7 @@ export const UpcomingBooking = ({ booking, token = null, lead = false, focused =
                         duration: service.duration_minutes,
                         timeZone: business.timezone,
                         location: online ? (room ? `${window.location.origin}${callPath({ token, appointmentId: booking.id })}` : join || 'Online') : home ? homePlace : [business.address, business.city].filter(Boolean).join(', '),
-                        details: business.whatsapp || business.phone ? `${business.business_name}: ${business.whatsapp || business.phone}` : '',
+                        details: '',
                     }}
                 />
             )}
