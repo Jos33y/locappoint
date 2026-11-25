@@ -24,3 +24,4 @@ UNION ALL SELECT 'lists page in the database, 200 at most',
        CASE WHEN pg_get_functiondef('public.admin_bookings_list(text,text,text,text,integer,text,integer,integer)'::regprocedure) LIKE '%least(coalesce(p_limit, 50), 200)%' THEN 'ok' ELSE 'WRONG' END
 UNION ALL SELECT 'the old lists are still there',
        CASE WHEN to_regprocedure('public.admin_bookings(text,text,integer,integer)') IS NOT NULL AND to_regprocedure('public.admin_businesses()') IS NOT NULL THEN 'ok' ELSE 'MISSING' END;
+ 

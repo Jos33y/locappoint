@@ -2,10 +2,10 @@
 // client's contacts (staff only), the wait for an answer, and a panel with the whole story of one
 // booking. Looking only: changes happen in the business's calendar or through a support ticket.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowUpRight, Download, Mail, MessageSquareWarning, Phone, RotateCw, Search } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Building2, Download, Mail, MessageSquareWarning, Phone, RotateCw, Search } from 'lucide-react'
 import { SOURCE_LABELS, loadBooking, loadBookingsList, money } from '../../../services/admin'
 import {
-    CopyButton, Dot, FilterChip, Panel, Pager, Pills, SkeletonRows, downloadCsv, since, span, stamp, useAddress, useListKeys, useMedia,
+    CopyButton, Dot, FilterChip, IconButton, Panel, Pager, Pills, SkeletonRows, downloadCsv, since, span, stamp, useAddress, useListKeys, useMedia,
 } from '../components/ListKit'
 import '../../../styles/admin/lists.css'
 
@@ -39,7 +39,7 @@ const answered = (b) => {
     return ['', 'is-quiet']
 }
 
-const BookingPanel = ({ id, onClose, onPrev, onNext, onBusiness }) => {
+const BookingPanel = ({ id, onClose, onPrev, onNext, pos, onBusiness }) => {
     const [d, setD] = useState(null)
     const [error, setError] = useState('')
     useEffect(() => {
@@ -63,14 +63,22 @@ const BookingPanel = ({ id, onClose, onPrev, onNext, onBusiness }) => {
 
     const tz = d?.timezone
     const end = d ? (() => { const [h, m] = String(d.time).split(':').map(Number); const t = h * 60 + m + (Number(d.minutes) || 0); return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` })() : ''
-    const [word, tone] = STATUS_WORD[d?.status] || [d?.status, 'quiet']
 
     return (
-        <Panel label={d ? `Booking ${d.ref}` : 'Booking'} onClose={onClose} onPrev={onPrev} onNext={onNext} back={<><ArrowLeft size={16} aria-hidden="true" />Bookings</>}
+        <Panel label={d ? `Booking ${d.ref}` : 'Booking'} onClose={onClose} onPrev={onPrev} onNext={onNext} pos={pos} back={<><ArrowLeft size={16} aria-hidden="true" />Bookings</>}
+            head={d ? (
+                <>
+                    <span className="al-ref">{d.ref}</span>
+                    <h2>{d.client.name || 'No name given'}</h2>
+                    <Dot tone={(STATUS_WORD[d.status] || [])[1] || 'quiet'}>{d.status === 'pending' ? `Waiting for the business, ${since(d.requested_at)}` : (STATUS_WORD[d.status] || [d.status])[0]}{d.status === 'cancelled' && d.cancelled_by ? `, by the ${d.cancelled_by}` : ''}</Dot>
+                </>
+            ) : <span className="al-skel" style={{ width: 160, height: 18 }} />}
             foot={d && (
                 <>
-                    <button type="button" className="al-btn" onClick={() => onBusiness(d.business.id)}>Open the business</button>
-                    {d.business.slug && <a className="al-btn is-quiet" href={`/${d.business.slug}`} target="_blank" rel="noopener noreferrer">Public page<ArrowUpRight size={13} aria-hidden="true" /></a>}
+                    <IconButton icon={Building2} label={`Open ${d.business.name}`} onClick={() => onBusiness(d.business.id)} />
+                    {d.client.phone && <IconButton icon={Phone} label="Call the client" href={`tel:${d.client.phone}`} />}
+                    {d.client.email && <IconButton icon={Mail} label="Email the client" href={`mailto:${d.client.email}`} />}
+                    {d.business.slug && <IconButton icon={ArrowUpRight} label="Public page" href={`/${d.business.slug}`} />}
                 </>
             )}
         >
@@ -78,12 +86,6 @@ const BookingPanel = ({ id, onClose, onPrev, onNext, onBusiness }) => {
             {!d && !error && <div className="al-panel__skel" aria-hidden="true"><span className="al-skel" style={{ width: '40%' }} /><span className="al-skel" style={{ width: '70%', height: 20 }} /><span className="al-skel" style={{ width: '90%' }} /><span className="al-skel" style={{ width: '80%' }} /></div>}
             {d && (
                 <>
-                    <header className="al-panel__head">
-                        <span className="al-ref">{d.ref}</span>
-                        <h2>{d.client.name || 'No name given'}</h2>
-                        <Dot tone={tone}>{d.status === 'pending' ? `Waiting for the business, ${since(d.requested_at)}` : word}{d.status === 'cancelled' && d.cancelled_by ? `, by the ${d.cancelled_by}` : ''}</Dot>
-                    </header>
-
                     <section className="al-sec">
                         <h3>Booking</h3>
                         <dl className="al-kv">
@@ -203,8 +205,8 @@ const BookingsTab = ({ onGo }) => {
                         <p>{data ? `${Number(counts.all || 0).toLocaleString('en-GB')} match, ${Number(counts.coming || 0).toLocaleString('en-GB')} coming up. Looking only: changes happen in the business's calendar or a support ticket.` : 'Every booking on LocAppoint'}</p>
                     </div>
                     <div className="al-head__tools">
-                        <button type="button" className="al-icon" onClick={load} disabled={busy} aria-label="Refresh"><RotateCw size={14} className={busy ? 'loading-spinner' : ''} aria-hidden="true" /></button>
-                        <button type="button" className="al-btn" onClick={exportAll} disabled={exporting || !rows.length}><Download size={14} aria-hidden="true" />{exporting ? 'Exporting' : 'Export'}</button>
+                        <IconButton icon={RotateCw} label="Refresh" onClick={load} disabled={busy} />
+                        <IconButton icon={Download} label={exporting ? 'Exporting' : 'Export every match as a spreadsheet'} onClick={exportAll} disabled={exporting || !rows.length} />
                     </div>
                 </header>
 
@@ -260,6 +262,7 @@ const BookingsTab = ({ onGo }) => {
                     onClose={close}
                     onPrev={i > 0 ? () => openRow(rows[i - 1].id) : null}
                     onNext={i >= 0 && i < rows.length - 1 ? () => openRow(rows[i + 1].id) : null}
+                    pos={i >= 0 ? { i: page * SIZE + i, n: data?.total || rows.length } : null}
                     onBusiness={goBusiness}
                 />
             )}

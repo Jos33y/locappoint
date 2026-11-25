@@ -2,10 +2,10 @@
 // against the month before, who is waiting on it, how fast it answers, its photos, and when the owner
 // last came in. Sorted in the database, waiting first. The panel tells the story of one business.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowUpRight, Check, Circle, Download, Mail, MessageCircle, MessageSquareWarning, Phone, RotateCw, Search, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, CalendarCheck, Check, Circle, Download, Mail, MessageCircle, MessageSquareWarning, Phone, RotateCw, Search, TriangleAlert } from 'lucide-react'
 import { loadBusiness, loadBusinessesList } from '../../../services/admin'
 import {
-    CopyButton, Dot, FilterChip, Panel, Pager, Pills, SkeletonRows, downloadCsv, lastIn, since, span, useAddress, useListKeys, useMedia,
+    CopyButton, Dot, FilterChip, IconButton, Panel, Pager, Pills, SkeletonRows, change, downloadCsv, lastIn, since, span, useAddress, useListKeys, useMedia,
 } from '../components/ListKit'
 import '../../../styles/admin/lists.css'
 
@@ -19,16 +19,9 @@ const KEYS = ['zq', 'zstage', 'zcountry', 'zsort', 'business']
 
 const stepsDone = (s) => STEPS.filter(([k]) => s?.[k]).length
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '')
-const change = (cur, prev) => {
-    if (!prev && !cur) return null
-    if (!prev) return ['New', 'is-good']
-    const p = Math.round(((cur - prev) / prev) * 100)
-    if (!p) return ['Same', '']
-    return [`${p > 0 ? '+' : '−'}${Math.abs(p)}%`, p > 0 ? 'is-good' : 'is-bad']
-}
 const digits = (p) => String(p || '').replace(/\D/g, '')
 
-const BusinessPanel = ({ id, onClose, onPrev, onNext, onBookings }) => {
+const BusinessPanel = ({ id, onClose, onPrev, onNext, pos, onBookings }) => {
     const [d, setD] = useState(null)
     const [error, setError] = useState('')
     useEffect(() => {
@@ -46,12 +39,23 @@ const BusinessPanel = ({ id, onClose, onPrev, onNext, onBookings }) => {
     const phone = d?.owner?.phone
 
     return (
-        <Panel label={d ? d.name : 'Business'} onClose={onClose} onPrev={onPrev} onNext={onNext} back={<><ArrowLeft size={16} aria-hidden="true" />Businesses</>}
+        <Panel label={d ? d.name : 'Business'} onClose={onClose} onPrev={onPrev} onNext={onNext} pos={pos} back={<><ArrowLeft size={16} aria-hidden="true" />Businesses</>}
+            head={d ? (
+                <span className="al-panel__who">
+                    {d.logo_url ? <img src={d.logo_url} alt="" className="al-logo" /> : <span className="al-logo is-blank" aria-hidden="true">{String(d.name || '?').trim()[0]?.toUpperCase()}</span>}
+                    <span>
+                        <h2>{d.name}</h2>
+                        <Dot tone={tone}>{d.stage === 'live' ? `Live since ${day(d.launched_at)}` : d.stage === 'setup' ? `Setting up since ${day(d.created_at)}` : d.suspended_at ? `Paused by us since ${day(d.suspended_at)}` : word}{d.city ? `, ${d.city}` : ''}</Dot>
+                    </span>
+                </span>
+            ) : <span className="al-skel" style={{ width: 180, height: 18 }} />}
             foot={d && (
                 <>
-                    {phone && <a className="al-btn" href={`https://wa.me/${digits(phone)}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={14} aria-hidden="true" />WhatsApp the owner</a>}
-                    <button type="button" className="al-btn is-quiet" onClick={() => onBookings(d.name)}>Their bookings</button>
-                    {d.slug && <a className="al-btn is-quiet" href={`/${d.slug}`} target="_blank" rel="noopener noreferrer">Public page<ArrowUpRight size={13} aria-hidden="true" /></a>}
+                    {phone && <IconButton icon={MessageCircle} label="WhatsApp the owner" href={`https://wa.me/${digits(phone)}`} tone="go" />}
+                    {phone && <IconButton icon={Phone} label="Call the owner" href={`tel:${phone}`} />}
+                    {d.owner?.email && <IconButton icon={Mail} label="Email the owner" href={`mailto:${d.owner.email}`} />}
+                    <IconButton icon={CalendarCheck} label="Their bookings" onClick={() => onBookings(d.name)} />
+                    {d.slug && <IconButton icon={ArrowUpRight} label="Public page" href={`/${d.slug}`} />}
                 </>
             )}
         >
@@ -59,15 +63,6 @@ const BusinessPanel = ({ id, onClose, onPrev, onNext, onBookings }) => {
             {!d && !error && <div className="al-panel__skel" aria-hidden="true"><span className="al-skel" style={{ width: '70%', height: 20 }} /><span className="al-skel" style={{ width: '40%' }} /><span className="al-skel" style={{ width: '90%', height: 56 }} /><span className="al-skel" style={{ width: '80%' }} /></div>}
             {d && (
                 <>
-                    <header className="al-panel__head al-panel__head--biz">
-                        {d.logo_url ? <img src={d.logo_url} alt="" className="al-logo" /> : <span className="al-logo is-blank" aria-hidden="true">{String(d.name || '?').trim()[0]?.toUpperCase()}</span>}
-                        <span>
-                            <h2>{d.name}</h2>
-                            <Dot tone={tone}>{d.stage === 'live' ? `Live since ${day(d.launched_at)}` : d.stage === 'setup' ? `Setting up since ${day(d.created_at)}` : d.suspended_at ? `Paused by us since ${day(d.suspended_at)}` : word}</Dot>
-                            {d.city && <span className="al-sub">{d.city}, {d.country === 'NG' ? 'Nigeria' : 'Portugal'}</span>}
-                        </span>
-                    </header>
-
                     <div className="al-kpis">
                         <div><span>Bookings, 30 days</span><b>{n.bookings_30d}</b>{ch && <em className={ch[1]}>{ch[0]}</em>}</div>
                         <div><span>Answers in</span><b>{n.median_min == null ? 'None yet' : span(n.median_min)}</b>{n.median_min > 120 && <em className="is-bad">slow</em>}</div>
@@ -107,7 +102,7 @@ const BusinessPanel = ({ id, onClose, onPrev, onNext, onBookings }) => {
                         {(d.trust.reports_90d > 1 || d.trust.warnings > 0) && <p className="al-flag"><TriangleAlert size={13} aria-hidden="true" />{d.trust.reports_90d} {d.trust.reports_90d === 1 ? 'report' : 'reports'} from clients in 90 days, {d.trust.upheld} upheld in all, {d.trust.warnings} {d.trust.warnings === 1 ? 'warning' : 'warnings'}.</p>}
                         <dl className="al-kv">
                             <dt>Reports</dt><dd>{d.trust.reports_90d} in 90 days{d.trust.upheld ? `, ${d.trust.upheld} upheld in all` : ''}</dd>
-                            <dt>Reviews</dt><dd>{d.trust.reviews ? `${d.trust.rating} from ${d.trust.reviews}` : 'None yet'}</dd>
+                            <dt>Reviews</dt><dd>{d.trust.reviews ? `${Number(d.trust.rating).toFixed(1)} from ${d.trust.reviews} ${d.trust.reviews === 1 ? 'review' : 'reviews'}` : 'None yet'}</dd>
                             <dt>Verified</dt><dd>{d.trust.verified ? 'Yes, gold badge' : 'Not yet'}</dd>
                             <dt>Gallery</dt><dd>{d.trust.photos_live} live{d.trust.photos_review ? `, ${d.trust.photos_review} in review` : ''}</dd>
                             <dt>Chat</dt><dd>{d.trust.stops_30d ? <span className="al-warnline"><MessageSquareWarning size={13} aria-hidden="true" />{d.trust.stops_30d} {d.trust.stops_30d === 1 ? 'send' : 'sends'} of contact details held back, 30 days</span> : 'Nothing held back, 30 days'}</dd>
@@ -184,8 +179,8 @@ const BusinessesTab = ({ onGo }) => {
                         <p>{data ? `${counts.live || 0} live, ${counts.setup || 0} setting up, ${counts.paused || 0} paused` : 'Every business on LocAppoint'}</p>
                     </div>
                     <div className="al-head__tools">
-                        <button type="button" className="al-icon" onClick={load} disabled={busy} aria-label="Refresh"><RotateCw size={14} className={busy ? 'loading-spinner' : ''} aria-hidden="true" /></button>
-                        <button type="button" className="al-btn" onClick={exportAll} disabled={exporting || !rows.length}><Download size={14} aria-hidden="true" />{exporting ? 'Exporting' : 'Export'}</button>
+                        <IconButton icon={RotateCw} label="Refresh" onClick={load} disabled={busy} />
+                        <IconButton icon={Download} label={exporting ? 'Exporting' : 'Export every match as a spreadsheet'} onClick={exportAll} disabled={exporting || !rows.length} />
                     </div>
                 </header>
 
@@ -243,6 +238,7 @@ const BusinessesTab = ({ onGo }) => {
                     onClose={close}
                     onPrev={i > 0 ? () => openRow(rows[i - 1].id) : null}
                     onNext={i >= 0 && i < rows.length - 1 ? () => openRow(rows[i + 1].id) : null}
+                    pos={i >= 0 ? { i: page * SIZE + i, n: data?.total || rows.length } : null}
                     onBookings={toBookings}
                 />
             )}

@@ -214,11 +214,19 @@
 
 .al-name { display: block; color: var(--lc-ink-1); overflow-wrap: break-word; }
 .al-table td:first-child { min-width: 180px; }
-/* With the panel open the list keeps its first columns; the panel already shows the rest. */
+/* With the panel open the list keeps the columns that pick a row; the panel shows the rest. */
 .al.is-beside .al-table--biz th:nth-child(n + 7),
 .al.is-beside .al-table--biz td:nth-child(n + 7) { display: none; }
+
+@media (max-width: 1439px) {
+    .al.is-beside .al-table--biz th:nth-child(6),
+    .al.is-beside .al-table--biz td:nth-child(6),
+    .al.is-beside .al-table:not(.al-table--biz) th:nth-child(5),
+    .al.is-beside .al-table:not(.al-table--biz) td:nth-child(5) { display: none; }
+    .al.is-beside .al-table td:first-child { min-width: 140px; }
+}
 .al-name.is-plain { color: var(--lc-ink-2); }
-.al-sub { display: block; font-size: 12px; color: var(--lc-ink-3); overflow-wrap: anywhere; }
+.al-sub { display: block; font-size: 12px; color: var(--lc-ink-3); overflow-wrap: break-word; }
 .al-sub.is-warn { color: var(--lc-warning); }
 .al-amount { color: var(--lc-ink-1); }
 
@@ -259,7 +267,17 @@
     outline: none;
 }
 
-.al-panel__bar { display: flex; align-items: center; gap: 4px; padding: 8px 10px 0 16px; }
+.al-panel__band {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 12px 14px 16px;
+    background: var(--lc-overlay);
+    border-bottom: 1px solid var(--lc-line-strong);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
 
 .al-panel__back {
     display: none;
@@ -275,16 +293,36 @@
     cursor: pointer;
 }
 
-.al-panel__nav { margin-left: auto; display: flex; gap: 4px; }
-.al-panel__nav .al-icon { border-color: transparent; background: none; }
-.al-panel__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 18px; }
-.al-panel__foot { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--lc-line); }
-.al-panel__skel { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
+.al-panel__title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.al-panel__title h2 { margin: 0; font-size: 16px; font-weight: var(--font-weight-semibold); color: var(--lc-ink-1); line-height: 1.3; overflow-wrap: anywhere; }
+.al-panel__who { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.al-panel__who > span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 
-.al-panel__head { display: flex; flex-direction: column; gap: 6px; }
-.al-panel__head h2 { margin: 0; font-size: 17px; font-weight: var(--font-weight-semibold); color: var(--lc-ink-1); line-height: 1.3; overflow-wrap: anywhere; }
-.al-panel__head--biz { flex-direction: row; align-items: flex-start; gap: 12px; }
-.al-panel__head--biz > span { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.al-panel__ctl { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+/* The three controls read as one tool: one border, one surface, a divider before close. */
+.al-ctl {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border: 1px solid var(--lc-line-strong);
+    border-radius: 8px;
+    background: var(--lc-canvas);
+}
+
+.al-ctl .al-ib { border: 0; background: none; width: 30px; min-height: 30px; }
+.al-ctl .al-ib:hover:not(:disabled) { background: var(--lc-highlight); }
+.al-ctl__line { width: 1px; height: 18px; margin: 0 2px; background: var(--lc-line-strong); }
+
+/* Where this item sits in the list: a short track with a marker. */
+.al-pos { position: relative; display: inline-block; width: 36px; height: 4px; border-radius: 2px; background: var(--lc-line-strong); }
+.al-pos i { position: absolute; top: 0; height: 100%; border-radius: 2px; background: var(--azure); }
+
+.al-panel__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column; gap: 18px; scrollbar-width: none; }
+.al-panel__body::-webkit-scrollbar { display: none; }
+.al-panel__foot { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--lc-line); background: var(--lc-overlay); }
+.al-panel__skel { display: flex; flex-direction: column; gap: 12px; }
+
 
 .al-logo { width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--lc-r-sm); object-fit: cover; border: 1px solid var(--lc-line); }
 .al-logo.is-blank { display: inline-flex; align-items: center; justify-content: center; background: var(--lc-overlay); color: var(--lc-ink-1); font-size: 16px; font-weight: var(--font-weight-semibold); }
@@ -392,9 +430,14 @@
 /* ----- Below 1024: the panel is its own page, with a way back ----- */
 @media (max-width: 1023px) {
     .al-panel { width: 100%; box-shadow: none; border-left: 0; }
+    .al-panel__band { flex-wrap: wrap; padding: 6px 8px 12px 12px; }
     .al-panel__back { display: inline-flex; }
-    .al-panel__close { display: none; }
-    .al-panel__nav .al-icon { width: 44px; min-height: 44px; }
+    .al-panel__title { order: 3; flex-basis: 100%; padding-left: 4px; }
+    .al-panel__ctl { margin-left: auto; }
+    .al-ctl .al-ib { width: 44px; min-height: 44px; }
+    .al-ctl .al-ib[aria-label^="Close"],
+    .al-ctl__line { display: none; }
+    .al-ib { width: 44px; min-height: 44px; }
     .al-head__tools .al-btn,
     .al-head__tools .al-icon,
     .al-btn { min-height: 44px; }
@@ -449,4 +492,9 @@
 
 @media (prefers-reduced-motion: reduce) {
     .al-card { transition: none; }
+}
+
+/* Short laptop screens: the key hints already live in the tooltips. */
+@media (max-height: 760px) {
+    .al-keys { display: none; }
 }

@@ -187,7 +187,7 @@ const OverviewTab = ({ onGo }) => {
                 <div className="ap-head__tools">
                     <Seg label="Period" value={view.days} options={PERIODS} onChange={(days) => change({ days })} />
                     <Seg label="Country" value={view.country} options={COUNTRIES} onChange={(country) => change({ country })} />
-                    <button type="button" className="ap-icon" onClick={() => load(view)} disabled={busy} aria-label="Refresh">
+                    <button type="button" className="ap-icon" onClick={() => load(view)} disabled={busy} aria-label="Refresh" data-tip="Refresh" data-tip-pos="below">
                         <RotateCw size={15} className={busy ? 'loading-spinner' : ''} aria-hidden="true" />
                     </button>
                 </div>

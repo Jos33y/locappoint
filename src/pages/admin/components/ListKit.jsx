@@ -140,8 +140,22 @@ export const CopyButton = ({ value, label }) => {
     )
 }
 
-// The side panel. Focus goes in when it opens and back to the row when it closes.
-export const Panel = ({ label, onClose, onPrev, onNext, children, foot, back }) => {
+// adminfix1: an icon button. The label shows on hover and focus, and is the button's name for
+// screen readers. Use it for frequent, undoable actions; keep words on rare ones with consequences.
+export const IconButton = ({ icon: Icon, label, onClick, href, tone = '', tip = 'above', disabled = false, size = 15, ...rest }) => {
+    const cls = `al-ib${tone ? ` is-${tone}` : ''}`
+    const inner = <Icon size={size} aria-hidden="true" />
+    return href ? (
+        <a className={cls} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} data-tip={label} data-tip-pos={tip} {...rest}>{inner}</a>
+    ) : (
+        <button type="button" className={cls} onClick={onClick} disabled={disabled} aria-label={label} data-tip={label} data-tip-pos={tip} {...rest}>{inner}</button>
+    )
+}
+
+// The side panel. A raised header band holds who or what this is and one grouped set of controls
+// (previous, next, close) with a marker for where you are in the list; the body scrolls under it.
+// Focus goes in when it opens and back to the row when it closes.
+export const Panel = ({ label, onClose, onPrev, onNext, pos, head, children, foot, back }) => {
     const ref = useRef(null)
     const from = useRef(null)
     useEffect(() => {
@@ -151,18 +165,39 @@ export const Panel = ({ label, onClose, onPrev, onNext, children, foot, back }) 
     }, [])
     return (
         <aside className="al-panel" aria-label={label} tabIndex={-1} ref={ref}>
-            <div className="al-panel__bar">
+            <header className="al-panel__band">
                 <button type="button" className="al-panel__back" onClick={onClose}>{back}</button>
-                <span className="al-panel__nav">
-                    {onPrev && <button type="button" className="al-icon" onClick={onPrev} aria-label="Previous" title="Previous (K)"><ChevronUp size={15} aria-hidden="true" /></button>}
-                    {onNext && <button type="button" className="al-icon" onClick={onNext} aria-label="Next" title="Next (J)"><ChevronDown size={15} aria-hidden="true" /></button>}
-                    <button type="button" className="al-icon al-panel__close" onClick={onClose} aria-label="Close" title="Close (Esc)"><X size={15} aria-hidden="true" /></button>
-                </span>
-            </div>
+                <div className="al-panel__title">{head}</div>
+                <div className="al-panel__ctl">
+                    {pos && pos.n > 1 && (
+                        <span className="al-pos" role="img" aria-label={`${pos.i + 1} of ${pos.n}`} data-tip={`${pos.i + 1} of ${pos.n}`} data-tip-pos="below">
+                            <i style={{ width: `${Math.max(8, 100 / pos.n)}%`, left: `${(pos.i / Math.max(1, pos.n - 1)) * (100 - Math.max(8, 100 / pos.n))}%` }} />
+                        </span>
+                    )}
+                    <span className="al-ctl" role="group" aria-label="Move through the list">
+                        <IconButton icon={ChevronUp} label="Previous (K)" onClick={onPrev} disabled={!onPrev} tip="below" />
+                        <IconButton icon={ChevronDown} label="Next (J)" onClick={onNext} disabled={!onNext} tip="below" />
+                        <span className="al-ctl__line" aria-hidden="true" />
+                        <IconButton icon={X} label="Close (Esc)" onClick={onClose} tip="below" />
+                    </span>
+                </div>
+            </header>
             <div className="al-panel__body">{children}</div>
             {foot && <div className="al-panel__foot">{foot}</div>}
         </aside>
     )
+}
+
+// Small counts change in steps, not percentages: 1 to 2 is not "+100%".
+export const change = (cur, prev) => {
+    const c = Number(cur) || 0
+    const p = Number(prev) || 0
+    if (!p && !c) return null
+    if (!p && c >= 10) return ['New', 'is-good']
+    if (Math.max(c, p) < 10) return c === p ? ['Same as before', ''] : [`was ${p}`, c > p ? 'is-good' : 'is-bad']
+    const pct = Math.round(((c - p) / p) * 100)
+    if (!pct) return ['Same', '']
+    return [`${pct > 0 ? '+' : '\u2212'}${Math.abs(pct)}%`, pct > 0 ? 'is-good' : 'is-bad']
 }
 
 export const Pager = ({ page, pages, total, size, count, onPage }) => (

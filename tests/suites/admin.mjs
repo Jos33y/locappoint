@@ -57,6 +57,28 @@ export default async ({ browser, url, check }) => {
     await wait(150)
     check(!(await p.evaluate(() => document.querySelector('.admin-cmd'))), '/ opens the menu and Escape closes it')
 
+    // adminfix1: a 13 inch laptop at 150% (1280 by 551): the sidebar tightens and fades where it continues.
+    {
+        const lap = await shell('overview', 1280, 551)
+        const sb = await lap.evaluate(() => {
+            const nav = document.querySelector('.admin-sidebar__body')
+            const item = document.querySelector('.admin-sidebar__item').getBoundingClientRect().height
+            const more = nav.classList.contains('is-more')
+            nav.scrollTop = nav.scrollHeight
+            return { item, more, wide: document.documentElement.scrollWidth > window.innerWidth }
+        })
+        await wait(200)
+        const end = await lap.evaluate(() => document.querySelector('.admin-sidebar__body').classList.contains('is-more'))
+        check(sb.item <= 30 && sb.more && !end && !sb.wide, `short screen: tighter rows, a fade while more is below, gone at the end: ${JSON.stringify(sb)} ${end}`)
+        await lap.close()
+        for (const [sec, q] of [['bookings', '&booking=ab1'], ['businesses', '&business=b3']]) {
+            const pg = await shell(sec, 1280, 551, q)
+            const fit = await pg.evaluate(() => { const c = document.querySelector('.al-card'); return c.querySelector('.al-table').scrollWidth <= c.clientWidth })
+            check(fit, `${sec} at 1280 with the panel open: every column fits`)
+            await pg.close()
+        }
+    }
+
     // admin1: the Overview. One period, every figure set against the one before.
     const ov = await p.evaluate(() => ({
         head: document.querySelector('.ap-head p')?.textContent || '',
@@ -136,6 +158,8 @@ export default async ({ browser, url, check }) => {
     let rows = await p.evaluate(() => [...document.querySelectorAll('.al-table tbody tr')].map((r) => r.textContent))
     check(rows.length === 3 && /Lekki Cuts/.test(rows[0]) && /3, 6 h 40 min/.test(rows[0]) && /\+41%/.test(rows[0]) && rows.some((r) => /Nove Nails/.test(r) && /Setting up/.test(r) && /2\/6/.test(r)), `waiting first, with the page steps and the month against the one before: ${rows[0]?.slice(0, 120)}`)
     check((await rpcs(p, 'admin_businesses_list'))[0]?.p_sort === 'waiting', 'sorted in the database, waiting first')
+    check(rows.some((r) => /Nove Nails/.test(r) && /2was 3/.test(r.replace(/\s/g, '').replace('2was3', '2was 3'))) || rows.some((r) => /Nove Nails/.test(r) && /was 3/.test(r)), 'small counts say what they were, not a percentage')
+    check(!rows.some((r) => /Nove Nails/.test(r) && /%/.test(r)), 'no percentage on a count under ten')
     await p.evaluate(() => [...document.querySelectorAll('.al-pills button')].find((b) => /Setting up/.test(b.textContent)).click())
     await wait(500)
     check((await rpcs(p, 'admin_businesses_list')).pop()?.p_stage === 'setup' && /zstage=setup/.test(await p.evaluate(() => location.search)), 'a stage asks the server and goes in the address')
@@ -152,7 +176,28 @@ export default async ({ browser, url, check }) => {
     await p.keyboard.press('Escape'); await wait(400)
     check(!(await p.evaluate(() => document.querySelector('.al-panel'))) && !/business=/.test(await p.evaluate(() => location.search)), 'Escape closes the panel')
     await p.evaluate(() => [...document.querySelectorAll('.al-table tbody tr')][0].click()); await wait(500)
-    await p.evaluate(() => [...document.querySelectorAll('.al-panel button')].find((b) => /Their bookings/.test(b.textContent)).click()); await wait(900)
+    // adminfix1: the panel header is its own band, the controls are one group, actions are named icons.
+    const band = await p.evaluate(() => {
+        const bandEl = document.querySelector('.al-panel__band')
+        const bodyEl = document.querySelector('.al-panel__body')
+        return {
+            title: bandEl?.querySelector('h2')?.textContent || '',
+            bg: [getComputedStyle(bandEl).backgroundColor, getComputedStyle(bodyEl).backgroundColor, getComputedStyle(document.querySelector('.al-panel')).backgroundColor],
+            ctl: [...document.querySelectorAll('.al-ctl .al-ib')].map((b) => b.getAttribute('aria-label')),
+            pos: document.querySelector('.al-pos')?.getAttribute('aria-label') || '',
+            foot: [...document.querySelectorAll('.al-panel__foot .al-ib')].map((b) => b.getAttribute('aria-label')),
+            words: [...document.querySelectorAll('.al-panel__foot .al-ib, .al-ctl .al-ib')].some((b) => b.textContent.trim()),
+            bar: getComputedStyle(bodyEl).scrollbarWidth,
+        }
+    })
+    check(band.title === 'Lekki Cuts' && band.bg[0] !== band.bg[2], `the panel title sits in its own raised band: ${JSON.stringify(band.bg)}`)
+    check(band.ctl.join('|') === 'Previous (K)|Next (J)|Close (Esc)' && band.pos === '1 of 3', `the controls are one group with where you are: ${band.ctl.join(', ')} ${band.pos}`)
+    check(band.foot.join('|') === 'WhatsApp the owner|Call the owner|Email the owner|Their bookings|Public page' && !band.words, `the panel's actions are named icons: ${band.foot.join(', ')}`)
+    check(band.bar === 'none', 'the panel body shows no scrollbar')
+    const tip = await p.evaluate(() => { const b = document.querySelector('.al-ctl .al-ib:last-child'); b.focus(); return getComputedStyle(b, '::after').content })
+    check(/Close \(Esc\)/.test(tip), `a control says what it does on focus: ${tip}`)
+    await p.evaluate(() => document.activeElement.blur())
+    await p.evaluate(() => document.querySelector('.al-panel__foot [aria-label="Their bookings"]').click()); await wait(900)
     check((await text(p, '#__admin')) === 'bookings' && (await rpcs(p, 'admin_bookings_list')).some((a) => a.p_search === 'Lekki Cuts'), 'Their bookings opens Bookings for that business')
     check(p.errors.length === 0, `no page errors on businesses: ${p.errors.join(' | ')}`)
     await p.close()
@@ -225,7 +270,7 @@ export default async ({ browser, url, check }) => {
                     full: Math.round(pan.width) === window.innerWidth,
                     back: Boolean(document.querySelector('.al-panel__back')?.offsetParent),
                     wide: document.documentElement.scrollWidth > window.innerWidth,
-                    small: [...document.querySelectorAll('.al-panel button, .al-panel a.al-btn')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 42 && !b.classList.contains('al-link')).map((b) => b.textContent || b.getAttribute('aria-label')),
+                    small: [...document.querySelectorAll('.al-panel button, .al-panel a.al-btn, .al-panel a.al-ib')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 42 && !b.classList.contains('al-link')).map((b) => b.textContent || b.getAttribute('aria-label')),
                     tiny: [...document.querySelectorAll('.al-panel *')].filter((e) => e.offsetParent && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).length,
                 }
             })

@@ -45,10 +45,7 @@ const ErrorsTab = ({ formatDate, formatTime }) => {
                 title="App errors"
                 meta={rows ? `${rows.length} distinct, ${total} in all, last 60 days` : 'Loading'}
                 action={
-                    <button type="button" onClick={load} className="btn btn--secondary btn--sm">
-                        <RotateCw size={13} aria-hidden="true" />
-                        <span>Refresh</span>
-                    </button>
+                    <button type="button" onClick={load} className="al-ib" aria-label="Refresh" data-tip="Refresh" data-tip-pos="below"><RotateCw size={15} aria-hidden="true" /></button>
                 }
             />
             {error && <p className="cell-note" role="alert">{error}</p>}

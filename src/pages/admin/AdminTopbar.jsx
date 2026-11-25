@@ -18,9 +18,8 @@ const AdminTopbar = ({ sectionLabel, onMenuToggle, onSearch, onRefresh, refreshi
 
         <div className="admin-topbar__actions">
             {onRefresh && (
-                <button type="button" className="admin-topbar__btn" onClick={onRefresh} disabled={refreshing}>
-                    <RefreshCw size={14} className={refreshing ? 'loading-spinner' : ''} aria-hidden="true" />
-                    <span>Refresh</span>
+                <button type="button" className="al-ib" onClick={onRefresh} disabled={refreshing} aria-label="Refresh" data-tip="Refresh" data-tip-pos="below">
+                    <RefreshCw size={15} className={refreshing ? 'loading-spinner' : ''} aria-hidden="true" />
                 </button>
             )}
             <button type="button" className="admin-topbar__search" onClick={onSearch} aria-label="Search and jump to a section" aria-keyshortcuts="Control+K /">

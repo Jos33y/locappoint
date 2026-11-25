@@ -640,7 +640,7 @@ const BZ3 = () => [
   { id: 'b4', name: 'Barbearia do Bolhao', slug: 'bolhao', city: 'Porto', country: 'PT', stage: 'live', suspended: false, created_at: '2026-10-10T10:00:00Z', launched_at: '2026-10-12T10:00:00Z', owner_name: 'Rui', owner_email: 'rui@b.pt', owner_last_in: AGO(30),
     steps: { services: true, hours: true, description: true, photo: true, payouts: true, shared: true }, bookings_30d: 64, bookings_prev: 64, waiting: 0, oldest: null, median_min: 6, photos_live: 9, photos_review: 3 },
   { id: 'b2', name: 'Nove Nails', slug: 'nove-nails', city: 'Porto', country: 'PT', stage: 'setup', suspended: false, created_at: '2026-11-24T10:00:00Z', launched_at: null, owner_name: 'Ines Costa', owner_email: 'ines@nove.pt', owner_last_in: null,
-    steps: { services: true, hours: true, description: false, photo: false, payouts: false, shared: false }, bookings_30d: 0, bookings_prev: 0, waiting: 0, oldest: null, median_min: null, photos_live: 0, photos_review: 0 },
+    steps: { services: true, hours: true, description: false, photo: false, payouts: false, shared: false }, bookings_30d: 2, bookings_prev: 3, waiting: 0, oldest: null, median_min: null, photos_live: 0, photos_review: 0 },
 ]
 adminRpc.admin_businesses_list = (a) => {
   if (adminEmpty()) return { total: 0, counts: { all: 0, live: 0, setup: 0, paused: 0, demo: 0 }, rows: [] }
@@ -1046,6 +1046,7 @@ DATA.business_photos = quiet('gallery') || quiet('gallerybig') ? [
   PHOTO('g4', 'review', { service_id: 's1', sort_order: 3 }),
   PHOTO('g5', 'stopped', { reason: 'contact', sort_order: 4 }),
   PHOTO('g6', 'checking', { sort_order: 5 }),
+  ...(quiet('gallerycontact') ? [PHOTO('g6c', 'review', { sort_order: 6 }), PHOTO('g6d', 'review', { sort_order: 7 })] : []),
   ...(quiet('gallerybig') ? ['g7', 'g8', 'g9', 'g10'].map((id, i) => PHOTO(id, 'live', { service_id: 's1', sort_order: 6 + i })) : []),
 ] : []
 const GAL = () => DATA.business_photos.filter((p) => p.state !== 'removed').sort((a, b) => a.sort_order - b.sort_order)
@@ -1066,7 +1067,10 @@ const galleryRpc = (name, args) => {
   if (name === 'admin_gallery') {
     const view = args.p_view || 'first'
     const pick = { first: (p) => p.state === 'review', reported: (p) => p.id === 'g1', stopped: (p) => p.state === 'stopped', removed: (p) => p.state === 'removed' }[view]
-    const photos = DATA.business_photos.filter(pick).map((p) => ({ ...p, service_name: DATA.services.find((s) => s.id === p.service_id)?.service_name || null, check_safe: 'yes', check_text: p.state === 'stopped' ? 'Book now 0803 123 4567' : 'TOLA BRAIDS', check_note: p.state === 'stopped' ? 'Contact rules: phone' : null, reports: p.id === 'g1' && view === 'reported' ? [{ reason: 'contact', at: new Date().toISOString() }] : [] }))
+    const photos = DATA.business_photos.filter(pick).map((p) => ({ ...p, service_name: DATA.services.find((s) => s.id === p.service_id)?.service_name || null, check_safe: 'yes',
+      check_text: p.state === 'stopped' ? 'Book now 0803 123 4567' : p.id === 'g6c' ? 'TRIMLINE Classic Hairstyle 384 33 737 trimlinemensalon Ajirah ave, Riffa' : 'TOLA BRAIDS',
+      check_note: p.state === 'stopped' ? 'Contact rules: phone' : p.id === 'g6c' ? 'Shows a phone number and an Instagram handle.' : null,
+      check_contact: p.state === 'stopped' || p.id === 'g6c', reports: p.id === 'g1' && view === 'reported' ? [{ reason: 'contact', at: new Date().toISOString() }] : [] }))
     return { data: { view, counts: { first: DATA.business_photos.filter((p) => p.state === 'review').length, reported: 1, stopped: 1, removed: 0 }, last_decision: { at: new Date().toISOString(), by: 'Joseey John' },
       groups: photos.length ? [{ business_id: 'b1', name: 'Femtos Barbearia', slug: 'femtos-barbearia', city: 'Lisbon', launched_at: '2026-09-25T10:00:00Z', trusted: true, oldest: new Date().toISOString(), photos }] : [] }, error: null }
   }

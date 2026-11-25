@@ -69,10 +69,7 @@ const WhatsAppTab = () => {
                 title="WhatsApp"
                 meta={data ? `${data.total} ${data.total === 1 ? 'conversation' : 'conversations'}, kept 90 days` : 'Loading'}
                 action={(
-                    <button type="button" onClick={reload} className="btn btn--secondary btn--sm">
-                        <RotateCw size={13} aria-hidden="true" />
-                        <span>Refresh</span>
-                    </button>
+                    <button type="button" onClick={reload} className="al-ib" aria-label="Refresh" data-tip="Refresh" data-tip-pos="below"><RotateCw size={15} aria-hidden="true" /></button>
                 )}
             />
 

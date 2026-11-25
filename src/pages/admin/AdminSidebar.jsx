@@ -1,5 +1,6 @@
 // AdminSidebar (admin1): the sections in their groups, with what is waiting beside each, and who is
 // signed in. On phones and tablets it is a drawer; the page opens and closes it.
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, LogOut, X } from 'lucide-react'
 import LogoIcon from '../../components/LogoIcon'
 import { ADMIN_GROUPS } from './adminNav'
@@ -10,6 +11,19 @@ const initials = (email) => {
 }
 
 const AdminSidebar = ({ activeSection, setActiveSection, counts = {}, adminEmail = '', onClose, onLogout }) => {
+    // On short screens the list scrolls; a fade at the foot says there is more below.
+    const body = useRef(null)
+    const [more, setMore] = useState(false)
+    useEffect(() => {
+        const el = body.current
+        if (!el) return undefined
+        const look = () => setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 4)
+        look()
+        el.addEventListener('scroll', look, { passive: true })
+        window.addEventListener('resize', look)
+        return () => { el.removeEventListener('scroll', look); window.removeEventListener('resize', look) }
+    }, [])
+
     const goTo = (section) => {
         setActiveSection(section)
         if (onClose) onClose()
@@ -28,7 +42,7 @@ const AdminSidebar = ({ activeSection, setActiveSection, counts = {}, adminEmail
                 </button>
             </div>
 
-            <nav className="admin-sidebar__body" aria-label="Sections">
+            <nav className={`admin-sidebar__body${more ? ' is-more' : ''}`} aria-label="Sections" ref={body}>
                 {ADMIN_GROUPS.map((group) => (
                     <div className="admin-sidebar__group" key={group.label || 'main'}>
                         {group.label && <p className="admin-sidebar__group-label">{group.label}</p>}

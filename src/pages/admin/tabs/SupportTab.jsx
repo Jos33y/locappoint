@@ -565,7 +565,7 @@ const SupportTab = ({ onCount }) => {
                     <div className="ad-queue__title">
                         <h2>Support</h2>
                         <span>{data ? `${counts.open || 0} open${counts.urgent ? `, ${counts.urgent} money or safety` : ''}` : ''}</span>
-                        <button type="button" className="ad-icon" onClick={reload} aria-label="Refresh the queue"><RotateCw size={14} aria-hidden="true" /></button>
+                        <button type="button" className="ad-icon" onClick={reload} aria-label="Refresh the queue" data-tip="Refresh" data-tip-pos="below"><RotateCw size={14} aria-hidden="true" /></button>
                     </div>
                     <div className="ad-views" role="group" aria-label="Show">
                         {VIEWS.map(([key, label]) => (

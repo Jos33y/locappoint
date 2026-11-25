@@ -156,22 +156,59 @@ export default async ({ browser, url, check, cover }) => {
     check(!(await p.evaluate(() => Boolean(document.querySelector('.lc-pubgal')))), 'no gallery section without photos')
     await p.close()
 
-    // Admin: the queue groups by business, shows what the check read, and approves through the function.
-    p = await open('/admin-view/gallery', '&gallery=1&guest=1')
+    // adminfix1: the queue gives each photo one verdict, marks contact details in the text, decides by
+    // icon, and opens any photo full screen to step through the whole queue.
+    p = await open('/admin-shell/gallery', '&gallery=1&gallerycontact=1&guest=1', 1440, 900)
     await wait(600)
     const adm = await p.evaluate(() => ({
-        nav: document.querySelector('.adm-gal .section-head__title')?.textContent || '',
-        group: document.querySelector('.adm-gal__head h3')?.textContent || '',
-        checks: document.querySelector('.adm-gal__checks')?.textContent || '',
-        views: [...document.querySelectorAll('.adm-gal__views button')].map((b) => b.textContent),
+        head: document.querySelector('.gr-head h2')?.textContent || '',
+        group: document.querySelector('.gr-group__head h3')?.textContent || '',
+        verdicts: [...document.querySelectorAll('.gr-card .gr-verdict')].map((v) => v.textContent),
+        mark: [...document.querySelectorAll('.gr-card mark')].map((m) => m.textContent),
+        views: [...document.querySelectorAll('.gr-views button')].map((b) => b.textContent),
+        labels: [...document.querySelectorAll('.gr-card .al-ib')].map((b) => b.getAttribute('aria-label')),
+        wordy: [...document.querySelectorAll('.gr-card .al-ib')].some((b) => b.textContent.trim()),
     }))
-    check(/Gallery review/.test(adm.nav), `the queue has its heading: ${adm.nav}`)
-    check(adm.group === 'Femtos Barbearia' && /Safe/.test(adm.checks) && /TOLA BRAIDS/.test(adm.checks), `a group per business with what the check read: ${adm.group} / ${adm.checks}`)
-    check(adm.views[0] === 'First photos1' && adm.views.length === 4, `four queues: ${adm.views.join(', ')}`)
-    await p.evaluate(() => [...document.querySelectorAll('.adm-gal__btn')].find((b) => /Approve/.test(b.textContent))?.click())
+    check(/Gallery review/.test(adm.head) && adm.group === 'Femtos Barbearia', `the queue has its heading and a group per business: ${adm.head} / ${adm.group}`)
+    check(adm.verdicts.join('|') === 'Fit to show|Contact details|Fit to show', `one verdict per photo, contact details never called safe: ${adm.verdicts.join('|')}`)
+    check(adm.mark.some((m) => /384 33 737/.test(m)), `the number in the text is marked: ${adm.mark.join(', ')}`)
+    check(adm.views[0] === 'First photos3' && adm.views.length === 4, `four queues: ${adm.views.join(', ')}`)
+    check(adm.labels.includes('Approve') && adm.labels.includes('Remove') && !adm.wordy, `approve and remove are icons with names: ${adm.labels.join(', ')}`)
+    check(await p.evaluate(() => document.querySelector('.gr-group__tools .al-ib')?.getAttribute('aria-label')) === 'Approve the 2 fit to show', 'approve all takes only the photos fit to show')
+    // Remove offers the reasons, with contact details first in line for a contact photo.
+    await p.evaluate(() => [...document.querySelectorAll('.gr-card')][1].querySelector('[aria-label="Remove"]').click())
+    await wait(200)
+    check(await p.evaluate(() => document.querySelector('.gr-menu .is-suggested')?.textContent) === 'Contact details', 'remove suggests the reason the check found')
+    await p.keyboard.press('Escape')
+    await wait(150)
+    // Full screen: open, arrows, Escape.
+    await p.evaluate(() => document.querySelector('.gr-card__img').click())
+    await wait(300)
+    const v1 = await p.evaluate(() => ({ open: Boolean(document.querySelector('.gr-view[role="dialog"]')), count: document.querySelector('.gr-count')?.textContent, verdict: document.querySelector('.gr-view .gr-verdict')?.textContent, focus: document.activeElement?.classList.contains('gr-view') }))
+    check(v1.open && v1.count === '1 of 3' && v1.verdict === 'Fit to show' && v1.focus, `a photo opens full screen with its verdict: ${JSON.stringify(v1)}`)
+    await p.keyboard.press('ArrowRight')
+    await wait(200)
+    check(await p.evaluate(() => document.querySelector('.gr-count')?.textContent) === '2 of 3' && /Contact details/.test(await p.evaluate(() => document.querySelector('.gr-view .gr-verdict')?.textContent)), 'the arrow key moves to the next photo')
+    await p.keyboard.press('z')
+    await wait(150)
+    check(await p.evaluate(() => document.querySelector('.gr-view__stage').classList.contains('is-zoom')), 'Z shows the real size')
+    await p.keyboard.press('ArrowLeft')
+    await wait(150)
+    await p.evaluate(() => document.querySelector('.gr-view [aria-label="Approve"]').click())
     await wait(800)
-    check(await p.evaluate(() => (window.__calls || []).some((c) => c[0] === 'fn' && c[1] === 'gallery' && c[2]?.action === 'approve' && c[2]?.photo_id === 'g4')), 'Approve goes through the gallery function')
-    check(await p.evaluate(() => /Nothing to review/.test(document.querySelector('.adm-gal')?.textContent || '')), 'the queue empties once approved')
+    check(await p.evaluate(() => (window.__calls || []).some((c) => c[0] === 'fn' && c[1] === 'gallery' && c[2]?.action === 'approve' && c[2]?.photo_id === 'g4')), 'Approve in full screen goes through the gallery function')
+    check(await p.evaluate(() => document.querySelector('.gr-count')?.textContent) === '1 of 2', 'and the viewer moves on to the next photo')
+    await p.keyboard.press('Escape')
+    await wait(200)
+    check(!(await p.evaluate(() => document.querySelector('.gr-view'))), 'Escape closes the viewer')
     check(p.errors.length === 0, `no page errors in the queue: ${p.errors.join(' | ')}`)
+    await p.close()
+
+    // Phones: two across, the viewer stacks, nothing sideways.
+    p = await open('/admin-shell/gallery', '&gallery=1&gallerycontact=1&guest=1', 390, 844)
+    await wait(600)
+    await p.evaluate(() => document.querySelector('.gr-card__img').click())
+    await wait(300)
+    check(!(await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) && await p.evaluate(() => Boolean(document.querySelector('.gr-view'))), 'the queue and the viewer fit a phone')
     await p.close()
 }
