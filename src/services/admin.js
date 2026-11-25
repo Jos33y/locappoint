@@ -51,6 +51,8 @@ export const loadAdminTickets = ({ status = 'open', search = '', offset = 0, lim
 export const loadAdminTicket = (id) => call('admin_ticket', { p_id: id })
 // chat2c: the booking chat, only when the reporter shared it. Every call is logged on the server.
 export const loadTicketChat = (id) => call('admin_ticket_chat', { p_ticket: id })
+// admin2: whether the chat was shared and who has read it, without reading it. Not logged, no messages.
+export const loadTicketChatState = (id) => call('admin_ticket_chat_state', { p_ticket: id })
 export const adminReply = ({ id, body, note = false, status = null }) => call('admin_reply', { p_id: id, p_body: body, p_note: note, p_status: status })
 export const adminUpdateTicket = ({ id, status = null, priority = null, outcome = null }) =>
     call('admin_update_ticket', { p_id: id, p_status: status, p_priority: priority, p_outcome: outcome })

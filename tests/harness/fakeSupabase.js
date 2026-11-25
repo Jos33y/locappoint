@@ -836,9 +836,14 @@ const chatRpc = (name, args) => {
     DATA.booking_messages.push(m)
     return { data: m, error: null }
   }
+  // admin2: whether the chat was shared, without reading it. ?chatshared=0 keeps it private.
+  if (name === 'admin_ticket_chat_state') {
+    const shared = new URLSearchParams(window.location.search).get('chatshared') !== '0'
+    return { data: { booking: args.p_ticket !== 'st3', shared, shared_at: shared ? new Date(Date.now() - 3600000).toISOString() : null, messages: 2, reads: shared ? [{ at: new Date(Date.now() - 1800000).toISOString(), by: 'Vincent' }] : [] }, error: null }
+  }
   if (name === 'admin_ticket_chat') {
     if (new URLSearchParams(window.location.search).get('chatshared') === '0') return { data: { shared: false }, error: null }
-    return { data: { shared: true, messages: [
+    return { data: { shared: true, stops: [{ side: 'business', kind: 'phone', at: new Date(Date.now() - 7100000).toISOString() }], messages: [
       { side: 'client', name: 'Ana Silva', kind: 'text', body: 'He never turned up and will not answer.', at: new Date(Date.now() - 7200000).toISOString() },
       { side: 'business', name: 'Miles Farra', kind: 'text', body: 'I waited 20 minutes.', at: new Date(Date.now() - 7000000).toISOString() },
     ], reads: [{ at: new Date().toISOString(), by: 'Joseey' }] }, error: null }
