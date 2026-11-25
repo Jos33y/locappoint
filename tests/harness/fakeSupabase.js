@@ -740,6 +740,9 @@ if (new URLSearchParams(window.location.search).get('guestchat') === '1') {
 if (new URLSearchParams(window.location.search).get('chatoffer') === '1') {
   DATA.booking_messages.push({ id: 'o1', appointment_id: 'on2', side: 'business', sender_name: 'Lawrence Philip', kind: 'offer', body: 'Suggested: Beard trim', payload: { service_id: 's2', service_name: 'Beard trim', price: 10, duration_minutes: 20, modes: ['at_business'], business_id: 'b1', slug: 'femtos-barbearia', currency: 'EUR', timezone: 'Europe/Lisbon' }, created_at: new Date(Date.now() - 600000).toISOString() })
 }
+if (new URLSearchParams(window.location.search).get('numshared') === '1') {
+  for (const id of ['p1', 'on2']) DATA.booking_messages.push({ id: `ns-${id}`, appointment_id: id, side: 'business', sender_name: 'Femtos Barbearia', kind: 'event', body: 'Femtos Barbearia shared their number: +351912345678', payload: { event: 'number', side: 'business', phone: '+351912345678' }, created_at: new Date(Date.now() - 600000).toISOString() })
+}
 const chatRpc = (name, args) => {
   // chat2a: ?unread=N gives every asked booking N unread messages.
   if (name === 'chat_unread') {
@@ -766,6 +769,12 @@ const chatRpc = (name, args) => {
   }
   // chat2c: sharing with a report, and Support reading a shared chat (?chatshared=0 for not shared).
   if (name === 'chat_share' || name === 'chat_share_link') return { data: true, error: null }
+  // contact2a: the owner shares the business number, as the server does it: one note in the chat.
+  if (name === 'chat_share_number') {
+    const m = { id: `n${DATA.booking_messages.length + 1}x`, appointment_id: args.p_appointment, side: 'business', sender_name: 'Femtos Barbearia', kind: 'event', body: 'Femtos Barbearia shared their number: +351912345678', payload: { event: 'number', side: 'business', phone: '+351912345678' }, created_at: new Date().toISOString() }
+    DATA.booking_messages.push(m)
+    return { data: m, error: null }
+  }
   if (name === 'admin_ticket_chat') {
     if (new URLSearchParams(window.location.search).get('chatshared') === '0') return { data: { shared: false }, error: null }
     return { data: { shared: true, messages: [
@@ -798,6 +807,7 @@ const chatRpc = (name, args) => {
     status: a.status, client_name: a.client_name || 'Ana Silva', staff_name: side === 'client' ? 'Lawrence Philip' : 'Miles Farra', business_name: 'Femtos Barbearia', business_slug: 'femtos-barbearia', logo_url: null, timezone: 'Europe/Lisbon',
     service_name: a.services?.service_name || 'Haircut', date: a.appointment_date, time: String(a.appointment_time).slice(0, 5), minutes: a.duration_minutes || 30, mode: a.mode || 'at_business', people: a.people || 1,
     call_room: a.mode === 'online', call_ways: ['video', 'audio'], unread: 0,
+    number_shared: new URLSearchParams(window.location.search).get('numshared') === '1', my_number: side === 'business' ? '+351912345678' : null,
     is_owner: side === 'business', blocked: side === 'business' && new URLSearchParams(window.location.search).get('chatblocked') === '1',
   }, error: null }
 }

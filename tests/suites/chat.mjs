@@ -182,7 +182,7 @@ export default async ({ browser, url, check }) => {
     await p.evaluate(() => document.querySelector('.lc-chat__more')?.click())
     await wait(200)
     const items = await p.evaluate(() => [...document.querySelectorAll('.lc-chat__menu [role="menuitem"]')].map((b) => b.textContent.trim()))
-    check(JSON.stringify(items) === '["Report a problem","Block from booking online"]', `the owner's chat menu: ${JSON.stringify(items)}`)
+    check(JSON.stringify(items) === '["Report a problem","Share my number","Block from booking online"]', `the owner's chat menu: ${JSON.stringify(items)}`)
     await p.keyboard.press('Escape')
     await wait(150)
     check(!(await p.$('.lc-chat__menu')), 'Escape closes the menu')
@@ -217,6 +217,49 @@ export default async ({ browser, url, check }) => {
     check(/You blocked Jameson from booking online, so they can no longer write here/.test(await text(p, '.lc-chat__window')), 'a blocked client is explained to the owner')
     await p.evaluate(() => document.querySelector('.lc-chat__more')?.click())
     check(!(await p.evaluate(() => [...document.querySelectorAll('.lc-chat__menu [role="menuitem"]')].some((b) => /Block/.test(b.textContent)))), 'and there is nothing left to block')
+    await p.close()
+
+    // contact2a: contact details stay out of the chat. The warning shows while typing and Send waits.
+    p = await open('/chat/p1', '&chat=1')
+    const typeIn = async (pg, s) => {
+        await pg.evaluate((v) => { const i = document.querySelector('.lc-chat__input'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })) }, s)
+        await wait(150)
+        return pg.evaluate(() => ({ guard: document.querySelector('.lc-chat__guard')?.textContent || '', off: document.querySelector('.lc-chat__send')?.disabled }))
+    }
+    let guard = await typeIn(p, 'Call me on 0803 123 4567')
+    check(/can't be sent here/.test(guard.guard) && /Share my number/.test(guard.guard) && guard.off, `a phone number is stopped before sending, and the owner is shown the way to share: ${JSON.stringify(guard)}`)
+    guard = await typeIn(p, 'my IG: femtos_barber')
+    check(/can't be sent here/.test(guard.guard) && guard.off, 'a handle is stopped too')
+    guard = await typeIn(p, 'See you on 25/11/2026 at 10:30, it is N25,000')
+    check(!guard.guard && !guard.off, `dates, times and prices go through: ${JSON.stringify(guard)}`)
+    await p.keyboard.press('Enter')
+    const sentBefore = await p.evaluate(() => window.__calls.filter((c) => c[0] === 'rpc' && c[1] === 'chat_send').length)
+    await typeIn(p, 'ana.silva@gmail.com')
+    await p.evaluate(() => document.querySelector('.lc-chat__compose')?.requestSubmit())
+    await wait(300)
+    check((await p.evaluate(() => window.__calls.filter((c) => c[0] === 'rpc' && c[1] === 'chat_send').length)) === sentBefore, 'an email is never sent, even by pressing Enter')
+
+    // The owner shares the business number on purpose: a confirm first, then one note in the chat.
+    await p.evaluate(() => document.querySelector('.lc-chat__more')?.click())
+    await p.evaluate(() => [...document.querySelectorAll('.lc-chat__menu [role="menuitem"]')].find((b) => /Share my number/.test(b.textContent))?.click())
+    await wait(400)
+    const ask = await text(p, '.ui-sheet')
+    check(/Share your number with/.test(ask) && /\+351 912 345 678/.test(ask) && /can't be taken back/.test(ask), `sharing asks first and shows the number: ${ask.slice(0, 160)}`)
+    await p.evaluate(() => [...document.querySelectorAll('.ui-sheet .ui-btn')].find((b) => /Share number/.test(b.textContent))?.click())
+    await wait(500)
+    const gave = await p.evaluate(() => ({ calls: window.__calls.filter((c) => c[0] === 'rpc' && c[1] === 'chat_share_number').map((c) => c[2]), note: document.querySelector('.lc-chat__number')?.textContent || '', call: Boolean(document.querySelector('.lc-chat__number a[href^="tel:"]')) }))
+    check(gave.calls.length === 1 && gave.calls[0].p_appointment === 'p1' && /You shared your number/.test(gave.note) && /\+351 912 345 678/.test(gave.note) && !gave.call, `the share is one call and one note, with no call button to yourself: ${JSON.stringify(gave)}`)
+    await p.evaluate(() => document.querySelector('.lc-chat__more')?.click())
+    check(!(await p.evaluate(() => [...document.querySelectorAll('.lc-chat__menu [role="menuitem"]')].some((b) => /Share my number/.test(b.textContent)))), 'once shared, it is not offered again')
+    check(p.errors.length === 0, `no page errors when sharing: ${p.errors.join(' | ')}`)
+    await p.close()
+
+    // The client sees the shared number and can call or message it.
+    p = await open('/chat/on2', '&onlinebooking=1&numshared=1')
+    const seen = await p.evaluate(() => ({ note: document.querySelector('.lc-chat__number')?.textContent || '', tel: document.querySelector('.lc-chat__number a[href^="tel:"]')?.getAttribute('href') || '', wa: document.querySelector('.lc-chat__number a[href*="wa.me"]')?.getAttribute('href') || '' }))
+    check(/Femtos Barbearia shared their number/.test(seen.note) && seen.tel === 'tel:+351912345678' && seen.wa === 'https://wa.me/351912345678', `the client gets the number with Call and WhatsApp: ${JSON.stringify(seen)}`)
+    await p.evaluate(() => document.querySelector('.lc-chat__more')?.click())
+    check(!(await p.evaluate(() => [...document.querySelectorAll('.lc-chat__menu [role="menuitem"]')].some((b) => /Share my number/.test(b.textContent)))), 'clients are not offered to share yet (contact2b)')
     await p.close()
 
     // A guest reports through their link, and shares through it.

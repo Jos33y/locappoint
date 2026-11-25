@@ -66,6 +66,7 @@ export const BUILT = [
             'Blocks need a reason, and we review every one',
             'Support reads a booking chat only when it is shared with a report, and every read is logged',
             'Business numbers stay private: clients book, then write in the booking chat',
+            'The booking chat keeps phone numbers and other apps out; a business can share its number by choice',
             'Booking policies in plain words',
             'Business pages found on Google, with link previews',
             'Crash reports, spam limits, data kept only as promised',

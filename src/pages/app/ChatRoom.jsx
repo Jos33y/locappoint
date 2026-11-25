@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowUp, Ban, CalendarClock, ChevronLeft, CircleX, Flag, Lock, MessageCircle, MoreHorizontal, Sparkles, Video } from 'lucide-react'
-import { chatSource, shareChat, shareChatLink } from '../../services/chat'
+import { ArrowUp, Ban, CalendarClock, ChevronLeft, CircleX, Flag, Lock, MessageCircle, MoreHorizontal, Phone, ShieldCheck, Sparkles, Video } from 'lucide-react'
+import { chatSource, shareChat, shareChatLink, shareNumber } from '../../services/chat'
+import { Button, Sheet } from '../../components/ui'
+import { showNumber } from '../../services/whatsapp'
 import { ReportSheet } from '../../components/support/ReportSheet'
 import { ClientBlockSheet } from '../../components/blocks/ClientBlockSheet'
-import { spotIntent } from '../../services/chatWords'
+import { CONTACT_NOTE, findContact, spotIntent } from '../../services/chatWords'
 import { cancelByLink, cancelMyBooking, loadByLink, loadMyBookings, rescheduleByLink, rescheduleMyBooking } from '../../services/booking'
 import { useAuth } from '../../hooks/useAuth'
 import { CancelCard, MoveCard, OfferCard, OfferPicker } from '../../components/chat/ChatCards'
@@ -42,6 +44,8 @@ const ChatRoom = ({ guest = false }) => {
     const [draft, setDraft] = useState('')
     const [sending, setSending] = useState(false)
     const [sendError, setSendError] = useState('')
+    const [sharing, setSharing] = useState(false)
+    const [shareError, setShareError] = useState('')
     const [now, setNow] = useState(() => Date.now())
     const [card, setCard] = useState(null)
     const [menu, setMenu] = useState(false)
@@ -129,7 +133,7 @@ const ChatRoom = ({ guest = false }) => {
     const send = async (event) => {
         event?.preventDefault()
         const body = draft.trim()
-        if (!body || sending) return
+        if (!body || sending || findContact(body)) return
         setSending(true)
         setSendError('')
         try {
@@ -200,6 +204,9 @@ const ChatRoom = ({ guest = false }) => {
                     {menu && (
                         <ul className="lc-chat__menu" role="menu">
                             <li role="none"><button type="button" role="menuitem" onClick={() => { setMenu(false); setSheet('report') }}><Flag size={16} aria-hidden="true" />Report a problem</button></li>
+                            {business && info.is_owner && info.open && info.status === 'confirmed' && !info.number_shared && info.my_number && (
+                                <li role="none"><button type="button" role="menuitem" onClick={() => { setMenu(false); setShareError(''); setSheet('number') }}><Phone size={16} aria-hidden="true" />Share my number</button></li>
+                            )}
                             {business && info.is_owner && !info.blocked && (
                                 <li role="none"><button type="button" role="menuitem" className="is-danger" onClick={() => { setMenu(false); setSheet('block') }}><Ban size={16} aria-hidden="true" />Block from booking online</button></li>
                             )}
@@ -259,6 +266,20 @@ const ChatRoom = ({ guest = false }) => {
                 )}
                 {grouped.map((item) => item.kind === 'day' ? (
                     <p key={item.key} className="lc-chat__day">{item.day === dayOf(new Date(now).toISOString(), info.timezone) ? 'Today' : shortDay(item.day)}</p>
+                ) : item.m.kind === 'event' && item.m.payload?.event === 'number' ? (
+                    <div key={item.key} className="lc-chat__number">
+                        <Phone size={16} aria-hidden="true" />
+                        <div className="lc-chat__numbertext">
+                            <span>{item.m.side === mine ? 'You shared your number' : `${item.m.sender_name || other} shared their number`}</span>
+                            <b className="lc-chat__num">{showNumber(item.m.payload.phone)}</b>
+                        </div>
+                        {item.m.side !== mine && (
+                            <span className="lc-chat__numberacts">
+                                <Button variant="secondary" size="sm" icon={Phone} href={`tel:${String(item.m.payload.phone).replace(/[^\d+]/g, '')}`}>Call</Button>
+                                <Button variant="secondary" size="sm" icon={MessageCircle} href={`https://wa.me/${String(item.m.payload.phone).replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer">WhatsApp</Button>
+                            </span>
+                        )}
+                    </div>
                 ) : item.m.kind === 'event' ? (
                     <p key={item.key} className={`lc-chat__event is-${item.m.payload?.event || 'note'}`}>
                         {item.m.payload?.event === 'cancelled' ? <CircleX size={13} aria-hidden="true" /> : <CalendarClock size={13} aria-hidden="true" />}
@@ -296,6 +317,9 @@ const ChatRoom = ({ guest = false }) => {
             {info.open ? (
                 <form className="lc-chat__compose" onSubmit={send}>
                     {sendError && <p className="lc-chat__error" role="alert">{sendError}</p>}
+                    {!sendError && findContact(draft) && (
+                        <p className="lc-chat__guard" role="status"><ShieldCheck size={14} aria-hidden="true" />{CONTACT_NOTE}{business && info.is_owner && info.status === 'confirmed' && !info.number_shared && info.my_number ? ' To give your number, use Share my number in the menu.' : ''}</p>
+                    )}
                     <label className="sr-only" htmlFor="lc-chat-input">Message {String(other).split(' ')[0]}</label>
                     <textarea
                         id="lc-chat-input"
@@ -308,12 +332,50 @@ const ChatRoom = ({ guest = false }) => {
                         onChange={(e) => { setDraft(e.target.value); setSendError('') }}
                         onKeyDown={keyDown}
                     />
-                    <button type="submit" className="lc-chat__send" aria-label="Send" disabled={!draft.trim() || sending}>
+                    <button type="submit" className="lc-chat__send" aria-label="Send" disabled={!draft.trim() || sending || Boolean(findContact(draft))}>
                         <ArrowUp size={20} aria-hidden="true" />
                     </button>
                 </form>
             ) : (
                 <p className="lc-chat__closed"><Lock size={14} aria-hidden="true" />{info.state === 'closed' ? 'Closed' : 'Not open'}. Messages are kept for 90 days, then deleted.</p>
+            )}
+            {sheet === 'number' && (
+                <Sheet
+                    open
+                    onClose={() => setSheet(null)}
+                    title={`Share your number with ${String(info.client_name || 'this client').split(' ')[0]}?`}
+                    footer={(
+                        <div className="lc-chat__sheetacts">
+                            <Button variant="quiet" onClick={() => setSheet(null)}>Cancel</Button>
+                            <Button
+                                icon={Phone}
+                                loading={sharing}
+                                onClick={async () => {
+                                    setSharing(true)
+                                    setShareError('')
+                                    try {
+                                        const m = await shareNumber(info.appointment_id)
+                                        setMessages((list) => (list.some((x) => x.id === m.id) ? list : [...list, m]))
+                                        setInfo((i) => ({ ...i, number_shared: true }))
+                                        setSheet(null)
+                                    } catch (err) {
+                                        setShareError(err?.message || 'We could not share it. Try again.')
+                                    } finally {
+                                        setSharing(false)
+                                    }
+                                }}
+                            >
+                                Share number
+                            </Button>
+                        </div>
+                    )}
+                >
+                    <div className="lc-chat__sharebody">
+                        <p><b className="lc-chat__num">{showNumber(info.my_number)}</b> goes into this chat, for this booking only. {String(info.client_name || 'They').split(' ')[0]} can then call or message you on it.</p>
+                        <p>It can&apos;t be taken back. You don&apos;t need to share it: the chat and the booking work without it.</p>
+                        {shareError && <p className="lc-chat__error" role="alert">{shareError}</p>}
+                    </div>
+                </Sheet>
             )}
             {sheet === 'report' && (
                 <ReportSheet

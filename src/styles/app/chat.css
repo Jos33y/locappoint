@@ -563,3 +563,43 @@
 .lc-chat__menu button.is-danger,
 .lc-chat__menu button.is-danger svg { color: var(--lc-danger); }
 .lc-chat__menu button:focus-visible { outline: 2px solid var(--lc-info); outline-offset: -2px; }
+
+/* contact2a: contact details stay out of the chat; the warning shows while typing, before anything is sent. */
+.lc-chat__guard {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-2);
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-label);
+    line-height: 1.45;
+}
+
+.lc-chat__guard svg { flex: none; margin-top: 2px; color: var(--lc-info); }
+
+/* A number shared on purpose: the person, the number in mono, and a way to use it. */
+.lc-chat__number {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    align-self: center;
+    width: min(100%, 420px);
+    margin: var(--space-2) 0;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--lc-r-md);
+    background: var(--lc-card);
+    box-shadow: inset 0 0 0 1px var(--lc-line-strong);
+}
+
+.lc-chat__number > svg { flex: none; color: var(--lc-info); }
+.lc-chat__numbertext { display: flex; flex: 1 1 160px; flex-direction: column; gap: 2px; min-width: 0; }
+.lc-chat__numbertext span { color: var(--lc-ink-2); font-size: var(--lc-t-label); }
+.lc-chat__numbertext b { color: var(--lc-ink-1); font-size: var(--lc-t-body); font-weight: var(--font-weight-semibold); }
+.lc-chat__numberacts { display: flex; gap: var(--space-2); }
+
+.lc-chat__sharebody { display: flex; flex-direction: column; gap: var(--space-3); }
+.lc-chat__sharebody p { margin: 0; color: var(--lc-ink-2); line-height: 1.5; }
+.lc-chat__sharebody b { color: var(--lc-ink-1); }
+.lc-chat__sheetacts { display: flex; justify-content: flex-end; gap: var(--space-2); }
