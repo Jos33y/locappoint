@@ -143,7 +143,7 @@ const liveCount = async (meetingId: string | null) => {
     }
 }
 
-const PUBLIC_KEYS = ['appointment_id', 'role', 'name', 'other_name', 'business_name', 'service_name', 'state', 'opens_at', 'starts_at', 'ends_at', 'closes_at', 'ways']
+const PUBLIC_KEYS = ['appointment_id', 'role', 'name', 'other_name', 'business_name', 'service_name', 'state', 'opens_at', 'starts_at', 'ends_at', 'closes_at', 'ways', 'free_minutes']
 const pick = (entry: Record<string, unknown>) => Object.fromEntries(PUBLIC_KEYS.map((k) => [k, entry[k]]))
 
 const join = async (entry: Record<string, any>, way: Way) => {

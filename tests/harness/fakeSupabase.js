@@ -881,6 +881,8 @@ const callFn = (body) => {
     ways: (new URLSearchParams(window.location.search).get('callways') || 'video,audio').split(','),
     state: state === 'joinslow' ? 'open' : state, opens_at: iso(starts - 10 * 60000), starts_at: iso(starts), ends_at: iso(starts + 15 * 60000), closes_at: iso(starts + 30 * 60000),
   }
+  // contact2c: ?callfree=1 is a free first call: it ends at its cap, with no time after.
+  if (new URLSearchParams(window.location.search).get('callfree') === '1') Object.assign(entry, { free_minutes: 15, closes_at: entry.ends_at })
   // call1c: a guest's link (64 c's) is a guest; guests live in window.__guests for the page's life.
   const asGuest = typeof body.token === 'string' && body.token.startsWith('cccc')
   if (asGuest) Object.assign(entry, { role: 'guest', name: 'mum', other_name: 'Ana Silva and Lawrence Philip' })

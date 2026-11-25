@@ -99,7 +99,7 @@ const CallRoom = ({ guest = false }) => {
             />
         )
     }
-    if (entry.state === 'ended') return <Notice icon={PhoneOff} title="This call has ended" text="The room closes 15 minutes after the booked time." back={back} backLabel={homeLabel} />
+    if (entry.state === 'ended') return <Notice icon={PhoneOff} title="This call has ended" text={Number(entry.free_minutes) > 0 ? `Free first calls last up to ${entry.free_minutes} minutes. To keep going, book one of ${entry.business_name}'s services.` : 'The room closes 15 minutes after the booked time.'} back={back} backLabel={homeLabel} />
     if (entry.state === 'not_confirmed') return <Notice title="Not confirmed yet" text={`You can join once ${entry.business_name} confirms the booking.`} back={back} backLabel={homeLabel} />
     if (entry.state === 'no_room') return <Notice title="This booking has its own link" text={`${entry.business_name} sends the way in. It is on your booking.`} back={back} backLabel={homeLabel} />
 

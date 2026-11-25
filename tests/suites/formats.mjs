@@ -153,6 +153,26 @@ export default async ({ browser, url, check, server, root }) => {
     check(/Book a visit first/.test(firsts.says), 'and the switch says how it shows on the page')
     await p.close()
 
+    // contact2c: a free first call is capped at 15 minutes. The editor says so before saving anything
+    // longer, and an ended free call says why it ended.
+    p = await open('/portal/services', '&first=1', 1272, 900)
+    await click(p, '.biz-svc__open', 'Discovery call')
+    await wait(300)
+    const capHint = await p.evaluate(() => document.querySelector('.biz-svc__item.is-open')?.textContent || '')
+    check(/Free first calls last up to 15 minutes/.test(capHint), 'a free first call says how long it can be')
+    check(/ends at 15 min, as free calls do/.test(capHint) && !/closes 15 min after/.test(capHint), 'and its call settings say it ends at the cap')
+    await p.evaluate(() => [...document.querySelectorAll('.biz-svc__item.is-open .ui-chip')].find((c) => /^30 min$/.test(c.textContent.trim()))?.click())
+    await wait(1800)
+    const capped = await p.evaluate(() => ({
+        text: document.querySelector('.biz-svc__item.is-open')?.textContent || '',
+        saved30: window.__calls.some((c) => c[0] === 'update' && c[1] === 'services' && c[2]?.service_name === 'Discovery call' && Number(c[2]?.duration_minutes) === 30),
+    }))
+    check(!capped.saved30, `a free call is not saved longer than 15 minutes: ${JSON.stringify({ saved30: capped.saved30 })}`)
+    await p.close()
+    p = await open(callAt, '&callstate=ended&callfree=1')
+    check(/Free first calls last up to 15 minutes/.test(await text(p, '.lc-call')), 'an ended free call says it lasts up to 15 minutes')
+    await p.close()
+
     // Today brings the next room call forward: when, who, the way in, and the free first call tagged.
     // The page's clock is moved to midday so the call is always 8 minutes away, whatever the hour.
     p = await browser.newPage()

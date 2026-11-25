@@ -104,4 +104,8 @@ export const callWaysLabel = (booking) => {
 export const callWayShort = (booking) => ({ 'Video or audio': 'video or audio', 'Audio call': 'audio', 'Video call': 'video' })[callWaysLabel(booking)]
 
 // A free booking of the service the business offers first: the day shows it as Free.
+// contact2c: a free first call lasts up to this many minutes; public.free_call_minutes() decides it on
+// the server and the two must match.
+export const FREE_CALL_MINUTES = 15
+
 export const isFreeFirst = (booking) => Boolean(booking.services?.is_first) && Number(booking.price ?? booking.services?.price) === 0

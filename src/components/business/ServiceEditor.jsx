@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronRight, GripVertical, Headphones, House, Plus, Store, Trash2, Users, Video } from 'lucide-react'
 import { AffixInput, Button, Chip, ChipGroup, Field, Input, Switch, Textarea } from '../ui'
 import { currencySign, durationLabel, menuPrice } from '../../services/business'
+import { FREE_CALL_MINUTES } from '../../services/formats'
 import { DurationDial } from './DurationDial'
 import '../../styles/business/editors.css'
 import '../../styles/business/formats.css'
@@ -68,6 +69,8 @@ export const firstTitle = (service) => {
     return Number(String(service.price ?? '').replace(',', '.')) > 0 ? `Book a ${what} first` : `Book a free ${what} first`
 }
 export const visitsClients = (service) => (service.modes || []).includes('at_client')
+// contact2c: offered first, at no charge, and online: a free call, which has a length cap.
+export const isFreeCall = (service) => service.is_first === true && isOnline(service) && String(service.price).trim() !== '' && parsePrice(service.price) === 0
 export const modeTag = (service) => {
     const modes = service.modes || ['at_business']
     const where = modes.length === 1 && modes[0] === 'at_business' ? [] : MODES.filter((m) => modes.includes(m.value)).map((m) => m.short)
@@ -86,6 +89,7 @@ export const serviceProblems = (service, currency = 'EUR') => {
     else if (name.length > 80) problems.service_name = 'Keep the name under 80 characters'
     const minutes = Number(service.duration_minutes)
     if (!Number.isInteger(minutes) || minutes < 5 || minutes > 600) problems.duration_minutes = 'Between 5 minutes and 10 hours'
+    else if (isFreeCall(service) && minutes > FREE_CALL_MINUTES) problems.duration_minutes = `A free first call lasts up to ${FREE_CALL_MINUTES} minutes. Keep it to ${FREE_CALL_MINUTES}, or charge for it.`
     const price = String(service.price).trim()
     if (price === '' || Number.isNaN(parsePrice(price)) || parsePrice(price) < 0) problems.price = 'Enter a price, or 0 if it is free'
     const travel = String(service.travel_fee ?? '').trim()
@@ -113,7 +117,7 @@ const CallSettings = ({ service, set }) => {
             <Field
                 label="The call"
                 hint={room
-                    ? 'Opens 10 min before, closes 15 min after. Clients join from their booking, emails and reminders. Never recorded.'
+                    ? `Opens 10 min before, ${isFreeCall(service) ? `ends at ${FREE_CALL_MINUTES} min, as free calls do` : 'closes 15 min after'}. Clients join from their booking, emails and reminders. Never recorded.`
                     : 'Clients get the link you set for all your online services, once the booking is confirmed.'}
             >
                 <ChipGroup label="The call">
@@ -175,7 +179,7 @@ const ServiceForm = ({ service, onChange, onDone, onRemove, showErrors, focusFie
             </Field>
 
             <div className="biz-svc__row">
-                <Field label="How long it takes" error={problems.duration_minutes}>
+                <Field label="How long it takes" error={problems.duration_minutes} hint={isFreeCall(service) && !problems.duration_minutes ? `Free first calls last up to ${FREE_CALL_MINUTES} minutes.` : undefined}>
                     <ChipGroup label="Duration">
                         {DURATIONS.map((m) => (
                             <Chip

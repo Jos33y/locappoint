@@ -7,7 +7,8 @@ import { rtkTheme } from './rtkTheme'
 import { Connecting } from './CallLoading'
 
 // The call itself: RealtimeKit's meeting screens in our look, under our own bar. The room closes
-// 15 minutes after the booked end, so this leaves on its own then. When the service allows both ways,
+// 15 minutes after the booked end (a free first call at its cap, with none after), so this leaves on
+// its own then. When the service allows both ways,
 // switching leaves the room and comes back in the other way, with the microphone as it was.
 const CallStage = ({ entry, authToken, way, media, onLeft, onSwitch }) => {
     const [meeting, initMeeting] = useRealtimeKitClient()
@@ -35,10 +36,13 @@ const CallStage = ({ entry, authToken, way, media, onLeft, onSwitch }) => {
         return () => { meeting.self.off('roomLeft', left); clearTimeout(close) }
     }, [meeting, closesAt]) // eslint-disable-line react-hooks/exhaustive-deps
 
+    // contact2c: a free call ends at its cap with no time after, so its last minute counts in seconds.
+    const free = Number(entry.free_minutes) > 0
+    const lastMinute = free && closesAt - now <= 60000
     useEffect(() => {
-        const timer = setInterval(() => setNow(Date.now()), 30000)
+        const timer = setInterval(() => setNow(Date.now()), lastMinute ? 1000 : free && closesAt - Date.now() < 90000 ? 5000 : 30000)
         return () => clearInterval(timer)
-    }, [])
+    }, [lastMinute]) // eslint-disable-line react-hooks/exhaustive-deps
 
     const switchWay = () => {
         if (!meeting || switching.current) return
@@ -60,9 +64,15 @@ const CallStage = ({ entry, authToken, way, media, onLeft, onSwitch }) => {
                         {other === 'audio' ? 'Audio only' : 'Video'}
                     </button>
                 )}
-                <span className="lc-call__chip">
-                    {now < endsAt ? <><b>{left}</b> min left</> : <>Closes in <b>{minutesUntil(closesAt, now)}</b> min</>}
-                </span>
+                {lastMinute ? (
+                    <span className="lc-call__chip is-ending" role="status">
+                        Free call ends in <b>{Math.max(0, Math.ceil((closesAt - now) / 1000))}</b> s
+                    </span>
+                ) : (
+                    <span className="lc-call__chip">
+                        {now < endsAt ? <><b>{left}</b> min left{free ? ', free call' : ''}</> : <>Closes in <b>{minutesUntil(closesAt, now)}</b> min</>}
+                    </span>
+                )}
             </header>
             <div className="lc-call__meeting">
                 <RealtimeKitProvider value={meeting} fallback={<Connecting name={entry.other_name} />}>

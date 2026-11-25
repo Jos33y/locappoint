@@ -439,3 +439,6 @@
     .lc-call__way { transition: none; }
     .lc-call__connect-ring { animation: none; opacity: 0.5; transform: none; }
 }
+
+/* contact2c: the last minute of a free call, counted in seconds. */
+.lc-call__stage .lc-call__chip.is-ending { background: var(--lc-danger-tint); color: var(--lc-ink-1); box-shadow: inset 0 0 0 1px var(--lc-danger); }
