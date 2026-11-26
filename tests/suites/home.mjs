@@ -235,6 +235,19 @@ export default async ({ browser, url, check, root }) => {
     p = await open('porto', 390, 844, false, null, '/')
     const nav = await p.evaluate(() => [...document.querySelectorAll('.loca-app-header__navlink')].map((a) => [a.textContent.trim(), a.getAttribute('href')]))
     check(JSON.stringify(nav) === JSON.stringify([['Explore', '/explore'], ['For business', '/for-business'], ['Pricing', '/pricing'], ['Get the app', '/app']]), `the header links are Explore, For business, Pricing and Get the app: ${JSON.stringify(nav)}`)
+    // The country disc never touches the name: at least 6px between them, at every phone width.
+    for (const w of [320, 360, 390, 430]) {
+        await p.setViewport({ width: w, height: 844, isMobile: true, hasTouch: true })
+        await wait(200)
+        const gap = await p.evaluate(() => {
+            const disc = document.querySelector('.loca-app-header__city .lc-country__disc')?.getBoundingClientRect()
+            const label = [...document.querySelectorAll('.loca-app-header__city .ui-picker-trigger *')].find((e) => e.children.length === 0 && /Portugal|Nigeria/.test(e.textContent))?.getBoundingClientRect()
+            return disc && label ? Math.round(label.left - disc.right) : null
+        })
+        check(gap !== null && gap >= 6, `${w}px: the country disc stands clear of its name: ${gap}px`)
+    }
+    await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
+    await wait(200)
     // On a phone the bar keeps the mark, the city and the menu; sign-in and language are in the menu.
     const seen = (sel) => p.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.textContent.trim()), sel)
     const bar = await seen('.loca-app-header__actions button')

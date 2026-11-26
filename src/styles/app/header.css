@@ -321,8 +321,9 @@
         gap: 8px;
     }
 
+    /* The disc sits 8px in and is 20px wide; the name starts 8px after it. */
     .loca-app-header__city .ui-picker-trigger {
-        padding: 0 8px 0 26px;
+        padding: 0 10px 0 36px;
     }
 
     .loca-app-header__city .lc-city__pin {

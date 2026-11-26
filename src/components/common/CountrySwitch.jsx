@@ -13,7 +13,7 @@ const CountrySwitch = ({ className = '' }) => {
     const [country, pick] = useCountry()
     return (
         <div className={`lc-city lc-country${className ? ` ${className}` : ''}`}>
-            <span className="lc-city__pin lc-country__disc" aria-hidden="true"><CityPattern world={country.world} centred size={14} /></span>
+            <span className="lc-city__pin lc-country__disc" aria-hidden="true"><CityPattern world={country.world} centred size={10} /></span>
             <Picker value={country.code} onChange={pick} options={OPTIONS} title="Country" size="sm" />
         </div>
     )

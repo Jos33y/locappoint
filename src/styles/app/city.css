@@ -50,8 +50,8 @@
 
 /* The country switch (geo1): a small disc of one of the country's worlds where the pin was. */
 .lc-country__disc {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     overflow: hidden;
     border-radius: 50%;
     box-shadow: 0 0 0 1px var(--lc-line-strong);
@@ -63,8 +63,8 @@
     height: 100%;
 }
 
-.lc-country .ui-picker-trigger { padding-left: 36px; }
+.lc-country .ui-picker-trigger { padding-left: 38px; }
 
 @media (max-width: 560px) {
-    .lc-country .ui-picker-trigger { padding-left: 34px; }
+    .lc-country .ui-picker-trigger { padding-left: 36px; }
 }
