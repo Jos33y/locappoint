@@ -380,7 +380,25 @@ const page = (rows, a) => {
   const hit = rows.filter((r) => (!q || JSON.stringify(r).toLowerCase().includes(q)) && (!a.p_status || r.status === a.p_status) && (!a.p_type || r.type === a.p_type))
   return { total: hit.length, rows: hit.slice(a.p_offset || 0, (a.p_offset || 0) + (a.p_limit || 50)) }
 }
+// adminfix5: People as a list with a panel.
+const PEOPLE_LIST = () => ADMIN_PEOPLE.map((p) => ({ ...p, last_in: p.last_sign_in_at, phone: p.id === 'u1' ? '+351 912 345 678' : null, business: p.business ? { id: 'b1', name: p.business } : null }))
+const PERSON = (id) => {
+  const p = PEOPLE_LIST().find((x) => x.id === id) || PEOPLE_LIST()[0]
+  return { ...p, push_enabled: true, sign_in: { last_in: p.last_in, confirmed: p.id === 'u1', providers: p.providers },
+    businesses: p.business ? [{ id: 'b1', name: p.business.name, slug: 'femtos-barbearia', stage: 'live' }] : [],
+    bookings: p.id === 'u2' ? { all: 3, coming: 1, completed: 1, no_shows: 1, cancelled: 0, places: 2 } : { all: 0, coming: 0, completed: 0, no_shows: 0, cancelled: 0, places: 0 },
+    recent: p.id === 'u2' ? [{ id: 'a1', business: 'Femtos Barbearia', service: 'Haircut', date: '2026-10-04', time: '15:00', status: 'completed' }, { id: 'a2', business: 'Nove Unhas', service: 'Gel nails', date: '2026-09-20', time: '11:00', status: 'no_show' }] : [],
+    trust: { blocked_by: p.id === 'u2' ? 1 : 0, tickets: 0, reviews: 1 } }
+}
 export const adminRpc = {
+  admin_people_list: (a) => {
+    const all = adminEmpty() ? [] : PEOPLE_LIST()
+    const q = (a.p_search || '').toLowerCase()
+    const hit = all.filter((r) => (!q || JSON.stringify(r).toLowerCase().includes(q)) && (!a.p_type || (a.p_type === 'app' ? r.app : a.p_type === 'admin' ? r.is_admin : r.type === a.p_type)))
+    return { total: hit.length, counts: { all: all.length, business: all.filter((r) => r.type === 'business').length, client: all.filter((r) => r.type === 'client').length, app: all.filter((r) => r.app).length, admin: all.filter((r) => r.is_admin).length, new_30d: 2, new_prev: 1 },
+      rows: hit.slice(a.p_offset || 0, (a.p_offset || 0) + (a.p_limit || 50)) }
+  },
+  admin_person: (a) => PERSON(a.p_id),
   admin_overview: () => (adminEmpty() ? {
     businesses: { live: 0, setup: 0, paused: 0, new_7d: 0, by_city: [] },
     bookings: { today: 0, next_7d: 0, waiting: 0, made_7d: 0, made_30d: 0, completed_30d: 0, no_show_30d: 0, cancelled_30d: 0, value_30d: {}, by_source_30d: [] },

@@ -1,8 +1,17 @@
 /* Admin App errors (adminfix2): the two-week bars, the came-back mark, and the panel's devices,
    releases and a stack that wraps instead of scrolling. Lists and the panel come from lists.css. */
 
-.er-msg { font-family: var(--font-mono); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
-.er-title { font-family: var(--font-mono); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.er-msg { font-family: var(--font-mono); font-size: 12px; line-height: 1.5; overflow-wrap: break-word; }
+/* adminfix5: the panel's title is the error itself, set like code: regular weight, one size, breaking
+   only after punctuation. The list kit's heading size would make it shout. */
+.al-panel__title h2.er-title {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: var(--font-weight-medium);
+    line-height: 20px;
+    letter-spacing: 0;
+    overflow-wrap: break-word;
+}
 .er-back { display: inline-block; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: var(--lc-danger-tint); color: var(--lc-danger); font-size: 12px; }
 
 .er-spark { display: inline-flex; flex-direction: column; gap: 4px; vertical-align: middle; }
@@ -12,9 +21,9 @@
 .er-spark rect.is-zero { fill: var(--lc-overlay); }
 .er-spark.is-big { width: 100%; }
 .er-spark.is-big svg { width: 100%; height: auto; }
+.er-spark__base { stroke: var(--lc-line-strong); stroke-width: 1; }
+.er-spark.is-big rect.is-zero { fill: none; }
 .er-spark__ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--lc-ink-4); }
-
-.er-kpi-time { font-size: 14px; }
 
 .er-path { display: block; font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
 .er-dev { display: block; }

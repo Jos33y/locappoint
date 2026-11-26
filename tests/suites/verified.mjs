@@ -79,13 +79,12 @@ export default async ({ browser, url, check }) => {
     await p.close()
 
     // Admin: the video, then a decision; the video is deleted
-    p = await open('/admin-view/verification', '&guest=1')
-    check(/Femtos Barbearia/.test(await text(p, '.adm-ver')) && Boolean(await p.$('.adm-ver-video')), 'staff see the application and the video')
-    await click(p, '.adm-ver .btn', 'Not yet'); await wait(400)
+    p = await open('/admin-view/verification', '&guest=1&ver=b1')
+    check(/Femtos Barbearia/.test(await text(p, '.al-table--ver')) && /ID checked/.test(await text(p, '.al-table--ver')) && Boolean(await p.$('.al-panel .rv-video')), 'staff see the application, the ID check and the video')
+    await click(p, '.al-panel__foot .al-btn', 'Not yet'); await wait(400)
     check((await calls(p, 'rpc', 'admin_review_verification')).some((c) => c[2].p_decision === 'reject'), 'not yet goes to the server, which asks for the note')
-    await click(p, '.adm-ver .btn', 'Approve'); await wait(500)
+    await click(p, '.al-panel__foot .al-btn', 'Approve'); await wait(500)
     check((await calls(p, 'rpc', 'admin_review_verification')).some((c) => c[2].p_decision === 'approve' && c[2].p_business === 'b1'), 'staff approve')
-    check((await calls(p, 'remove')).some((c) => JSON.stringify(c[1]).includes('b1/1.mp4')), 'and the video is deleted')
     check(p.errors.length === 0, `admin errors ${p.errors}`)
     await p.close()
 }

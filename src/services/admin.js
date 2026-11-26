@@ -18,6 +18,10 @@ export const loadBusinessesList = ({ search = '', stage = '', country = '', sort
     call('admin_businesses_list', { p_search: search || null, p_stage: stage || null, p_country: country || null, p_sort: sort || 'waiting', p_limit: limit, p_offset: offset })
 export const loadBusiness = (id) => call('admin_business', { p_id: id })
 export const adminFind = (q) => call('admin_find', { p_q: q })
+// adminfix5: People as a list with a panel.
+export const loadPeopleList = ({ search = '', type = '', sort = 'newest', offset = 0, limit = 50 } = {}) =>
+    call('admin_people_list', { p_search: search || null, p_type: type || null, p_sort: sort || 'newest', p_offset: offset, p_limit: limit })
+export const loadPerson = (id) => call('admin_person', { p_id: id })
 // adminfix2: app errors grouped across releases, open or resolved; resolve one, or open it again.
 // admin4: calls and chat, counts only, one period and one country against the period before.
 export const loadCallsChat = ({ days = 30, country = null } = {}) => call('admin_calls_chat', { p_days: days, p_country: country })

@@ -1,5 +1,5 @@
 // AdminPage - Auth gate, data layer, layout assembly. Single source of truth for admin state.
-// Section persisted in URL hash. /admin#waitlist, /admin#bookings. Overview is default (no hash).
+// Section persisted in URL hash, such as /admin#bookings. Overview is default (no hash).
 
 import { useState, useEffect, useCallback } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
@@ -65,13 +65,7 @@ const AdminPage = () => {
         return () => window.removeEventListener('hashchange', onHashChange)
     }, [])
 
-    // Data
-    const [waitlistData, setWaitlistData] = useState([])
-    const [partnershipData, setPartnershipData] = useState([])
-    const [analyticsData, setAnalyticsData] = useState({ sessions: [], events: [], stats: {} })
-    const [dataLoading, setDataLoading] = useState(true)
-    const [dataError, setDataError] = useState(null)
-    const [dateRange, setDateRange] = useState('7d')
+    // Counts for the sidebar
     const [supportOpen, setSupportOpen] = useState(0)
     const [blocksPending, setBlocksPending] = useState(0)
     const [toVerify, setToVerify] = useState(0)
@@ -141,246 +135,6 @@ const AdminPage = () => {
         return () => clearTimeout(t)
     }, [])
 
-    // Data fetching
-    const getDateFilter = useCallback(() => {
-        const now = new Date()
-        switch (dateRange) {
-            case '24h': return new Date(now - 24 * 60 * 60 * 1000).toISOString()
-            case '7d':  return new Date(now - 7 * 24 * 60 * 60 * 1000).toISOString()
-            case '30d': return new Date(now - 30 * 24 * 60 * 60 * 1000).toISOString()
-            default:    return null
-        }
-    }, [dateRange])
-
-    const calculateStats = (sessions) => {
-        const totalVisitors = sessions.length
-        const uniqueCountries = [...new Set(sessions.map(s => s.country).filter(Boolean))]
-
-        const devices = sessions.reduce((acc, s) => {
-            if (s.device_type) acc[s.device_type] = (acc[s.device_type] || 0) + 1
-            return acc
-        }, {})
-
-        const countries = sessions.reduce((acc, s) => {
-            if (s.country) acc[s.country] = (acc[s.country] || 0) + 1
-            return acc
-        }, {})
-        const topCountries = Object.entries(countries).sort((a, b) => b[1] - a[1]).slice(0, 10)
-
-        const browsers = sessions.reduce((acc, s) => {
-            if (s.browser) acc[s.browser] = (acc[s.browser] || 0) + 1
-            return acc
-        }, {})
-
-        const waitlistOpened = sessions.filter(s => s.waitlist_opened).length
-        const waitlistSubmitted = sessions.filter(s => s.waitlist_submitted).length
-        const partnershipOpened = sessions.filter(s => s.partnership_opened).length
-        const partnershipSubmitted = sessions.filter(s => s.partnership_submitted).length
-        const whatsappClicked = sessions.filter(s => s.whatsapp_clicked).length
-
-        const bounces = sessions.filter(s => s.is_bounce).length
-        const bounceRate = totalVisitors > 0 ? Math.round((bounces / totalVisitors) * 100) : 0
-        const totalTime = sessions.reduce((acc, s) => acc + (s.total_time_seconds || 0), 0)
-        const avgTime = totalVisitors > 0 ? Math.round(totalTime / totalVisitors) : 0
-
-        return {
-            totalVisitors,
-            uniqueCountries: uniqueCountries.length,
-            devices,
-            topCountries,
-            browsers,
-            waitlistOpened,
-            waitlistSubmitted,
-            waitlistConversion: waitlistOpened > 0 ? Math.round((waitlistSubmitted / waitlistOpened) * 100) : 0,
-            partnershipOpened,
-            partnershipSubmitted,
-            partnershipConversion: partnershipOpened > 0 ? Math.round((partnershipSubmitted / partnershipOpened) * 100) : 0,
-            whatsappClicked,
-            bounceRate,
-            avgTime
-        }
-    }
-
-    const fetchAllData = useCallback(async () => {
-        try {
-            setDataLoading(true)
-            setDataError(null)
-
-            const dateFilter = getDateFilter()
-
-            let sessionsQuery = supabase.from('analytics_sessions').select('*').order('created_at', { ascending: false })
-            let eventsQuery = supabase.from('analytics_events').select('*').order('created_at', { ascending: false }).limit(500)
-
-            if (dateFilter) {
-                sessionsQuery = sessionsQuery.gte('created_at', dateFilter)
-                eventsQuery = eventsQuery.gte('created_at', dateFilter)
-            }
-
-            const [waitlistRes, partnershipRes, sessionsRes, eventsRes] = await Promise.all([
-                supabase.from('waitlist').select('*').order('created_at', { ascending: false }),
-                supabase.from('partnership_requests').select('*').order('created_at', { ascending: false }),
-                sessionsQuery,
-                eventsQuery
-            ])
-
-            if (waitlistRes.error) throw waitlistRes.error
-            if (partnershipRes.error) throw partnershipRes.error
-            const sessions = sessionsRes.data || []
-            const events = eventsRes.data || []
-
-            setWaitlistData(waitlistRes.data || [])
-            setPartnershipData(partnershipRes.data || [])
-            setAnalyticsData({ sessions, events, stats: calculateStats(sessions) })
-        } catch (err) {
-            console.error('Error fetching data:', err)
-            setDataError('Failed to load data. Please try again.')
-        } finally {
-            setDataLoading(false)
-        }
-    }, [getDateFilter])
-
-    useEffect(() => {
-        if (isAuthenticated) fetchAllData()
-    }, [isAuthenticated, fetchAllData])
-
-    // Formatters
-    const formatDate = (dateString) => {
-        const date = new Date(dateString)
-        return date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        })
-    }
-
-    const formatTime = (seconds) => {
-        if (!seconds || seconds === 0) return '0s'
-        if (seconds < 60) return `${seconds}s`
-        const mins = Math.floor(seconds / 60)
-        const secs = seconds % 60
-        return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`
-    }
-
-    // CSV
-    const downloadCSV = (headers, rows, filename) => {
-        const csvContent = [
-            headers.join(','),
-            ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-        ].join('\n')
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-        const url = window.URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = `${filename}-${new Date().toISOString().split('T')[0]}.csv`
-        a.click()
-        window.URL.revokeObjectURL(url)
-    }
-
-    const exportWaitlistCSV = () => {
-        if (waitlistData.length === 0) return
-        const headers = ['Name', 'Email', 'Phone', 'Country', 'Type', 'Business Type', 'Comments', 'Date']
-        const rows = waitlistData.map(item => [
-            item.full_name,
-            item.email,
-            item.phone || '',
-            item.country || '',
-            item.user_type || '',
-            item.business_type || '',
-            item.comments || '',
-            formatDate(item.created_at)
-        ])
-        downloadCSV(headers, rows, 'locappoint-waitlist')
-    }
-
-    const exportPartnershipCSV = () => {
-        if (partnershipData.length === 0) return
-        const headers = ['First Name', 'Last Name', 'Email', 'Phone', 'Org Type', 'Org Name', 'City', 'Country', 'Interest', 'Status', 'Date']
-        const rows = partnershipData.map(item => [
-            item.first_name,
-            item.last_name,
-            item.email,
-            item.phone,
-            item.organization_type,
-            item.organization_name || '',
-            item.city || '',
-            item.country || '',
-            item.partnership_interest || '',
-            item.status || 'pending',
-            formatDate(item.created_at)
-        ])
-        downloadCSV(headers, rows, 'locappoint-partnerships')
-    }
-
-    const exportSessionsCSV = () => {
-        if (analyticsData.sessions.length === 0) return
-        const headers = ['Session ID', 'Country', 'City', 'Device', 'Browser', 'Source', 'Pages', 'Time(s)', 'Waitlist', 'Partnership', 'WhatsApp', 'Date']
-        const rows = analyticsData.sessions.map(s => [
-            s.session_id,
-            s.country || '',
-            s.city || '',
-            s.device_type || '',
-            s.browser || '',
-            s.utm_source || s.referrer_domain || 'Direct',
-            s.page_views || 1,
-            s.total_time_seconds || 0,
-            s.waitlist_submitted ? 'Yes' : 'No',
-            s.partnership_submitted ? 'Yes' : 'No',
-            s.whatsapp_clicked ? 'Yes' : 'No',
-            formatDate(s.created_at)
-        ])
-        downloadCSV(headers, rows, 'locappoint-sessions')
-    }
-
-    const exportEventsCSV = () => {
-        if (analyticsData.events.length === 0) return
-        const headers = ['Session ID', 'Event Type', 'Event Name', 'Category', 'Value', 'Page', 'Date']
-        const rows = analyticsData.events.map(e => [
-            e.session_id,
-            e.event_type,
-            e.event_name,
-            e.event_category || '',
-            e.event_value || '',
-            e.page_path || '',
-            formatDate(e.created_at)
-        ])
-        downloadCSV(headers, rows, 'locappoint-events')
-    }
-
-    const updatePartnershipStatus = async (id, newStatus) => {
-        try {
-            const { error } = await supabase.from('partnership_requests').update({ status: newStatus }).eq('id', id)
-            if (error) throw error
-            setPartnershipData(prev => prev.map(item => item.id === id ? { ...item, status: newStatus } : item))
-        } catch (err) {
-            console.error('Error updating status:', err)
-            alert('Failed to update status')
-        }
-    }
-
-    const deleteWaitlist = async (id) => {
-        try {
-            const { error } = await supabase.from('waitlist').delete().eq('id', id)
-            if (error) throw error
-            setWaitlistData(prev => prev.filter(item => item.id !== id))
-        } catch (err) {
-            console.error('Error deleting waitlist entry:', err)
-            alert('Failed to delete entry')
-        }
-    }
-
-    const deletePartnership = async (id) => {
-        try {
-            const { error } = await supabase.from('partnership_requests').delete().eq('id', id)
-            if (error) throw error
-            setPartnershipData(prev => prev.filter(item => item.id !== id))
-        } catch (err) {
-            console.error('Error deleting partnership request:', err)
-            alert('Failed to delete request')
-        }
-    }
-
     // Auth
     const handleLogin = async (e) => {
         e.preventDefault()
@@ -422,7 +176,7 @@ const AdminPage = () => {
 
             setIsAuthenticated(true)
             setAdminEmail(profile.email)
-                setAdminName(profile.full_name || '')
+            setAdminName(profile.full_name || '')
         } catch (err) {
             setAuthError(err.message || 'Authentication failed')
         } finally {
@@ -543,29 +297,10 @@ const AdminPage = () => {
             adminEmail={adminEmail}
             adminName={adminName}
             onLogout={handleLogout}
-            onRefresh={fetchAllData}
-            refreshing={dataLoading}
         >
             <AdminDash
                 activeSection={activeSection}
                 setActiveSection={setActiveSection}
-                loading={dataLoading}
-                error={dataError}
-                onRetry={fetchAllData}
-                waitlistData={waitlistData}
-                partnershipData={partnershipData}
-                analyticsData={analyticsData}
-                dateRange={dateRange}
-                setDateRange={setDateRange}
-                formatDate={formatDate}
-                formatTime={formatTime}
-                onExportWaitlist={exportWaitlistCSV}
-                onExportPartnership={exportPartnershipCSV}
-                onExportSessions={exportSessionsCSV}
-                onExportEvents={exportEventsCSV}
-                onStatusChange={updatePartnershipStatus}
-                onDeleteWaitlist={deleteWaitlist}
-                onDeletePartnership={deletePartnership}
                 onSupportCount={setSupportOpen}
                 onBlocksCount={setBlocksPending}
                 onVerifyCount={setToVerify}

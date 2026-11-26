@@ -58,7 +58,7 @@ export default async ({ browser, url, check }) => {
     check(!(await p.evaluate(() => document.querySelector('.admin-sidebar__menu'))) && (await p.evaluate(() => document.activeElement?.classList.contains('admin-sidebar__me'))), 'Escape closes it and focus goes back')
     await p.keyboard.down('Control'); await p.keyboard.press('k'); await p.keyboard.up('Control'); await wait(200)
     await p.keyboard.type('waitlist'); await wait(150)
-    check(await p.evaluate(() => [...document.querySelectorAll('.admin-cmd [role="option"]')].some((o) => /Waitlist/.test(o.textContent))), 'the archive is found from the command menu')
+    check(!(await p.evaluate(() => [...document.querySelectorAll('.admin-cmd [role="option"]')].some((o) => /Waitlist|Partnerships|Site visits/.test(o.textContent)))), 'adminfix5: the archive is gone, from the command menu too')
     await p.keyboard.press('Escape'); await wait(150)
     check(!side.upper, 'nothing in capitals in the frame or the overview')
     await p.keyboard.down('Control'); await p.keyboard.press('k'); await p.keyboard.up('Control')
@@ -212,7 +212,7 @@ export default async ({ browser, url, check }) => {
             title: bandEl?.querySelector('h2')?.textContent || '',
             bg: [getComputedStyle(bandEl).backgroundColor, getComputedStyle(bodyEl).backgroundColor, getComputedStyle(document.querySelector('.al-panel')).backgroundColor],
             ctl: [...document.querySelectorAll('.al-ctl .al-ib')].map((b) => b.getAttribute('aria-label')),
-            pos: document.querySelector('.al-pos')?.getAttribute('aria-label') || '',
+            pos: document.querySelector('.al-pos')?.textContent || '',
             foot: [...document.querySelectorAll('.al-panel__foot .al-ib')].map((b) => b.getAttribute('aria-label')),
             words: [...document.querySelectorAll('.al-panel__foot .al-ib, .al-ctl .al-ib')].some((b) => b.textContent.trim()),
             bar: getComputedStyle(bodyEl).scrollbarWidth,
@@ -285,7 +285,7 @@ export default async ({ browser, url, check }) => {
     await p.close()
 
     // Phones: rows are blocks, the panel is a page with a way back, nothing sideways, 44 px.
-    for (const [sec, extra] of [['bookings', '&booking=ab1'], ['businesses', '&business=b3'], ['reliability', '&relmore=1&rel=b1'], ['errors', '&err=g1'], ['whatsapp', '&wa=351911222333']]) {
+    for (const [sec, extra] of [['bookings', '&booking=ab1'], ['businesses', '&business=b3'], ['reliability', '&relmore=1&rel=b1'], ['errors', '&err=g1'], ['whatsapp', '&wa=351911222333'], ['people', '&person=u2'], ['verification', '&ver=b1'], ['blocks', '&blk=bk1'], ['demand', `&place=${encodeURIComponent('lagos|Ibadan')}`]]) {
         for (const [w, h] of [[390, 844], [320, 640]]) {
             p = await shell(sec, w, h)
             const list = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth > window.innerWidth, head: document.querySelector('.al-table thead') ? getComputedStyle(document.querySelector('.al-table thead')).display : 'none' }))
@@ -353,43 +353,84 @@ export default async ({ browser, url, check }) => {
     check(p.errors.length === 0, `no page errors on calls and chat at 390: ${p.errors.join(' | ')}`)
     await p.close()
 
-    // People
-    p = await open('people')
-    rows = await p.evaluate(() => [...document.querySelectorAll('.adm-table tbody tr')].map((r) => r.textContent))
-    check(rows.some((r) => /Miles Farra \(admin\)/.test(r) && /Email, Google/.test(r) && /Android 1\.0\.7/.test(r) && /notifications on/.test(r)), 'people show how they sign in and which app version they run')
-    check(rows.some((r) => /Ana Ferreira/.test(r) && /Website only/.test(r) && /3 bookings/.test(r)), 'clients on the website say so')
-    await p.evaluate(() => [...document.querySelectorAll('.adm-chip')].find((b) => /Owners/.test(b.textContent)).click())
+    // adminfix5: People on the list and panel. Sorted and counted in the database; the panel says who
+    // someone is to us; nothing on the list changes data.
+    p = await open('people', 1440, 900)
+    const ppl = await p.evaluate(() => ({
+        rows: [...document.querySelectorAll('.al-table--people tbody tr')].map((r) => r.textContent),
+        pills: [...document.querySelectorAll('.al-pills button')].map((b) => b.textContent),
+        head: document.querySelector('.al-head p')?.textContent || '',
+    }))
+    check(ppl.rows.some((r) => /Miles Farra/.test(r) && /Staff/.test(r) && /Email, Google/.test(r) && /Android 1\.0\.7/.test(r) && /notifications on/.test(r)), `people show how they sign in and their app: ${ppl.rows[0]}`)
+    check(ppl.rows.some((r) => /Ana Ferreira/.test(r) && /Client/.test(r) && /Website only/.test(r)), 'clients on the website say so')
+    check(ppl.pills.join('|') === 'Everyone2|Owners1|Clients1|Phone app1|Staff1' && /2 accounts, 2 new in 30 days/.test(ppl.head), `who, with counts: ${ppl.pills.join(', ')} ${ppl.head}`)
+    await p.evaluate(() => [...document.querySelectorAll('.al-pills button')].find((b) => /Owners/.test(b.textContent)).click())
     await wait(500)
-    check((await rpcs(p, 'admin_people')).some((a) => a.p_type === 'business'), 'owners filter asks for owners')
-    check(!(await p.evaluate(() => document.querySelector('.adm-table button, .adm-table input'))), 'nothing on the lists can change data')
+    check((await rpcs(p, 'admin_people_list')).some((a) => a.p_type === 'business'), 'owners filter asks the database for owners')
+    await p.evaluate(() => { const el = document.querySelector('.al-sort select'); el.value = 'last_in'; el.dispatchEvent(new Event('change', { bubbles: true })) })
+    await wait(500)
+    check((await rpcs(p, 'admin_people_list')).some((a) => a.p_sort === 'last_in') && /psort=last_in/.test(await p.evaluate(() => window.location.search)), 'sorted in the database, and the sort is in the address')
+    check(!(await p.evaluate(() => document.querySelector('.al-table--people button, .al-table--people input'))), 'nothing on the list can change data')
+    await p.close()
+    p = await open('people', 1440, 900, '&person=u2')
+    const person = await p.evaluate(() => ({
+        title: document.querySelector('.al-panel__title h2')?.textContent || '',
+        text: document.querySelector('.al-panel')?.textContent || '',
+        foot: [...document.querySelectorAll('.al-panel__foot .al-ib')].map((b) => b.getAttribute('aria-label')),
+    }))
+    check(person.title === 'Ana Ferreira' && /Blocked by 1 business/.test(person.text) && /Femtos Barbearia/.test(person.text) && /No-show/.test(person.text) && /Email not confirmed/.test(person.text), `a person's panel: bookings, a block, how they sign in: ${person.text.slice(0, 300)}`)
+    check(person.foot.join('|') === 'Email them|Their bookings', `ways to reach them and their bookings: ${person.foot.join(', ')}`)
+    await p.evaluate(() => document.querySelector('.al-panel__foot [aria-label="Their bookings"]').click()); await wait(300)
+    check(/bq=ana%40mail\.pt/.test(await p.evaluate(() => window.location.search)), 'Their bookings opens Bookings searched for them')
+    check(p.errors.length === 0, `no page errors on People: ${p.errors.join(' | ')}`)
     await p.close()
 
     for (const s of ['overview', 'people']) {
         p = await open(s, 390, 844)
-        check(await fits(p), `${s} fits a phone, tables scroll on their own`)
+        check(await fits(p), `${s} fits a phone`)
         check(p.errors.length === 0, `no page errors on ${s} at 390: ${p.errors.join(' | ')}`)
         await p.close()
     }
 
-    // Demand (doc 35): where people search from, where they want it, what found nothing, who asked to be told.
-    p = await open('demand')
-    const dem = await p.evaluate(() => document.querySelector('.adm-demand')?.textContent || '')
-    const dcards = await p.evaluate(() => [...document.querySelectorAll('.adm-demand .stat-card')].map((c) => c.textContent))
-    check(dcards.some((c) => /Searches\s*42/.test(c) && /From 3 countries\. Website 30, WhatsApp 12/.test(c)) && dcards.some((c) => /Found something to book\s*71%/.test(c)) && dcards.some((c) => /Nobody there\s*7/.test(c) && /17% of searches/.test(c)) && dcards.some((c) => /Asked to be told\s*2/.test(c) && /Waiting on 2 places/.test(c)), `the four numbers: ${JSON.stringify(dcards)}`)
-    const placeRows = await p.evaluate(() => [...document.querySelectorAll('.adm-dem-places .adm-dem-row:not(.is-head)')].map((r) => ({ text: r.textContent, tile: r.querySelector('.lc-pattern')?.getAttribute('class') || '' })))
+    // adminfix5: App errors. The panel's title is set like code and breaks after punctuation; the
+    // position reads in numbers; Last seen is a date that fits its box.
+    p = await open('errors', 1280, 800, '&err=g1')
+    const errp = await p.evaluate(() => {
+        const h = document.querySelector('.al-panel__title h2.er-title')
+        const cs = h ? getComputedStyle(h) : {}
+        const kp = [...document.querySelectorAll('.al-kpis > div')].map((d) => ({ h: Math.round(d.querySelector('b').getBoundingClientRect().height), t: d.textContent }))
+        return { size: cs.fontSize, weight: cs.fontWeight, wbr: h ? h.querySelectorAll('wbr').length : 0, pos: document.querySelector('.al-pos')?.textContent || '', kp }
+    })
+    check(errp.size === '13px' && Number(errp.weight) <= 500 && errp.wbr > 0, `the error title: 13 px, not bold, breaks after punctuation: ${JSON.stringify(errp)}`)
+    check(/^\d+ of \d+$/.test(errp.pos), `where you are, in numbers: ${errp.pos}`)
+    check(errp.kp.every((k) => k.h <= 24), `each figure sits on one line: ${JSON.stringify(errp.kp)}`)
+    check(p.errors.length === 0, `no page errors on App errors: ${p.errors.join(' | ')}`)
+    await p.close()
+
+    // Demand (doc 35, adminfix5): four figures, then four lists; a place opens its words and waiting list.
+    p = await open('demand', 1440, 900)
+    const kp = await p.evaluate(() => [...document.querySelectorAll('.rv-kpis4 > div')].map((c) => c.textContent))
+    check(/Searches42/.test(kp[0]) && /Website 30, WhatsApp 12/.test(kp[0]) && /Found something to book71%/.test(kp[1]) && /Found nobody7/.test(kp[2]) && /17% of searches/.test(kp[2]) && /Asked to be told2/.test(kp[3]) && /about 2 places/.test(kp[3]), `the four numbers: ${JSON.stringify(kp)}`)
+    const pills = await p.evaluate(() => [...document.querySelectorAll('.al-pills button')].map((b) => b.textContent))
+    check(pills.join('|') === 'Nobody there7|No time that fit5|From abroad5|Tell me when2', `four lists with counts: ${pills.join(', ')}`)
+    const placeRows = await p.evaluate(() => [...document.querySelectorAll('.al-table--dem tbody tr')].map((r) => ({ text: r.textContent, tile: r.querySelector('.lc-pattern')?.getAttribute('class') || '' })))
     check(placeRows.length === 3 && /Ibadan, Lagos/.test(placeRows[0].text) && /lash tech/.test(placeRows[0].text) && placeRows[0].tile.includes('lc-pattern--adire') && placeRows[1].tile.includes('lc-pattern--minho') && placeRows[2].tile.includes('lc-pattern--uli'), `places to sign up from, each in its world: ${JSON.stringify(placeRows)}`)
-    await p.evaluate(() => document.querySelector('.adm-dem-places .adm-dem-row:not(.is-head)').click())
-    await wait(500)
-    const detail = await p.evaluate(() => ({ words: [...document.querySelectorAll('.adm-dem-word')].map((w) => w.textContent), text: document.querySelector('.adm-dem-detail')?.textContent || '', find: document.querySelector('.adm-dem-detail a')?.getAttribute('href') || '' }))
-    check(detail.words.join('|') === 'lash tech3|lashes bodija1' && /Copy the waiting list \(1\)/.test(detail.text) && /Most searched on Saturdays/.test(detail.text), `a place opened: the words and the waiting list: ${detail.text}`)
-    check(/google\.com\/maps\/search\/lash%20tech%20Ibadan/.test(detail.find), `and a search for businesses there: ${detail.find}`)
+    await p.evaluate(() => document.querySelector('.al-table--dem tbody tr').click())
+    await wait(600)
+    const detail = await p.evaluate(() => ({ text: document.querySelector('.al-panel')?.textContent || '', words: [...document.querySelectorAll('.rv-bars li')].map((w) => w.textContent), find: document.querySelector('.al-panel__foot a')?.getAttribute('href') || '' }))
+    check(detail.words.join('|') === 'lash tech3|lashes bodija1' && /Waiting to be told, 1/.test(detail.text) && /tola@x\.ng/.test(detail.text) && /Saturday/.test(detail.text), `a place opened: the words and the waiting list: ${detail.text.slice(0, 300)}`)
+    check(/google\.com\/maps\/search\/lash%20tech%20Ibadan/.test(detail.find) && /place=lagos/.test(await p.evaluate(() => window.location.search)), `a search for businesses there, and the place in the address: ${detail.find}`)
     const place = (await rpcs(p, 'admin_demand_place')).pop() || {}
     check(place.p_market === 'lagos' && place.p_zone === 'Ibadan' && place.p_days === 30, `asked for that place: ${JSON.stringify(place)}`)
-    check(/Booked out for 3 weeks3/.test(dem) && /Free, but not when asked2/.test(dem) && /haircut, Lagos3/.test(dem) && /braids, Lagos2/.test(dem), `no time that fit, split in two: ${dem.slice(0, 600)}`)
-    check(/Kenya/.test(dem) && /mostly Lagos/.test(dem) && /mostly Lisbon/.test(dem), 'countries we are not in, and where they searched')
-    check(/\+254712345678/.test(dem) && /ana@x\.pt/.test(dem) && /Locappoint in their country/.test(dem), 'the Tell me when contacts are listed')
+    const view = async (label) => { await p.evaluate((l) => [...document.querySelectorAll('.al-pills button')].find((b) => b.textContent.startsWith(l)).click(), label); await wait(300); return p.evaluate(() => document.querySelector('.al-card').textContent) }
+    const nt = await view('No time')
+    check(/haircutLagosBooked out for 3 weeks3/.test(nt) && /braidsLagosFree, but not when asked2/.test(nt) && !(await p.$('.al-panel')), `no time that fit, with why, and the place closed: ${nt.slice(0, 200)}`)
+    const ab = await view('From abroad')
+    check(/Kenya/.test(ab) && /Mostly Lagos/.test(ab) && /Mostly Lisbon/.test(ab), 'countries we are not in, and where they searched')
+    const told = await view('Tell me when')
+    check(/\+254712345678/.test(told) && /ana@x\.pt/.test(told) && /LocAppoint in their country/.test(told), 'the Tell me when contacts are listed')
     const before = (await rpcs(p, 'admin_demand')).length
-    await p.evaluate(() => [...document.querySelectorAll('.adm-demand__periods .btn')].find((b) => b.textContent === '7 days')?.click())
+    await p.evaluate(() => { const el = document.querySelector('.al-sort select'); el.value = '7'; el.dispatchEvent(new Event('change', { bubbles: true })) })
     await wait(500)
     const asked = await rpcs(p, 'admin_demand')
     check(asked.length === before + 1 && asked.pop().p_days === 7, 'the period can be changed')

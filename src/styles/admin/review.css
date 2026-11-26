@@ -1,0 +1,128 @@
+/* review.css (adminfix5): what People, Verification, Blocks and Demand add to the list kit in
+   lists.css. Same grid, same type, same tones; nothing here invents a new kind of surface. */
+
+/* A person's initials take the logo's place, round. */
+.al-logo.is-round { border-radius: 50%; }
+
+/* Figures that carry a state: a count of no-shows, an ID that failed, a share that is good. */
+.al-kpis b.is-bad { color: var(--lc-danger); }
+.al-kpis b.is-good { color: var(--lc-success); }
+
+/* Four figures in a row above a list (Demand), at the panel's own measure. */
+.al-kpis.rv-kpis4 { grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--lc-panel); }
+.al-kpis.rv-kpis4 > div { padding: 12px 16px; }
+.al-kpis.rv-kpis4 b { font-size: 20px; line-height: 28px; font-variant-numeric: tabular-nums; }
+
+/* A note the admin writes for the owner. */
+.rv-note {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 76px;
+    padding: 10px 12px;
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--lc-r-sm);
+    background: var(--surface-0);
+    color: var(--lc-ink-1);
+    font: inherit;
+    font-size: 13px;
+    line-height: 20px;
+    resize: vertical;
+}
+
+.rv-note:focus { outline: none; border-color: var(--azure); }
+.rv-note::placeholder { color: var(--lc-ink-4); }
+
+/* The panel foot: decisions on the left, the ways out on the right. */
+.rv-foot-gap { flex: 1; }
+
+/* A quiet blue note, for a request rather than a problem. */
+.al-alert.is-info { background: var(--lc-info-tint); border-color: color-mix(in srgb, var(--lc-info) 25%, transparent); }
+
+/* The owner's reason for a block, as they gave it. */
+.rv-quote { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 10px 12px; border-left: 2px solid var(--lc-line-strong); background: var(--lc-highlight); border-radius: 0 var(--lc-r-sm) var(--lc-r-sm) 0; font-size: 13px; line-height: 20px; color: var(--lc-ink-2); }
+.rv-quote b { color: var(--lc-ink-1); font-weight: var(--font-weight-medium); }
+
+/* The walk-through video, at the panel's width. */
+.rv-video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--lc-r-sm); background: var(--lc-well); object-fit: contain; }
+.rv-video.is-skel { height: auto; }
+
+/* Short lists in the panel: a name with a line under it, and something on the right. */
+.rv-rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--lc-line); border-radius: var(--lc-r-sm); }
+.rv-rows li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 12px; box-sizing: border-box; }
+.rv-rows li + li { border-top: 1px solid var(--lc-line); }
+.rv-rows li > span:first-child { min-width: 0; }
+
+.rv-line { display: flex; align-items: center; gap: 10px; }
+.rv-line__end { margin-left: auto; }
+
+/* Demand: a place's tile, the bars that compare places, and the words typed. */
+.rv-place { display: flex; align-items: center; gap: 10px; }
+.rv-tile { flex-shrink: 0; display: block; width: 24px; height: 24px; overflow: hidden; border-radius: 6px; }
+.rv-tile.is-big { width: 40px; height: 40px; border-radius: var(--lc-r-sm); }
+.rv-tile .lc-pattern { display: block; width: 100%; height: 100%; }
+
+.rv-barcell { display: flex; align-items: center; gap: 10px; min-width: 120px; }
+.rv-barcell b { min-width: 20px; color: var(--lc-ink-1); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; text-align: right; }
+.rv-bar { flex: 1; display: block; height: 6px; overflow: hidden; border-radius: 3px; background: var(--lc-well); }
+.rv-bar i { display: block; height: 100%; border-radius: inherit; background: var(--azure); }
+.rv-bar.is-quiet i { background: var(--lc-ink-3); }
+
+.rv-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.rv-bars li { display: grid; grid-template-columns: minmax(0, 1fr) 96px 24px; align-items: center; gap: 12px; color: var(--lc-ink-1); }
+.rv-bars li > span:first-child { overflow-wrap: anywhere; }
+.rv-bars b { font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* Lists with nothing to open. */
+.al-table.is-static tbody tr { cursor: default; }
+.al-table.is-static tbody tr:hover td { background: none; }
+
+/* With the panel beside the list, the list keeps what picks a row. */
+.al.is-beside .al-table--people th:nth-child(n + 4),
+.al.is-beside .al-table--people td:nth-child(n + 4) { display: none; }
+.al.is-beside .al-table--ver th:nth-child(n + 4),
+.al.is-beside .al-table--ver td:nth-child(n + 4) { display: none; }
+.al.is-beside .al-table--blk th:nth-child(n + 4),
+.al.is-beside .al-table--blk td:nth-child(n + 4) { display: none; }
+
+@media (max-width: 1439px) {
+    .al.is-beside .al-table--people th:nth-child(n + 4),
+    .al.is-beside .al-table--people td:nth-child(n + 4),
+    .al.is-beside .al-table--ver th:nth-child(5),
+    .al.is-beside .al-table--ver td:nth-child(5),
+    .al.is-beside .al-table--blk th:nth-child(5),
+    .al.is-beside .al-table--blk td:nth-child(5) { display: none; }
+}
+
+/* Laptops: People keeps its seven columns from 1280; below that sign-in goes first. */
+@media (max-width: 1279px) {
+    .al-table--people th:nth-child(4),
+    .al-table--people td:nth-child(4) { display: none; }
+}
+
+@media (max-width: 1023px) {
+    .rv-note { font-size: 16px; }
+    .al-kpis.rv-kpis4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .al-kpis.rv-kpis4 > div:nth-child(3) { border-left: 0; }
+    .al-kpis.rv-kpis4 > div:nth-child(n + 3) { border-top: 1px solid var(--lc-line); }
+}
+
+/* Below 900 the rows are blocks: the second column sits on the name's line, the rest are labelled. */
+@media (max-width: 899px) {
+    .al-table--people td:nth-child(n + 3)::before,
+    .al-table--ver td:nth-child(n + 3)::before,
+    .al-table--blk td:nth-child(n + 3)::before,
+    .al-table--dem td:nth-child(n + 2)::before { content: attr(data-label) ' '; color: var(--lc-ink-4); }
+    .al-table--people td:nth-child(2),
+    .al-table--ver td:nth-child(2),
+    .al-table--blk td:nth-child(2) { flex-basis: auto; order: 1; }
+    .al-table--people td:nth-child(4) { display: block; }
+    .al-table--dem td:nth-child(2) { flex-basis: auto; order: 3; }
+    .rv-barcell { min-width: 0; display: inline-flex; }
+    .rv-barcell .rv-bar { display: none; }
+}
+
+@media (max-width: 400px) {
+    .al-kpis.rv-kpis4 { grid-template-columns: minmax(0, 1fr); }
+    .al-kpis.rv-kpis4 > div + div { border-left: 0; border-top: 1px solid var(--lc-line); }
+}

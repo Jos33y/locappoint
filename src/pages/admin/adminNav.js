@@ -1,10 +1,9 @@
-// admin1: every admin section in one list. adminfix4: the sidebar shows every group but the archive,
-// which lives in the command menu and the G shortcuts only.
+// admin1: every admin section in one list. adminfix5: the archive is gone.
 // The sidebar, the command menu, the keyboard shortcuts
 // (G then the letter) and the page title all read from here, so they never disagree.
 import {
-    Archive, BadgeCheck, Ban, BarChart3, Bug, Building2, CalendarCheck, Gauge, Handshake, Images,
-    LifeBuoy, MessagesSquare, PhoneCall, Radar, ShieldCheck, UserCog, Users,
+    BadgeCheck, Ban, Bug, Building2, CalendarCheck, Gauge, Images,
+    LifeBuoy, MessagesSquare, PhoneCall, Radar, ShieldCheck, UserCog,
 } from 'lucide-react'
 
 export const ADMIN_GROUPS = [
@@ -27,16 +26,9 @@ export const ADMIN_GROUPS = [
         { key: 'whatsapp', label: 'WhatsApp agent', icon: MessagesSquare, letter: 'W', hint: 'Conversations with the booking assistant' },
         { key: 'calls', label: 'Calls and chat', icon: PhoneCall, letter: 'C', hint: 'Calls held, calls missed, chat answers, contact held back' },
     ] },
-    { label: 'Archive', icon: Archive, hidden: true, items: [
-        { key: 'analytics', label: 'Site visits', icon: BarChart3, hint: 'Visits to the old landing page' },
-        { key: 'waitlist', label: 'Waitlist', icon: Users, hint: 'Sign-ups from before launch' },
-        { key: 'partnership', label: 'Partnerships', icon: Handshake, hint: 'Partnership requests' },
-    ] },
 ]
 
 export const ADMIN_ITEMS = ADMIN_GROUPS.flatMap((g) => g.items.map((i) => ({ ...i, group: g.label })))
 export const ADMIN_SECTIONS = ADMIN_ITEMS.map((i) => i.key)
 export const ADMIN_LABELS = Object.fromEntries(ADMIN_ITEMS.map((i) => [i.key, i.label]))
 export const BY_LETTER = Object.fromEntries(ADMIN_ITEMS.filter((i) => i.letter).map((i) => [i.letter.toLowerCase(), i.key]))
-// The sections that read the page's shared data (site visits, waitlist, partnerships) and need its Refresh.
-export const ARCHIVE_SECTIONS = ['analytics', 'waitlist', 'partnership']

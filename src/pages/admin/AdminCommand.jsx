@@ -46,7 +46,7 @@ const AdminCommand = ({ open, onClose, onGo, onLogout, counts = {}, activeSectio
                 const items = [
                     ...(r?.businesses || []).map((b) => ({ key: `biz-${b.id}`, kind: 'Businesses', label: b.name, hint: [b.city, STAGE[b.stage]].filter(Boolean).join(', '), icon: Building2, open: ['businesses', { business: b.id }] })),
                     ...(r?.bookings || []).map((b) => ({ key: `bk-${b.id}`, kind: 'Bookings', label: `${b.client || 'No name'}, ${b.business}`, hint: `${b.ref}, ${dayOf(b.date)} ${b.time}`, icon: CalendarCheck, open: ['bookings', { booking: b.id }] })),
-                    ...(r?.people || []).map((u) => ({ key: `pp-${u.id}`, kind: 'People', label: u.name || u.email, hint: `${u.email}, their bookings`, icon: UserRound, open: ['bookings', { bq: u.email || u.name, booking: '' }] })),
+                    ...(r?.people || []).map((u) => ({ key: `pp-${u.id}`, kind: 'People', label: u.name || u.email, hint: u.email || '', icon: UserRound, open: ['people', { person: u.id }] })),
                 ]
                 setFound({ q: query, items, busy: false })
             }).catch(() => { if (!gone) setFound({ q: query, items: [], busy: false }) })

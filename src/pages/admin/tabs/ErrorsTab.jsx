@@ -13,6 +13,11 @@ import '../../../styles/admin/errors.css'
 const KEYS = ['eview', 'err']
 const VIEWS = [['', 'Open'], ['resolved', 'Resolved']]
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+const shortDay = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+
+// adminfix5: a long error breaks after its punctuation (a colon, comma, slash, dot or hyphen), never
+// inside a word, so "MethodName:simulateEvent" and "/assets/CountrySwitch-DkRS0wec.css" stay readable.
+export const breakable = (text) => String(text || '').split(/(?<=[:,/.\-_?&=])/).map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>)
 
 // A user agent in words: "Safari 17 on iPhone, iOS 17.5", "Locappoint app on Android 14, SM-A546B".
 export const device = (ua) => {
@@ -64,12 +69,15 @@ const firstOurs = (stack) => frames(stack).find((f) => f.ours && f.file)
 const Spark = ({ days = [], w = 70, h = 18, labels = false }) => {
     const max = Math.max(1, ...days)
     const bw = w / Math.max(1, days.length)
+    // adminfix5: bars stay thin, centred in their day, however wide the chart is.
+    const bar = Math.min(Math.max(1, bw - 2), labels ? 6 : 4)
     return (
         <span className={`er-spark${labels ? ' is-big' : ''}`}>
             <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Last 14 days: ${days.join(', ')}`}>
+                {labels && <line x1="0" x2={w} y1={h - 0.5} y2={h - 0.5} className="er-spark__base" />}
                 {days.map((n, i) => {
-                    const bh = n ? Math.max(2, (n / max) * h) : 1
-                    return <rect key={i} x={i * bw + 1} y={h - bh} width={Math.max(1, bw - 2)} height={bh} rx="1" className={n ? (i === days.length - 1 ? 'is-today' : '') : 'is-zero'} />
+                    const bh = n ? Math.max(2, (n / max) * (h - 2)) : 1
+                    return <rect key={i} x={i * bw + (bw - bar) / 2} y={h - bh} width={bar} height={bh} rx="1" className={n ? (i === days.length - 1 ? 'is-today' : '') : 'is-zero'} />
                 })}
             </svg>
             {labels && <span className="er-spark__ends"><span>14 days ago</span><span>Today</span></span>}
@@ -91,7 +99,7 @@ const ErrorPanel = ({ row, onClose, onPrev, onNext, pos, onResolve, busy }) => {
             head={(
                 <span className="al-panel__who">
                     <span>
-                        <h2 className="er-title">{row.message}</h2>
+                        <h2 className="er-title">{breakable(row.message)}</h2>
                         <Dot tone={tone}>{word}{row.resolved && row.resolved_at ? ` ${day(row.resolved_at)}` : row.came_back_at ? ` ${day(row.came_back_at)}, after it was resolved` : ''}</Dot>
                     </span>
                 </span>
@@ -108,17 +116,18 @@ const ErrorPanel = ({ row, onClose, onPrev, onNext, pos, onResolve, busy }) => {
             <div className="al-kpis">
                 <div><span>Times</span><b>{Number(row.times).toLocaleString('en-GB')}</b></div>
                 <div><span>People</span><b>{Number(row.people).toLocaleString('en-GB')}</b><em>{row.signed_in ? 'some signed in' : 'none signed in'}</em></div>
-                <div><span>Last seen</span><b className="er-kpi-time">{lastIn(row.last_seen)}</b><em>first {day(row.first_seen)}</em></div>
+                <div><span>Last seen</span><b>{shortDay(row.last_seen)}</b><em>{lastIn(row.last_seen)}</em></div>
             </div>
 
             <section className="al-sec">
                 <h3>Last 14 days</h3>
-                <Spark days={row.days} w={348} h={44} labels />
+                <Spark days={row.days} w={348} h={40} labels />
             </section>
 
             <section className="al-sec">
                 <h3>Where</h3>
                 <dl className="al-kv">
+                    <dt>First seen</dt><dd>{day(row.first_seen)}</dd>
                     <dt>Pages</dt><dd>{(row.paths?.length ? row.paths : [row.path]).filter(Boolean).map((p) => <span key={p} className="er-path">{p}</span>)}</dd>
                     <dt>Devices</dt><dd>{devices.map((d) => <span key={d} className="er-dev">{d}</span>)}</dd>
                     <dt>Releases</dt><dd className="er-chips">{(row.releases?.length ? row.releases : [row.release]).filter(Boolean).map((r) => <span key={r} className="er-chip">{r}</span>)}</dd>
@@ -217,7 +226,7 @@ const ErrorsTab = () => {
                                         <tr key={r.id} data-row={r.id} tabIndex={0} aria-selected={r.id === view.err} className={`${r.id === view.err ? 'is-open' : ''}${r.id === at ? ' is-at' : ''}`}
                                             onClick={() => openRow(r.id)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); openRow(r.id) } }} onFocus={() => setAt(r.id)}>
                                             <td data-label="Error">
-                                                <span className="al-name er-msg">{r.message}</span>
+                                                <span className="al-name er-msg">{breakable(r.message)}</span>
                                                 <span className="al-sub">{[f ? `${f.fn} in ${f.file}` : null, r.path].filter(Boolean).join(', ')}</span>
                                                 {r.came_back_at && !r.resolved && <span className="er-back">Came back {day(r.came_back_at)}</span>}
                                             </td>

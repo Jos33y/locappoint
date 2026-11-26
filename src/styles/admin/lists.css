@@ -318,9 +318,8 @@
 .al-ctl .al-ib:hover:not(:disabled) { background: var(--lc-highlight); }
 .al-ctl__line { width: 1px; height: 18px; margin: 0 2px; background: var(--lc-line-strong); }
 
-/* Where this item sits in the list: a short track with a marker. */
-.al-pos { position: relative; display: inline-block; width: 36px; height: 4px; border-radius: 2px; background: var(--lc-line-strong); }
-.al-pos i { position: absolute; top: 0; height: 100%; border-radius: 2px; background: var(--azure); }
+/* Where this item sits in the list, in numbers (adminfix5). */
+.al-pos { font-size: 12px; color: var(--lc-ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .al-panel__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column; gap: 18px; scrollbar-width: none; }
 .al-panel__body::-webkit-scrollbar { display: none; }

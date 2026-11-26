@@ -169,11 +169,8 @@ export const Panel = ({ label, onClose, onPrev, onNext, pos, head, children, foo
                 <button type="button" className="al-panel__back" onClick={onClose}>{back}</button>
                 <div className="al-panel__title">{head}</div>
                 <div className="al-panel__ctl">
-                    {pos && pos.n > 1 && (
-                        <span className="al-pos" role="img" aria-label={`${pos.i + 1} of ${pos.n}`} data-tip={`${pos.i + 1} of ${pos.n}`} data-tip-pos="below">
-                            <i style={{ width: `${Math.max(8, 100 / pos.n)}%`, left: `${(pos.i / Math.max(1, pos.n - 1)) * (100 - Math.max(8, 100 / pos.n))}%` }} />
-                        </span>
-                    )}
+                    {/* adminfix5: where you are in the list, said in numbers. */}
+                    {pos && pos.n > 1 && <span className="al-pos">{(pos.i + 1).toLocaleString('en-GB')} of {pos.n.toLocaleString('en-GB')}</span>}
                     <span className="al-ctl" role="group" aria-label="Move through the list">
                         <IconButton icon={ChevronUp} label="Previous (K)" onClick={onPrev} disabled={!onPrev} tip="below" />
                         <IconButton icon={ChevronDown} label="Next (J)" onClick={onNext} disabled={!onNext} tip="below" />
@@ -229,6 +226,8 @@ export const span = (min) => {
     const h = Math.floor((m % 1440) / 60)
     return `${d} ${d === 1 ? 'day' : 'days'}${h ? ` ${h} h` : ''}`
 }
+// "Today", "3 days ago" or "4 Oct 2026", to sit inside a sentence: "seen 3 days ago", "on 4 Oct 2026".
+export const inWords = (said) => (/^\d{1,2} [A-Z][a-z]+/.test(String(said || '')) ? `on ${said}` : String(said || '').replace(/^[A-Z]/, (c) => c.toLowerCase()))
 export const since = (iso) => (iso ? span((Date.now() - new Date(iso).getTime()) / 60000) : '')
 export const stamp = (iso, timeZone) => (iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', ...(timeZone ? { timeZone } : {}) }) : '')
 export const lastIn = (iso) => {

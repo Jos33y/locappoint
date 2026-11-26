@@ -41,12 +41,13 @@ export default async ({ browser, url, check }) => {
     await p.close()
 
     // Admin: review with the client's record and the over-blocking flag
-    p = await open('/admin-view/blocks', '&guest=1')
-    check(/Femtos Barbearia blocked Rui Costa/.test(await text(p, '.adm-blk')) && /Repeated no-shows/.test(await text(p, '.adm-blk')), 'admin sees the block and its reason')
-    check(/blocks a lot/.test(await text(p, '.adm-blk__flag')), 'a business that blocks a lot is flagged')
-    await click(p, '.adm-blk .btn', 'Lift the block'); await wait(400)
+    p = await open('/admin-view/blocks', '&guest=1&blk=bk1')
+    const brow = await text(p, '.al-table--blk tbody tr')
+    check(/Rui Costa/.test(brow) && /Femtos Barbearia/.test(brow) && /Repeated no-shows/.test(brow) && /blocks a lot/.test(brow), `admin sees the block, its reason and the flag: ${brow}`)
+    check(/blocks a lot/.test(await text(p, '.al-panel .al-flag')), 'a business that blocks a lot is flagged in the panel')
+    await click(p, '.al-panel__foot .al-btn', 'Lift the block'); await wait(400)
     check((await rpcs(p, 'admin_review_block')).length === 1, 'lifting is sent to the server, which asks for the note')
-    await click(p, '.adm-blk .btn', 'Keep it'); await wait(400)
+    await click(p, '.al-panel__foot .al-btn', 'Keep it'); await wait(400)
     check((await rpcs(p, 'admin_review_block')).some((a) => a.p_decision === 'kept' && a.p_block === 'bk1'), 'staff keep a block')
     check(p.errors.length === 0, `admin blocks errors ${p.errors}`)
     await p.close()

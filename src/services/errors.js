@@ -10,8 +10,9 @@ const PER_SESSION = 10
 const sent = new Set()
 let app = 'app'
 
-// Noise that says nothing about our code: flaky networks, browser quirks, extensions.
-const NOISE = /ResizeObserver loop|^Script error\.?$|Non-Error promise rejection|AbortError|The user aborted|Load failed|Failed to fetch$|NetworkError when attempting|cancell?ed$/i
+// Noise that says nothing about our code: flaky networks, browser quirks, extensions, and (adminfix5)
+// Microsoft's link scanners, which open our links in a bot browser and fail inside their own script.
+const NOISE = /ResizeObserver loop|^Script error\.?$|Non-Error promise rejection|AbortError|The user aborted|Load failed|Failed to fetch$|NetworkError when attempting|cancell?ed$|^Object Not Found Matching Id:/i
 
 const CHUNK = /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS|Loading chunk \d+ failed/i
 
@@ -19,6 +20,8 @@ export const isChunkError = (error) => CHUNK.test(String(error?.message || error
 
 // After a deploy, an open tab still points at the old files. One reload fetches the new ones; a second
 // failure within a minute is a real fault, so it is shown instead of looping.
+let reloading = false
+
 export const reloadOnce = () => {
     try {
         const last = Number(sessionStorage.getItem(RELOAD_KEY)) || 0
@@ -27,6 +30,7 @@ export const reloadOnce = () => {
     } catch {
         return false
     }
+    reloading = true
     window.location.reload()
     return true
 }
@@ -38,6 +42,9 @@ export const reportError = (error, extra = {}) => {
     const message = String(error.message || error).slice(0, 500)
     const stack = String(error.stack || '').concat(extra.componentStack ? `\nComponent:${extra.componentStack}` : '').slice(0, 4000)
     if (NOISE.test(message) || /chrome-extension:|moz-extension:|safari-extension:/.test(stack)) return
+    // adminfix5: while the page reloads onto new files, what breaks on the way (a lazy screen reading
+    // 'default' of nothing) is not a bug. A file still missing after the reload is reported.
+    if (reloading) return
     const key = `${message}|${stack.split('\n')[1] || ''}`
     if (sent.has(key) || sent.size >= PER_SESSION) return
     sent.add(key)

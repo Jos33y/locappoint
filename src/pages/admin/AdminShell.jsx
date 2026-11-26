@@ -4,12 +4,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import AdminSidebar from './AdminSidebar'
 import AdminTopbar from './AdminTopbar'
 import AdminCommand from './AdminCommand'
-import { ADMIN_LABELS, ARCHIVE_SECTIONS, BY_LETTER } from './adminNav'
+import { ADMIN_LABELS, BY_LETTER } from './adminNav'
 import '../../styles/admin/admin.css'
 
 const typing = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
 
-const AdminShell = ({ activeSection, setActiveSection, counts, adminEmail, adminName = '', onLogout, onRefresh, refreshing, children }) => {
+const AdminShell = ({ activeSection, setActiveSection, counts, adminEmail, adminName = '', onLogout, children }) => {
     const [drawer, setDrawer] = useState(false)
     const [menu, setMenu] = useState(false)
     const chord = useRef(0)
@@ -67,8 +67,6 @@ const AdminShell = ({ activeSection, setActiveSection, counts, adminEmail, admin
                     sectionLabel={ADMIN_LABELS[activeSection] || 'Overview'}
                     onMenuToggle={() => setDrawer(true)}
                     onSearch={() => setMenu(true)}
-                    onRefresh={ARCHIVE_SECTIONS.includes(activeSection) ? onRefresh : null}
-                    refreshing={refreshing}
                 />
                 <main className="admin__content" id="admin-main">
                     {children}
