@@ -3,7 +3,8 @@ import AppHeader from '../../components/common/AppHeader'
 import AppFooter from '../../components/common/Appfooter'
 import Front from './home/Front'
 import Sides from './home/Sides'
-import FindYou from './home/FindYou'
+import Before from './home/Before'
+import Ways from './home/Ways'
 import Zero from './home/Zero'
 import Cities from './home/Cities'
 import Doors from './home/Doors'
@@ -22,7 +23,8 @@ const AppHome = () => {
             <main>
                 <Front />
                 <Sides />
-                <FindYou title="Four ways in, one diary" lede="Clients reach a business the way they already like to. Every way lands in the same day, with the same reminders." />
+                <Before />
+                <Ways />
                 <Zero />
                 <Cities />
                 <Doors />

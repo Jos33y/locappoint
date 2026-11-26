@@ -4,13 +4,12 @@ import { SCENES } from './Drawings'
 import { PLACES } from './content'
 import './FindYou.css'
 
-// The front page says it for both sides; /for-business keeps the owner's words.
-const FindYou = ({ title = 'Found where your clients already are', lede = 'Your page works in all of these from the day it goes live, in your country and in your currency.' }) => {
+const FindYou = () => {
     const [city] = useCity()
     return (
         <section className="lc-home-section" aria-labelledby="lc-home-find">
             <div className="lc-home__wrap">
-                <Head id="lc-home-find" title={title} lede={lede} />
+                <Head id="lc-home-find" title="Found where your clients already are" lede="Your page works in all of these from the day it goes live, in your country and in your currency." />
                 <ul className="lc-home-places">
                     {PLACES.map((place) => {
                         const Scene = SCENES[place.key]

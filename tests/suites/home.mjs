@@ -12,7 +12,7 @@ const SETUP = 'https://wa.me/2348068007905'
 export default async ({ browser, url, check, root }) => {
     const read = (rel) => fs.readFileSync(path.join(root, ...rel.split('/')), 'utf8')
     const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms))
-    const open = async (city, vw = 1272, vh = 800, reduced = false, langs = null, route = '/for-business') => {
+    const open = async (city, vw = 1272, vh = 800, reduced = false, langs = null, route = '/for-business', extra = '') => {
         const page = await browser.newPage()
         page.errors = []
         page.on('pageerror', (e) => page.errors.push(e.message))
@@ -25,7 +25,7 @@ export default async ({ browser, url, check, root }) => {
         }
         if (reduced) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
         await page.setViewport({ width: vw, height: vh, isMobile: vw < 1024, hasTouch: vw < 1272 })
-        await page.goto(`${url}/?path=${encodeURIComponent(route)}&guest=1&nobiz=1&city=${city}`, { waitUntil: 'networkidle0' })
+        await page.goto(`${url}/?path=${encodeURIComponent(route)}&guest=1&nobiz=1&city=${city}${extra}`, { waitUntil: 'networkidle0' })
         await page.waitForSelector('.lc-home-hero, .lc-front, .lc-home-head', { timeout: 15000 }).catch(() => {})
         await wait(1800)
         return page
@@ -65,6 +65,21 @@ export default async ({ browser, url, check, root }) => {
             .map((e) => (e.closest('h1') ? 'h1' : e.className || e.tagName))
     })
     check(famber.length === 1 && famber[0] === 'h1', `amber text only on Booked at 15:31: ${famber.join(', ')}`)
+    // home3: four ways in, joining one day; each door a world with a sign, Portugal's worlds here.
+    const lower = await p.evaluate(() => ({
+        ways: [...document.querySelectorAll('.lc-ways__card h3')].map((h) => h.textContent),
+        day: Boolean(document.querySelector('.lc-ways__day .lc-home-ring')),
+        doors: [...document.querySelectorAll('.lc-doors__door')].map((d) => d.querySelector('.lc-doors__art')?.getAttribute('class').match(/lc-pattern--(\w+)/)[1]),
+        wa: [...document.querySelectorAll('.lc-doors__door a')].some((a) => /Book on WhatsApp/.test(a.textContent)),
+        disc: Math.round(document.querySelector('.lc-front__disc')?.getBoundingClientRect().width || 0),
+    }))
+    const forClients = await p.evaluate(() => [...document.querySelectorAll('.lc-before .lc-before__title')].map((h) => h.textContent))
+    check(forClients.join() === 'See the work,Read real reviews,Check the badges,Talk inside the booking' && await p.evaluate(() => document.querySelectorAll('.lc-before .lc-feat-art *').length > 40), `clients are told what they can check before they book: ${forClients.join(', ')}`)
+    check(lower.ways.length === 4 && lower.day, `four ways in, joining one day: ${lower.ways.join(', ')}`)
+    check(lower.doors.length === 2 && lower.doors[0] !== lower.doors[1] && lower.doors.every((w) => ['azulejo', 'calcada', 'minho', 'arraiolos'].includes(w)), `two doors in two of Portugal's worlds: ${lower.doors.join(', ')}`)
+    check(!lower.wa, 'no WhatsApp door until the booking number is on')
+    check(lower.disc >= 40, `the country discs are big enough to read: ${lower.disc}px`)
+
     // The client's search opens Explore with the words, and Explore searches them.
     await p.type('#lc-front-q', 'nails')
     await p.click('.lc-front__ask button')
@@ -74,7 +89,9 @@ export default async ({ browser, url, check, root }) => {
     check(!p.errors.length, `no script errors on the front page: ${p.errors.join(' | ')}`)
     await p.close()
 
-    p = await open('lagos', 1272, 800, false, null, '/')
+    p = await open('lagos', 1272, 800, false, null, '/', '&wabook=1')
+    const fwa = await p.evaluate(() => [...document.querySelectorAll('.lc-doors__door a')].find((a) => /Book on WhatsApp/.test(a.textContent))?.getAttribute('href') || '')
+    check(fwa.startsWith('https://wa.me/15556461337'), `with the number on, a client can book by WhatsApp from the door: ${fwa}`)
     const flagos = await p.evaluate(() => document.querySelector('.lc-home main')?.innerText || '')
     check(/₦25,000/.test(flagos) && !/€/.test(flagos), 'Lagos sees the board in naira')
     await p.close()
@@ -85,6 +102,26 @@ export default async ({ browser, url, check, root }) => {
     await p.close()
     p = await open('porto', 1272, 800, false, null, '/#pricing')
     check(await p.evaluate(() => window.__path === '/pricing' && document.querySelector('h1')?.textContent === 'Free until your clients pay online'), 'an old link to the receipt opens the Pricing page')
+    await p.close()
+
+    // home4: everything a business gets, grouped, every feature with its own drawing.
+    p = await open('porto', 1440, 900, false, null, '/for-business')
+    const wall = await p.evaluate(() => [...document.querySelectorAll('.lc-feat')].map((g) => ({
+        group: g.querySelector('h3')?.textContent,
+        items: [...g.querySelectorAll('.lc-feat__card')].map((c) => ({ title: c.querySelector('h4')?.textContent, drawn: c.querySelectorAll('.lc-feat-art *').length })),
+        lonely: (() => {
+            const rows = new Map()
+            g.querySelectorAll('.lc-feat__card').forEach((c) => { const t = Math.round(c.getBoundingClientRect().top); rows.set(t, (rows.get(t) || 0) + c.getBoundingClientRect().width) })
+            const full = g.querySelector('.lc-feat__grid').getBoundingClientRect().width
+            return [...rows.values()].some((w) => w < full * 0.9)
+        })(),
+    })))
+    check(wall.map((g) => g.group).join() === 'Get found,Get booked,Run your day,Keep your clients', `the features, by what they do: ${wall.map((g) => g.group).join(', ')}`)
+    const titles = wall.flatMap((g) => g.items.map((i) => i.title))
+    check(['Your work, in a gallery', 'Reviews after every visit', 'Verified and Reliable', 'Chat inside the booking', 'Calls and online sessions', 'Paid ahead in Nigeria', 'Extras on any service', 'Your team', 'Know your clients', 'Book again in one tap', 'Insights in money', 'Invite other owners'].every((t) => titles.includes(t)), `what we built is named: ${titles.length} features`)
+    check(wall.every((g) => g.items.every((i) => i.drawn > 6)), 'every feature has its own drawing')
+    check(wall.every((g) => !g.lonely), `no card is left alone on a row: ${JSON.stringify(wall.map((g) => g.lonely))}`)
+    check(/pay ahead/.test(await p.evaluate(() => document.querySelector('.lc-home-city.is-ng')?.textContent || '')), 'Nigeria says clients pay ahead')
     await p.close()
 
     // The commission sum: the owner's own numbers, against ours.
@@ -240,7 +277,7 @@ export default async ({ browser, url, check, root }) => {
 
     // The front page and Pricing fit every screen: nothing off the side, no text under 12px, every
     // link and button easy to tap, the footer's eight worlds Portugal first.
-    for (const route of ['/', '/pricing']) {
+    for (const route of ['/', '/pricing', '/for-business']) {
         for (const [vw, vh] of [[320, 640], [390, 844], [820, 1180], [1272, 588], [1920, 1080]]) {
             p = await open('lisbon', vw, vh, false, null, route)
             const fit = await p.evaluate(() => {

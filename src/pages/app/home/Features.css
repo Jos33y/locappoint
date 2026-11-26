@@ -1,0 +1,162 @@
+/* Everything you get: four groups, each a heading beside a grid of drawn features. */
+
+.lc-feat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5) var(--space-10);
+    padding: clamp(2rem, 4vw, 3rem) 0;
+    border-top: 1px solid var(--lc-line);
+}
+
+@media (min-width: 1024px) {
+    .lc-feat {
+        grid-template-columns: minmax(0, 0.32fr) minmax(0, 1fr);
+    }
+
+    /* The group's name stays beside its features while they scroll past. */
+    .lc-feat__head {
+        position: sticky;
+        top: 88px;
+        align-self: start;
+    }
+}
+
+.lc-feat__head h3 {
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-display);
+    font-size: var(--lc-t-title);
+    font-weight: 700;
+    line-height: var(--lc-lh-tight);
+    letter-spacing: var(--lc-track-title);
+}
+
+.lc-feat__head p {
+    max-width: 22rem;
+    margin-top: var(--space-2);
+    color: var(--lc-ink-2);
+}
+
+.lc-feat__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 560px) {
+    .lc-feat__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1280px) {
+    .lc-feat__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.lc-feat__card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--lc-r-xl);
+    background: var(--lc-panel);
+}
+
+.lc-feat__well {
+    display: grid;
+    place-items: center;
+    height: 148px;
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--lc-line);
+    background: var(--lc-well);
+}
+
+.lc-feat-art {
+    display: block;
+    width: 100%;
+    max-width: 208px;
+    height: 100%;
+    overflow: visible;
+}
+
+.lc-feat__card h4 {
+    padding: var(--space-4) var(--space-5) 0;
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-display);
+    font-size: var(--lc-t-heading);
+    font-weight: 600;
+    letter-spacing: var(--lc-track-title);
+}
+
+.lc-feat__card p {
+    padding: var(--space-2) var(--space-5) var(--space-5);
+    color: var(--lc-ink-2);
+    line-height: var(--lc-lh-body);
+}
+
+/* The front page's four for clients: one row on a wide screen. */
+.lc-before {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 560px) {
+    .lc-before {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .lc-before {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.lc-before__title {
+    padding: var(--space-4) var(--space-5) 0;
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-display);
+    font-size: var(--lc-t-heading);
+    font-weight: 600;
+    letter-spacing: var(--lc-track-title);
+}
+
+.lc-before__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    margin-top: var(--space-6);
+    color: var(--azure-link);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+@media (hover: hover) {
+    .lc-before__link:hover {
+        color: var(--lc-ink-1);
+    }
+}
+
+/* No card left alone on a row: in a group of five the first runs wide; in three columns a group of
+   four opens and closes wide. */
+@media (min-width: 560px) {
+    .lc-feat__card:first-child:nth-last-child(5) {
+        grid-column: span 2;
+    }
+}
+
+@media (min-width: 1280px) {
+    .lc-feat__card:first-child:nth-last-child(4),
+    .lc-feat__card:last-child:nth-child(4) {
+        grid-column: span 2;
+    }
+}

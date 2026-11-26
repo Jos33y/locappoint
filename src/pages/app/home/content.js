@@ -51,7 +51,7 @@ export const PLACES = [
 // The two countries, each in its four worlds (doc 30).
 export const COUNTRY_CARDS = [
     { code: 'pt', iso: 'PT', name: 'Portugal', line: 'Clients book while you are with someone, so no more missed calls. Reminders cut the no-shows, and there is no monthly fee for your team.', trades: 'Barbers, hair salons, nail and lash studios, physios' },
-    { code: 'ng', iso: 'NG', name: 'Nigeria', line: 'Clients book on WhatsApp, where they already message you. Prices in naira, and travel time between home visits counted for you.', trades: 'Barbers, braiders, makeup artists, home cleaners' },
+    { code: 'ng', iso: 'NG', name: 'Nigeria', line: 'Clients book on WhatsApp, where they already message you, and pay ahead so the slot is kept. Prices in naira, and travel time between home visits counted for you.', trades: 'Barbers, braiders, makeup artists, home cleaners' },
 ]
 
 export const FORMATS = [
@@ -136,6 +136,78 @@ export const COMMISSION = [
 ]
 
 export const DOORS = {
-    client: { title: 'Looking for a time?', text: 'Search what you need near you and book the time that suits you.', cta: 'Explore free times' },
+    client: { title: 'Looking for a time?', text: 'Search what you need near you and book the time that suits you.', cta: 'Explore free times', chat: 'Book on WhatsApp' },
     business: { title: 'Taking bookings?', text: 'Set your page up today and send the link to the clients you already have.' },
+}
+
+// The front page's four ways in, in words for both sides (the owner's page keeps PLACES).
+export const WAYS = [
+    { key: 'link', title: 'A business\'s own link', text: 'In its WhatsApp status, Instagram bio and the QR poster on the wall. It opens on the page, with prices and free times.' },
+    { key: 'google', title: 'On Google', text: 'Every page carries its hours, prices and reviews in a form Google reads, for people searching nearby.' },
+    { key: 'whatsapp', title: 'On WhatsApp', text: 'Clients book, move and cancel by message, and the business hears about it there too.' },
+    { key: 'browse', title: 'Here, on LocAppoint', text: 'Clients say what they need and see the real free times near them, across the country.' },
+]
+
+// home4: everything a business gets, by what it does for them. Each feature has its own drawing
+// (FeatureArt.jsx, same key). Every line is true of what is built; check before adding one.
+export const FEATURES = [
+    {
+        key: 'found',
+        title: 'Get found',
+        lede: 'A page clients trust before they ever meet you.',
+        items: [
+            { key: 'gallery', title: 'Your work, in a gallery', text: 'Photos of what you do, on your page, so clients see the quality before they book.' },
+            { key: 'reviews', title: 'Reviews after every visit', text: 'Clients are asked after their visit. Stars show on your page and in search, and you can answer.' },
+            { key: 'badges', title: 'Verified and Reliable', text: 'A gold Verified badge once we check who you are, and a Reliable badge for keeping your bookings.' },
+            { key: 'poster', title: 'A QR poster for the wall', text: 'Print it, stick it up, and walk-ins book the next time from their phone.' },
+        ],
+    },
+    {
+        key: 'booked',
+        title: 'Get booked',
+        lede: 'Every way a client can book, without a message from you.',
+        items: [
+            { key: 'search', title: 'Found by what they ask', text: 'Clients type "braids on Saturday near Yaba" and see your real free times.' },
+            { key: 'chat', title: 'Chat inside the booking', text: 'Clients message you about their booking, and nobody hands out a personal number.' },
+            { key: 'calls', title: 'Calls and online sessions', text: 'Call a client from the booking, or hold online sessions in a LocAppoint room, video or audio.' },
+            { key: 'travel', title: 'Visits at the client\'s place', text: 'Set the areas you go to and your travel fee. Free times leave room to get there.' },
+            { key: 'pay', title: 'Paid ahead in Nigeria', text: 'Clients pay when they book, with the cancellation rule shown first, so the slot is kept.' },
+            { key: 'extras', title: 'Extras on any service', text: 'A beard trim, a wash, longer time: clients add them, and it stays one booking.' },
+        ],
+    },
+    {
+        key: 'day',
+        title: 'Run your day',
+        lede: 'Your whole day in one look, on the phone in your pocket.',
+        items: [
+            { key: 'ring', title: 'Your day on one ring', text: 'Today shows how full the day is at a glance, and who is next.' },
+            { key: 'calendar', title: 'Week and month', text: 'Every booking on a calendar. Move one to another free time in two taps.' },
+            { key: 'team', title: 'Your team', text: 'Each person with their own hours and services, and their own login.' },
+            { key: 'app', title: 'The app, with alerts', text: 'New bookings, moves and cancellations reach your phone the moment they happen. Android now, iPhone next.' },
+        ],
+    },
+    {
+        key: 'keep',
+        title: 'Keep your clients',
+        lede: 'Fewer no-shows, more regulars, and the money to prove it.',
+        items: [
+            { key: 'reminders', title: 'Reminders and invites', text: 'The day before and two hours before, with a calendar invite and a link to move the time.' },
+            { key: 'clients', title: 'Know your clients', text: 'Who keeps their bookings, who comes back, and who is due back for their next visit.' },
+            { key: 'rebook', title: 'Book again in one tap', text: 'Clients book the same again from their last visit, extras included.' },
+            { key: 'insights', title: 'Insights in money', text: 'What no-shows cost you, what reminders saved, and what the week made.' },
+            { key: 'invite', title: 'Invite other owners', text: 'Earn points for every business you bring, step by step as they grow.' },
+        ],
+    },
+]
+
+// The front page's word to clients: what they can check and do before and after they book.
+export const BEFORE = {
+    title: 'Before you book, see for yourself',
+    lede: 'Every business page shows its work, its reviews and its badges. After you book, you can talk to them without sharing your number.',
+    items: [
+        { key: 'gallery', title: 'See the work', text: 'Photos of what they do.' },
+        { key: 'reviews', title: 'Read real reviews', text: 'From clients after their visit.' },
+        { key: 'badges', title: 'Check the badges', text: 'Verified and Reliable.' },
+        { key: 'chat', title: 'Talk inside the booking', text: 'Chat or call, numbers kept private.' },
+    ],
 }

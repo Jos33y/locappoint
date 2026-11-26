@@ -66,8 +66,8 @@ const Front = () => {
                 <div className="lc-front__copy">
                     <p className="lc-front__live">
                         <span className="lc-front__discs" aria-hidden="true">
-                            <CityPattern world={COUNTRY_WORLDS.PT[0]} centred size={28} className="lc-front__disc" />
-                            <CityPattern world={COUNTRY_WORLDS.NG[0]} centred size={28} className="lc-front__disc" />
+                            <CityPattern world={COUNTRY_WORLDS.PT[0]} centred size={40} className="lc-front__disc" />
+                            <CityPattern world={COUNTRY_WORLDS.NG[0]} centred size={40} className="lc-front__disc" />
                         </span>
                         Live in Portugal and Nigeria
                     </p>

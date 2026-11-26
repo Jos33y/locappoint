@@ -1,0 +1,134 @@
+/* Four ways in, one diary: four cards whose paths join into the day ring. */
+
+.lc-ways {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 600px) {
+    .lc-ways {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 960px) {
+    .lc-ways {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.lc-ways__card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--lc-r-xl);
+    background: var(--lc-panel);
+}
+
+/* Each scene drawn large on the deepest ground, the way a screen is shown. */
+.lc-ways__scene {
+    display: grid;
+    place-items: center;
+    height: 168px;
+    border-bottom: 1px solid var(--lc-line);
+    background: var(--lc-well);
+}
+
+.lc-ways__scene svg {
+    display: block;
+    width: 192px;
+    height: 144px;
+    max-width: 100%;
+    /* The map's pins stand above its frame. */
+    overflow: visible;
+}
+
+.lc-ways__title {
+    padding: var(--space-5) var(--space-5) 0;
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-display);
+    font-size: var(--lc-t-heading);
+    font-weight: 600;
+    letter-spacing: var(--lc-track-title);
+}
+
+.lc-ways__text {
+    padding: var(--space-2) var(--space-5) var(--space-6);
+    color: var(--lc-ink-2);
+    line-height: var(--lc-lh-body);
+}
+
+/* The paths only make sense with the four cards in one row. */
+.lc-ways__join {
+    display: none;
+}
+
+@media (min-width: 960px) {
+    .lc-ways__join {
+        display: block;
+        width: 100%;
+        height: 72px;
+    }
+
+    .lc-ways__join path {
+        fill: none;
+        stroke: var(--lc-line-strong);
+        stroke-width: 1.5;
+        stroke-dasharray: 4 5;
+        vector-effect: non-scaling-stroke;
+    }
+}
+
+.lc-ways__day {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    max-width: 560px;
+    margin: var(--space-6) auto 0;
+    padding: var(--space-5) var(--space-6);
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--lc-r-xl);
+    background: var(--lc-panel);
+}
+
+@media (min-width: 960px) {
+    .lc-ways__day {
+        margin-top: 0;
+    }
+}
+
+.lc-ways__ring {
+    flex: none;
+}
+
+.lc-ways__ring .lc-home-ring__centre {
+    display: none;
+}
+
+.lc-ways__day p {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.lc-ways__day b {
+    font-family: var(--lc-font-display);
+    font-size: var(--lc-t-heading);
+    font-weight: 600;
+}
+
+.lc-ways__day span {
+    color: var(--lc-ink-2);
+}
+
+@media (max-width: 479px) {
+    .lc-ways__day {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
