@@ -50,8 +50,8 @@ export const PLACES = [
 
 // The two countries, each in its four worlds (doc 30).
 export const COUNTRY_CARDS = [
-    { code: 'ng', iso: 'NG', name: 'Nigeria', line: 'Clients book on WhatsApp, where they already message you. Prices in naira, and travel time between home visits counted for you.', trades: 'Barbers, braiders, makeup artists, home cleaners' },
     { code: 'pt', iso: 'PT', name: 'Portugal', line: 'Clients book while you are with someone, so no more missed calls. Reminders cut the no-shows, and there is no monthly fee for your team.', trades: 'Barbers, hair salons, nail and lash studios, physios' },
+    { code: 'ng', iso: 'NG', name: 'Nigeria', line: 'Clients book on WhatsApp, where they already message you. Prices in naira, and travel time between home visits counted for you.', trades: 'Barbers, braiders, makeup artists, home cleaners' },
 ]
 
 export const FORMATS = [
@@ -71,3 +71,71 @@ export const QUESTIONS = [
     { q: 'Will my clients need an app?', a: 'No. They book on your page without an account. The app is for you.' },
     { q: 'I already use another booking app.', a: 'Tap Set it up with us and we move your services, hours and prices across with you on WhatsApp.' },
 ]
+
+// home2: the front page speaks to both sides of a booking (doc 43). The owner story above lives on
+// /for-business; the front page sends each side to its own page.
+
+export const FRONT = {
+    lede: 'Clients find a real free time near them and book it in a minute, with no account. Businesses fill their day without answering a single message.',
+    ask: 'What do you need?',
+    hint: 'Haircut, nails, braids, a massage',
+    find: 'Find a time',
+    owner: 'Run a business?',
+    ownerLink: 'See what LocAppoint does for you',
+}
+
+// The board of free times in the hero: a sample of how a search reads, in the country's money. One
+// row is the booking the ticket below it keeps.
+export const BOARD = {
+    porto: [['14:45', 'Skin fade', 'Cedofeita', 15], ['15:30', 'Cut and beard', 'Bonfim', 18, 'booked'], ['16:15', 'Gel manicure', 'Boavista', 22], ['17:00', 'Sports massage', 'Foz', 40], ['18:30', 'Lash lift', 'Baixa', 35]],
+    lisbon: [['14:45', 'Brow shape', 'Graça', 12], ['15:30', 'Gel manicure', 'Arroios', 22, 'booked'], ['16:00', 'Cut and blow dry', 'Chiado', 30], ['17:15', 'Physio session', 'Alvalade', 45], ['18:30', 'Beard trim', 'Alfama', 10]],
+    lagos: [['14:45', 'Low cut', 'Surulere', 5000], ['15:30', 'Knotless braids', 'Yaba', 25000, 'booked'], ['16:00', 'Gele tying', 'Ikeja', 8000], ['17:00', 'Pedicure', 'Lekki', 12000], ['18:30', 'Full glam makeup', 'Victoria Island', 30000]],
+}
+
+// One booking, both sides of it: what each side gets, and the page that tells them more.
+export const SIDES = {
+    client: {
+        title: 'Booking a time',
+        lines: [
+            'Real free times you can tap, not "message us to check".',
+            'Book in a minute, with no account and no app.',
+            'Reminders the day before and two hours before.',
+            'Change or cancel from the link in your email.',
+            'Or book by WhatsApp message, if that is where you live.',
+        ],
+        cta: 'Explore free times',
+        to: '/explore',
+    },
+    business: {
+        title: 'Taking bookings',
+        lines: [
+            'No cut of your new clients and no monthly fee.',
+            'Your own page and link, found on Google.',
+            'Reminders that cut the no-shows.',
+            'Your clients stay yours. We never show them a rival.',
+            'Your whole day on one ring, in the app.',
+        ],
+        cta: 'LocAppoint for business',
+        to: '/for-business',
+    },
+}
+
+// What marketplaces take from a new client's first visit, against ours. Rates are the published
+// ones as of November 2026 (doc 43); no names on the front page.
+export const ZERO = {
+    rates: ['20%', '25%', '30%'],
+    title: 'On new clients.',
+    text: 'Booking marketplaces take 20 to 30% of a new client\'s first visit. Here a new client costs a business the same as a regular: nothing during the beta, and later only a small fee on bookings clients pay online.',
+    link: 'Work out what commission costs you',
+}
+
+export const COMMISSION = [
+    { key: 'fee20', label: 'A 20% new-client fee', rate: 0.2 },
+    { key: 'fee25', label: 'A 25% commission', rate: 0.25 },
+    { key: 'fee30', label: 'A 30% first-visit boost', rate: 0.3 },
+]
+
+export const DOORS = {
+    client: { title: 'Looking for a time?', text: 'Search what you need near you and book the time that suits you.', cta: 'Explore free times' },
+    business: { title: 'Taking bookings?', text: 'Set your page up today and send the link to the clients you already have.' },
+}

@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AuthProvider } from './contexts/AuthContext'
 import ProtectedRoute from './components/common/ProtectedRoute'
 import ScrollToTop from './components/common/ScrollToTop'
@@ -13,6 +13,8 @@ import { isNative } from './services/native'
 // only downloads the public page, never the portal or the client area.
 const AppHome = lazy(() => import('./pages/app/AppHome'))
 const Businesses = lazy(() => import('./pages/app/Businesses'))
+const ForBusiness = lazy(() => import('./pages/app/ForBusiness'))
+const PricingPage = lazy(() => import('./pages/app/PricingPage'))
 const PublicBusinessPage = lazy(() => import('./pages/app/PublicBusinessPage'))
 const Contact = lazy(() => import('./pages/app/Contact'))
 const Partnership = lazy(() => import('./pages/app/Partnership'))
@@ -72,6 +74,12 @@ const ClientAppointments = lazy(() => import('./pages/client/MyAppointments'))
 const ClientProfile = lazy(() => import('./pages/client/Profile'))
 const ClientSupport = lazy(() => import('./pages/client/Support'))
 
+// /businesses became /explore (home2): the words searched and the place in the page come along.
+const ToExplore = () => {
+    const { search, hash } = useLocation()
+    return <Navigate to={`/explore${search}${hash}`} replace />
+}
+
 // Quiet placeholder while a screen downloads: holds the space, no spinner flash.
 const Waiting = () => <div className="lc-route-wait" aria-busy="true" />
 
@@ -91,7 +99,11 @@ const BookingApp = () => (
                     {/* The apps skip the website's front page and open on the person's own home. */}
                     <Route path="/" element={isNative() ? <Navigate to="/me" replace /> : <AppHome />} />
                     <Route path="/about" element={<Navigate to="/" replace />} />
-                    <Route path="/businesses" element={<Businesses />} />
+                    <Route path="/explore" element={<Businesses />} />
+                    {/* home2: the client's search is Explore; old links keep their words. */}
+                    <Route path="/businesses" element={<ToExplore />} />
+                    <Route path="/for-business" element={<ForBusiness />} />
+                    <Route path="/pricing" element={<PricingPage />} />
                     <Route path="/contact" element={<Contact />} />
                     <Route path="/partnership" element={<Partnership />} />
                     <Route path="/privacy" element={<Privacy />} />

@@ -89,10 +89,11 @@ export default async ({ check, root }) => {
 
         // Home
         let r = await get('/')
-        check(r.status === 200 && /<div id="root">/.test(r.body) && /<title>Locappoint: get found and booked in Portugal and Nigeria<\/title>/.test(r.body), 'the home page is the app, with its own title')
+        check(r.status === 200 && /<div id="root">/.test(r.body) && /<title>Book local businesses at a real free time \| LocAppoint<\/title>/.test(r.body), 'the home page is the app, with its own title')
         check(!/seo:start/.test(r.body) && (r.body.match(/<title>/g) || []).length === 1 && (r.body.match(/name="description"/g) || []).length === 1, 'the default block is replaced, never duplicated')
         check(/<link rel="canonical" href="https:\/\/locappoint.com\/">/.test(r.body) && /index, follow/.test(meta(r.body, 'name', 'robots')), 'home is canonical and indexable')
         check(ld(r.body).some((d) => d['@type'] === 'Organization') && ld(r.body).some((d) => d['@type'] === 'WebSite'), 'home tells Google who we are')
+        check(ld(r.body).find((d) => d['@type'] === 'WebSite')?.potentialAction?.target?.urlTemplate === 'https://locappoint.com/explore?q={search_term_string}', 'the site search points at Explore')
         check(ld(r.body).some((d) => d['@type'] === 'Organization' && d.legalName === 'Locappoint Technologies Ltd') && /<noscript>Locappoint is operated by Locappoint Technologies Ltd \(RC 9267124\)/.test(r.body), 'the legal name is on the page, for Meta and Google')
         check(/rel="manifest"/.test(r.body) && /rel="apple-touch-icon"/.test(r.body), 'icons and the manifest stay in place')
         const head = r.body.split('</head>')[0]
@@ -132,6 +133,16 @@ export default async ({ check, root }) => {
         r = await get('/no-such-place')
         check(r.status === 404 && /noindex/.test(meta(r.body, 'name', 'robots')) && /<div id="root">/.test(r.body), 'a missing business is a real 404, still showing the app')
 
+        // home2: one page per side, Pricing on its own, and /businesses moved to /explore for good.
+        r = await get('/explore')
+        check(r.status === 200 && /<title>Explore free times near you in Portugal and Nigeria \| LocAppoint<\/title>/.test(r.body) && /index, follow/.test(meta(r.body, 'name', 'robots')), 'Explore has its own title and is indexable')
+        r = await get('/for-business')
+        check(r.status === 200 && /LocAppoint for business<\/title>/.test(r.body) && ld(r.body).some((d) => d['@type'] === 'SoftwareApplication' && d.offers?.price === '0'), 'For business says what the product is, for Google')
+        r = await get('/pricing')
+        check(r.status === 200 && /<title>Pricing \| LocAppoint<\/title>/.test(r.body), 'Pricing has its own page')
+        r = await get('/businesses?q=nails')
+        check(r.status === 301 && r.headers.get('location') === '/explore?q=nails', 'the old /businesses moves to /explore for good, with the words searched')
+
         // Other pages
         r = await get('/app')
         check(/<title>Get the Locappoint app for Android and iPhone<\/title>/.test(r.body), 'the download page has its own title')
@@ -151,7 +162,7 @@ export default async ({ check, root }) => {
         r = await get('/', { host: 'status.locappoint.com' })
         check(r.status === 200 && !/modulepreload|preconnect/.test(r.body), 'the status site is served as it is')
         r = await get('/sitemap.xml')
-        check(r.status === 200 && /<loc>https:\/\/locappoint.com\/femtos-barbearia<\/loc>/.test(r.body) && !/demo-studio/.test(r.body) && /<loc>https:\/\/locappoint.com\/businesses<\/loc>/.test(r.body), 'the sitemap lists live businesses and public pages, not the demo')
+        check(r.status === 200 && /<loc>https:\/\/locappoint.com\/femtos-barbearia<\/loc>/.test(r.body) && !/demo-studio/.test(r.body) && ['explore', 'for-business', 'pricing'].every((x) => r.body.includes(`<loc>https://locappoint.com/${x}</loc>`)) && !/locappoint.com\/businesses</.test(r.body), 'the sitemap lists live businesses and public pages, not the demo or the old address')
 
         // Files and hosts
         r = await get('/assets/app-abc123.js', { 'accept-encoding': 'gzip, br' })

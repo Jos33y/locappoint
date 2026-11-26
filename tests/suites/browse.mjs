@@ -13,7 +13,7 @@ export default async ({ browser, url, check, root }) => {
         page.errors = []
         page.on('pageerror', (e) => page.errors.push(e.message))
         await page.setViewport({ width: vw, height: vh, isMobile: vw < 1024, hasTouch: vw < 1024 })
-        await page.goto(`${url}/?path=${encodeURIComponent('/businesses')}&guest=1${extra}`, { waitUntil: 'networkidle0' })
+        await page.goto(`${url}/?path=${encodeURIComponent('/explore')}&guest=1${extra}`, { waitUntil: 'networkidle0' })
         await wait(700)
         return page
     }

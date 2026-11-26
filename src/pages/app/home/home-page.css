@@ -141,3 +141,8 @@ body:has(.lc-home) {
         transition: none;
     }
 }
+
+/* A page that opens on a section (/pricing) starts closer to the header. */
+.lc-home--page main > .lc-home-section:first-child {
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+}

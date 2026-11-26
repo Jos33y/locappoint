@@ -1,0 +1,105 @@
+/* 0% on new clients: the page's typographic moment. */
+
+.lc-zero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: center;
+}
+
+@media (min-width: 900px) {
+    .lc-zero__grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: var(--space-16);
+    }
+}
+
+.lc-zero__figure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+/* The rates others take, struck through by hand. */
+.lc-zero__rates {
+    display: flex;
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--lc-ink-3);
+    font-family: var(--lc-font-mono);
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    font-variant-numeric: tabular-nums;
+}
+
+.lc-zero__rates s {
+    position: relative;
+    text-decoration: none;
+}
+
+.lc-zero__rates s::after {
+    content: '';
+    position: absolute;
+    top: 52%;
+    right: -4px;
+    left: -4px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--lc-ink-2);
+    transform: rotate(-8deg);
+}
+
+.lc-zero__big {
+    display: flex;
+    align-items: flex-end;
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-display);
+    font-size: clamp(7rem, 4rem + 14vw, 13rem);
+    font-weight: 700;
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+}
+
+/* The mark stands in for the zero, at the height of the digits. */
+.lc-zero__pin {
+    width: 0.72em;
+    height: 0.72em;
+    margin-right: 0.02em;
+}
+
+.lc-zero__big span {
+    margin-bottom: -0.02em;
+}
+
+.lc-zero__title {
+    font-family: var(--lc-font-display);
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+}
+
+.lc-zero__text {
+    max-width: 32rem;
+    margin-top: var(--space-4);
+    color: var(--lc-ink-2);
+    font-size: 1.0625rem;
+}
+
+.lc-zero__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    margin-top: var(--space-5);
+    color: var(--azure-link);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+@media (hover: hover) {
+    .lc-zero__link:hover {
+        color: var(--lc-ink-1);
+    }
+}

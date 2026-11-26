@@ -38,7 +38,7 @@ if (!Object.keys(LEGAL_TEXT).length) console.warn('dist/legal.json is missing: l
 
 // Read once at start: which files each landing screen needs, and the Supabase host to warm up early.
 const manifest = loadManifest(DIST)
-const PRELOAD = Object.fromEntries(['home', 'businesses', 'business'].map((kind) => [kind, preloadTags(manifest, kind, SUPABASE_URL)]))
+const PRELOAD = Object.fromEntries(['home', 'businesses', 'business', 'forBusiness', 'pricing'].map((kind) => [kind, preloadTags(manifest, kind, SUPABASE_URL)]))
 
 // ---------- Business data, cached so a busy page costs Supabase one call every few minutes ----------
 
@@ -114,10 +114,13 @@ const staticFile = (rel) => {
     return found
 }
 
+// The route chunk each public page preloads (preload.mjs).
+const KIND = { '/': 'home', '/explore': 'businesses', '/for-business': 'forBusiness', '/pricing': 'pricing' }
+
 const page = async (pathname) => {
     const meta = pageMeta(pathname)
     const clean = pathname.length > 1 ? pathname.replace(/\/+$/, '') : '/'
-    if (meta) return { status: 200, meta, cache: 'no-cache', kind: clean === '/' ? 'home' : clean === '/businesses' ? 'businesses' : null }
+    if (meta) return { status: 200, meta, cache: 'no-cache', kind: KIND[clean] || null }
     const slug = slugOf(pathname)
     if (!slug) return { status: 200, meta: { ...pageMeta('/'), url: `https://${APEX}${pathname}`, noindex: true }, cache: 'no-cache' }
     try {
@@ -144,6 +147,8 @@ const handle = async (req, res) => {
     // The waitlist is closed: its address now goes to the beta sign-up for businesses.
     if (host.startsWith('waitlist.')) return send(req, res, 301, 'text/plain; charset=utf-8', '', { Location: `https://${APEX}/auth?tab=signup&as=business` })
     if (pathname === '/about') return send(req, res, 301, 'text/plain; charset=utf-8', '', { Location: '/' })
+    // home2: the client's search moved to /explore for good; the words searched come along.
+    if (pathname === '/businesses' || pathname === '/businesses/') return send(req, res, 301, 'text/plain; charset=utf-8', '', { Location: `/explore${url.search}` })
 
     // The visitor's country from Cloudflare, for the search log (doc 35). Never cached: it is per visitor.
     // The app asks from its own origin, so any origin may read it; it carries nothing private.

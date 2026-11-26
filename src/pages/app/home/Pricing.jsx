@@ -5,12 +5,12 @@ import { money } from './useSignUp'
 import './Pricing.css'
 
 // The receipt says what it costs; the questions beside it are the ones owners ask before signing up.
-const Pricing = () => {
+const Pricing = ({ level = 2 }) => {
     const [city] = useCity()
     return (
         <section className="lc-home-section" id="pricing" aria-labelledby="lc-home-price">
             <div className="lc-home__wrap">
-                <Head id="lc-home-price" title="Free until your clients pay online" lede="No subscription and no card. When online payments arrive, a small fee applies only to bookings clients pay for on Locappoint." />
+                <Head id="lc-home-price" level={level} title="Free until your clients pay online" lede="No subscription and no card. When online payments arrive, a small fee applies only to bookings clients pay for on Locappoint." />
                 <div className="lc-home-price">
                     <article className="lc-home-slip" aria-label="What you pay">
                         <header className="lc-home-slip__head">

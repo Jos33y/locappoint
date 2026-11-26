@@ -1,33 +1,46 @@
 .loca-app-footer {
-    background: var(--surface-1);
-    border-top: 1px solid var(--border-subtle);
-    padding: 56px 0 28px;
     margin-top: auto;
+    padding: 0 0 var(--space-8);
+    border-top: 1px solid var(--lc-line);
+    background: var(--lc-well);
+}
+
+/* Both countries in their eight worlds, Portugal's four then Nigeria's: the brand says where we are
+   without a word. */
+.loca-app-footer__worlds {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    height: 28px;
+    margin-bottom: var(--space-12);
+}
+
+.loca-app-footer__worlds svg {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
 .loca-app-footer__grid {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
-    gap: 40px;
-    padding-bottom: 40px;
-    border-bottom: 1px solid var(--border-subtle);
+    grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr));
+    gap: var(--space-8);
+    padding-bottom: var(--space-10);
+    border-bottom: 1px solid var(--lc-line);
 }
-
-
-/* Brand column */
 
 .loca-app-footer__brand-col {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-4);
 }
 
 .loca-app-footer__brand {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    text-decoration: none;
+    min-height: 44px;
     color: inherit;
+    text-decoration: none;
 }
 
 .loca-app-footer__mark {
@@ -36,15 +49,15 @@
 }
 
 .loca-app-footer__wm {
-    font-family: var(--font-display);
-    font-size: 19px;
+    font-family: var(--lc-font-display);
+    font-size: 1.1875rem;
     font-weight: 600;
-    letter-spacing: -0.02em;
     line-height: 1;
+    letter-spacing: -0.02em;
 }
 
 .loca-app-footer__wm-loc {
-    color: var(--text-primary);
+    color: var(--lc-ink-1);
 }
 
 .loca-app-footer__wm-app {
@@ -52,81 +65,64 @@
 }
 
 .loca-app-footer__desc {
-    font-family: var(--font-body);
-    font-size: 14px;
-    line-height: 1.55;
-    color: var(--text-secondary);
+    max-width: 320px;
     margin: 0;
-    max-width: 360px;
-}
-
-/* Link columns */
-
-.loca-app-footer__col {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    color: var(--lc-ink-2);
+    font-size: 0.875rem;
+    line-height: var(--lc-lh-body);
 }
 
 .loca-app-footer__col-title {
-    font-family: var(--font-body);
-    font-size: 13px;
+    margin: 0 0 var(--space-2);
+    color: var(--lc-ink-1);
+    font-size: var(--lc-t-label);
     font-weight: 600;
-    color: var(--text-primary);
-    margin: 0 0 4px;
 }
 
 .loca-app-footer__list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
-.loca-app-footer__list a,
-.loca-app-footer__list span {
-    font-family: var(--font-body);
-    font-size: 14px;
-    font-weight: 400;
-    color: var(--text-secondary);
+.loca-app-footer__list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--lc-ink-2);
+    font-size: 0.875rem;
     text-decoration: none;
-    transition: color 180ms ease;
+    overflow-wrap: anywhere;
+    transition: color var(--lc-fast) var(--lc-ease);
 }
 
-.loca-app-footer__list a:hover {
-    color: var(--azure-link);
+@media (hover: hover) {
+    .loca-app-footer__list a:hover {
+        color: var(--azure-link);
+    }
 }
-
-
-/* Bottom bar */
 
 .loca-app-footer__bottom {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    padding-top: 24px;
-    font-family: var(--font-body);
-    font-size: 13px;
-    font-weight: 400;
-    color: var(--text-muted);
+    gap: var(--space-2) var(--space-3);
+    padding-top: var(--space-6);
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-micro);
     text-align: center;
 }
 
 .loca-app-footer__sep {
-    color: var(--text-subtle);
+    color: var(--lc-ink-4);
 }
 
-
-/* Responsive */
-
-@media (max-width: 900px) {
+@media (max-width: 1023px) {
     .loca-app-footer__grid {
-        grid-template-columns: 1fr 1fr;
-        gap: 32px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .loca-app-footer__brand-col {
@@ -134,19 +130,15 @@
     }
 }
 
-@media (max-width: 560px) {
-    .loca-app-footer {
-        padding: 40px 0 24px;
+@media (max-width: 479px) {
+    .loca-app-footer__worlds {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        height: 56px;
     }
+}
 
-    .loca-app-footer__grid {
-        grid-template-columns: 1fr;
-        gap: 28px;
-        padding-bottom: 28px;
-    }
-
-    .loca-app-footer__bottom {
-        font-size: 10px;
-        gap: 8px;
+@media (prefers-reduced-motion: reduce) {
+    .loca-app-footer__list a {
+        transition: none;
     }
 }

@@ -298,7 +298,7 @@ export default async ({ browser, url, check }) => {
     await p.close()
 
     // geo1b: More options is a real control, with the state or district beside the country.
-    p = await open('/businesses', '&country=ng', 1272, 900)
+    p = await open('/explore', '&country=ng', 1272, 900)
     const more = await p.evaluate(() => { const b = document.querySelector('.lc-eng__more'); const cs = b && getComputedStyle(b); return { text: b?.textContent || '', bg: cs?.backgroundColor, icon: Boolean(b?.querySelector('svg')) } })
     check(/More options/.test(more.text) && more.icon && more.bg !== 'rgba(0, 0, 0, 0)', `More options looks like a control: ${JSON.stringify(more)}`)
     await p.evaluate(() => document.querySelector('.lc-eng__more').click())

@@ -141,12 +141,13 @@ const placeWorld = (place, market) => pickWorld({ id: `place|${place}`, city: pl
 // compact: the one line and the popular chips first; when, what time, how many and where open behind
 // "More options", with what is picked said in words, so a short list never sits under a long form.
 // bare: no box, band or visible title, for a page whose own hero already says it (Browse).
-export const EngineBox = ({ title = 'What do you need?', browseTo = '/client/search', compact = false, bare = false }) => {
+// startWith: words searched on another page (the front page's search), run once on arrival.
+export const EngineBox = ({ title = 'What do you need?', browseTo = '/client/search', compact = false, bare = false, startWith = '' }) => {
     const navigate = useNavigate()
     // The same country as the header switch: changing it in either place changes both.
     const [market, pickMarket] = useCountry()
     const city = market.code
-    const [text, setText] = useState('')
+    const [text, setText] = useState(startWith)
     const [mode, setMode] = useState('')
     const [when, setWhen] = useState('soonest')
     const [time, setTime] = useState('any')
@@ -327,6 +328,12 @@ export const EngineBox = ({ title = 'What do you need?', browseTo = '/client/sea
             setResult({ status: 'error', data: null, error: USER_ERRORS.includes(err?.code) || err?.code === '22023' ? err.message : 'We could not search right now. Try again.', ...asked() })
         }
     }
+
+    // Arriving with words from the front page: search them once, as if typed here.
+    useEffect(() => {
+        if (startWith.trim()) run({ text: startWith })
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [startWith])
 
     // Near me: the phone's own position, asked once when tapped (no Google, no cost). Tapped again, off.
     const nearMe = async () => {

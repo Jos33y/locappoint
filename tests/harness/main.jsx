@@ -1,7 +1,7 @@
 import SiteCount from '@src/components/common/SiteCount'
 import { createRoot } from 'react-dom/client'
 import { Suspense, lazy, useMemo, useState } from 'react'
-import { MemoryRouter, Routes, Route, useLocation, useParams } from 'react-router-dom'
+import { MemoryRouter, Navigate, Routes, Route, useLocation, useParams } from 'react-router-dom'
 import '@fontsource/inter/latin-400.css'
 import '@fontsource/inter/latin-500.css'
 import '@fontsource/inter/latin-600.css'
@@ -172,6 +172,9 @@ const Auth = ({ children }) => {
 
 // ?path=/ is the home page; lazy, so its stylesheets reach only that screen.
 const AppHome = lazy(() => import('@src/pages/app/AppHome'))
+const ForBusiness = lazy(() => import('@src/pages/app/ForBusiness'))
+const PricingPage = lazy(() => import('@src/pages/app/PricingPage'))
+const ToExplore = () => { const { search } = useLocation(); return <Navigate to={`/explore${search}`} replace /> }
 const Businesses = lazy(() => import('@src/pages/app/Businesses'))
 const Contact = lazy(() => import('@src/pages/app/Contact'))
 const Partnership = lazy(() => import('@src/pages/app/Partnership'))
@@ -234,7 +237,10 @@ const App = () => (
         <Route path="/admin-view/:section" element={<AdminView />} />
         <Route path="/admin-shell/:section" element={<AdminShellView />} />
         <Route path="/legal/policies" element={<Policies />} />
-        <Route path="/businesses" element={<Suspense fallback={null}><Businesses /></Suspense>} />
+        <Route path="/explore" element={<Suspense fallback={null}><Businesses /></Suspense>} />
+        <Route path="/businesses" element={<ToExplore />} />
+        <Route path="/for-business" element={<Suspense fallback={null}><ForBusiness /></Suspense>} />
+        <Route path="/pricing" element={<Suspense fallback={null}><PricingPage /></Suspense>} />
         <Route path="/contact" element={<Suspense fallback={null}><Contact /></Suspense>} />
         <Route path="/partnership" element={<Suspense fallback={null}><Partnership /></Suspense>} />
         <Route path="/privacy" element={<Suspense fallback={null}><Privacy /></Suspense>} />

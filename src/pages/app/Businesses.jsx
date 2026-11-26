@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Plus, RotateCw } from 'lucide-react'
 import AppHeader from '../../components/common/AppHeader'
 import AppFooter from '../../components/common/Appfooter'
@@ -130,6 +130,9 @@ const JoinCard = ({ join, world, wide = false }) => (
     </li>
 )
 
+// What a client gets from booking here, said once under the search (doc 43).
+const PROMISES = ['Real free times, not requests', 'No account needed', 'Reminders before every visit']
+
 const Businesses = () => {
     const [state, setState] = useState({ status: 'loading', places: [] })
     const [attempt, setAttempt] = useState(0)
@@ -138,6 +141,9 @@ const Businesses = () => {
     const join = user ? START : SIGN_UP
     // The country picked in the header (or in More options): only its places are listed.
     const [market] = useCountry()
+    // home2: words searched on the front page arrive as ?q= and are searched here.
+    const [params] = useSearchParams()
+    const startWith = params.get('q') || ''
 
     useEffect(() => {
         let cancelled = false
@@ -175,7 +181,12 @@ const Businesses = () => {
                     <div className="lc-br-top__text">
                         <h1 className="lc-br-hero__title">{open ? 'The good ones near you, with the real free times.' : `${market.name} is opening on Locappoint.`}</h1>
                         {!open && <p className="lc-br-hero__lede">Set up your booking page now. Bookings open as the first businesses go live.</p>}
-                        <EngineBox title="What do you need?" browseTo="/businesses" compact bare />
+                        <EngineBox title="What do you need?" browseTo="/explore" compact bare startWith={startWith} />
+                        {open && (
+                            <ul className="lc-br-promises" aria-label="Booking here">
+                                {PROMISES.map((p) => <li key={p}>{p}</li>)}
+                            </ul>
+                        )}
                     </div>
                     <Doorways country={market} />
                 </div>
@@ -189,7 +200,7 @@ const Businesses = () => {
                             <a className="lc-br-seeall" href="#lc-br-places-title">{`See all ${places.length}`}</a>
                         </div>
                         <ul className="lc-br-joined__list">
-                            {joined.map((place) => <JoinedCard key={place.id} place={place} from="/businesses" />)}
+                            {joined.map((place) => <JoinedCard key={place.id} place={place} from="/explore" />)}
                         </ul>
                     </section>
                 )}
@@ -225,7 +236,7 @@ const Businesses = () => {
 
                     {ready && (
                         <ul className="lc-cl-results">
-                            {places.map((place) => <PlaceResult key={place.id} place={place} from="/businesses" />)}
+                            {places.map((place) => <PlaceResult key={place.id} place={place} from="/explore" />)}
                             {!hasBusiness && <JoinCard join={join} world={market.world} wide={places.length === 0} />}
                         </ul>
                     )}

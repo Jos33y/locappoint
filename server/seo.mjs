@@ -17,15 +17,18 @@ const clip = (text, n) => {
 // JSON inside a script tag: "<" escaped so a business description can never close the tag.
 const ldJson = (data) => JSON.stringify(data).replace(/</g, '\\u003c')
 
+// home2 (doc 43): one intent per page. The front page is for both sides; each side has its own page.
 const HOME = {
-    title: 'Locappoint: get found and booked in Portugal and Nigeria',
-    description: 'A free booking page for local businesses during the beta. Clients find you, pick a real free time and book while you work, with reminders before every visit.',
+    title: 'Book local businesses at a real free time | LocAppoint',
+    description: 'Find a barber, salon, nail studio or physio near you, see the real free times and book in a minute, with no account. Businesses take bookings without the messages.',
 }
 
 // Public pages that are not a business.
 export const PAGES = {
     '/': HOME,
-    '/businesses': { title: 'Book local businesses in Portugal and Nigeria | Locappoint', description: 'Barbers, hair and nail salons, clinics, studios and more. See prices, open times and reviews, and book online in seconds.' },
+    '/explore': { title: 'Explore free times near you in Portugal and Nigeria | LocAppoint', description: 'Barbers, hair and nail salons, clinics, studios and more. See prices, real free times and reviews, and book online in a minute, with no account.' },
+    '/for-business': { title: 'Booking software with no cut of your new clients | LocAppoint for business', description: 'Your own booking page and link, real free times, reminders that cut no-shows, and clients who book while you work. No monthly fee and no commission on new clients.' },
+    '/pricing': { title: 'Pricing | LocAppoint', description: 'Free during the beta, with no subscription and no card. New clients cost nothing extra. Later, a small fee applies only to bookings clients pay online.' },
     '/app': { title: 'Get the Locappoint app for Android and iPhone', description: 'Your bookings, your calendar and your reminders, one tap away. Free to download, on the same account as the website.' },
     '/contact': { title: 'Contact Locappoint', description: 'Questions, help with a booking, or a business that wants to join. Write to us and a person replies.' },
     '/partnership': { title: 'Partner with Locappoint', description: 'Bring Locappoint to the businesses you work with in Portugal and Nigeria.' },
@@ -42,7 +45,7 @@ export const PAGES = {
 // Signed-in screens and one-off links: never in search results.
 const PRIVATE = ['/portal', '/client', '/admin', '/auth', '/b/', '/me', '/join/', '/team/', '/forgot-password', '/reset-password', '/waitlist']
 // Single-segment paths the app owns, so they are never looked up as a business.
-export const RESERVED = new Set(['', 'about', 'businesses', 'app', 'contact', 'partnership', 'privacy', 'terms', 'legal', 'admin', 'auth', 'me', 'forgot-password', 'reset-password', 'waitlist', 'portal', 'client', 'join', 'team', 'b', 'robots.txt', 'sitemap.xml', 'favicon.ico', 'geo'])
+export const RESERVED = new Set(['', 'about', 'businesses', 'explore', 'for-business', 'pricing', 'app', 'contact', 'partnership', 'privacy', 'terms', 'legal', 'admin', 'auth', 'me', 'forgot-password', 'reset-password', 'waitlist', 'portal', 'client', 'join', 'team', 'b', 'robots.txt', 'sitemap.xml', 'favicon.ico', 'geo'])
 
 export const isPrivate = (path) => PRIVATE.some((p) => path === p.replace(/\/$/, '') || path.startsWith(p.endsWith('/') ? p : `${p}/`))
 
@@ -133,6 +136,27 @@ const ORG_LD = {
     ],
 }
 
+// home2: the site search points at Explore, and the owner's page says what the product is.
+const LD = {
+    '/': [ORG_LD, {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: SITE,
+        url: ORIGIN,
+        potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${ORIGIN}/explore?q={search_term_string}` }, 'query-input': 'required name=search_term_string' },
+    }],
+    '/for-business': [{
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: `${SITE} for business`,
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web, Android',
+        url: `${ORIGIN}/for-business`,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR', description: 'Free during the beta. No subscription.' },
+        publisher: { '@type': 'Organization', name: SITE, url: ORIGIN },
+    }],
+}
+
 // Meta for a non-business path; null means "not one of ours" (the app redirects it home).
 export const pageMeta = (path) => {
     const clean = path.length > 1 ? path.replace(/\/+$/, '') : '/'
@@ -143,7 +167,7 @@ export const pageMeta = (path) => {
         ...page,
         image: DEFAULT_IMAGE,
         url: `${ORIGIN}${clean}`,
-        ld: clean === '/' ? [ORG_LD, { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, url: ORIGIN }] : null,
+        ld: LD[clean] || null,
     }
 }
 
@@ -206,7 +230,9 @@ export const robotsTxt = (host) => {
 export const sitemapXml = (businesses = []) => {
     const urls = [
         ['/', '1.0', 'weekly'],
-        ['/businesses', '0.9', 'daily'],
+        ['/explore', '0.9', 'daily'],
+        ['/for-business', '0.9', 'weekly'],
+        ['/pricing', '0.7', 'monthly'],
         ['/app', '0.7', 'monthly'],
         ...businesses.filter((b) => b.slug && !b.is_demo).map((b) => [`/${b.slug}`, '0.8', 'weekly']),
         ['/contact', '0.4', 'yearly'],

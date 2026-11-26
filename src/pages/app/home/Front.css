@@ -1,0 +1,427 @@
+/* home2: the front page's first screen, for clients and owners alike. */
+
+.lc-front {
+    position: relative;
+    padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(1rem, 3vw, 2rem);
+}
+
+/* The dawn glow behind the line: light, not decoration (doc 30). */
+.lc-front__glow {
+    position: absolute;
+    top: -8rem;
+    right: 0;
+    left: 0;
+    height: 680px;
+    background:
+        radial-gradient(closest-side at 74% 42%, var(--lc-glow-sky), transparent),
+        radial-gradient(closest-side at 22% 60%, var(--lc-glow-dawn), transparent);
+    pointer-events: none;
+}
+
+.lc-front__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+    align-items: center;
+}
+
+@media (min-width: 960px) {
+    .lc-front__grid {
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+        gap: var(--space-12);
+    }
+}
+
+/* Live in: the two countries as discs of their first world, Portugal first. */
+.lc-front__live {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-label);
+    font-weight: 500;
+}
+
+.lc-front__discs {
+    display: inline-flex;
+}
+
+.lc-front__disc {
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--lc-canvas);
+    border-radius: 50%;
+}
+
+.lc-front__disc + .lc-front__disc {
+    margin-left: -8px;
+}
+
+.lc-front__title {
+    margin-top: var(--space-5);
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-display);
+    font-size: clamp(2.5rem, 1.1rem + 4.6vw, 4.5rem);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Amber is confirmation: the booking is the payoff of the line. */
+.lc-front__title span {
+    display: block;
+    color: var(--signal);
+}
+
+/* Each half of the line stays whole where there is room for it. */
+@media (min-width: 480px) {
+    .lc-front__title,
+    .lc-front__title span {
+        white-space: nowrap;
+    }
+}
+
+.lc-front__lede {
+    max-width: 34rem;
+    margin: var(--space-6) 0 var(--space-8);
+    color: var(--lc-ink-2);
+    font-size: 1.125rem;
+    line-height: var(--lc-lh-body);
+}
+
+/* The client's door: a real search that opens Explore with the words already in. */
+.lc-front__ask {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    max-width: 34rem;
+    min-height: 60px;
+    padding: 6px 6px 6px var(--space-4);
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--lc-r-lg);
+    background: var(--lc-raised);
+    box-shadow: var(--lc-shadow-raised);
+    transition: border-color var(--lc-fast) var(--lc-ease);
+}
+
+.lc-front__ask:focus-within {
+    border-color: var(--azure);
+}
+
+.lc-front__askicon {
+    flex: none;
+    color: var(--lc-ink-3);
+}
+
+.lc-front__ask input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--lc-ink-1);
+    font: inherit;
+    font-size: 1rem;
+    outline: none;
+}
+
+.lc-front__ask input::placeholder {
+    color: var(--lc-ink-3);
+}
+
+.lc-front__ask input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.lc-front__ask .lc-home-btn {
+    flex: none;
+    min-height: 48px;
+    padding: 0 var(--space-5);
+}
+
+/* The owner's door: a second way in, as quiet as a sign on the shop door. */
+.lc-front__owner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    max-width: 34rem;
+    min-height: 64px;
+    margin-top: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--lc-line);
+    border-radius: var(--lc-r-lg);
+    color: var(--lc-ink-1);
+    text-decoration: none;
+    transition: border-color var(--lc-fast) var(--lc-ease), background-color var(--lc-fast) var(--lc-ease);
+}
+
+.lc-front__owner > span {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.lc-front__ownerq {
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-label);
+}
+
+.lc-front__owner b {
+    font-weight: 600;
+}
+
+.lc-front__ownerring {
+    flex: none;
+}
+
+.lc-front__ownerring .lc-home-ring__centre,
+.lc-front__ownerring .lc-home-ring__tick {
+    display: none;
+}
+
+.lc-front__ownerarrow {
+    flex: none;
+    color: var(--azure-link);
+    transition: transform var(--lc-fast) var(--lc-ease);
+}
+
+@media (hover: hover) {
+    .lc-front__owner:hover {
+        border-color: var(--lc-line-strong);
+        background: var(--lc-highlight);
+        color: var(--lc-ink-1);
+    }
+
+    .lc-front__owner:hover .lc-front__ownerarrow {
+        transform: translateX(3px);
+    }
+}
+
+/* The stage: the board of free times, and the ticket the booking leaves. */
+.lc-front__stage {
+    position: relative;
+    padding-bottom: 96px;
+}
+
+.lc-front-board {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--lc-r-xl);
+    background: var(--lc-well);
+    box-shadow: var(--lc-shadow-overlay);
+}
+
+.lc-front-board__band {
+    display: block;
+    width: 100%;
+    height: 28px;
+}
+
+.lc-front-board__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5) var(--space-3);
+}
+
+.lc-front-board__title {
+    font-family: var(--lc-font-display);
+    font-size: var(--lc-t-heading);
+    font-weight: 700;
+    letter-spacing: var(--lc-track-title);
+}
+
+.lc-front-board__where {
+    color: var(--lc-ink-3);
+    font-family: var(--lc-font-mono);
+    font-size: var(--lc-t-label);
+}
+
+.lc-front-board__rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lc-front-board__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'time what price' 'time what state';
+    gap: 2px var(--space-4);
+    align-items: center;
+    padding: var(--space-3) var(--space-5);
+    border-top: 1px solid var(--lc-line);
+}
+
+.lc-front-board__row.is-booked {
+    background: color-mix(in srgb, var(--azure) 12%, transparent);
+    box-shadow: inset 3px 0 0 var(--azure);
+}
+
+.lc-front-board__foot {
+    padding: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--lc-line);
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-label);
+    text-align: right;
+}
+
+.lc-front-flaps {
+    display: inline-flex;
+    grid-area: time;
+    align-items: center;
+    gap: 2px;
+}
+
+/* A split-flap cell: the digit on a flap, the hinge drawn across its middle. */
+.lc-front-flaps__cell {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 32px;
+    border-radius: var(--radius-xs);
+    background: var(--lc-raised);
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-mono);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    box-shadow: inset 0 1px 0 var(--lc-highlight);
+}
+
+.lc-front-flaps__cell::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: var(--lc-well);
+}
+
+.lc-front-flaps__colon {
+    padding: 0 1px;
+    color: var(--lc-ink-3);
+    font-family: var(--lc-font-mono);
+    font-weight: 600;
+}
+
+.lc-front-board__what {
+    display: flex;
+    grid-area: what;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.lc-front-board__what b {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lc-front-board__what span {
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-label);
+}
+
+.lc-front-board__price {
+    grid-area: price;
+    justify-self: end;
+    font-family: var(--lc-font-mono);
+    font-size: var(--lc-t-label);
+    font-variant-numeric: tabular-nums;
+}
+
+.lc-front-board__state {
+    grid-area: state;
+    justify-self: end;
+    color: var(--lc-success);
+    font-size: var(--lc-t-micro);
+    font-weight: 600;
+}
+
+.lc-front-board__row.is-booked .lc-front-board__state {
+    color: var(--azure-link);
+}
+
+/* The ticket the booked row becomes, set down across the board's corner. */
+.lc-front__ticket {
+    position: absolute;
+    bottom: 0;
+    left: -28px;
+    z-index: 1;
+    transform: rotate(-4deg);
+}
+
+.lc-front__ticket .lc-home-ticket__stamp {
+    animation: lc-front-stamp 420ms var(--lc-ease) 700ms both;
+}
+
+@keyframes lc-front-stamp {
+    from { opacity: 0; transform: rotate(-7deg) scale(1.6); }
+    to { opacity: 1; transform: rotate(-7deg) scale(1); }
+}
+
+@media (max-width: 959px) {
+    .lc-front__stage {
+        max-width: 520px;
+        padding-bottom: 0;
+    }
+
+    .lc-front__ticket {
+        position: relative;
+        bottom: auto;
+        left: auto;
+        margin: -56px 0 0 var(--space-3);
+        transform: rotate(-3deg);
+    }
+}
+
+@media (max-width: 479px) {
+    .lc-front__ask {
+        flex-wrap: wrap;
+        padding: var(--space-2);
+    }
+
+    .lc-front__askicon {
+        margin-left: var(--space-2);
+    }
+
+    .lc-front__ask .lc-home-btn {
+        flex: 1 1 100%;
+    }
+
+    .lc-front-board__row {
+        padding: var(--space-3) var(--space-4);
+        column-gap: var(--space-3);
+    }
+
+    .lc-front-flaps__cell {
+        width: 20px;
+        height: 28px;
+        font-size: 0.9375rem;
+    }
+
+    .lc-front__ticket {
+        width: 280px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lc-front__ticket .lc-home-ticket__stamp {
+        animation: none;
+    }
+
+    .lc-front__ask,
+    .lc-front__owner,
+    .lc-front__ownerarrow {
+        transition: none;
+    }
+}

@@ -10,6 +10,8 @@ export const ROUTE_CHUNKS = {
     home: 'src/pages/app/AppHome.jsx',
     businesses: 'src/pages/app/Businesses.jsx',
     business: 'src/pages/app/PublicBusinessPage.jsx',
+    forBusiness: 'src/pages/app/ForBusiness.jsx',
+    pricing: 'src/pages/app/PricingPage.jsx',
 }
 
 // Headings are set in Switzer Bold; the rest of the type arrives with the stylesheet as usual.

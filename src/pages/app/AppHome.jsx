@@ -1,48 +1,31 @@
-import { useEffect, useRef } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import AppHeader from '../../components/common/AppHeader'
 import AppFooter from '../../components/common/Appfooter'
-import Hero from './home/Hero'
-import Problem from './home/Problem'
-import HowItWorks from './home/HowItWorks'
+import Front from './home/Front'
+import Sides from './home/Sides'
 import FindYou from './home/FindYou'
+import Zero from './home/Zero'
 import Cities from './home/Cities'
-import Pricing from './home/Pricing'
-import Cta from './home/Cta'
+import Doors from './home/Doors'
 import './home/home-page.css'
 
-// "Pricing" in the header lands here as /#pricing, from this page or any other, and again on a
-// second click. Arriving from another page it jumps straight there; on this page it scrolls.
-// ScrollToTop runs first on a page change, so the jump waits a frame.
-const useHashScroll = () => {
-    const { hash, key } = useLocation()
-    const arrived = useRef(false)
-    useEffect(() => {
-        const behavior = arrived.current ? 'smooth' : 'instant'
-        arrived.current = true
-        if (!hash) return undefined
-        const frame = requestAnimationFrame(() => {
-            document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start', behavior })
-        })
-        return () => cancelAnimationFrame(frame)
-    }, [hash, key])
-}
-
-// The story for an owner: the day you want, the mess you have, how it changes, where clients
-// come from, your city, what it costs, and the way in.
+// home2 (doc 43): the front page is for both sides of a booking, so nobody who lands here is lost.
+// A client can search from the first screen; an owner sees clients are here too. Each side has its
+// own page for the rest: Explore for clients, For business for owners.
 const AppHome = () => {
-    useHashScroll()
+    // Old links to the receipt on this page (/#pricing) now go to its own page.
+    const { hash } = useLocation()
+    if (hash === '#pricing') return <Navigate to="/pricing" replace />
     return (
         <div className="lc-home">
             <AppHeader />
             <main>
-                <Hero />
-                <Problem />
-                <HowItWorks />
-                <FindYou />
+                <Front />
+                <Sides />
+                <FindYou title="Four ways in, one diary" lede="Clients reach a business the way they already like to. Every way lands in the same day, with the same reminders." />
+                <Zero />
                 <Cities />
-                <Pricing />
-                <Cta />
+                <Doors />
             </main>
             <AppFooter />
         </div>

@@ -11,8 +11,6 @@ import '../../styles/app/header.css'
 
 // Dev preserves app mode through wordmark clicks. Prod relies on hostname.
 const HOME_PATH = import.meta.env.DEV ? '/?app' : '/'
-// Pricing is the receipt on the home page; AppHome scrolls to it from any page.
-const PRICING_PATH = `${HOME_PATH}#pricing`
 
 
 const AppHeader = () => {
@@ -61,10 +59,13 @@ const AppHeader = () => {
                         language at the bottom, so the bar keeps only the mark, the city and one button. */}
                     <div className={`loca-app-header__drawer ${open ? 'is-open' : ''}`}>
                         <nav className="loca-app-header__nav" aria-label="Primary">
-                            <Link to="/businesses" className="loca-app-header__navlink" onClick={closeMenu}>
-                                {t('nav.browse', 'Browse')}
+                            <Link to="/explore" className="loca-app-header__navlink" onClick={closeMenu}>
+                                {t('nav.explore', 'Explore')}
                             </Link>
-                            <Link to={PRICING_PATH} className="loca-app-header__navlink" onClick={closeMenu}>
+                            <Link to="/for-business" className="loca-app-header__navlink" onClick={closeMenu}>
+                                {t('nav.forBusiness', 'For business')}
+                            </Link>
+                            <Link to="/pricing" className="loca-app-header__navlink" onClick={closeMenu}>
                                 {t('nav.pricing', 'Pricing')}
                             </Link>
                             <Link to="/app" className="loca-app-header__navlink" onClick={closeMenu}>

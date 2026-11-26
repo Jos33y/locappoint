@@ -536,3 +536,30 @@
     .lc-br-join__link,
     .lc-br-new__link { transition: none; }
 }
+
+/* home2: what booking here gives a client, under the search. Each opens with the mark's slot. */
+.lc-br-promises {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-label);
+    font-weight: 500;
+}
+
+.lc-br-promises li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.lc-br-promises li::before {
+    content: '';
+    width: 12px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--azure);
+}

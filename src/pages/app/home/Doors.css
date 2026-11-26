@@ -1,0 +1,66 @@
+/* Two arched doors at the foot of the front page, each lit by the country's world. */
+
+.lc-doors {
+    padding: clamp(4rem, 9vw, 7rem) 0 clamp(4rem, 8vw, 6rem);
+}
+
+.lc-doors__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+}
+
+@media (min-width: 820px) {
+    .lc-doors__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.lc-doors__door {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--lc-line-strong);
+    /* The arch: a doorway's round head over straight jambs. */
+    border-radius: 999px 999px var(--lc-r-xl) var(--lc-r-xl);
+    background: var(--lc-panel);
+}
+
+.lc-doors__arch {
+    display: block;
+    width: 100%;
+    height: clamp(6rem, 12vw, 8.5rem);
+    -webkit-mask-image: linear-gradient(180deg, black 30%, transparent);
+    mask-image: linear-gradient(180deg, black 30%, transparent);
+}
+
+.lc-doors.is-light .lc-doors__arch {
+    opacity: 0.85;
+}
+
+.lc-doors__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 clamp(1.5rem, 4vw, 3rem) clamp(2rem, 4vw, 3rem);
+    text-align: center;
+}
+
+.lc-doors__title {
+    font-family: var(--lc-font-display);
+    font-size: var(--lc-t-title);
+    font-weight: 700;
+    line-height: var(--lc-lh-tight);
+    letter-spacing: var(--lc-track-title);
+}
+
+.lc-doors__text {
+    max-width: 26rem;
+    margin: var(--space-3) 0 var(--space-6);
+    color: var(--lc-ink-2);
+}
+
+.lc-doors .lc-home-actions {
+    justify-content: center;
+}

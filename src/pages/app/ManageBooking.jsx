@@ -164,7 +164,7 @@ const ManageBooking = () => {
                     <EmptyState
                         title="This link does not open a booking"
                         body="It may be incomplete. Open it again from your booking email, or find the business and book again."
-                        actions={<Button to="/businesses">Browse businesses</Button>}
+                        actions={<Button to="/explore">Explore free times</Button>}
                     />
                 )}
 

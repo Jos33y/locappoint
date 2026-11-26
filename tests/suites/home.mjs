@@ -1,7 +1,8 @@
-// The home page: owner-first ("Get found. Get booked."), the problem then the fix, no business
-// counts until businesses are onboarded, two ways in (sign up, or set it up with us on WhatsApp),
-// prices in the picked city's money, amber kept for the booking, fits every phone, the one scroll
-// moment folds the chat into a ticket, and the speed work stays in place.
+// home2 (doc 43): the front page speaks to both sides of a booking: a search for clients, a door for
+// owners, the ticket torn in two, 0% on new clients, two arched doors. The owner story (formerly the
+// home page) lives on /for-business: the problem then the fix, two ways in, prices in the picked
+// country's money, amber kept for the booking, the commission sum, the one scroll moment folding the
+// chat into a ticket. Pricing has its own page, and /businesses is now /explore.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -11,7 +12,7 @@ const SETUP = 'https://wa.me/2348068007905'
 export default async ({ browser, url, check, root }) => {
     const read = (rel) => fs.readFileSync(path.join(root, ...rel.split('/')), 'utf8')
     const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms))
-    const open = async (city, vw = 1272, vh = 800, reduced = false, langs = null) => {
+    const open = async (city, vw = 1272, vh = 800, reduced = false, langs = null, route = '/for-business') => {
         const page = await browser.newPage()
         page.errors = []
         page.on('pageerror', (e) => page.errors.push(e.message))
@@ -24,16 +25,86 @@ export default async ({ browser, url, check, root }) => {
         }
         if (reduced) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
         await page.setViewport({ width: vw, height: vh, isMobile: vw < 1024, hasTouch: vw < 1272 })
-        await page.goto(`${url}/?path=${encodeURIComponent('/')}&guest=1&city=${city}`, { waitUntil: 'networkidle0' })
-        await page.waitForSelector('.lc-home-hero', { timeout: 15000 }).catch(() => {})
+        await page.goto(`${url}/?path=${encodeURIComponent(route)}&guest=1&nobiz=1&city=${city}`, { waitUntil: 'networkidle0' })
+        await page.waitForSelector('.lc-home-hero, .lc-front, .lc-home-head', { timeout: 15000 }).catch(() => {})
         await wait(1800)
         return page
     }
 
-    let p = await open('porto')
+    // The front page, for both sides.
+    let p = await open('porto', 1272, 800, false, null, '/')
+    const ftext = await p.evaluate(() => document.querySelector('.lc-home main')?.innerText || '')
+    const fh1 = await p.evaluate(() => document.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim())
+    check(fh1 === 'Free at 15:30. Booked at 15:31.', `the front page speaks to both sides: ${fh1}`)
+    check(/Live in Portugal and Nigeria/.test(ftext), 'it says the two countries, Portugal first')
+    check(!/[—–]/.test(ftext) && !/\bSoon\b/.test(ftext), 'no long dashes and no Soon tags')
+    const doors = await p.evaluate(() => ({
+        owner: document.querySelector('.lc-front__owner')?.getAttribute('href'),
+        sides: [...document.querySelectorAll('.lc-sides__go')].map((a) => [a.textContent.trim(), a.getAttribute('href')]),
+        zero: document.querySelector('.lc-zero__link')?.getAttribute('href'),
+        board: [...document.querySelectorAll('.lc-front-board__row')].map((r) => r.classList.contains('is-booked')),
+        flaps: document.querySelectorAll('.lc-front-board__row:first-child .lc-front-flaps__cell').length,
+        stamp: Boolean(document.querySelector('.lc-front__ticket .lc-home-ticket__stamp')),
+        countries: [...document.querySelectorAll('.lc-home-city h3')].map((h) => h.textContent),
+    }))
+    check(doors.owner === '/for-business', `an owner has a door from the first screen: ${doors.owner}`)
+    check(JSON.stringify(doors.sides) === JSON.stringify([['Explore free times', '/explore'], ['LocAppoint for business', '/for-business']]), `each half of the ticket ends in its own page: ${JSON.stringify(doors.sides)}`)
+    check(doors.zero === '/for-business#commission' && /0%/.test(await p.evaluate(() => document.querySelector('#lc-zero-title').textContent)) && /20 to 30%/.test(ftext), 'the 0% on new clients, against 20 to 30%, links to the sum')
+    check(doors.board.length === 5 && doors.board.filter(Boolean).length === 1 && doors.flaps === 4 && doors.stamp && /€18/.test(ftext), `the board of free times in euro, one booked, kept as a ticket: ${JSON.stringify(doors.board)}`)
+    check(doors.countries.join() === 'Portugal,Nigeria', `Portugal comes first: ${doors.countries.join()}`)
+    check(!/No commission, ever|commission-free|no fees, ever/i.test(ftext), 'no promise of no commission ever: a small fee on paid bookings is coming')
+    const famber = await p.evaluate(() => {
+        const signal = getComputedStyle(document.documentElement).getPropertyValue('--signal').trim()
+        const probe = document.createElement('i')
+        probe.style.color = signal
+        document.body.appendChild(probe)
+        const want = getComputedStyle(probe).color
+        probe.remove()
+        return [...document.querySelectorAll('.lc-home main *')]
+            .filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && getComputedStyle(e).color === want)
+            .map((e) => (e.closest('h1') ? 'h1' : e.className || e.tagName))
+    })
+    check(famber.length === 1 && famber[0] === 'h1', `amber text only on Booked at 15:31: ${famber.join(', ')}`)
+    // The client's search opens Explore with the words, and Explore searches them.
+    await p.type('#lc-front-q', 'nails')
+    await p.click('.lc-front__ask button')
+    await wait(1500)
+    const went = await p.evaluate(() => ({ path: window.__path, search: window.__search, typed: document.querySelector('.lc-eng input[type="search"], .lc-eng input')?.value }))
+    check(went.path === '/explore' && went.search === '?q=nails' && went.typed === 'nails', `the front page search lands on Explore with the words in: ${JSON.stringify(went)}`)
+    check(!p.errors.length, `no script errors on the front page: ${p.errors.join(' | ')}`)
+    await p.close()
+
+    p = await open('lagos', 1272, 800, false, null, '/')
+    const flagos = await p.evaluate(() => document.querySelector('.lc-home main')?.innerText || '')
+    check(/₦25,000/.test(flagos) && !/€/.test(flagos), 'Lagos sees the board in naira')
+    await p.close()
+
+    // Old addresses: /businesses keeps its words on the way to /explore, /#pricing goes to /pricing.
+    p = await open('porto', 1272, 800, false, null, '/businesses?q=braids')
+    check(await p.evaluate(() => window.__path === '/explore' && window.__search === '?q=braids'), '/businesses moved to /explore with the words searched')
+    await p.close()
+    p = await open('porto', 1272, 800, false, null, '/#pricing')
+    check(await p.evaluate(() => window.__path === '/pricing' && document.querySelector('h1')?.textContent === 'Free until your clients pay online'), 'an old link to the receipt opens the Pricing page')
+    await p.close()
+
+    // The commission sum: the owner's own numbers, against ours.
+    p = await open('porto', 390, 844, false, null, '/pricing')
+    const sum = async () => p.evaluate(() => [...document.querySelectorAll('.lc-cost__sum')].map((b) => b.firstChild.textContent))
+    check(JSON.stringify(await sum()) === JSON.stringify(['€40', '€50', '€60', '€0']), `at €20 and 10 new clients: ${JSON.stringify(await sum())}`)
+    await p.evaluate(() => {
+        const set = (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })) }
+        set(document.querySelector('.lc-cost__money input'), '30')
+        set(document.querySelector('.lc-cost__field input[type="range"]'), '20')
+    })
+    await wait(300)
+    check(JSON.stringify(await sum()) === JSON.stringify(['€120', '€150', '€180', '€0']) && /€2,160 a year/.test(await p.evaluate(() => document.querySelector('.lc-cost__note').textContent)), `the sum follows the owner's numbers: ${JSON.stringify(await sum())}`)
+    check(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'the sum fits a phone')
+    await p.close()
+
+    p = await open('porto')
     const text = await p.evaluate(() => document.querySelector('.lc-home main')?.innerText || '')
     const h1 = await p.evaluate(() => document.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim())
-    check(h1 === 'Get found. Get booked.', `the page speaks to businesses first: ${h1}`)
+    check(h1 === 'Get found. Get booked.', `the business page speaks to owners: ${h1}`)
     check(/in Portugal and Nigeria/.test(text) && !/Porto, Lisbon and Lagos/.test(text), 'geo1: it names the two countries, not three cities')
     check(/Sound familiar\?/.test(text) && /Then the chair fills itself\./.test(text), 'it names the problem, then the fix')
     check(!/first ten|Cohort 1|\d+\s*\/\s*\d+\s*live|ten minutes|trial|\bSoon\b/i.test(text), 'no business counts, timing claims, trial wording or Soon tags')
@@ -64,7 +135,7 @@ export default async ({ browser, url, check, root }) => {
     // The visitor's country is marked of the two, each in its four worlds.
     const cities = await p.evaluate(() => [...document.querySelectorAll('.lc-home-city')].map((c) => ({ name: c.querySelector('h3')?.textContent, picked: c.classList.contains('is-picked'), worlds: [...c.querySelectorAll('.lc-home-city__cover .lc-pattern')].map((w) => w.getAttribute('class').match(/lc-pattern--(\w+)/)[1]) })))
     check(cities.length === 2 && cities.filter((c) => c.picked).map((c) => c.name).join() === 'Portugal', `two countries, Portugal marked: ${JSON.stringify(cities)}`)
-    check(cities[0]?.worlds.join() === 'adire,uli,arewa,benin' && cities[1]?.worlds.join() === 'azulejo,calcada,minho,arraiolos', `each country wears its four worlds: ${JSON.stringify(cities.map((c) => c.worlds))}`)
+    check(cities[0]?.worlds.join() === 'azulejo,calcada,minho,arraiolos' && cities[1]?.worlds.join() === 'adire,uli,arewa,benin', `each country wears its four worlds, Portugal first: ${JSON.stringify(cities.map((c) => c.worlds))}`)
 
     // The notification never covers the owner's greeting.
     const cover = await p.evaluate(() => {
@@ -100,10 +171,10 @@ export default async ({ browser, url, check, root }) => {
     check(calm.folded && calm.still, 'with reduced motion the ticket fades in without moving')
     await p.close()
 
-    // The header for launch: three links, Pricing lands on the receipt.
-    p = await open('porto', 390, 844)
+    // The header: one link per side, then Pricing and the app.
+    p = await open('porto', 390, 844, false, null, '/')
     const nav = await p.evaluate(() => [...document.querySelectorAll('.loca-app-header__navlink')].map((a) => [a.textContent.trim(), a.getAttribute('href')]))
-    check(nav.map((n) => n[0]).join() === 'Browse,Pricing,Get the app' && /#pricing$/.test(nav[1][1]) && nav[2][1] === '/app', `the header links are Browse, Pricing and Get the app: ${JSON.stringify(nav)}`)
+    check(JSON.stringify(nav) === JSON.stringify([['Explore', '/explore'], ['For business', '/for-business'], ['Pricing', '/pricing'], ['Get the app', '/app']]), `the header links are Explore, For business, Pricing and Get the app: ${JSON.stringify(nav)}`)
     // On a phone the bar keeps the mark, the city and the menu; sign-in and language are in the menu.
     const seen = (sel) => p.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.textContent.trim()), sel)
     const bar = await seen('.loca-app-header__actions button')
@@ -112,15 +183,16 @@ export default async ({ browser, url, check, root }) => {
     await wait(300)
     const menu = await seen('.loca-app-header__drawer a, .loca-app-header__drawer button')
     const sizes = await p.evaluate(() => [...document.querySelectorAll('.loca-app-header__drawer a, .loca-app-header__drawer button')].filter((e) => e.getBoundingClientRect().height > 0).map((e) => Math.round(e.getBoundingClientRect().height)))
-    check(['Browse', 'Pricing', 'Get the app', 'Sign in', 'Get started'].every((x) => menu.includes(x)) && sizes.every((h) => h >= 44), `the menu holds the links, language and sign-in, all easy to tap: ${menu.join(', ')} / ${sizes.join(', ')}`)
+    check(['Explore', 'For business', 'Pricing', 'Get the app', 'Sign in', 'Get started'].every((x) => menu.includes(x)) && sizes.every((h) => h >= 44), `the menu holds the links, language and sign-in, all easy to tap: ${menu.join(', ')} / ${sizes.join(', ')}`)
     await p.evaluate(() => [...document.querySelectorAll('.loca-app-header__navlink')].find((a) => a.textContent.trim() === 'Pricing').click())
     await wait(2500)
     const landed = await p.evaluate(() => {
-        const title = document.querySelector('#lc-home-price').getBoundingClientRect()
+        const title = document.querySelector('#lc-home-price')
+        const box = title?.getBoundingClientRect()
         const bar = document.querySelector('.loca-app-header').getBoundingClientRect()
-        return { below: title.top >= bar.bottom, near: title.top < bar.bottom + 120 }
+        return { path: window.__path, h1: title?.tagName, below: box && box.top >= bar.bottom }
     })
-    check(landed.below && landed.near, `Pricing lands on the receipt, clear of the header: ${JSON.stringify(landed)}`)
+    check(landed.path === '/pricing' && landed.h1 === 'H1' && landed.below, `Pricing is its own page, the receipt its heading: ${JSON.stringify(landed)}`)
     await p.close()
 
     // Only English is live: a Portuguese phone gets the English header, and Portuguese is not offered.
@@ -129,7 +201,7 @@ export default async ({ browser, url, check, root }) => {
     await p.click('.loca-app-header__bar-only .language-btn')
     await wait(200)
     const offered = await p.evaluate(() => [...document.querySelectorAll('.language-option')].map((o) => o.textContent.trim()))
-    check(pt.links === 'Browse,Pricing,Get the app' && pt.code === 'EN' && offered.join() === 'English', `a Portuguese phone still gets English, and only English is offered: ${JSON.stringify({ ...pt, offered })}`)
+    check(pt.links === 'Explore,For business,Pricing,Get the app' && pt.code === 'EN' && offered.join() === 'English', `a Portuguese phone still gets English, and only English is offered: ${JSON.stringify({ ...pt, offered })}`)
     await p.close()
 
     p = await open('lagos')
@@ -164,6 +236,33 @@ export default async ({ browser, url, check, root }) => {
         check(!fit.tiny.length, `${vw}px: no text under 12px: ${[...new Set(fit.tiny)].join(', ')}`)
         if (fit.wide) check(new Set(fit.names).size === 1, `${vw}px: the three city names line up: ${fit.names.join(', ')}`)
         await p.close()
+    }
+
+    // The front page and Pricing fit every screen: nothing off the side, no text under 12px, every
+    // link and button easy to tap, the footer's eight worlds Portugal first.
+    for (const route of ['/', '/pricing']) {
+        for (const [vw, vh] of [[320, 640], [390, 844], [820, 1180], [1272, 588], [1920, 1080]]) {
+            p = await open('lisbon', vw, vh, false, null, route)
+            const fit = await p.evaluate(() => {
+                const sel = '.lc-home main h1, .lc-home main h2, .lc-home main h3, .lc-home main p, .lc-home main li, .lc-home main span, .lc-home main b, .lc-home main a, .lc-home main dt, .lc-home main dd, .loca-app-footer a, .loca-app-footer span'
+                const tiny = [...document.querySelectorAll(sel)].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.className)
+                const small = [...document.querySelectorAll('.lc-home main a, .lc-home main button, .lc-home main input, .loca-app-footer a')]
+                    .filter((e) => e.getBoundingClientRect().height > 0 && e.getBoundingClientRect().height < 44).map((e) => e.className || e.textContent.trim())
+                const board = document.querySelector('.lc-front-board')?.getBoundingClientRect()
+                return {
+                    overflow: document.documentElement.scrollWidth > innerWidth,
+                    tiny,
+                    small,
+                    board: !board || (board.left >= 0 && board.right <= innerWidth),
+                    worlds: [...document.querySelectorAll('.loca-app-footer__worlds .lc-pattern')].map((w) => w.getAttribute('class').match(/lc-pattern--(\w+)/)[1]).join(),
+                }
+            })
+            check(!fit.overflow && fit.board, `${route} at ${vw}px: nothing runs off the side`)
+            check(!fit.tiny.length, `${route} at ${vw}px: no text under 12px: ${[...new Set(fit.tiny)].join(', ')}`)
+            check(!fit.small.length, `${route} at ${vw}px: every link and button is 44px or taller: ${[...new Set(fit.small)].join(', ')}`)
+            if (vw === 390) check(fit.worlds === 'azulejo,calcada,minho,arraiolos,adire,uli,arewa,benin', `the footer wears both countries, Portugal first: ${fit.worlds}`)
+            await p.close()
+        }
     }
 
     // Speed: fonts as woff2 through the build, and a manifest for the server's preload tags.

@@ -30,7 +30,7 @@ const KINDS = [
     ['other', 'Other sites', Link2, ['other']],
 ]
 const SITE = { google: 'Google', bing: 'Bing', duckduckgo: 'DuckDuckGo', yahoo: 'Yahoo', ecosia: 'Ecosia', chatgpt: 'ChatGPT', perplexity: 'Perplexity', claude: 'Claude', gemini: 'Gemini', copilot: 'Copilot', whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', x: 'X', linkedin: 'LinkedIn', youtube: 'YouTube', email: 'Email', qr: 'QR code', direct: 'Typed or saved', app: 'From the app', other: 'Other sites' }
-const SECTION = { home: 'Home', business: 'Business pages', businesses: 'Businesses', places: 'City pages', help: 'Help', blog: 'Blog', guides: 'Guides', app: 'App download', auth: 'Sign up and sign in', legal: 'Legal', contact: 'Contact', other: 'Other' }
+const SECTION = { home: 'Home', business: 'Business pages', explore: 'Explore', businesses: 'Explore (old address)', for_business: 'For business', pricing: 'Pricing', places: 'City pages', help: 'Help', blog: 'Blog', guides: 'Guides', app: 'App download', auth: 'Sign up and sign in', legal: 'Legal', contact: 'Contact', other: 'Other' }
 
 const readView = () => {
     const q = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search)

@@ -1,0 +1,185 @@
+/* One booking, both sides: a paper ticket with a perforation down the middle (doc 30, paper). */
+
+.lc-sides {
+    --notch: 22px;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: var(--lc-r-xl);
+    background: var(--lc-paper);
+    color: var(--lc-paper-ink);
+    box-shadow: var(--lc-shadow-overlay);
+}
+
+@media (min-width: 820px) {
+    .lc-sides {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+}
+
+.lc-sides__half {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.75rem, 4vw, 3rem);
+}
+
+.lc-sides__art {
+    width: 72px;
+    height: 72px;
+    margin-bottom: var(--space-5);
+}
+
+.lc-sides__slot {
+    fill: none;
+    stroke: var(--lc-paper-line);
+    stroke-width: 2;
+}
+
+.lc-sides__slot.is-picked {
+    fill: var(--azure);
+    stroke: var(--azure);
+}
+
+.lc-sides__dot {
+    fill: var(--lc-paper);
+}
+
+/* The day ring on paper: its empty track and ticks take the paper's line. */
+.lc-sides__ring .lc-home-ring__base {
+    stroke: var(--lc-paper-line);
+}
+
+.lc-sides__ring .lc-home-ring__centre,
+.lc-sides__ring .lc-home-ring__tick {
+    display: none;
+}
+
+.lc-sides__title {
+    color: var(--lc-paper-ink);
+    font-family: var(--lc-font-display);
+    font-size: var(--lc-t-title);
+    font-weight: 700;
+    line-height: var(--lc-lh-tight);
+    letter-spacing: var(--lc-track-title);
+}
+
+.lc-sides__lines {
+    display: grid;
+    flex: 1;
+    gap: var(--space-3);
+    margin: var(--space-5) 0 var(--space-8);
+    padding: 0;
+    list-style: none;
+}
+
+/* Each line opens with the slot from the mark, as on the hero promises. */
+.lc-sides__lines li {
+    position: relative;
+    padding-left: var(--space-6);
+    line-height: var(--lc-lh-snug);
+}
+
+.lc-sides__lines li::before {
+    content: '';
+    position: absolute;
+    top: 0.6em;
+    left: 0;
+    width: 12px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--azure);
+}
+
+.lc-sides__go {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--space-2);
+    min-height: 48px;
+    padding: 0 var(--space-6);
+    border-radius: var(--lc-r-md);
+    background: var(--lc-paper-ink);
+    color: var(--lc-paper);
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform var(--lc-fast) var(--lc-ease), background-color var(--lc-fast) var(--lc-ease);
+}
+
+.lc-sides__half.is-business .lc-sides__go {
+    background: var(--lc-azure-button);
+    color: var(--lc-on-accent);
+}
+
+.lc-sides__go:active {
+    transform: scale(0.97);
+}
+
+@media (hover: hover) {
+    .lc-sides__go:hover {
+        background: color-mix(in srgb, var(--lc-paper-ink) 86%, var(--azure));
+        color: var(--lc-paper);
+    }
+
+    .lc-sides__half.is-business .lc-sides__go:hover {
+        background: var(--lc-azure-hover);
+        color: var(--lc-on-accent);
+    }
+}
+
+/* The perforation: dashes between two notches cut to the canvas. */
+.lc-sides__tear {
+    position: relative;
+    height: 0;
+    margin: 0 var(--notch);
+    border-top: 2px dashed var(--lc-paper-line);
+}
+
+.lc-sides__tear::before,
+.lc-sides__tear::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--notch) / -2 - 1px);
+    width: var(--notch);
+    height: var(--notch);
+    border-radius: 50%;
+    background: var(--lc-canvas);
+}
+
+.lc-sides__tear::before {
+    left: calc(var(--notch) * -1.5);
+}
+
+.lc-sides__tear::after {
+    right: calc(var(--notch) * -1.5);
+}
+
+@media (min-width: 820px) {
+    .lc-sides__tear {
+        width: 0;
+        height: auto;
+        margin: var(--notch) 0;
+        border-top: 0;
+        border-left: 2px dashed var(--lc-paper-line);
+    }
+
+    .lc-sides__tear::before,
+    .lc-sides__tear::after {
+        top: auto;
+        left: calc(var(--notch) / -2 - 1px);
+        right: auto;
+    }
+
+    .lc-sides__tear::before {
+        top: calc(var(--notch) * -1.5);
+    }
+
+    .lc-sides__tear::after {
+        bottom: calc(var(--notch) * -1.5);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lc-sides__go {
+        transition: none;
+    }
+}

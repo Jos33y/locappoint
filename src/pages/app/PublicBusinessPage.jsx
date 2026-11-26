@@ -169,7 +169,7 @@ const PublicBusinessPage = () => {
 
     const back = () => {
         if (location.state?.from) navigate(location.state.from)
-        else navigate(userProfile ? '/client/search' : '/businesses')
+        else navigate(userProfile ? '/client/search' : '/explore')
     }
 
     return (
@@ -191,7 +191,7 @@ const PublicBusinessPage = () => {
                         illustration={<LostPin />}
                         title="This page is not live"
                         body="The business may have paused bookings or changed its address."
-                        actions={<Button to="/businesses">Browse businesses</Button>}
+                        actions={<Button to="/explore">Explore free times</Button>}
                     />
                 )}
                 {state.status === 'error' && (
