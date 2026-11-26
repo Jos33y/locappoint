@@ -3,7 +3,7 @@
 // (G then the letter) and the page title all read from here, so they never disagree.
 import {
     BadgeCheck, Ban, Bug, Building2, CalendarCheck, Gauge, Images,
-    LifeBuoy, MessagesSquare, PhoneCall, Radar, ShieldCheck, UserCog,
+    LifeBuoy, MessagesSquare, PhoneCall, Radar, ShieldCheck, TrendingUp, UserCog,
 } from 'lucide-react'
 
 export const ADMIN_GROUPS = [
@@ -22,6 +22,7 @@ export const ADMIN_GROUPS = [
         { key: 'errors', label: 'App errors', icon: Bug, letter: 'E', hint: 'Crashes in the apps and the site' },
     ] },
     { label: 'Growth', items: [
+        { key: 'traffic', label: 'Traffic', icon: TrendingUp, letter: 'T', hint: 'Visits to the site, where they come from, what they book' },
         { key: 'demand', label: 'Demand', icon: Radar, letter: 'D', hint: 'What people search for, and where' },
         { key: 'whatsapp', label: 'WhatsApp agent', icon: MessagesSquare, letter: 'W', hint: 'Conversations with the booking assistant' },
         { key: 'calls', label: 'Calls and chat', icon: PhoneCall, letter: 'C', hint: 'Calls held, calls missed, chat answers, contact held back' },

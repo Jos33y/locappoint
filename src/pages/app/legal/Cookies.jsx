@@ -61,9 +61,13 @@ const sections = [
     },
     {
         id: 'page-counts',
-        label: 'Business page counts',
+        label: 'Visit counts',
         body: (
-            <p>Business pages count visits without cookies or any other storage on your device. Each open, booking started and time picked adds one to a daily total for that business, split only by source and by phone or computer. Nothing identifies you, so there is nothing to consent to.</p>
+            <>
+                <p>Business pages count visits without cookies or any other storage on your device. Each open, booking started and time picked adds one to a daily total for that business, split only by source and by phone or computer.</p>
+                <p>The public pages of locappoint.com are counted the same way: each page seen adds one to a daily total, by source, phone or computer, and country. Signed-in screens are not counted.</p>
+                <p>Nothing is stored on your device and nothing identifies you, so there is nothing to consent to.</p>
+            </>
         ),
     },
     {

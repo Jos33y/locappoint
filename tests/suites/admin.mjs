@@ -439,4 +439,49 @@ export default async ({ browser, url, check }) => {
     p = await open('demand', 390, 844)
     check(await fits(p), 'Demand fits a phone')
     await p.close()
+
+    // traffic1: visits to the public site, counted without cookies, judged by the bookings they bring.
+    p = await open('traffic', 1440, 900)
+    const tr = await p.evaluate(() => ({
+        big: document.querySelector('.ap-bookings .ap-big')?.textContent || '',
+        facts: [...document.querySelectorAll('.ap-sources > div')].map((d) => d.textContent),
+        funnel: document.querySelector('.tr-funnel')?.textContent || '',
+        from: [...document.querySelectorAll('#tr-h-from ~ * .tr-ranked li, [aria-labelledby="tr-h-from"] .tr-ranked li')].map((l) => l.textContent),
+        sections: [...document.querySelectorAll('[aria-labelledby="tr-h-sections"] .tr-ranked li')].map((l) => l.textContent),
+        rows: [...document.querySelectorAll('.tr-table tbody tr')].map((r) => r.textContent),
+        meta: document.querySelector('[aria-labelledby="tr-h-from"] .ap-card__meta')?.textContent || '',
+    }))
+    check(/^1,240/.test(tr.big) && /from 980/.test(tr.big), `visits against the period before: ${tr.big}`)
+    check(tr.facts.some((f) => /Pages a visit2\.8/.test(f)) && tr.facts.some((f) => /On a phone75%/.test(f)) && tr.facts.some((f) => /Visitors, counted daily1,100/.test(f)), `pages a visit, phones, daily visitors: ${tr.facts.join(' | ')}`)
+    check(/38/.test(tr.funnel) && /520 of 1,240 visits opened a business page, 42%/.test(tr.funnel) && /38 of 520 of those booked, 7%/.test(tr.funnel), `from visit to booking: ${tr.funnel}`)
+    check(tr.from.some((l) => /Search enginesGoogle500/.test(l)) && tr.from.some((l) => /AI assistantsChatGPT, Perplexity80/.test(l)) && /80 from AI assistants/.test(tr.meta), `sources as people think of them, AI kept apart: ${tr.from.join(' | ')}`)
+    check(tr.sections[0]?.startsWith('Business pages') && tr.sections.some((l) => /^Blog300New/.test(l)), `sections, new ones included: ${tr.sections.join(' | ')}`)
+    check(/\/blog\/how-to-choose-a-barber-in-lisbon/.test(tr.rows.join(' ')) && tr.rows.some((r) => /^\/Home900/.test(r)), `pages most seen: ${tr.rows[0]}`)
+    await p.evaluate(() => [...document.querySelectorAll('.al-pills button')].find((b) => /start/.test(b.textContent)).click()); await wait(300)
+    const starts = await p.evaluate(() => [...document.querySelectorAll('.tr-table tbody tr')].map((r) => r.querySelector('.tr-path').textContent))
+    check(starts[0] === '/' && starts[1] === '/femtos-barbearia' && !starts.includes('/legal/privacy') && /tlist=landing/.test(await p.evaluate(() => window.location.search)), `where visits start, and the view is in the address: ${starts.join(', ')}`)
+    await p.evaluate(() => [...document.querySelectorAll('.ap-seg button')].find((b) => b.textContent === 'Nigeria').click()); await wait(400)
+    check((await rpcs(p, 'admin_traffic')).some((a) => a.p_country === 'NG' && a.p_days === 30), 'visitor country goes to the database')
+    check(p.errors.length === 0, `no page errors on Traffic: ${p.errors.join(' | ')}`)
+    await p.close()
+    p = await open('traffic', 390, 844)
+    check(await fits(p), 'Traffic fits a phone')
+    await p.close()
+
+    // The site counts itself: a visit with its source, each page, then the business page and the booking,
+    // credited to where the visit landed. Private screens are never counted.
+    const site = await browser.newPage()
+    site.errors = []
+    site.on('pageerror', (e) => site.errors.push(e.message))
+    await site.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
+    await site.goto(`${url}/?path=${encodeURIComponent('/femtos-barbearia')}&guest=1&nobiz=1&sitecount=1&utm_source=chatgpt.com`, { waitUntil: 'networkidle0' })
+    await wait(1500)
+    const counted = await rpcs(site, 'site_count')
+    check(counted.some((a) => a.p_kind === 'visit' && a.p_path === '/femtos-barbearia' && a.p_source === 'chatgpt' && a.p_device === 'mobile'), `a visit from ChatGPT is counted on the page it landed on: ${JSON.stringify(counted[0] || {})}`)
+    check(counted.filter((a) => a.p_kind === 'view').length === 1 && counted.some((a) => a.p_kind === 'business' && a.p_path === '/femtos-barbearia'), `its page and the business page, once each: ${counted.map((a) => a.p_kind).join(', ')}`)
+    check(!counted.some((a) => /portal|admin|\/b\//.test(a.p_path)), 'nothing private is counted')
+    await site.close()
+    p = await open('traffic', 1440, 900)
+    check((await rpcs(p, 'site_count')).length === 0, 'the test browser is not counted unless asked, so neither are bots that say who they are')
+    await p.close()
 }

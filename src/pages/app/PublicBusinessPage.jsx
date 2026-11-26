@@ -16,6 +16,7 @@ import { loadPublicPhotos } from '../../services/gallery'
 import { loadTrust } from '../../services/reliability'
 import { bookOnWhatsApp, loadBookNumber } from '../../services/whatsapp'
 import { trackPage, visitSource } from '../../services/pageStats'
+import { countBusiness } from '../../services/siteStats'
 import '../../styles/public-page.css'
 
 const PUBLIC_FIELDS = 'id, business_name, slug, category, category_detail, city, neighbourhood, country, currency, market, timezone, website, description, address, logo_url, banner_url, auto_confirm, is_demo, service_zones, service_radius_km, lat, lng'
@@ -158,7 +159,7 @@ const PublicBusinessPage = () => {
     const visitedId = state.status === 'ready' && !owner ? state.business.id : null
     const cameFromApp = Boolean(location.state?.from)
     useEffect(() => {
-        if (visitedId) trackPage(visitedId, 'view', visitSource({ search: location.search, cameFromApp }))
+        if (visitedId) { trackPage(visitedId, 'view', visitSource({ search: location.search, cameFromApp })); countBusiness() }
     }, [visitedId, location.search, cameFromApp])
 
     const moreReviews = async () => {

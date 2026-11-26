@@ -1,9 +1,10 @@
-import { Suspense, lazy, useEffect } from 'react'
+import { Suspense, lazy } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './contexts/AuthContext'
 import ProtectedRoute from './components/common/ProtectedRoute'
 import ScrollToTop from './components/common/ScrollToTop'
 import CanonicalSync from './components/common/CanonicalSync'
+import SiteCount from './components/common/SiteCount'
 import HomeRedirect from './components/common/HomeRedirect'
 import { RouteBoundary } from './components/common/ErrorBoundary'
 import { isNative } from './services/native'
@@ -77,19 +78,13 @@ const Waiting = () => <div className="lc-route-wait" aria-busy="true" />
 // Inside the portal and client area the shell stays put; only the page area waits.
 const inShell = (element) => <RouteBoundary><Suspense fallback={<Waiting />}>{element}</Suspense></RouteBoundary>
 
-const WAITLIST_URL = import.meta.env.DEV ? '/?waitlist' : 'https://waitlist.locappoint.com'
-
-// Redirect, not render: landing CSS would stay in the page and leak into the app.
-const WaitlistRedirect = () => {
-    useEffect(() => { window.location.replace(WAITLIST_URL) }, [])
-    return null
-}
 
 const BookingApp = () => (
     <AuthProvider>
         <BrowserRouter>
             <ScrollToTop />
             <CanonicalSync />
+            <SiteCount />
             <RouteBoundary full>
             <Suspense fallback={<Waiting />}>
                 <Routes>
@@ -121,7 +116,7 @@ const BookingApp = () => (
                     <Route path="/me" element={<HomeRedirect />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
-                    <Route path="/waitlist" element={<WaitlistRedirect />} />
+                    <Route path="/waitlist" element={<Navigate to="/auth?tab=signup&as=business" replace />} />
                     <Route path="/app" element={<AppDownload />} />
                     <Route path="/payouts/done" element={<PayoutsDone />} />
                     <Route path="/pay/return" element={<PayReturn />} />

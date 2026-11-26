@@ -1,3 +1,4 @@
+import SiteCount from '@src/components/common/SiteCount'
 import { createRoot } from 'react-dom/client'
 import { Suspense, lazy, useMemo, useState } from 'react'
 import { MemoryRouter, Routes, Route, useLocation, useParams } from 'react-router-dom'
@@ -97,6 +98,8 @@ try {
 try { if (params.get('tour') !== '1') localStorage.setItem('locappoint_tour_done', '1'); else localStorage.removeItem('locappoint_tour_done') } catch { /* noop */ }
 
 window.__locaReportInDev = true
+// traffic1: ?sitecount=1 lets the site's own counts run under the test browser.
+if (params.get('sitecount') === '1') window.__countSite = true
 // ?native=1 behaves like the phone apps; ?release=none or ?release=1 fakes the Android download note.
 if (params.get('native')) window.__locaNative = params.get('native') === '1' ? true : params.get('native')
 if (params.get('device')) window.__locaDevice = params.get('device')
@@ -181,6 +184,7 @@ const App = () => (
   <Auth>
     <MemoryRouter initialEntries={[start]}>
       <Where />
+      <SiteCount />
       <Routes>
         <Route path="/" element={<Suspense fallback={null}><AppHome /></Suspense>} />
         <Route path="/portal" element={<BusinessShell />}>

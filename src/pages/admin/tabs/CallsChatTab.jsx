@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import PulseChart from '../components/PulseChart'
 import { span } from '../components/ListKit'
-import { Card, Delta, Seg } from './OverviewTab'
+import { Card, Delta, Seg, Share } from './OverviewTab'
 import { loadCallsChat } from '../../../services/admin'
 import '../../../styles/admin/pulse.css'
 import '../../../styles/admin/calls-chat.css'
@@ -32,17 +32,6 @@ const writeView = ({ days, country }) => {
     if (!country) q.delete('country'); else q.set('country', country)
     const s = q.toString()
     window.history.replaceState(window.history.state, '', `${window.location.pathname}${s ? `?${s}` : ''}${window.location.hash}`)
-}
-
-// A share as a bar with its words: "3 of 4, 75%".
-const Share = ({ part, whole, label, tone = 'good' }) => {
-    const p = pct(part, whole)
-    return (
-        <div className="cc-share">
-            <span className="cc-share__bar"><i className={`is-${tone}`} style={{ width: `${p || 0}%` }} /></span>
-            <span className="cc-share__text">{whole ? <><b>{num.format(part)}</b> of {num.format(whole)} {label}, {p}%</> : `No ${label} yet`}</span>
-        </div>
-    )
 }
 
 const Skeleton = () => (

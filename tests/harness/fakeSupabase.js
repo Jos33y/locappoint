@@ -741,6 +741,25 @@ adminRpc.admin_find = (a) => {
 adminRpc.admin_demand_place = ({ p_zone }) => (p_zone === 'Ibadan'
   ? { queries: [{ query: 'lash tech', times: 3 }, { query: 'lashes bodija', times: 1 }], busiest: 'Saturday', waiting: [{ created_at: new Date().toISOString(), query: 'lashes', email: 'tola@x.ng', phone: null }] }
   : { queries: [], busiest: null, waiting: [] })
+// traffic1: a month of visits, a blog post that books, AI assistants and search as sources.
+adminRpc.admin_traffic = ({ p_days = 30, p_country = null }) => {
+  const day = (i) => new Date(Date.now() - (p_days - 1 - i) * 86400000).toISOString()
+  return {
+    days: p_days, country: p_country,
+    totals: { visits: 1240, visits_prev: 980, views: 3410, views_prev: 2900, business: 520, business_prev: 400, booked: 38, booked_prev: 25, visitors: 1100, visitors_prev: 900 },
+    series: Array.from({ length: p_days }, (_, i) => ({ at: day(i), cur: 30 + ((i * 7) % 19), prev: 24 + ((i * 5) % 13) })),
+    groups: [{ group: 'business', views: 1800, views_prev: 1500, visits: 600, business: 600, booked: 30 }, { group: 'home', views: 900, views_prev: 800, visits: 450, business: 200, booked: 6 }, { group: 'blog', views: 300, views_prev: 0, visits: 120, business: 40, booked: 2 }, { group: 'legal', views: 60, views_prev: 70, visits: 5, business: 0, booked: 0 }],
+    pages: [
+      { path: '/', group: 'home', views: 900, views_prev: 800, visits: 450, business: 200, booked: 6 },
+      { path: '/femtos-barbearia', group: 'business', views: 820, views_prev: 700, visits: 380, business: 380, booked: 21 },
+      { path: '/blog/how-to-choose-a-barber-in-lisbon', group: 'blog', views: 300, views_prev: 0, visits: 120, business: 40, booked: 2 },
+      { path: '/legal/privacy', group: 'legal', views: 60, views_prev: 70, visits: 0, business: 0, booked: 0 },
+    ],
+    sources: [{ source: 'google', visits: 500, visits_prev: 380, business: 220, booked: 14 }, { source: 'direct', visits: 330, visits_prev: 300, business: 150, booked: 12 }, { source: 'whatsapp', visits: 210, visits_prev: 170, business: 110, booked: 9 }, { source: 'chatgpt', visits: 60, visits_prev: 12, business: 20, booked: 2 }, { source: 'perplexity', visits: 20, visits_prev: 0, business: 4, booked: 0 }, { source: 'instagram', visits: 120, visits_prev: 118, business: 16, booked: 1 }],
+    countries: [{ country: 'PT', visits: 800, visits_prev: 650 }, { country: 'NG', visits: 390, visits_prev: 300 }, { country: 'GB', visits: 30, visits_prev: 20 }, { country: '', visits: 20, visits_prev: 10 }],
+    devices: { mobile: 930, desktop: 310 },
+  }
+}
 adminRpc.admin_demand = ({ p_days = 30 }) => ({
   days: p_days, searches: 42, misses: 7, full: 3, people: 9, wishes: 2,
   by_channel: [{ channel: 'web', searches: 30, misses: 5 }, { channel: 'whatsapp', searches: 12, misses: 2 }],

@@ -2,7 +2,7 @@
    bars, the icons beside the big figures and the business table's rows that open. */
 
 .cc .ap-row--three .ap-card > .ap-facts,
-.cc .ap-row--three .ap-card > .cc-share { margin-top: var(--space-3); }
+.cc .ap-row--three .ap-card > .ap-share { margin-top: var(--space-3); }
 
 .cc-pad { margin-left: var(--space-4); margin-right: var(--space-4); }
 .cc-pad:last-child { margin-bottom: var(--space-4); }
@@ -15,24 +15,18 @@
 .cc-ico { align-self: center; color: var(--lc-ink-3); }
 
 /* A share as a bar and its words. */
-.cc-share { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.cc-share__bar { display: block; height: 6px; border-radius: 3px; background: var(--lc-line); overflow: hidden; }
-.cc-share__bar i { display: block; height: 100%; border-radius: 3px; background: var(--lc-success); }
-.cc-share__bar i.is-warn { background: var(--lc-warning); }
-.cc-share__text { font-size: 12px; line-height: 1.4; color: var(--lc-ink-3); }
-.cc-share__text b { color: var(--lc-ink-1); font-weight: var(--font-weight-semibold); }
 
 /* The business table: a row opens that business. */
 .cc-table-wrap { min-width: 0; }
 .cc-table tbody tr { cursor: pointer; }
 .cc-table tbody tr:focus-visible { outline: 2px solid var(--azure); outline-offset: -2px; }
 .cc-table td .ap-sub { display: block; }
-.cc-table .cc-share { width: 160px; }
+.cc-table .ap-share { width: 160px; }
 
 /* The table fits beside the sidebar on a 13 inch laptop: Usual answer gives way first, then the bar
    becomes its words alone. */
 @media (max-width: 1365px) {
-    .cc-table .cc-share { width: 120px; }
+    .cc-table .ap-share { width: 120px; }
 }
 
 @media (max-width: 1199px) {
@@ -45,6 +39,6 @@
     .cc-table tbody td:first-child { display: flex; flex-direction: column; align-items: flex-start; padding-bottom: 6px; }
     .cc-table tbody td:first-child::before { content: none; }
     .cc-table tbody td:nth-child(6) { display: inline-flex; }
-    .cc-table .cc-share { width: 100%; }
+    .cc-table .ap-share { width: 100%; }
     .cc-table tbody td:nth-child(5) { display: flex; width: 100%; padding-top: 6px; }
 }

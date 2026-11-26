@@ -1,4 +1,5 @@
 import { supabase } from '../config/supabase'
+import { countBooked } from './siteStats'
 import { addDays, zonedNow } from './business'
 import { weekFromRows } from './hours'
 import { fromMinutes, parseDateKey, toDateKey, toMinutes, todayKey } from './dates'
@@ -86,6 +87,7 @@ export const requestBooking = async ({ businessId, serviceId, staffId = null, da
         ...(travelQuote ? { p_travel_quote: travelQuote } : {}),
     })
     if (error) throw error
+    countBooked()
     return data
 }
 

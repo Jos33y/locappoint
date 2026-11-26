@@ -93,6 +93,18 @@ export const Card = ({ id, title, meta, action, className = '', children }) => (
     </section>
 )
 
+// A share as a bar with its words: "3 of 4, 75%" (moved here from Calls and chat for Traffic).
+const shareNum = new Intl.NumberFormat('en-GB')
+export const Share = ({ part, whole, label, tone = 'good' }) => {
+    const p = whole ? Math.round((part / whole) * 100) : null
+    return (
+        <div className="ap-share">
+            <span className="ap-share__bar"><i className={`is-${tone}`} style={{ width: `${p || 0}%` }} /></span>
+            <span className="ap-share__text">{whole ? <><b>{shareNum.format(part)}</b> of {shareNum.format(whole)} {label}, {p}%</> : `No ${label} yet`}</span>
+        </div>
+    )
+}
+
 export const Seg = ({ label, value, options, onChange }) => (
     <div className="ap-seg" role="group" aria-label={label}>
         {options.map(([v, text]) => (

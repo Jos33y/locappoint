@@ -13,6 +13,7 @@ import ReliabilityTab from './tabs/ReliabilityTab'
 import VerificationTab from './tabs/VerificationTab'
 import WhatsAppTab from './tabs/WhatsAppTab'
 import DemandTab from './tabs/DemandTab'
+import TrafficTab from './tabs/TrafficTab'
 import GalleryTab from './tabs/GalleryTab'
 
 const AdminDash = ({
@@ -33,6 +34,7 @@ const AdminDash = ({
     if (activeSection === 'verification') return <div className="admin-dashboard"><VerificationTab onCount={onVerifyCount} onGo={setActiveSection} /></div>
     if (activeSection === 'gallery') return <div className="admin-dashboard"><GalleryTab onCount={onGalleryCount} /></div>
     if (activeSection === 'whatsapp') return <div className="admin-dashboard"><WhatsAppTab onGo={setActiveSection} /></div>
+    if (activeSection === 'traffic') return <div className="admin-dashboard"><TrafficTab /></div>
     if (activeSection === 'demand') return <div className="admin-dashboard"><DemandTab /></div>
     if (activeSection === 'calls') return <div className="admin-dashboard"><CallsChatTab onGo={setActiveSection} /></div>
     if (activeSection === 'errors') return <div className="admin-dashboard"><ErrorsTab /></div>

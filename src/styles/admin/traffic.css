@@ -1,0 +1,60 @@
+/* Traffic (traffic1): what the Overview and Calls and chat parts (pulse.css, calls-chat.css) do not
+   already draw: short ranked lists with bars, the visit-to-booking card, and the pages table. */
+
+.tr-ranked { list-style: none; margin: 0; padding: 4px 0; }
+.tr-ranked li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 56px minmax(32px, auto) 60px;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 4px var(--space-4);
+    font-size: 13px;
+    line-height: 20px;
+}
+.tr-ranked__what { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--lc-ink-1); }
+.tr-ranked__what > svg { flex-shrink: 0; color: var(--lc-ink-3); }
+.tr-ranked__what > span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.tr-ranked__sub { font-size: 12px; line-height: 16px; color: var(--lc-ink-3); }
+.tr-ranked__bar { display: block; height: 6px; border-radius: 3px; background: var(--lc-line); overflow: hidden; }
+.tr-ranked__bar i { display: block; height: 100%; border-radius: inherit; background: var(--azure); }
+.tr-ranked b { color: var(--lc-ink-1); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; text-align: right; }
+.tr-ranked__d { display: flex; justify-content: flex-end; }
+
+.tr-funnel { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); }
+.tr-funnel .ap-big { margin: 0; }
+.tr-funnel .ap-note { margin: 0; }
+
+.tr-pages-head { justify-content: space-between; }
+.tr-path { font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
+.tr-table .ap-share { width: 180px; }
+.tr-table td.is-good { color: var(--lc-success); }
+.tr-table td.is-quiet { color: var(--lc-ink-4); }
+.tr-table td .ap-delta { margin-left: 6px; }
+.tr-quiet { display: inline-flex; align-items: center; gap: 6px; color: var(--lc-ink-3); }
+.tr-pad { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 12px var(--space-4) var(--space-4); }
+.tr-pad svg { flex-shrink: 0; margin-top: 2px; }
+
+@media (max-width: 1279px) {
+    .tr-table .ap-share { width: 140px; }
+}
+
+/* Below 900 the table rows become blocks, like the other admin tables. */
+@media (max-width: 899px) {
+    .tr-ranked li { grid-template-columns: minmax(0, 1fr) minmax(32px, auto) 56px; }
+    .tr-ranked__bar { display: none; }
+    .tr-table thead { display: none; }
+    .tr-table, .tr-table tbody { display: block; }
+    .tr-table tbody tr { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 12px var(--space-4); border-bottom: 1px solid var(--lc-line); }
+    .tr-table tbody td { display: block; padding: 0; border: 0; }
+    .tr-table tbody td:first-child { flex-basis: 100%; }
+    .tr-table tbody td:nth-child(n + 2)::before { content: attr(data-label) ' '; color: var(--lc-ink-4); }
+    .tr-table .r { text-align: left; }
+    .tr-table tbody td:nth-child(4) { flex-basis: 100%; }
+    .tr-table tbody td:nth-child(4)::before { display: none; }
+    .tr-table .ap-share { width: 100%; }
+}
+
+/* In the row of three, the card already gives the list its side margins; rows keep one edge. */
+.ap-row--three .ap-card > .tr-ranked { margin-top: var(--space-2); margin-bottom: var(--space-2); }
+.ap-row--three .tr-ranked li { padding-left: 0; padding-right: 0; }

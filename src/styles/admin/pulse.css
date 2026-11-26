@@ -466,3 +466,16 @@ a.ap-name svg { color: var(--lc-ink-4); flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) {
     .ap-grid { transition: none; }
 }
+
+/* A share as a bar with its words (Calls and chat, Traffic). */
+.ap-share { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ap-share__bar { display: block; height: 6px; border-radius: 3px; background: var(--lc-line); overflow: hidden; }
+.ap-share__bar i { display: block; height: 100%; border-radius: 3px; background: var(--lc-success); }
+.ap-share__bar i.is-warn { background: var(--lc-warning); }
+.ap-share__bar i.is-info { background: var(--azure); }
+.ap-share__text { font-size: 12px; line-height: 1.4; color: var(--lc-ink-3); }
+.ap-share__text b { color: var(--lc-ink-1); font-weight: var(--font-weight-semibold); }
+
+/* Refresh turns while it loads (clean1 retired the old home of this rule). */
+.loading-spinner { animation: lc-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .loading-spinner { animation: none; } }
