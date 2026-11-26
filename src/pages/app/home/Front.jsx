@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Search } from 'lucide-react'
 import { useCity } from '../../../hooks/useCity'
 import CityPattern from '../../../components/brand/CityPattern'
 import { COUNTRY_WORLDS } from '../../../components/brand/worlds'
+import { loadBoard, bookingLink } from '../../../services/engine'
 import { Ring } from './Drawings'
 import Ticket from './Ticket'
 import { BOARD, CITY_SAMPLE, FRONT } from './content'
@@ -19,26 +20,65 @@ const Flaps = ({ time }) => (
     </span>
 )
 
-// The board of free times: how a search in the visitor's country reads, with the one that gets booked.
-const Board = ({ city }) => {
-    const rows = BOARD[city.sample] || BOARD.porto
+// board1: real free times once there are enough of them (five, one per live business), each opening
+// that booking; until then the sample, under a header that claims no day, each row a search on
+// Explore for that service. Nothing on the board is ever invented and presented as live.
+export const REAL_ROWS = 5
+
+const rowsOf = (city, live) => {
+    if (live.length >= REAL_ROWS) {
+        return {
+            real: true,
+            title: live.every((r) => r.today) ? 'Free today' : 'Next free times',
+            rows: live.map((r) => ({
+                key: `${r.slug}${r.date}${r.time}`,
+                time: r.time,
+                service: r.service_name,
+                area: r.today ? r.area : `${r.area}, tomorrow`,
+                price: r.price != null ? money(Number(r.price), r.currency || city.currency) : '',
+                to: bookingLink({ slug: r.slug, service_id: r.service_id, date: r.date, time: r.time, mode: r.mode === 'online' ? 'online' : '' }),
+                label: `${r.service_name} at ${r.business_name}, ${r.today ? 'today' : 'tomorrow'} at ${r.time}`,
+            })),
+        }
+    }
+    return {
+        real: false,
+        title: 'Free times near you',
+        rows: (BOARD[city.sample] || BOARD.porto).map(([time, service, area, price, state]) => ({
+            key: time,
+            time,
+            service,
+            area,
+            price: money(price, city.currency),
+            booked: Boolean(state),
+            to: `/explore?q=${encodeURIComponent(service)}`,
+            label: `Find ${service} on Explore`,
+        })),
+    }
+}
+
+// The board of free times: what a search in the visitor's country looks like, each row a way in.
+const Board = ({ city, live }) => {
+    const { real, title, rows } = rowsOf(city, live)
     return (
-        <figure className={`lc-front-board is-${city.code}`} aria-label={`A sample of free times in ${city.name}`}>
+        <figure className={`lc-front-board is-${city.code}${real ? ' is-real' : ''}`} aria-label={`${title}, ${city.name}`}>
             <CityPattern world={city.world} centred size={28} className="lc-front-board__band" />
             <figcaption className="lc-front-board__head">
-                <span className="lc-front-board__title">Free today</span>
+                <span className="lc-front-board__title">{title}</span>
                 <span className="lc-front-board__where">{city.name}</span>
             </figcaption>
             <ol className="lc-front-board__rows">
-                {rows.map(([time, service, area, price, state]) => (
-                    <li key={time} className={`lc-front-board__row${state ? ' is-booked' : ''}`}>
-                        <Flaps time={time} />
-                        <span className="lc-front-board__what">
-                            <b>{service}</b>
-                            <span>{area}</span>
-                        </span>
-                        <span className="lc-front-board__price">{money(price, city.currency)}</span>
-                        <span className="lc-front-board__state">{state ? 'Booked' : 'Free'}</span>
+                {rows.map((row) => (
+                    <li key={row.key}>
+                        <Link to={row.to} className={`lc-front-board__row${row.booked ? ' is-booked' : ''}`} aria-label={row.label}>
+                            <Flaps time={row.time} />
+                            <span className="lc-front-board__what">
+                                <b>{row.service}</b>
+                                <span>{row.area}</span>
+                            </span>
+                            <span className="lc-front-board__price">{row.price}</span>
+                            <span className="lc-front-board__state">{row.booked ? 'Booked' : 'Free'}</span>
+                        </Link>
                     </li>
                 ))}
             </ol>
@@ -54,6 +94,13 @@ const Front = () => {
     const navigate = useNavigate()
     const [text, setText] = useState('')
     const sample = CITY_SAMPLE[city.sample] || CITY_SAMPLE.porto
+    const [live, setLive] = useState([])
+    useEffect(() => {
+        let gone = false
+        setLive([])
+        loadBoard(city.code).then((rows) => { if (!gone) setLive(rows) }).catch(() => {})
+        return () => { gone = true }
+    }, [city.code])
     const find = (e) => {
         e.preventDefault()
         const q = text.trim()
@@ -102,7 +149,7 @@ const Front = () => {
                 </div>
 
                 <div className={`lc-front__stage is-${city.code}${city.light ? ' is-light' : ''}`}>
-                    <Board city={city} />
+                    <Board city={city} live={live} />
                     <Ticket city={city.sample} sample={sample} currency={city.currency} className="lc-front__ticket" />
                 </div>
             </div>

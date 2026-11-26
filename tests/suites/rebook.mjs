@@ -110,6 +110,27 @@ export default async ({ browser, url, check }) => {
     const booked = (await rpc(p, 'book_appointment')).at(-1)
     check(booked?.p_staff_id === 'm2' && booked?.p_service_id === 's1' && booked?.p_client_email === 'ana@guest.pt' && /911111111/.test(booked?.p_client_phone || ''), `books the same service with the same person: ${JSON.stringify(booked)}`)
     check(p.errors.length === 0, `no page errors on the manage page: ${p.errors.join(' | ')}`)
+
+    // waweb1: no WhatsApp offer until the website messages are approved; then a switch, off until the
+    // client turns it on, and their yes sent with the booking just made.
+    check((await rpc(p, 'booking_wa_opt_in')).length === 0, 'no WhatsApp opt-in while it is not offered')
+    await p.close()
+    p = await open('/b/tok-1234567890abcdef1234567890abcdef?again=1', 390, 844, '&guest=1&waweb=1')
+    await wait(400)
+    await p.evaluate(() => document.querySelector('.lc-bk-slot')?.click())
+    await clickText(p, '.ui-btn, .btn', 'Continue')
+    await wait(400)
+    const offer = await p.evaluate(() => {
+        const row = [...document.querySelectorAll('.lc-bk-details .ui-switchrow')].find((r) => /on WhatsApp/.test(r.textContent))
+        return row && { on: row.querySelector('[role="switch"]').getAttribute('aria-checked'), text: row.textContent }
+    })
+    check(offer?.on === 'false' && /Reply STOP/.test(offer.text), `the booking sheet offers WhatsApp, off until they say yes: ${JSON.stringify(offer)}`)
+    await p.evaluate(() => [...document.querySelectorAll('.lc-bk-details .ui-switchrow [role="switch"]')].at(-1).click())
+    await clickText(p, '.ui-btn, .btn', 'Confirm booking')
+    await wait(800)
+    const yes = await rpc(p, 'booking_wa_opt_in')
+    check(yes.length === 1 && yes[0].p_appointment, `their yes goes with the booking: ${JSON.stringify(yes)}`)
+    check(/WhatsApp news goes to/.test(await text(p, '.lc-bk-done')), 'and the done screen says where the news goes')
     await p.close()
 
     p = await open('/b/tok-1234567890abcdef1234567890abcdef?again=1', 390, 844, '&guest=1')

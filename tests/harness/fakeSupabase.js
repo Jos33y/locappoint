@@ -1046,6 +1046,16 @@ const waRpc = (name, args) => {
     const b = DATA.businesses.find((x) => x.id === args?.p_business)
     return { data: b ? { phone: b.phone ?? null, whatsapp: b.whatsapp ?? null, email: b.email ?? null } : null, error: null }
   }
+  // board1: ?board=5 gives five live free times (two tomorrow), ?board=3 too few for the board.
+  if (name === 'front_board') {
+    const n = Number(new URLSearchParams(window.location.search).get('board') || 0)
+    const rows = [['Fade and beard', 'Bonfim', 'femtos-barbearia', '16:30', true], ['Gel nails', 'Cedofeita', 'unha-studio', '17:00', true], ['Massage', 'Foz', 'calma-spa', '17:45', true], ['Brows', 'Baixa', 'olhar', '09:15', false], ['Cut', 'Boavista', 'corte-certo', '10:00', false]]
+      .slice(0, n).map(([service, area, slug, time, today], i) => ({ business_name: `Place ${i + 1}`, slug, area, currency: 'EUR', service_id: `s${i}`, service_name: service, price: 15 + i * 5, mode: 'at_business', date: today ? '2026-11-26' : '2026-11-27', time, today }))
+    return { data: rows, error: null }
+  }
+  // waweb1: ?waweb=1 turns the WhatsApp offer on in the booking sheet; the opt-in is recorded.
+  if (name === 'wa_web_optin') return { data: new URLSearchParams(window.location.search).get('waweb') === '1', error: null }
+  if (name === 'booking_wa_opt_in') return { data: true, error: null }
   if (name === 'wa_book_number') return { data: new URLSearchParams(window.location.search).get('wabook') === '1' ? '15556461337' : null, error: null }
   if (name === 'admin_wa_threads') return { data: { total: 2, rows: [
     { phone: '351911222333', profile_name: 'Ana', linked_name: null, messages: 4, inbound: 2, last_at: new Date(Date.now() - 600000).toISOString(), last_body: 'Reminder', bookings: 1 },

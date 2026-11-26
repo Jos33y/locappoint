@@ -250,6 +250,10 @@
 }
 
 .lc-front-board__row {
+    min-height: 56px;
+    color: var(--lc-ink-1);
+    text-decoration: none;
+    transition: background-color var(--lc-fast) var(--lc-ease);
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: 'time what price' 'time what state';
@@ -257,6 +261,19 @@
     align-items: center;
     padding: var(--space-3) var(--space-5);
     border-top: 1px solid var(--lc-line);
+}
+
+/* Every row is a way in: a real booking, or the search for that service. */
+@media (hover: hover) {
+    .lc-front-board__row:hover {
+        background: var(--lc-highlight);
+        color: var(--lc-ink-1);
+    }
+}
+
+.lc-front-board__row:focus-visible {
+    outline: 2px solid var(--azure);
+    outline-offset: -2px;
 }
 
 .lc-front-board__row.is-booked {

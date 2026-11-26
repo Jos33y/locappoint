@@ -120,19 +120,23 @@ export const SIDES = {
     },
 }
 
-// What marketplaces take from a new client's first visit, against ours. Rates are the published
-// ones as of November 2026 (doc 43); no names on the front page.
+// What marketplaces take from a new client's first visit, against ours. Only published rates appear
+// (doc 43): Fresha 20%, Booksy Boost 30%. No names on the front page.
 export const ZERO = {
-    rates: ['20%', '25%', '30%'],
+    rates: ['20%', '30%'],
     title: 'On new clients.',
     text: 'Booking marketplaces take 20 to 30% of a new client\'s first visit. Here a new client costs a business the same as a regular: nothing during the beta, and later only a small fee on bookings clients pay online.',
     link: 'Work out what commission costs you',
 }
 
+// The commission sum on For business and Pricing (Vincent, 26 November 2026: name them). Each rate is
+// the company's own published one, with where it says so; Treatwell does not publish its rate, so it
+// is named without a number. Recheck every quarter and move CHECKED with it.
+export const COMMISSION_CHECKED = 'November 2026'
 export const COMMISSION = [
-    { key: 'fee20', label: 'A 20% new-client fee', rate: 0.2 },
-    { key: 'fee25', label: 'A 25% commission', rate: 0.25 },
-    { key: 'fee30', label: 'A 30% first-visit boost', rate: 0.3 },
+    { key: 'fresha', name: 'Fresha', rate: 0.2, what: '20% of a marketplace client\'s first visit, minimum fee applies', source: 'https://www.fresha.com/pricing' },
+    { key: 'booksy', name: 'Booksy', rate: 0.3, what: '30% of a Boost client\'s first visit, minimum and cap apply', source: 'https://biz.booksy.com/en-us/pricing' },
+    { key: 'treatwell', name: 'Treatwell', rate: null, what: 'A commission on every new client, at a rate set in each contract and not published', source: 'https://www.treatwell.es/partners/por-que-treatwell-pro/aumenta-tu-visibilidad-online' },
 ]
 
 export const DOORS = {

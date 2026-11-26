@@ -43,7 +43,7 @@ export default async ({ browser, url, check, root }) => {
         sides: [...document.querySelectorAll('.lc-sides__go')].map((a) => [a.textContent.trim(), a.getAttribute('href')]),
         zero: document.querySelector('.lc-zero__link')?.getAttribute('href'),
         board: [...document.querySelectorAll('.lc-front-board__row')].map((r) => r.classList.contains('is-booked')),
-        flaps: document.querySelectorAll('.lc-front-board__row:first-child .lc-front-flaps__cell').length,
+        flaps: document.querySelectorAll('.lc-front-board__rows li:first-child .lc-front-flaps__cell').length,
         stamp: Boolean(document.querySelector('.lc-front__ticket .lc-home-ticket__stamp')),
         countries: [...document.querySelectorAll('.lc-home-city h3')].map((h) => h.textContent),
     }))
@@ -96,6 +96,27 @@ export default async ({ browser, url, check, root }) => {
     check(/₦25,000/.test(flagos) && !/€/.test(flagos), 'Lagos sees the board in naira')
     await p.close()
 
+    // board1: real free times once there are five, each opening its booking; until then the sample,
+    // under a header that claims no day, each row a search on Explore.
+    p = await open('porto', 1272, 800, false, null, '/', '&board=5')
+    let board = await p.evaluate(() => ({
+        title: document.querySelector('.lc-front-board__title')?.textContent,
+        rows: [...document.querySelectorAll('.lc-front-board__row')].map((a) => [a.querySelector('b').textContent, a.getAttribute('href'), a.classList.contains('is-booked')]),
+        tomorrow: document.querySelectorAll('.lc-front-board__what span')[3]?.textContent,
+    }))
+    check(board.title === 'Next free times' && board.rows.length === 5 && board.rows[0][1] === '/femtos-barbearia?book=s0.2026-11-26.1630' && board.rows.every((r) => !r[2]), `five live times, each opening its booking, none marked booked: ${JSON.stringify(board)}`)
+    check(board.tomorrow === 'Baixa, tomorrow', `a time tomorrow says so: ${board.tomorrow}`)
+    await p.close()
+    p = await open('porto', 1272, 800, false, null, '/', '&board=3')
+    board = await p.evaluate(() => ({
+        title: document.querySelector('.lc-front-board__title')?.textContent,
+        first: document.querySelector('.lc-front-board__row')?.getAttribute('href'),
+        sizes: [...document.querySelectorAll('.lc-front-board__row')].map((a) => Math.round(a.getBoundingClientRect().height)),
+    }))
+    check(board.title === 'Free times near you' && board.first === '/explore?q=Skin%20fade', `too few live times: the sample, no day claimed, rows open Explore: ${JSON.stringify(board)}`)
+    check(board.sizes.every((h) => h >= 44), `every row is easy to tap: ${board.sizes.join(', ')}`)
+    await p.close()
+
     // Old addresses: /businesses keeps its words on the way to /explore, /#pricing goes to /pricing.
     p = await open('porto', 1272, 800, false, null, '/businesses?q=braids')
     check(await p.evaluate(() => window.__path === '/explore' && window.__search === '?q=braids'), '/businesses moved to /explore with the words searched')
@@ -127,15 +148,17 @@ export default async ({ browser, url, check, root }) => {
     // The commission sum: the owner's own numbers, against ours.
     p = await open('porto', 390, 844, false, null, '/pricing')
     const sum = async () => p.evaluate(() => [...document.querySelectorAll('.lc-cost__sum')].map((b) => b.firstChild.textContent))
-    check(JSON.stringify(await sum()) === JSON.stringify(['€40', '€50', '€60', '€0']), `at €20 and 10 new clients: ${JSON.stringify(await sum())}`)
+    check(JSON.stringify(await sum()) === JSON.stringify(['€40', '€60', 'Not published', '€0']), `at €20 and 10 new clients: ${JSON.stringify(await sum())}`)
     await p.evaluate(() => {
         const set = (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })) }
         set(document.querySelector('.lc-cost__money input'), '30')
         set(document.querySelector('.lc-cost__field input[type="range"]'), '20')
     })
     await wait(300)
-    check(JSON.stringify(await sum()) === JSON.stringify(['€120', '€150', '€180', '€0']) && /€2,160 a year/.test(await p.evaluate(() => document.querySelector('.lc-cost__note').textContent)), `the sum follows the owner's numbers: ${JSON.stringify(await sum())}`)
+    check(JSON.stringify(await sum()) === JSON.stringify(['€120', '€180', 'Not published', '€0']) && /€2,160 a year/.test(await p.evaluate(() => document.querySelector('.lc-cost__note').textContent)), `the sum follows the owner's numbers: ${JSON.stringify(await sum())}`)
     check(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'the sum fits a phone')
+    const named = await p.evaluate(() => ({ names: [...document.querySelectorAll('.lc-cost__label b')].map((b) => b.textContent), sources: [...document.querySelectorAll('.lc-cost__sources a')].map((a) => a.hostname), checked: document.querySelector('.lc-cost__sources span')?.textContent }))
+    check(named.names.join() === 'Fresha,Booksy,Treatwell,LocAppoint' && named.sources.join() === 'www.fresha.com,biz.booksy.com,www.treatwell.es' && /checked November 2026/.test(named.checked), `the competitors are named, each with its own page and the date checked: ${JSON.stringify(named)}`)
     await p.close()
 
     p = await open('porto')

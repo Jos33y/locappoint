@@ -1,8 +1,9 @@
-import { Field, Input, Textarea } from '../../ui'
+import { Field, Input, Switch, Textarea } from '../../ui'
 import { PhoneField } from '../../ui/PhoneField'
 import '../../../styles/client/booking-sheet.css'
 
-export const BookingDetails = ({ value, errors, email, onSignIn, onChange }) => (
+// whatsapp: the sheet offers the same news on WhatsApp (waweb1); off unless the client turns it on.
+export const BookingDetails = ({ value, errors, email, onSignIn, onChange, whatsapp = false }) => (
     <div className="lc-bk-details">
         {onSignIn && (
             <p className="lc-bk-details__who">
@@ -26,6 +27,14 @@ export const BookingDetails = ({ value, errors, email, onSignIn, onChange }) => 
                 onChange={({ e164, valid }) => onChange({ phone: e164, phoneValid: valid })}
             />
         </Field>
+        {whatsapp && (
+            <Switch
+                checked={Boolean(value.wa)}
+                onChange={(wa) => onChange({ wa })}
+                label="Also send it to me on WhatsApp"
+                description="The confirmation, any change and the reminders, to this number. Reply STOP any time to end them."
+            />
+        )}
         <Field label="Note for the business" optional>
             <Textarea value={value.notes} rows={2} maxLength={300} onChange={(e) => onChange({ notes: e.target.value })} />
         </Field>

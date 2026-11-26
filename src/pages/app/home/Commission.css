@@ -166,3 +166,48 @@
         transition: none;
     }
 }
+
+/* board1 follow-up: each row names the company and says what it takes, in its own words. */
+.lc-cost__label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.lc-cost__label b {
+    color: var(--lc-ink-1);
+    font-weight: 600;
+}
+
+.lc-cost__label small {
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-label);
+}
+
+.lc-cost__row.is-unknown .lc-cost__sum {
+    color: var(--lc-ink-3);
+    font-family: var(--lc-font-body);
+    font-size: var(--lc-t-label);
+    font-weight: 500;
+}
+
+.lc-cost__sources {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 0 var(--space-4);
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-micro);
+}
+
+.lc-cost__sources span {
+    flex-basis: 100%;
+}
+
+.lc-cost__sources a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--azure-link);
+}

@@ -216,6 +216,14 @@ export const findMatches = async ({ market, text, mode = '', when = 'soonest', t
     return data
 }
 
+// board1: the front page board's real free times, up to five, one per live business. Empty when the
+// country has none yet or the visitor asked too often; the board then shows its sample.
+export const loadBoard = async (market) => {
+    const { data, error } = await supabase.rpc('front_board', { p_market: countryOf(market).code })
+    if (error) throw error
+    return Array.isArray(data) ? data : []
+}
+
 // The chips under the box: the categories with the most live businesses anywhere in the country
 // (geo3: engine_popular takes the country, not only its cities).
 export const loadPopular = async (market) => {

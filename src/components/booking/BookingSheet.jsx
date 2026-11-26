@@ -15,6 +15,7 @@ import { onAppReturn, openPayoutLink } from '../../services/payouts'
 import { groupMax, groupMinutes, groupPrice, serviceModes, withPeople, yourTime } from '../../services/formats'
 import { kmBetween, placesOn, takesHomeVisits, travelsByDistance } from '../../services/places'
 import { enginePlace } from '../../services/engine'
+import { optInWhatsApp, webOptInOn } from '../../services/whatsapp'
 import { DayStrip } from './sheet/DayStrip'
 import { TimeGrid } from './sheet/TimeGrid'
 import { BookingTicket } from './sheet/BookingTicket'
@@ -155,6 +156,15 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
     const entry = busy[dayKey]
 
     const counts = !move && !owner
+    // waweb1: the client may ask for the same news on WhatsApp, once Meta has approved those messages.
+    const [waOffer, setWaOffer] = useState(false)
+    useEffect(() => {
+        if (move || owner) return undefined
+        let gone = false
+        webOptInOn().then((on) => { if (!gone) setWaOffer(on) })
+        return () => { gone = true }
+    }, [move, owner])
+    const waAsked = waOffer && Boolean(details.wa)
     useEffect(() => {
         if (counts) trackPage(business.id, 'start')
     }, [counts, business.id])
@@ -296,6 +306,8 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
                 } : {}),
             })
             clearPending()
+            // Their yes to WhatsApp, on the booking just made. A failure here never undoes the booking.
+            if (waAsked) await optInWhatsApp(id).catch((err) => console.warn('WhatsApp opt-in failed:', err))
             if (online) {
                 await pay(id)
                 return
@@ -569,6 +581,7 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
                             email={accountEmail}
                             onSignIn={user ? null : () => toAuth('signin')}
                             onChange={(patch) => { setDetails((d) => ({ ...d, ...patch })); setErrors({}) }}
+                            whatsapp={waOffer}
                         />
                         </>
                     )}
@@ -641,6 +654,7 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
                                 ? (auto ? `You are booked in at ${business.business_name}. You can find it in My bookings.` : `${business.business_name} has your request and will confirm it. You can find it in My bookings.`)
                                 : (auto ? `You are booked in at ${business.business_name}.` : `${business.business_name} has your request and will confirm it.`)}
                         {!move && !user && <> We sent the details to <b>{details.email.trim().toLowerCase()}</b>, with a link to change or cancel it.</>}
+                        {!move && waAsked && <> WhatsApp news goes to <b>{details.phone}</b> too.</>}
                     </p>
                     {auto && event && <AddToCalendar booking={event} />}
                     {!move && !user && (

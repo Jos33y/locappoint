@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useCity } from '../../../hooks/useCity'
 import Head from './Head'
-import { COMMISSION } from './content'
+import { COMMISSION, COMMISSION_CHECKED } from './content'
 import { money } from './useSignUp'
 import './Commission.css'
 
@@ -16,13 +16,13 @@ const Commission = () => {
     const [clients, setClients] = useState(10)
     useEffect(() => { setPrice(START[city.currency] || 20) }, [city.currency])
     const each = Math.max(0, Number(price) || 0)
-    const rows = COMMISSION.map((c) => ({ ...c, month: Math.round(each * clients * c.rate) }))
-    const top = Math.max(1, ...rows.map((r) => r.month))
-    const year = rows[rows.length - 1].month * 12
+    const rows = COMMISSION.map((c) => ({ ...c, month: c.rate == null ? null : Math.round(each * clients * c.rate) }))
+    const top = Math.max(1, ...rows.map((r) => r.month || 0))
+    const year = Math.max(...rows.map((r) => r.month || 0)) * 12
     return (
         <section className="lc-home-section" id="commission" aria-labelledby="lc-cost-title">
             <div className="lc-home__wrap">
-                <Head id="lc-cost-title" title="What a new client really costs" lede="Marketplaces take a cut of every new client's first visit. Put in your own numbers." />
+                <Head id="lc-cost-title" title="What a new client really costs" lede="Fresha, Booksy and Treatwell take a cut of a new client's first visit. Put in your own numbers." />
                 <div className="lc-cost">
                     <div className="lc-cost__inputs">
                         <label className="lc-cost__field">
@@ -39,20 +39,24 @@ const Commission = () => {
                     </div>
                     <ul className="lc-cost__rows">
                         {rows.map((r) => (
-                            <li key={r.key} className="lc-cost__row">
-                                <span className="lc-cost__label">{r.label}</span>
-                                <span className="lc-cost__bar" aria-hidden="true"><i style={{ width: `${(r.month / top) * 100}%` }} /></span>
-                                <b className="lc-cost__sum">{money(r.month, city.currency)}<small> a month</small></b>
+                            <li key={r.key} className={`lc-cost__row${r.month == null ? ' is-unknown' : ''}`}>
+                                <span className="lc-cost__label"><b>{r.name}</b><small>{r.what}</small></span>
+                                {r.month != null && <span className="lc-cost__bar" aria-hidden="true"><i style={{ width: `${(r.month / top) * 100}%` }} /></span>}
+                                <b className="lc-cost__sum">{r.month == null ? 'Not published' : <>{money(r.month, city.currency)}<small> a month</small></>}</b>
                             </li>
                         ))}
                         <li className="lc-cost__row is-ours">
-                            <span className="lc-cost__label">LocAppoint</span>
+                            <span className="lc-cost__label"><b>LocAppoint</b><small>No extra charge for new clients, and no subscription</small></span>
                             <span className="lc-cost__bar" aria-hidden="true"><i /></span>
                             <b className="lc-cost__sum">{money(0, city.currency)}<small> a month</small></b>
                         </li>
                     </ul>
                     <p className="lc-cost__note">
-                        {`At 30%, that is ${money(year, city.currency)} a year, taken from first visits alone. Here a new client costs the same as a regular: nothing during the beta, and later only a small fee on bookings clients pay online.`}
+                        {`At Booksy's 30%, that is ${money(year, city.currency)} a year, taken from first visits alone. Here a new client costs the same as a regular: nothing during the beta, and later only a small fee on bookings clients pay online.`}
+                    </p>
+                    <p className="lc-cost__sources">
+                        <span>{`Rates from each company's own pages, checked ${COMMISSION_CHECKED}. Minimum fees and caps change the sum for very cheap or very dear services.`}</span>
+                        {COMMISSION.map((c) => <a key={c.key} href={c.source} target="_blank" rel="noopener noreferrer">{c.name}</a>)}
                     </p>
                 </div>
             </div>

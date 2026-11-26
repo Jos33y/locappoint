@@ -25,6 +25,17 @@ export const showNumber = (digits) => {
     return d ? `+${d}` : ''
 }
 
+// waweb1: whether the booking sheet offers WhatsApp news for a website booking (WhatsApp live and the
+// website templates approved), and the client's yes, sent right after the booking is made.
+export const webOptInOn = async () => {
+    try {
+        return Boolean(await call('wa_web_optin'))
+    } catch {
+        return false
+    }
+}
+export const optInWhatsApp = (appointmentId) => call('booking_wa_opt_in', { p_appointment: appointmentId })
+
 // The number for "Book on WhatsApp" on business pages: null until WhatsApp is live and the agent is on.
 export const loadBookNumber = async () => {
     try {

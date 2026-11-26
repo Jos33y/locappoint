@@ -182,6 +182,18 @@ export default async ({ browser, url, check, server, root }) => {
     }
     check(/amanhã às 10:30/.test(client.clientNews('booking_confirmed', { ...cb, lang: 'pt' }, true).text) && /tomorrow at 10:30/.test(client.clientNews('booking_confirmed', cb, true).text), 'when, in their language')
     check(/locappoint\.com\/b\/tok123/.test(client.clientNews('booking_confirmed', cb, true).text) && /Paid: .*20\.49/.test(client.clientNews('booking_confirmed', cb, true).text), 'confirmed: the manage link and what was paid')
+    // waweb1: a website booking that asked for WhatsApp gets the lc_web_* templates, always, with the
+    // link to act on it, never "reply here" (the assistant cannot see website bookings).
+    const web = { ...cb, slug: 'femtos-barbearia', web: true }
+    for (const kind of clientKinds) {
+        const out = client.clientNews(kind, web, true)
+        const link = kind === 'booking_declined' || kind === 'booking_cancelled' ? 'https://locappoint.com/femtos-barbearia' : 'https://locappoint.com/b/tok123'
+        check(out?.message.type === 'template' && out.message.template.name in client.WEB_TEMPLATES && out.message.template.components[0].parameters[3]?.text === link && !/[Rr]eply here/.test(out.text) && clean(out.text), `website booking, ${kind}: ${out?.message.template.name} with ${out?.message.template.components[0].parameters[3]?.text}`)
+    }
+    check(Object.values(client.WEB_TEMPLATES).every((t) => t.sample.length === 4 && !/^\{\{|\}\}\W*$/.test(t.body)), 'each website template has its four samples and neither starts nor ends on a value, as Meta asks')
+    const webSql = fs.readFileSync(path.join(root, 'supabase', 'migrations', 'waweb1.sql'), 'utf8')
+    check(/web_optin boolean NOT NULL DEFAULT false/.test(webSql) && /interval '30 minutes'/.test(webSql) && /NOT x\.wa_opt_in/.test(webSql), 'off until approved; consent only right after booking, and once')
+
     const due = client.clientNews('booking_reminder', cb, false)
     check(due?.message.template.name === 'lc_client_upcoming' && /^Your booking at Femtos Barbearia is coming up: Haircut, tomorrow at 10:30\./.test(due.text) && !('lc_client_reminder' in client.CLIENT_TEMPLATES), `the reminder after 24 hours uses lc_client_upcoming: ${due?.text}`)
     for (const [name, t] of Object.entries(client.CLIENT_TEMPLATES)) {

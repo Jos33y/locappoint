@@ -122,6 +122,58 @@ export const CLIENT_TEMPLATES = {
     },
 } as const
 
+// waweb1: for a booking made on the website whose client asked for WhatsApp too. The assistant cannot
+// see website bookings, so these never say "reply here": they carry the link instead, {{4}}. Values:
+// {{1}} business, {{2}} service, {{3}} when, {{4}} the change or cancel link (the business page when
+// the booking is over). Submitted with make-template-web.ps1; the words must match it exactly.
+export const WEB_TEMPLATES = {
+    lc_web_requested: {
+        body: 'Your request at {{1}} for {{2}}, {{3}}, is sent, and the business confirms soon. To change or cancel, open {{4}} any time.',
+        sample: ['Barbearia Rio', 'Haircut', 'Friday 10 October at 11:00', 'https://locappoint.com/b/7Hq2xK9m'],
+    },
+    lc_web_confirmed: {
+        body: 'You are booked at {{1}}: {{2}}, {{3}}. To change or cancel, open {{4}} any time.',
+        sample: ['Barbearia Rio', 'Haircut', 'Friday 10 October at 11:00', 'https://locappoint.com/b/7Hq2xK9m'],
+    },
+    lc_web_declined: {
+        body: 'Your request at {{1}} for {{2}}, {{3}}, was not accepted. If you paid online, the refund is on its way. To pick another time, open {{4}} and choose again.',
+        sample: ['Barbearia Rio', 'Haircut', 'Friday 10 October at 11:00', 'https://locappoint.com/barbearia-rio'],
+    },
+    lc_web_cancelled: {
+        body: 'Your booking at {{1}} for {{2}}, {{3}}, was cancelled by the business. If you paid online, the refund is on its way. To book again, open {{4}} and pick a time.',
+        sample: ['Barbearia Rio', 'Haircut', 'Friday 10 October at 11:00', 'https://locappoint.com/barbearia-rio'],
+    },
+    lc_web_moved: {
+        body: 'Your booking at {{1}} for {{2}} has moved to {{3}}. If that time does not work, open {{4}} to change or cancel.',
+        sample: ['Barbearia Rio', 'Haircut', 'Friday 10 October at 11:00', 'https://locappoint.com/b/7Hq2xK9m'],
+    },
+    lc_web_upcoming: {
+        body: 'Your booking at {{1}} is coming up: {{2}}, {{3}}. To change or cancel, open {{4}} any time.',
+        sample: ['Barbearia Rio', 'Haircut', 'tomorrow at 10:30', 'https://locappoint.com/b/7Hq2xK9m'],
+    },
+} as const
+
+const WEB_EVENT: Record<string, keyof typeof WEB_TEMPLATES> = {
+    booking_requested: 'lc_web_requested',
+    booking_confirmed: 'lc_web_confirmed',
+    booking_declined: 'lc_web_declined',
+    booking_cancelled: 'lc_web_cancelled',
+    booking_moved: 'lc_web_moved',
+    booking_reminder: 'lc_web_upcoming',
+}
+
+// A website booking's news: always a template, with the link to act on it.
+const webNews = (event: string, b: Booking): Outgoing | null => {
+    const name = WEB_EVENT[event]
+    if (!name) return null
+    const over = event === 'booking_declined' || event === 'booking_cancelled'
+    const link = over ? (b.slug ? `${SITE}/${b.slug}` : '') : (manage(b) || (b.slug ? `${SITE}/${b.slug}` : ''))
+    if (!link) return null
+    const values = [biz(b), svc(b), whenText(b, 'en'), link]
+    const shown = WEB_TEMPLATES[name].body.replace(/\{\{(\d)\}\}/g, (_, i) => values[Number(i) - 1])
+    return template(name, 'en', values, [], shown)
+}
+
 const CLIENT_EVENT: Record<string, keyof typeof CLIENT_TEMPLATES | null> = {
     booking_requested: null,
     booking_confirmed: 'lc_client_confirmed',
@@ -132,7 +184,8 @@ const CLIENT_EVENT: Record<string, keyof typeof CLIENT_TEMPLATES | null> = {
     support_reply: 'lc_client_support',
 }
 
-export const clientNews = (event: string, b: Booking & { lang?: string }, inWindow: boolean): Outgoing | null => {
+export const clientNews = (event: string, b: Booking & { lang?: string, web?: boolean }, inWindow: boolean): Outgoing | null => {
+    if (b.web === true) return webNews(event, b)
     if (!(event in CLIENT_EVENT)) return null
     if (!inWindow) {
         const name = CLIENT_EVENT[event]
