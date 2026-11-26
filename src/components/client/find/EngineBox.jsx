@@ -453,17 +453,17 @@ export const EngineBox = ({ title = 'What do you need?', browseTo = '/client/sea
             {abroad && result.status === 'idle' && (
                 <div className="lc-eng__abroad is-scene">
                     <AbroadScene country={countryName(abroad)} />
-                    <h3 className="lc-eng__headline">{`We are in Nigeria and Portugal. ${countryName(abroad)} is on the list.`}</h3>
+                    <h3 className="lc-eng__headline">{`We are in Portugal and Nigeria. ${countryName(abroad)} is on the list.`}</h3>
                     <p className="lc-eng__lede">
-                        {`Booking for someone in Nigeria or Portugal? Search here.`}
+                        {`Booking for someone in Portugal or Nigeria? Search here.`}
                         {interest.missed > 0 ? ` ${interest.missed} searches came from ${countryName(abroad)} this month.` : ''}
                     </p>
                     {askHome
                         ? <TellMeWhen country={abroad} title={`Tell me when ${countryName(abroad)} opens`} label="Tell me" done={`Done. We will tell you when Locappoint opens in ${countryName(abroad)}.`} />
                         : <Button size="sm" variant="secondary" onClick={() => setAskHome(true)}>{`Want Locappoint in ${countryName(abroad)}?`}</Button>}
                     <span className="lc-eng__pick">
-                        <button type="button" className="lc-eng__country" onClick={() => pickCity('ng')}><span className="lc-eng__countryart" aria-hidden="true"><CityPattern world="adire" centred size={14} /></span><span>Book in <b>Nigeria</b></span></button>
                         <button type="button" className="lc-eng__country" onClick={() => pickCity('pt')}><span className="lc-eng__countryart" aria-hidden="true"><CityPattern world="azulejo" centred size={14} /></span><span>Book in <b>Portugal</b></span></button>
+                        <button type="button" className="lc-eng__country" onClick={() => pickCity('ng')}><span className="lc-eng__countryart" aria-hidden="true"><CityPattern world="adire" centred size={14} /></span><span>Book in <b>Nigeria</b></span></button>
                     </span>
                 </div>
             )}
@@ -471,7 +471,7 @@ export const EngineBox = ({ title = 'What do you need?', browseTo = '/client/sea
                 <div className="lc-eng__abroad">
                     <p className="lc-eng__note">
                         <Globe size={16} aria-hidden="true" />
-                        <span>{`You are in ${countryName(abroad)}. Locappoint books businesses in Nigeria and Portugal, so search here to book for someone there.`}</span>
+                        <span>{`You are in ${countryName(abroad)}. Locappoint books businesses in Portugal and Nigeria, so search here to book for someone there.`}</span>
                     </p>
                 </div>
             )}

@@ -16,7 +16,7 @@ import '../../../styles/admin/calls-chat.css'
 import '../../../styles/admin/traffic.css'
 
 const PERIODS = [[7, '7 days'], [30, '30 days'], [90, '90 days']]
-const COUNTRIES = [['', 'All'], ['NG', 'Nigeria'], ['PT', 'Portugal']]
+const COUNTRIES = [['', 'All'], ['PT', 'Portugal'], ['NG', 'Nigeria']]
 const num = new Intl.NumberFormat('en-GB')
 
 // Sources as people think of them. Each kind keeps its sites, so the panel can say which.

@@ -1,4 +1,4 @@
-// Cities: Porto, Lagos and Lisbon live. The launch area takes both Portuguese metros and Lagos,
+// Cities: Porto, Lisbon and Lagos live. The launch area takes both Portuguese metros and Lagos,
 // the picked city drives Businesses, Home and Search, prices follow the business currency, and no
 // screen, email or search title still puts Lisbon first.
 
@@ -29,8 +29,8 @@ export default async ({ check, root, server }) => {
     const read = (rel) => fs.readFileSync(path.join(root, ...rel.split('/')), 'utf8')
 
     const loc = await import(pathToFileURL(path.join(root, 'src', 'constants', 'locations.js')).href)
-    // geo2: anywhere in Nigeria or Portugal joins. No launch area.
-    check(!('inLaunchArea' in loc), 'no launch area: every place in Nigeria and Portugal can join')
+    // geo2: anywhere in Portugal or Nigeria joins. No launch area.
+    check(!('inLaunchArea' in loc), 'no launch area: every place in Portugal and Nigeria can join')
     check(loc.regionsOf('NG').length === 37 && loc.regionsOf('PT').length === 20, 'every state and district can be picked')
     check(loc.townsIn('PT', 'Braga').some((t) => t.value === 'Guimarães') && loc.townsIn('PT', 'Braga').every((t) => t.district === 'Braga'), 'a district lists its own municipalities')
     check(loc.firstTown('PT', 'Porto') === 'Porto' && loc.firstTown('PT', 'Lisboa') === 'Lisbon' && loc.firstTown('NG', 'FCT') === 'Abuja', 'a district or state brings its main town')
@@ -61,9 +61,14 @@ export default async ({ check, root, server }) => {
     check(/useCity\(\)/.test(cta) && !/useCohort|COHORT_ONBOARDED|first ten/i.test(cta), 'the home page closer follows the picked country and shows no business count')
 
     const engine = read('src/services/engine.js')
-    check(/code: 'porto'[^\n]*live: true/.test(engine) && /code: 'lagos'[^\n]*live: true/.test(engine) && /code: 'lisbon'[^\n]*live: true/.test(engine), 'Porto, Lagos and Lisbon are live')
+    check(/code: 'porto'[^\n]*live: true/.test(engine) && /code: 'lagos'[^\n]*live: true/.test(engine) && /code: 'lisbon'[^\n]*live: true/.test(engine), 'Porto, Lisbon and Lagos are live')
     check(/Africa\/Lagos/.test(engine) && /lc:country/.test(engine) && /lc\.city/.test(engine), 'geo1: the first country comes from the time zone, an old city carries over, and a change reaches every page')
-    check(/code: 'ng'[^\n]*cities: \['lagos'\]/.test(engine) && /code: 'pt'[^\n]*cities: \['porto', 'lisbon'\]/.test(engine), 'geo1: Nigeria and Portugal, each with its cities under it')
+    // order1: Portugal comes first wherever the two countries are named or listed.
+    check(engine.indexOf("code: 'pt'") < engine.indexOf("code: 'ng'"), 'the country list starts with Portugal')
+    check(read('src/constants/locations.js').indexOf("value: 'PT'") < read('src/constants/locations.js').indexOf("value: 'NG'"), 'the join country picker starts with Portugal')
+    const nigeriaFirst = ['src', 'server', 'supabase/functions'].flatMap((d) => walk(path.join(root, d))).filter((f) => /Nigeria (and|or) Portugal/.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(root, f))
+    check(nigeriaFirst.length === 0, `no copy names Nigeria before Portugal: ${nigeriaFirst.join(', ')}`)
+    check(/code: 'ng'[^\n]*cities: \['lagos'\]/.test(engine) && /code: 'pt'[^\n]*cities: \['porto', 'lisbon'\]/.test(engine), 'geo1: Portugal and Nigeria, each with its cities under it')
     check(/<CountrySwitch/.test(read('src/components/common/AppHeader.jsx')) && /<CountrySwitch/.test(read('src/pages/client/ClientLayout.jsx')), 'the country switch is in the site header and the client app')
     for (const file of ['src/pages/app/Businesses.jsx', 'src/pages/client/Home.jsx', 'src/pages/client/Search.jsx']) {
         const text = read(file)
@@ -89,5 +94,5 @@ export default async ({ check, root, server }) => {
     check(/country: 'PT',\s*region: 'Porto',\s*city: 'Porto'/.test(read('src/pages/business/Setup.jsx')), 'a new Portuguese business starts on Porto, in the Porto district')
     check(/useState\(startDetails\)/.test(read('src/pages/business/Setup.jsx')) && /city === 'lagos'\) return \{ \.\.\.emptyDetails, country: 'NG', region: 'Lagos', city: 'Lagos', phoneCountry: 'NG' \}/.test(read('src/pages/business/Setup.jsx')), 'a new business starts in the city picked in the header')
     check(/Portugal time/.test(read('src/constants/support.js')), 'support hours are given in Portugal time')
-    check(/in Nigeria and Portugal/.test(read('server/seo.mjs')) && !/Porto, Lagos and Lisbon/.test(read('server/seo.mjs')), 'search titles name the two countries')
+    check(/in Portugal and Nigeria/.test(read('server/seo.mjs')) && !/Porto, Lisbon and Lagos/.test(read('server/seo.mjs')), 'search titles name the two countries')
 }

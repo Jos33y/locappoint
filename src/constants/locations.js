@@ -341,8 +341,8 @@ export const timezoneForPlace = (country, city) => {
     return deviceZone()
 }
 
-// geo2: a business joins anywhere in Nigeria or Portugal. Its state or district, then its town.
-export const JOIN_COUNTRIES = [{ value: 'NG', label: 'Nigeria' }, { value: 'PT', label: 'Portugal' }]
+// geo2: a business joins anywhere in Portugal or Nigeria. Its state or district, then its town.
+export const JOIN_COUNTRIES = [{ value: 'PT', label: 'Portugal' }, { value: 'NG', label: 'Nigeria' }]
 export const regionsOf = (country) => (country === 'NG' ? NG_STATES : country === 'PT' ? PT_DISTRICTS : [])
 export const regionWord = (country) => (country === 'NG' ? 'State' : country === 'PT' ? 'District' : 'Region')
 

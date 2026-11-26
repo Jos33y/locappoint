@@ -17,8 +17,8 @@ export const MARKETS = [
 // What a visitor picks: a country. cities are the market codes under it; sample is the city whose
 // example content (tickets, pages) a generic screen shows; home is the place said in examples.
 export const COUNTRIES = [
-    { code: 'ng', iso: 'NG', name: 'Nigeria', country: 'Nigeria', timeZone: 'Africa/Lagos', currency: 'NGN', cities: ['lagos'], sample: 'lagos', street: '12 Admiralty Way, Lekki, Lagos' },
     { code: 'pt', iso: 'PT', name: 'Portugal', country: 'Portugal', timeZone: 'Europe/Lisbon', currency: 'EUR', cities: ['porto', 'lisbon'], sample: 'porto', street: 'Rua de Santa Catarina 120, Porto' },
+    { code: 'ng', iso: 'NG', name: 'Nigeria', country: 'Nigeria', timeZone: 'Africa/Lagos', currency: 'NGN', cities: ['lagos'], sample: 'lagos', street: '12 Admiralty Way, Lekki, Lagos' },
 ]
 
 // The country a visitor sees: the one they picked, remembered on this device, or on a first visit the
@@ -67,7 +67,7 @@ export const onCountryChange = (callback) => {
 }
 
 // A country by its code, or the country of a city code. Unknown: Portugal.
-export const countryOf = (code) => COUNTRIES.find((c) => c.code === code) || COUNTRIES.find((c) => c.code === CITY_COUNTRY[code]) || COUNTRIES[1]
+export const countryOf = (code) => COUNTRIES.find((c) => c.code === code) || COUNTRIES.find((c) => c.code === CITY_COUNTRY[code]) || COUNTRIES[0]
 
 // The city behind the saved country, for what still needs one (the sun's place, sample pages).
 export const savedCity = () => countryOf(savedCountry()).sample

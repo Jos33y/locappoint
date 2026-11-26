@@ -77,7 +77,7 @@ const AuthShell = ({
                 </div>
 
                 <p className="auth-brand__cities">
-                    Live across <b className={city.code === 'ng' ? 'is-here' : ''}>Nigeria</b> and <b className={city.code === 'pt' ? 'is-here' : ''}>Portugal</b>
+                    Live across <b className={city.code === 'pt' ? 'is-here' : ''}>Portugal</b> and <b className={city.code === 'ng' ? 'is-here' : ''}>Nigeria</b>
                 </p>
             </aside>
 

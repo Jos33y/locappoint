@@ -6,7 +6,7 @@ import { COUNTRIES } from './content'
 // contrast; the band and the chips show the country's own patterns.
 const Cities = () => (
     <section className="lc-st-section reveal" aria-labelledby="lc-st-cities">
-        <SectionHead id="lc-st-cities" eyebrow="04 / Countries" title="Two countries, eight worlds" lede="Businesses join anywhere in Nigeria and Portugal. Each country wears four patterns from four regions; buttons, money and status keep the core colours everywhere." />
+        <SectionHead id="lc-st-cities" eyebrow="04 / Countries" title="Two countries, eight worlds" lede="Businesses join anywhere in Portugal and Nigeria. Each country wears four patterns from four regions; buttons, money and status keep the core colours everywhere." />
         <div className="lc-st-worlds is-two">
             {COUNTRIES.map((c) => (
                 <article className={`lc-world lc-world--${c.style}`} key={c.key} aria-labelledby={`lc-world-${c.key}`}>

@@ -7,7 +7,7 @@ export const NEXT_SWITCH = 'Next: a full test run of everything built'
 export const WAVES = [
     { key: 'w1', name: 'Wave 1', title: 'The launch product', sub: 'Payments, visits at home and online, the booking engine, WhatsApp, trust and policies.', state: 'done', tag: 'Done' },
     { key: 'fixes', name: 'Now', title: 'Launch fixes and switch-ons', sub: 'Calls and chat inside a booking are built, and the chat now reaches people on WhatsApp. Google Maps billing is on and the Android app is in internal testing on Google Play. The clean-up pass has done the owner and admin screens; next the public page, a full test run, then Google Play review and the App Store. Also before launch: the English copy, then Portuguese for Portugal.', state: 'now', tag: 'Building' },
-    { key: 'system', name: 'Built', title: 'Countries, and our own look', sub: 'Join and book anywhere in Nigeria and Portugal, search from where you are, travel priced by road, eight country worlds, Today in daylight.', state: 'done', tag: 'Done' },
+    { key: 'system', name: 'Built', title: 'Countries, and our own look', sub: 'Join and book anywhere in Portugal and Nigeria, search from where you are, travel priced by road, eight country worlds, Today in daylight.', state: 'done', tag: 'Done' },
     { key: 'calls', name: 'Built', title: 'Calls and chat inside a booking', sub: 'A video or audio room for every online booking, held on Locappoint, with up to two guests. A chat in every booking that closes a day after it, where you can move, cancel or be offered a service. Nothing recorded, for everyone; Support reads a chat only when you share it with a report.', state: 'done', tag: 'Done' },
     { key: 'w2', name: 'Wave 2', title: 'Why owners stay', sub: 'Fill the gap, Momentum and owner launch videos, Quote first.', state: 'planned', tag: 'After launch' },
     { key: 'scale', name: 'At 100 to 200 businesses', title: 'Found everywhere', sub: 'Book on Google, and booking from AI assistants.', state: 'planned', tag: 'Later' },
@@ -21,7 +21,7 @@ export const BUILT = [
             'Book end to end, with emails and calendar invites',
             'Move or cancel from the email, no account needed',
             '"What do you need?": three free times, each for a reason',
-            'Anywhere in Nigeria and Portugal: near me, a state, a town',
+            'Anywhere in Portugal and Nigeria: near me, a state, a town',
             'Book, move and cancel on WhatsApp, Support from the chat',
             'Visits at your place, online sessions, group bookings',
             'Reminders the day before and two hours before',
@@ -218,7 +218,7 @@ export const AFTER = [
 ]
 
 export const LINKS = [
-    { url: 'https://locappoint.com', label: 'locappoint.com', desc: 'The booking platform. Live across Nigeria and Portugal.', state: 'live', tag: 'Live' },
+    { url: 'https://locappoint.com', label: 'locappoint.com', desc: 'The booking platform. Live across Portugal and Nigeria.', state: 'live', tag: 'Live' },
     { url: 'https://locappoint.com/app', label: 'locappoint.com/app', desc: 'Android, live here now, and in internal testing on Google Play. The App Store follows.', state: 'part', tag: 'Android live' },
     { url: 'https://status.locappoint.com', label: 'status.locappoint.com', desc: 'This page.', state: 'live', tag: 'Live' },
 ]

@@ -15,7 +15,7 @@ import '../../../styles/admin/pulse.css'
 import '../../../styles/admin/calls-chat.css'
 
 const PERIODS = [[1, '24 hours'], [7, '7 days'], [30, '30 days'], [90, '90 days']]
-const COUNTRIES = [['', 'Both'], ['NG', 'Nigeria'], ['PT', 'Portugal']]
+const COUNTRIES = [['', 'Both'], ['PT', 'Portugal'], ['NG', 'Nigeria']]
 const num = new Intl.NumberFormat('en-GB')
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : null)
 
@@ -69,7 +69,7 @@ const CallsChatTab = ({ onGo }) => {
     }
 
     const periodName = PERIODS.find(([d]) => d === view.days)[1]
-    const where = view.country === 'NG' ? 'Nigeria' : view.country === 'PT' ? 'Portugal' : 'Nigeria and Portugal'
+    const where = view.country === 'NG' ? 'Nigeria' : view.country === 'PT' ? 'Portugal' : 'Portugal and Nigeria'
     const c = data?.calls || {}
     const t = data?.chat || {}
     const missed = (c.client_waited || 0) + (c.team_waited || 0) + (c.nobody || 0)

@@ -139,8 +139,8 @@ const ClientProfile = () => {
                     <div className="biz-st__rule" />
                     <PushRow Row={Row} />
                     <div className="biz-st__rule" />
-                    <Row title="WhatsApp reminders" detail="The same reminders on WhatsApp, for people who live there more than in email.">
-                        <span className="biz-soon">Soon</span>
+                    <Row title="WhatsApp" detail="Book on WhatsApp and the confirmation, any change and the reminders come to that chat, at the number you booked from. Bookings made here get them by email.">
+                        <span className="lc-cl-on">On</span>
                     </Row>
                 </Section>
 

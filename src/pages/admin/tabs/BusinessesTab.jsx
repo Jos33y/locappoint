@@ -12,7 +12,7 @@ import '../../../styles/admin/lists.css'
 const SIZE = 50
 const STAGES = [['', 'All'], ['live', 'Live'], ['setup', 'Setting up'], ['paused', 'Paused'], ['demo', 'Demo']]
 const STAGE_WORD = { live: ['Live', 'good'], setup: ['Setting up', 'info'], paused: ['Paused', 'quiet'], demo: ['Demo', 'quiet'] }
-const COUNTRIES = [['NG', 'Nigeria'], ['PT', 'Portugal']]
+const COUNTRIES = [['PT', 'Portugal'], ['NG', 'Nigeria']]
 const SORTS = [['waiting', 'Bookings waiting'], ['bookings', 'Most booked, 30 days'], ['slowest', 'Slowest to answer'], ['newest', 'Newest'], ['name', 'Name']]
 const STEPS = [['services', 'Services'], ['hours', 'Opening hours'], ['description', 'Description'], ['photo', 'Logo or photo'], ['payouts', 'Payout account'], ['shared', 'Page visited']]
 const KEYS = ['zq', 'zstage', 'zcountry', 'zsort', 'business']

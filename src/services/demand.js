@@ -6,7 +6,7 @@ import { WEB_ORIGIN, isNative } from './native'
 // the searcher's country, and how much we found. Never a name or an exact address.
 
 // The countries where businesses can join today.
-export const SERVED = ['NG', 'PT']
+export const SERVED = ['PT', 'NG']
 
 // The visitor's country, from our server (Cloudflare knows it). Asked once per page load; null when unknown.
 let asked = null

@@ -16,7 +16,7 @@ export const CITY_SAMPLE = {
 }
 
 export const HERO = {
-    eyebrow: 'For barbers, salons and studios in Nigeria and Portugal',
+    eyebrow: 'For barbers, salons and studios in Portugal and Nigeria',
     lede: 'One link where clients pick a real free time and book while you work. No more answering messages mid-appointment, and reminders so they turn up.',
     promises: ['No monthly fee', 'No app for your clients', 'Free during the beta'],
 }

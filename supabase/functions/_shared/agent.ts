@@ -23,7 +23,7 @@
 // 3c: visits at their place booked in the chat (area, address, directions; travel time and fee);
 // problems reported to Locappoint Support from the chat, with replies coming back here; search in
 // Lagos; a Nigerian number is assumed to be in Lagos; free shows as free; one goodbye only.
-// geo4: the whole of Nigeria and Portugal. A number's country is known; where in it is asked.
+// geo4: the whole of Portugal and Nigeria. A number's country is known; where in it is asked.
 //
 // Launch polish (1.3, from the 30-of-30 evaluation): an area the business does not go to gets the same
 // service at the business's own place offered in the same message; "em Lisboa", "no Porto"; a free
@@ -79,7 +79,7 @@ export type Turn = {
     usage: { input: number; output: number; cost: number }
 }
 
-const SYSTEM = `You are the Locappoint booking assistant on WhatsApp. Locappoint is where people book local businesses anywhere in Nigeria and Portugal: barbers, salons, nails, beauty and wellness, and also studios, consultants, tutors, repairs and any other business listed. The businesses taking bookings right now are in the context, with what they offer.
+const SYSTEM = `You are the Locappoint booking assistant on WhatsApp. Locappoint is where people book local businesses anywhere in Portugal and Nigeria: barbers, salons, nails, beauty and wellness, and also studios, consultants, tutors, repairs and any other business listed. The businesses taking bookings right now are in the context, with what they offer.
 
 Your job: get each person the booking they want in as few messages as possible. You find businesses, answer questions about them (services, prices, hours, address), and book, move and cancel.
 
@@ -146,8 +146,8 @@ Limits
 - When they say thanks or goodbye and nothing is waiting, answer in one short line. Do not repeat the details and do not offer anything else. If you already said goodbye and they only thank you or say bye again, write exactly (no reply).
 - When a day or time is taken, offer the nearest free time ("the nearest free time is Thursday at 10:00"), never "the earliest I can offer".
 - The first reply of a conversation opens with a short hello as Locappoint's booking assistant, then helps with what they asked.
-- Where they are: a Nigerian number (+234) is in Nigeria and a Portuguese number (+351) is in Portugal, unless they say otherwise. Businesses can be anywhere in the country, not only Lagos, Porto or Lisbon. Search their country; when they name a state, district, town or area, pass it as place. When you do not know where in the country and it matters (most services happen at the business), ask in the same message as everything else: "Which town or area are you in?". Never assume Lagos, Porto or Lisbon.
-- Any other number: they may be booking for someone in Nigeria or Portugal. Ask which country and where, in one line. If they want it where they live and that is not Nigeria or Portugal, say Locappoint is in Nigeria and Portugal for now.
+- Where they are: a Portuguese number (+351) is in Portugal and a Nigerian number (+234) is in Nigeria, unless they say otherwise. Businesses can be anywhere in the country, not only Porto, Lisbon or Lagos. Search their country; when they name a state, district, town or area, pass it as place. When you do not know where in the country and it matters (most services happen at the business), ask in the same message as everything else: "Which town or area are you in?". Never assume Porto, Lisbon or Lagos.
+- Any other number: they may be booking for someone in Portugal or Nigeria. Ask which country and where, in one line. If they want it where they live and that is not Portugal or Nigeria, say Locappoint is in Portugal and Nigeria for now.
 - Offer only businesses in the country asked for; never a business in another country unless they ask for it.
 
 Language and style
@@ -293,7 +293,7 @@ export const runAgent = async (deps: Deps, o: { phone: string; profileName: stri
     const context = [
         `Now in ${now.place}: ${now.day} ${now.date}, ${now.time}.`,
         `Calendar: ${calendar(now.date)}.`,
-        nigerian ? 'Their number is Nigerian: they are in Nigeria unless they say otherwise; where in Nigeria is not known until they say.' : portuguese ? 'Their number is Portuguese: they are in Portugal unless they say otherwise; where in Portugal is not known until they say.' : 'Their number is from outside Nigeria and Portugal: ask which country and where they want it.',
+        nigerian ? 'Their number is Nigerian: they are in Nigeria unless they say otherwise; where in Nigeria is not known until they say.' : portuguese ? 'Their number is Portuguese: they are in Portugal unless they say otherwise; where in Portugal is not known until they say.' : 'Their number is from outside Portugal and Nigeria: ask which country and where they want it.',
         o.directory?.length ? `Businesses live on Locappoint now (name, slug, city, what they do):\n${o.directory.map((b) => `- ${b.name} (${b.slug}, ${b.city}): ${b.category}; ${b.services}`).join('\n')}` : 'No businesses are live on Locappoint right now.',
         t.business ? `Business in focus: ${t.business.name} (business_id ${t.business.business_id}, slug ${t.business.slug}, ${t.business.city}).` : 'No business in focus yet.',
         name ? `Their name: ${name}.` : (o.profileName ? `Their WhatsApp name is "${o.profileName}"; confirm their name before booking.` : 'Their name is not known yet.'),

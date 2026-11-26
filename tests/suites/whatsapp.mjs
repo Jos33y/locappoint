@@ -259,7 +259,7 @@ export default async ({ browser, url, check, server, root }) => {
     let ngBody
     await agent.runAgent({ call: fakeCall, claude: async (b) => { ngBody = b; return { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Hi' }], usage: {} } }, nonce: () => 'abcdef012345' }, { phone: '2348031234567', profileName: '', message: 'hi', thread: { ...thread, business: null, history: [] } })
     check(/in Nigeria unless they say otherwise; where in Nigeria is not known/.test(ngBody.system[1].text) && /^Now in Nigeria/.test(ngBody.system[1].text) && !/in Lagos unless/.test(ngBody.system[1].text), 'a Nigerian number is Nigeria, not assumed Lagos')
-    check(/anywhere in Nigeria and Portugal/.test(ngBody.system[0].text) && !/Porto, Lagos and Lisbon/.test(ngBody.system[0].text) && /Never assume Lagos, Porto or Lisbon/.test(ngBody.system[0].text), 'the agent knows it is the whole of both countries')
+    check(/anywhere in Portugal and Nigeria/.test(ngBody.system[0].text) && !/Porto, Lisbon and Lagos/.test(ngBody.system[0].text) && /Never assume Porto, Lisbon or Lagos/.test(ngBody.system[0].text), 'the agent knows it is the whole of both countries')
     const failing = async (fn, args) => { if (fn === 'search_note') throw new Error('down'); return recCall(fn, args) }
     const finder2 = script([use('search', { city: 'lisbon', what: 'haircut' }), { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Femtos Barbearia has 10:00.' }], usage: {} }])
     const kept = await agent.runAgent({ call: failing, claude: finder2, nonce: () => 'abcdef012345' }, { phone: '254712345678', profileName: '', message: 'haircut in lisbon', thread: { ...thread, history: [] } })

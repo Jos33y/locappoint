@@ -3,7 +3,7 @@ import { JOIN_COUNTRIES, firstTown, neighbourhoodHint, regionWord, regionsOf, to
 import { OTHER_CITY } from '../../services/businessDetails'
 
 // Where the business is (geo2): country, then state or district, then the town, then the
-// neighbourhood. Anywhere in Nigeria or Portugal. A business saved in another country before keeps it
+// neighbourhood. Anywhere in Portugal or Nigeria. A business saved in another country before keeps it
 // in the list. value: { country, region, city, cityOther, neighbourhood }; onChange(patch).
 export const LocationFields = ({ value, onChange, problems = {}, pairClass, onCountry }) => {
     const { country, region } = value

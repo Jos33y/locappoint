@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
         if (!MAPS_KEY) return off()
         if (tooFast(req)) return reply(429, { error: 'Too many searches. Wait a minute.' })
 
-        // geo3: a place named in a search, as a point to rank from. Only inside Nigeria or Portugal.
+        // geo3: a place named in a search, as a point to rank from. Only inside Portugal or Nigeria.
         if (action === 'where') {
             const text = String(input.input || '').replace(/\s+/g, ' ').trim()
             const country = String(input.country || '').toUpperCase()

@@ -152,7 +152,7 @@ export default async ({ browser, url, check, cover, root }) => {
     u = await updates(p)
     const last = u.slice(-1)[0] || {}
     check(u.length === held + 1 && last.country === 'NG' && last.region === 'Enugu' && last.city === 'Enugu' && last.timezone === 'Africa/Lagos' && last.currency === 'NGN', `a business anywhere in Nigeria: country, state and town saved together ${JSON.stringify(last)}`)
-    check(await p.evaluate(() => !document.querySelector('.biz-bp__note') && !/We are open in Porto/.test(document.body.innerText)), 'no "we are open in Porto, Lagos and Lisbon" note anywhere')
+    check(await p.evaluate(() => !document.querySelector('.biz-bp__note') && !/We are open in Porto/.test(document.body.innerText)), 'no "we are open in Porto, Lisbon and Lagos" note anywhere')
     check(p.errors.length === 0, `errors ${p.errors}`)
     await p.close()
 

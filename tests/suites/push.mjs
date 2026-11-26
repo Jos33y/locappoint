@@ -198,6 +198,29 @@ export default async ({ browser, url, check, server, root }) => {
     check((await setRow(p))?.on === 'true' && (await rpcs(p, 'set_push_enabled')).some((a) => a.p_on === true), 'and back on')
     await p.close()
 
+    // profile1: each device is told what it can do. An iPhone is not sent to the Android app; a
+    // computer is told the app is for a phone; WhatsApp bookings are said to get their news there.
+    const devRow = async (ua) => {
+        const pg = await browser.newPage()
+        await pg.setUserAgent(ua)
+        await pg.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
+        await pg.goto(`${url}/?path=${encodeURIComponent('/client/profile')}&nobiz=1`, { waitUntil: 'networkidle0' })
+        await wait(700)
+        const out = await pg.evaluate(() => {
+            const rowOf = (re) => [...document.querySelectorAll('.biz-st__row')].find((x) => re.test(x.querySelector('.biz-st__rowtitle')?.textContent || ''))
+            const push = rowOf(/Phone notifications/)
+            const wa = rowOf(/^WhatsApp$/)
+            return { push: push?.textContent || '', link: push?.querySelector('a')?.textContent || '', wa: wa?.textContent || '', soon: /\bSoon\b/.test(document.body.textContent) }
+        })
+        await pg.close()
+        return out
+    }
+    const iphone = await devRow('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1')
+    check(/LocAppoint app for iPhone/.test(iphone.push) && !/Android/.test(iphone.push) && !iphone.link, `an iPhone is not sent to the Android app: ${iphone.push}`)
+    check(/Book on WhatsApp/.test(iphone.wa) && /On$/.test(iphone.wa) && !iphone.soon, `WhatsApp is on, not Soon: ${iphone.wa}`)
+    const droid = await devRow('Mozilla/5.0 (Linux; Android 14; SM-A546B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36')
+    check(/app for Android/.test(droid.push) && droid.link === 'Get the app', `an Android phone gets the app: ${droid.link}`)
+
     p = await open('/portal/settings', 390, 844, '&native=android&push=prompt&asked=1&pushoff=1')
     r = await setRow(p)
     check(r?.on === 'false', 'someone who switched it off sees it off')
@@ -217,7 +240,7 @@ export default async ({ browser, url, check, server, root }) => {
     await p.close()
     p = await open('/client/profile', 390, 844, '&nobiz=1&native=ios')
     r = await setRow(p)
-    check(/Soon/.test(r?.text || '') && !r.link, 'the iPhone app says it is coming')
+    check(/LocAppoint app for iPhone/.test(r?.text || '') && !/Soon/.test(r?.text || '') && !r.link, 'the iPhone app says, in words, that it is coming')
     await p.close()
 
     // Signing out everywhere forgets every phone

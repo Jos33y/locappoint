@@ -12,7 +12,7 @@ import { SOURCE_LABELS, loadPulse, money } from '../../../services/admin'
 import '../../../styles/admin/pulse.css'
 
 const PERIODS = [[1, '24 hours'], [7, '7 days'], [30, '30 days'], [90, '90 days']]
-const COUNTRIES = [['', 'Both'], ['NG', 'Nigeria'], ['PT', 'Portugal']]
+const COUNTRIES = [['', 'Both'], ['PT', 'Portugal'], ['NG', 'Nigeria']]
 const SOURCE = { ...SOURCE_LABELS, web: 'Page and app', manual: 'Added by businesses', unknown: 'Other' }
 const num = new Intl.NumberFormat('en-GB')
 
@@ -185,7 +185,7 @@ const OverviewTab = ({ onGo }) => {
     }, [data])
 
     const periodName = PERIODS.find(([d]) => d === view.days)[1]
-    const where = view.country === 'NG' ? 'Nigeria' : view.country === 'PT' ? 'Portugal' : 'Nigeria and Portugal'
+    const where = view.country === 'NG' ? 'Nigeria' : view.country === 'PT' ? 'Portugal' : 'Portugal and Nigeria'
     const clock = data ? new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: data.timezone }).format(new Date(data.updated_at)) : ''
     const town = data?.timezone === 'Africa/Lagos' ? 'Lagos' : 'Lisbon'
 

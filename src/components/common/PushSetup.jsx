@@ -91,18 +91,19 @@ export const PushRow = ({ Row }) => {
         if (available) pushPermission().then(setPermission)
     }, [available])
 
-    if (!available && isNative()) {
-        return (
-            <Row title="Phone notifications" detail="Coming to the iPhone app with its App Store release. Emails and the bell cover everything until then.">
-                <span className="biz-soon">Soon</span>
-            </Row>
-        )
-    }
-
+    // profile1: say what this phone can do. An iPhone has no LocAppoint app yet, so it is not sent to
+    // the Android one; a computer is told the app is for the phone.
     if (!available) {
+        const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+        const android = /Android/.test(navigator.userAgent)
+        if (iphone || isNative()) {
+            return <Row title="Phone notifications" detail="They come with the LocAppoint app for iPhone, when it is on the App Store. Until then, every email and the bell carry the same news." />
+        }
         return (
-            <Row title="Phone notifications" detail="In the Locappoint app for Android, the same news arrives as notifications, even with the app closed.">
-                <Link to="/app" className="lc-sys-push__get">Get the app</Link>
+            <Row title="Phone notifications" detail={android
+                ? 'In the LocAppoint app for Android, the same news arrives as notifications, even with the app closed.'
+                : 'On an Android phone, the LocAppoint app brings the same news as notifications, even with the app closed.'}>
+                <Link to="/app" className="lc-sys-push__get">{android ? 'Get the app' : 'See the app'}</Link>
             </Row>
         )
     }

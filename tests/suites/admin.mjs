@@ -118,7 +118,7 @@ export default async ({ browser, url, check }) => {
         stops: document.querySelector('#ap-h-stops')?.closest('section')?.textContent || '',
         value: document.querySelector('#ap-h-value')?.closest('section')?.textContent || '',
     }))
-    check(/Nigeria and Portugal, demo business left out, updated \d\d:\d\d Lisbon time/.test(ov.head), `what the view covers and when: ${ov.head}`)
+    check(/Portugal and Nigeria, demo business left out, updated \d\d:\d\d Lisbon time/.test(ov.head), `what the view covers and when: ${ov.head}`)
     check(/\+\d+%/.test(ov.big) && /from \d+/.test(ov.big), `bookings made with the change and the number before: ${ov.big}`)
     check(ov.attention[0] === 'Bookings waiting over 2 hours' && ov.attention[1] === 'Support tickets open' && ov.attention.length === 6, `what needs a person, most urgent first: ${ov.attention.join(' | ')}`)
     check(/3\.1%/.test(ov.metrics[0]) && /\+0\.4 pt/.test(ov.metrics[0]) && /38 min/.test(ov.metrics[1]) && /\u22126 min/.test(ov.metrics[1]) && /4\.0%/.test(ov.metrics[2]) && /Calls held164/.test(ov.metrics[3]) && /Nothing recorded/.test(ov.metrics[3]), `the four measures, each against before: ${ov.metrics.join(' || ')}`)

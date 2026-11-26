@@ -22,7 +22,7 @@ export default async ({ browser, url, check, server, root }) => {
 
     let p = await open()
     const text = await p.evaluate(() => document.body.innerText || '')
-    check(/Two countries live/.test(text) && !/Three cities|Porto, Lagos and Lisbon/.test(text), 'the page leads with two countries live, not three cities')
+    check(/Two countries live/.test(text) && !/Three cities|Porto, Lisbon and Lagos/.test(text), 'the page leads with two countries live, not three cities')
     check(!/Porto beta|95%|Phase 2|of 4\b|Five Porto owners/.test(text), 'nothing from the 7 October page comes back')
     check(!/[\u2014\u2013]/.test(text), 'no long dashes on the page')
     check(!/waitlist\.locappoint\.com/.test(text), 'the retired waitlist is not offered as a live link')
