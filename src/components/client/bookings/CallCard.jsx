@@ -48,6 +48,9 @@ export const CallCard = ({ booking, token = null, timeZone, forBusiness = false 
                     ? minutesSince(win.startsAt, now) < 1 ? 'Starting now' : `Started ${minutesSince(win.startsAt, now)} min ago`
                     : 'Running over'
     const fill = Math.min(1, left / 10)
+    // callfix1: for the business, one person in the room is the client waiting, so they are named.
+    const first = String(booking.client_name || '').trim().split(/\s+/)[0]
+    const waiting = forBusiness && live === 1 && first ? `${first} is in the room` : ''
 
     return (
         <section className={`lc-callcard${open && confirmed ? ' is-open' : ''}`} aria-labelledby={`call-${booking.id}`}>
@@ -72,16 +75,23 @@ export const CallCard = ({ booking, token = null, timeZone, forBusiness = false 
             </div>
 
             {open && confirmed && live > 0 && (
-                <p className="lc-callcard__in"><span className="lc-callcard__dot" aria-hidden="true" />{peopleInRoom(live)}</p>
+                <p className="lc-callcard__in"><span className="lc-callcard__dot" aria-hidden="true" />{waiting || peopleInRoom(live)}</p>
             )}
 
             {!confirmed ? (
                 <p className="lc-callcard__note">{forBusiness ? 'It opens 10 minutes before the start, once you confirm.' : `You can join once ${booking.businesses?.business_name || 'the business'} confirms.`}</p>
             ) : open ? (
-                <div className="lc-callcard__go">
-                    <p className="lc-callcard__note">You check your camera and microphone first, then go in.</p>
-                    <Button to={callPath({ token, appointmentId: booking.id })} icon={Video}>Join</Button>
-                </div>
+                forBusiness ? (
+                    <div className="lc-callcard__go is-lead">
+                        <Button to={callPath({ token, appointmentId: booking.id })} icon={Video} size="lg" full>{waiting ? `Join ${first}` : 'Join'}</Button>
+                        <p className="lc-callcard__note">You check your camera and microphone first, then go in.</p>
+                    </div>
+                ) : (
+                    <div className="lc-callcard__go">
+                        <p className="lc-callcard__note">You check your camera and microphone first, then go in.</p>
+                        <Button to={callPath({ token, appointmentId: booking.id })} icon={Video}>Join</Button>
+                    </div>
+                )
             ) : (
                 <p className="lc-callcard__note">The way in shows here 10 minutes before the start.</p>
             )}

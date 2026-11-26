@@ -24,7 +24,7 @@ import { TripControl } from './TripControl'
 import { CallCard } from '../client/bookings/CallCard'
 import { isCallRoom } from '../../services/formats'
 import { chatOpen, chatPath, useUnread } from '../../services/chat'
-import { callPath, visitCallOpen } from '../../services/calls'
+import { callPath, callWindow, visitCallOpen } from '../../services/calls'
 import { ReportSheet } from '../support/ReportSheet'
 import { ClientBlockSheet } from '../blocks/ClientBlockSheet'
 import { bookingBlock } from '../../services/clientBlocks'
@@ -168,6 +168,9 @@ const BookingDetailSheet = ({ booking, onClose }) => {
     const started = hasStarted(booking, business.timezone)
     const room = isCallRoom(booking)
     const upcoming = booking.status === 'confirmed' && !started
+    // callfix1: while a room call runs, the sheet is about joining it; how it went is asked once it ends.
+    const roomEnd = room && booking.status === 'confirmed' ? callWindow(booking, business.timezone)?.endsAt : null
+    const inCall = Boolean(roomEnd) && started && Date.now() < roomEnd
     const actions = (ACTIONS[booking.status] || []).filter((a) => started || !['completed', 'no_show'].includes(a.status))
     const whatsapp = whatsappLink(booking.client_phone)
     const paid = paidOnline(booking)
@@ -362,7 +365,7 @@ const BookingDetailSheet = ({ booking, onClose }) => {
                 <p className="biz-bks__private"><Lock size={14} aria-hidden="true" />{String(name).split(' ')[0]}&apos;s phone and email stay private: they booked through LocAppoint. {canChat ? 'Write to them in the chat; they can share their number there.' : 'They can share their number with you in the booking chat, if they choose.'}</p>
             )}
 
-            {!moving && actions.length > 0 && (
+            {!moving && actions.length > 0 && !inCall && (
                 <div className="biz-bks__do">
                     {started && booking.status === 'confirmed' && (
                         <p className="biz-bks__ask">It started at <span className="biz-num">{shortTime(booking.appointment_time)}</span>. How did it go?</p>
@@ -381,7 +384,8 @@ const BookingDetailSheet = ({ booking, onClose }) => {
                     </div>
                     {(upcoming || payHint) && (
                         <p className="biz-bks__hint">
-                            {upcoming ? <>Completed and no-show open once it starts at <span className="biz-num">{shortTime(booking.appointment_time)}</span>. </> : ''}
+                            {upcoming && roomEnd ? <>Completed and no-show open once the call ends at <span className="biz-num">{endClock(booking.appointment_time, booking.duration_minutes)}</span>. </> : ''}
+                            {upcoming && !roomEnd ? <>Completed and no-show open once it starts at <span className="biz-num">{shortTime(booking.appointment_time)}</span>. </> : ''}
                             {payHint}
                         </p>
                     )}

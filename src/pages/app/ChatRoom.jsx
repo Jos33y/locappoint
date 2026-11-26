@@ -18,6 +18,29 @@ import '../../styles/app/chat.css'
 const initials = (name) => String(name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase()
 const clockOf = (iso, timeZone) => new Date(iso).toLocaleTimeString('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const dayOf = (iso, timeZone) => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date(iso))
+// callfix1: on a phone the chat follows the visible screen, so the composer stays on the keyboard
+// or the bottom edge however the page was scrolled; iOS Safari otherwise lets it drift up.
+const useVisibleHeight = () => {
+    useEffect(() => {
+        const vv = window.visualViewport
+        if (!vv) return undefined
+        const root = document.documentElement
+        const fit = () => {
+            root.style.setProperty('--lc-chat-h', `${Math.round(vv.height)}px`)
+            root.style.setProperty('--lc-chat-top', `${Math.round(vv.offsetTop)}px`)
+        }
+        fit()
+        vv.addEventListener('resize', fit)
+        vv.addEventListener('scroll', fit)
+        return () => {
+            vv.removeEventListener('resize', fit)
+            vv.removeEventListener('scroll', fit)
+            root.style.removeProperty('--lc-chat-h')
+            root.style.removeProperty('--lc-chat-top')
+        }
+    }, [])
+}
+
 const STATUS = { confirmed: 'Confirmed', completed: 'Done', no_show: 'No-show', pending: 'Waiting', cancelled: 'Cancelled' }
 
 const Notice = ({ title, text, back }) => (
@@ -55,6 +78,7 @@ const ChatRoom = ({ guest = false }) => {
     const [booking, setBooking] = useState(null)
     const { user } = useAuth()
     const listRef = useRef(null)
+    useVisibleHeight()
     const inputRef = useRef(null)
 
     const id = routeId || info?.appointment_id

@@ -1,0 +1,606 @@
+/* The call (callfix1). Ink, our brand dark, under everything. Time running low and a weak line use the warning colour; amber stays for confirmation. The person you are with fills the stage
+   at the shape of their picture; you sit in the corner. Colour carries every state: a red control is
+   off, an azure one is on and active, Leave is red and the widest. Measures sit on a 4 px grid: 16 px
+   tile corners, 12 px for small tiles, 56 px controls (52 on a phone), 12 px between them. */
+
+.lc-room {
+    --room-bg: var(--ink);
+    --room-tile: color-mix(in srgb, var(--lc-ink-1) 6%, var(--ink));
+    --room-ctl: color-mix(in srgb, var(--lc-ink-1) 12%, var(--ink));
+    --room-ctl-hover: color-mix(in srgb, var(--lc-ink-1) 19%, var(--ink));
+    --room-line: color-mix(in srgb, var(--lc-ink-1) 10%, transparent);
+    --room-shade: color-mix(in srgb, var(--ink) 85%, transparent);
+    --room-ctl-size: 56px;
+
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--room-bg);
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-body);
+}
+
+.lc-room b { font-family: var(--lc-font-mono); font-weight: var(--font-weight-semibold); }
+
+/* ----- One line on top: what this is, who with, and the time ----- */
+.lc-room__head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 16px;
+    height: 64px;
+    padding: 0 24px;
+}
+
+.lc-room__what { flex: 1; min-width: 0; }
+
+.lc-room__title {
+    margin: 0;
+    font-family: var(--lc-font-display);
+    font-size: 16px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 20px;
+    overflow-wrap: anywhere;
+}
+
+.lc-room__with {
+    margin: 0;
+    color: var(--lc-ink-3);
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.lc-room__time {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--lc-ink-2);
+    font-size: 14px;
+    line-height: 20px;
+    white-space: nowrap;
+    transition: color var(--lc-base) var(--lc-ease);
+}
+
+.lc-room__time svg { color: var(--lc-ink-3); }
+.lc-room__time b { color: var(--lc-ink-1); }
+.lc-room__time.is-quiet { color: var(--lc-ink-3); }
+.lc-room__time.is-amber,
+.lc-room__time.is-amber svg,
+.lc-room__time.is-amber b { color: var(--lc-warning); }
+.lc-room__time.is-red,
+.lc-room__time.is-red svg,
+.lc-room__time.is-red b { color: var(--lc-danger); }
+
+/* A line under the top only when something needs saying: a weak connection, or your shared screen. */
+.lc-room__note {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 32px;
+    margin: 0;
+    padding: 0 24px 8px;
+    color: var(--lc-warning);
+    font-size: 14px;
+    line-height: 20px;
+    text-align: center;
+}
+
+.lc-room__note svg { flex: none; }
+.lc-room__note.is-share { color: var(--azure-soft); }
+
+.lc-room__note-act {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--lc-ink-1);
+    font: inherit;
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+/* ----- The stage ----- */
+.lc-room__stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin: 0 24px;
+}
+
+/* The tile takes the picture's shape and the most room that shape allows. */
+.lc-room__fill {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    container-type: size;
+}
+
+.lc-room__tile {
+    position: relative;
+    width: min(100cqw, calc(100cqh * var(--ar)));
+    height: min(100cqh, calc(100cqw / var(--ar)));
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--room-tile);
+    transition: box-shadow var(--lc-fast) var(--lc-ease);
+}
+
+.lc-room__tile.is-face { display: grid; place-items: center; }
+
+.lc-room__video,
+.lc-room__screen {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.lc-room__video.is-mirror { transform: scaleX(-1); }
+.lc-room__screen { position: absolute; inset: 0; object-fit: contain; }
+
+/* Who is speaking: a thin azure ring, inside the tile's own edge. */
+.lc-room__tile.is-speaking,
+.lc-room__me.is-speaking,
+.lc-room__thumb.is-speaking { box-shadow: inset 0 0 0 2px var(--azure), 0 0 0 1px var(--azure); }
+
+/* A face when the camera is off: initials on the brand's indigo. */
+.lc-room__face {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--lc-lagos-indigo);
+    color: var(--lc-lagos-sand);
+    font-family: var(--lc-font-display);
+    font-size: 20px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+}
+
+.lc-room__face.is-large { width: 112px; height: 112px; font-size: 40px; }
+
+/* The name sits on the picture's lower edge, lifted by a soft shadow, never in a box. */
+.lc-room__label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px 14px;
+    font-size: 14px;
+    text-shadow: 0 1px 2px var(--room-shade), 0 0 12px var(--room-shade);
+    font-weight: var(--font-weight-medium);
+    line-height: 20px;
+    pointer-events: none;
+}
+
+.lc-room__name { min-width: 0; overflow-wrap: anywhere; }
+
+.lc-room__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--lc-success);
+}
+
+.lc-room__dot.is-fair { background: var(--lc-warning); }
+.lc-room__dot.is-poor { background: var(--lc-danger); }
+
+.lc-room__muted { flex: none; color: var(--lc-danger); filter: drop-shadow(0 1px 2px var(--room-shade)); }
+.lc-room__dot { box-shadow: 0 0 0 2px var(--room-shade); }
+
+/* You, in the picture's corner (or the stage's, while you wait), at your own picture's shape. */
+.lc-room__me {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: clamp(128px, 20%, 216px);
+    aspect-ratio: var(--ar);
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--room-tile);
+    box-shadow: 0 0 0 1px var(--room-line), 0 12px 32px color-mix(in srgb, var(--ink) 70%, transparent);
+    transition: box-shadow var(--lc-fast) var(--lc-ease);
+}
+
+.lc-room__me .lc-room__label,
+.lc-room__thumb .lc-room__label { padding: 0 10px 8px; font-size: 12px; line-height: 16px; gap: 6px; }
+
+.lc-room__me .lc-room__dot,
+.lc-room__thumb .lc-room__dot { width: 6px; height: 6px; }
+
+/* Waiting for the other person. */
+.lc-room__waiting {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 24px;
+    text-align: center;
+}
+
+.lc-room__face.is-waiting {
+    margin-bottom: 16px;
+    box-shadow: 0 0 0 8px var(--room-tile), 0 0 0 9px var(--room-line);
+}
+
+.lc-room__waiting-title {
+    margin: 0;
+    font-family: var(--lc-font-display);
+    font-size: 20px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 28px;
+}
+
+.lc-room__waiting-text {
+    max-width: 340px;
+    margin: 0;
+    color: var(--lc-ink-3);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* A shared screen leads; the people sit in a rail beside it. */
+.lc-room__stage.is-sharing {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 232px;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 16px;
+}
+
+.lc-room__shared {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--room-tile);
+}
+
+.lc-room__rail {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+}
+
+.lc-room__thumb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--room-tile);
+}
+
+/* While the room connects, its face and words fill the stage. */
+.lc-room .lc-call--connecting { flex: 1; min-height: 0; background: none; }
+
+/* ----- The controls ----- */
+.lc-room__controls {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 24px 24px;
+}
+
+.lc-room__ctl {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--room-ctl-size);
+    height: var(--room-ctl-size);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--room-ctl);
+    color: var(--lc-ink-1);
+    cursor: pointer;
+    transition: background-color var(--lc-fast) var(--lc-ease), color var(--lc-fast) var(--lc-ease);
+}
+
+.lc-room__ctl:hover { background: var(--room-ctl-hover); }
+.lc-room__ctl.is-off { background: var(--danger); color: var(--lc-on-accent); }
+.lc-room__ctl.is-active { background: var(--azure); color: var(--lc-on-accent); }
+.lc-room__ctl.is-leave { background: var(--danger); color: var(--lc-on-accent); }
+.lc-room__ctl.is-wide { width: calc(var(--room-ctl-size) + 24px); border-radius: calc(var(--room-ctl-size) / 2); }
+
+@media (hover: hover) {
+    .lc-room__ctl.is-off:hover,
+    .lc-room__ctl.is-leave:hover { background: color-mix(in srgb, var(--danger) 88%, var(--lc-ink-1)); }
+    .lc-room__ctl.is-active:hover { background: var(--azure-soft); }
+}
+
+.lc-room__ctl:focus-visible,
+.lc-room__menu-item:focus-visible,
+.lc-room__x:focus-visible,
+.lc-room__rejoin:focus-visible,
+.lc-room__back:focus-visible,
+.lc-room__note-act:focus-visible,
+.lc-room__device select:focus-visible {
+    outline: 2px solid var(--azure-soft);
+    outline-offset: 3px;
+}
+
+/* The gap before Leave, so it never sits in reach of the microphone by accident. */
+.lc-room__gap { width: 4px; }
+
+/* Each control names itself on hover, after a pause, and on keyboard focus. */
+.lc-room__ctl[data-tip]::after {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    z-index: 5;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--lc-raised);
+    box-shadow: 0 0 0 1px var(--lc-line-strong);
+    color: var(--lc-ink-1);
+    font-size: 12px;
+    font-weight: var(--font-weight-medium);
+    line-height: 16px;
+    white-space: nowrap;
+    content: attr(data-tip);
+    opacity: 0;
+    transform: translateX(-50%);
+    pointer-events: none;
+    transition: opacity var(--lc-fast) var(--lc-ease);
+}
+
+.lc-room__ctl[aria-expanded="true"]::after { display: none; }
+
+@media (hover: hover) {
+    .lc-room__ctl:hover::after { opacity: 1; transition-delay: 400ms; }
+}
+
+.lc-room__ctl:focus-visible::after { opacity: 1; }
+
+/* More: settings, troubleshooting and full screen, above the button. */
+.lc-room__more { position: relative; }
+
+.lc-room__menu {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    width: 224px;
+    padding: 6px;
+    border-radius: 12px;
+    background: var(--lc-raised);
+    box-shadow: 0 0 0 1px var(--lc-line-strong), 0 16px 40px color-mix(in srgb, var(--ink) 70%, transparent);
+    transform: translateX(-50%);
+}
+
+.lc-room__menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--lc-ink-1);
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.lc-room__menu-item svg { flex: none; color: var(--lc-ink-3); }
+.lc-room__menu-item:hover { background: var(--lc-raised-hover); }
+
+/* ----- Settings and troubleshooting ----- */
+.lc-room__veil {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: color-mix(in srgb, var(--ink) 72%, transparent);
+}
+
+.lc-room__sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: min(440px, 100%);
+    max-height: calc(100dvh - 32px);
+    box-sizing: border-box;
+    padding: 20px 24px 24px;
+    border-radius: 16px;
+    background: var(--lc-panel);
+    box-shadow: 0 0 0 1px var(--lc-line-strong), 0 24px 64px color-mix(in srgb, var(--ink) 70%, transparent);
+}
+
+.lc-room__sheet.is-wide { width: min(760px, 100%); }
+
+.lc-room__sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+
+.lc-room__sheet-head h2 {
+    margin: 0;
+    font-family: var(--lc-font-display);
+    font-size: 18px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 24px;
+}
+
+.lc-room__x {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-right: -8px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--lc-ink-2);
+    cursor: pointer;
+}
+
+.lc-room__x:hover { background: var(--lc-highlight); color: var(--lc-ink-1); }
+
+.lc-room__sheet-note { margin: 0; color: var(--lc-ink-3); font-size: 14px; line-height: 20px; }
+
+.lc-room__devices { display: flex; flex-direction: column; gap: 16px; }
+.lc-room__device { display: flex; flex-direction: column; gap: 8px; }
+
+.lc-room__device-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--lc-ink-3);
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.lc-room__device select {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--lc-line-strong);
+    border-radius: 10px;
+    background: var(--lc-well);
+    color: var(--lc-ink-1);
+    font: inherit;
+    font-size: 14px;
+}
+
+.lc-room__debug {
+    flex: 1;
+    min-height: 0;
+    max-height: 64dvh;
+    overflow-y: auto;
+    border-radius: 12px;
+    scrollbar-width: none;
+}
+
+.lc-room__debug::-webkit-scrollbar { display: none; }
+
+/* ----- After leaving ----- */
+.lc-room__left {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px;
+    text-align: center;
+}
+
+.lc-room__left .lc-room__face { margin-bottom: 16px; opacity: 0.6; }
+
+.lc-room__left-title {
+    margin: 0;
+    font-family: var(--lc-font-display);
+    font-size: 22px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 28px;
+}
+
+.lc-room__left-text {
+    max-width: 360px;
+    margin: 0;
+    color: var(--lc-ink-3);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.lc-room__left-go { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 24px; }
+
+.lc-room__rejoin {
+    min-width: 176px;
+    height: 48px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--azure);
+    color: var(--lc-on-accent);
+    font: inherit;
+    font-size: 15px;
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+}
+
+.lc-room__rejoin:hover { background: var(--azure-soft); }
+
+.lc-room__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 44px;
+    padding: 0 12px;
+    border: 0;
+    background: none;
+    color: var(--lc-ink-2);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.lc-room__back:hover { color: var(--lc-ink-1); }
+
+/* ----- A phone ----- */
+@media (max-width: 719px) {
+    .lc-room { --room-ctl-size: 52px; }
+    .lc-room__head { height: 56px; padding: 0 16px; }
+    .lc-room__note { padding: 0 16px 8px; font-size: 13px; }
+    .lc-room__stage { margin: 0 12px; }
+
+    /* You move to the top corner, out of the way of the controls. */
+    /* The person you are with fills the phone, as a phone call does; you sit in the top corner. */
+    .lc-room__tile.is-main { width: 100%; height: 100%; }
+    .lc-room__me { top: 12px; right: 12px; bottom: auto; width: 96px; }
+    .lc-room__me .lc-room__label { padding: 0 8px 6px; }
+    .lc-room__me .lc-room__name { display: none; }
+
+    .lc-room__stage.is-sharing { display: flex; flex-direction: column; gap: 12px; }
+    .lc-room__shared { flex: 1; }
+    .lc-room__rail { flex-direction: row; flex: none; }
+    .lc-room__thumb { flex: 1; }
+
+    .lc-room__controls { gap: 10px; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); }
+    .lc-room__ctl-share,
+    .lc-room__menu-full { display: none; }
+    .lc-room__ctl[data-tip]::after { display: none; }
+    .lc-room__face.is-large { width: 96px; height: 96px; font-size: 34px; }
+    .lc-room__device select { font-size: 16px; }
+    .lc-room__sheet { align-self: end; border-radius: 16px 16px 12px 12px; }
+}
+
+@media (max-width: 359px) {
+    .lc-room { --room-ctl-size: 48px; }
+    .lc-room__controls { gap: 8px; padding-left: 12px; padding-right: 12px; }
+    .lc-room__ctl.is-wide { width: calc(var(--room-ctl-size) + 16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lc-room__ctl,
+    .lc-room__ctl[data-tip]::after,
+    .lc-room__tile,
+    .lc-room__me,
+    .lc-room__time { transition: none; }
+}

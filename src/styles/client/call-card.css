@@ -127,6 +127,10 @@
 
 .lc-callcard__go .ui-btn { flex: none; min-height: 44px; }
 
+/* callfix1: in the owner's booking sheet, joining leads while the room is open. */
+.lc-callcard__go.is-lead { flex-direction: column; align-items: stretch; gap: var(--space-2); }
+.lc-callcard__go.is-lead .lc-callcard__note { text-align: center; }
+
 /* call1c: guests invited by email. */
 .lc-guests { display: flex; flex-direction: column; gap: var(--space-2); }
 

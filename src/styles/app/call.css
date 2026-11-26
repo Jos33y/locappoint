@@ -1,11 +1,16 @@
-/* A booking's call: the room's state, the lobby, and the call under our own bar. Full screen, phone
+/* A booking's call: the room's state and the lobby. The call itself is in call-room.css. Full screen, phone
    first; the lobby keeps a phone's width on larger screens, the call takes all of it. */
 
 .lc-call {
+    /* callfix1: the lobby and the call share one Ink room; surfaces on it are lifted from Ink itself. */
+    --lc-card: color-mix(in srgb, var(--lc-ink-1) 6%, var(--ink));
+    --lc-well: color-mix(in srgb, var(--lc-ink-1) 4%, var(--ink));
+    --lc-raised-hover: color-mix(in srgb, var(--lc-ink-1) 14%, var(--ink));
+
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
-    background: var(--lc-canvas);
+    background: var(--ink);
     color: var(--lc-ink-1);
     font-family: var(--lc-font-body);
     font-size: var(--lc-t-body);
@@ -14,42 +19,13 @@
 
 .lc-call b { font-family: var(--lc-font-mono); font-weight: var(--font-weight-semibold); }
 
-.lc-call__top,
-.lc-call__bar {
+.lc-call__top {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     column-gap: var(--space-2);
     align-items: center;
     padding: var(--space-2) var(--space-4) var(--space-2) var(--space-1);
-    border-bottom: 1px solid var(--lc-line);
-    background: var(--lc-glass);
-    backdrop-filter: var(--lc-glass-blur);
 }
-
-.lc-call__bar {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    padding-left: var(--space-4);
-}
-
-/* Switching between video and audio only, when the service allows both. */
-.lc-call__switch {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    min-height: 44px;
-    padding: 0 var(--space-3);
-    border: 0;
-    border-radius: var(--radius-full);
-    background: none;
-    box-shadow: inset 0 0 0 1px var(--lc-line-strong);
-    color: var(--lc-ink-1);
-    font: var(--font-weight-semibold) var(--lc-t-label) var(--lc-font-body);
-    white-space: nowrap;
-    cursor: pointer;
-}
-
-.lc-call__switch:hover { background: var(--lc-raised); }
-.lc-call__switch:focus-visible { outline: 2px solid var(--lc-info); outline-offset: 2px; }
 
 .lc-call__back {
     display: grid;
@@ -59,11 +35,9 @@
     color: var(--lc-ink-1);
 }
 
-.lc-call__top-what,
-.lc-call__bar-what { min-width: 0; }
+.lc-call__top-what { min-width: 0; }
 
-.lc-call__top-title,
-.lc-call__bar-title {
+.lc-call__top-title {
     margin: 0;
     font-family: var(--lc-font-display);
     font-size: 1rem;
@@ -71,25 +45,26 @@
     line-height: var(--lc-lh-snug);
 }
 
-.lc-call__top-meta,
-.lc-call__bar-meta {
+.lc-call__top-meta {
     margin: 0;
     color: var(--lc-ink-3);
     font-size: var(--lc-t-micro);
 }
 
-.lc-call__chip {
+/* When the call starts, as plain words. Azure once it is near or on. */
+.lc-call__when {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    min-height: 28px;
-    padding: 0 var(--space-3);
-    border-radius: var(--radius-full);
-    background: var(--lc-info-tint);
-    color: var(--lc-info);
-    font-size: var(--lc-t-micro);
+    margin: 0;
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-label);
     white-space: nowrap;
 }
+
+.lc-call__when svg { color: var(--lc-ink-3); }
+.lc-call__when.is-now,
+.lc-call__when.is-now svg { color: var(--lc-info); }
 
 .lc-call__lobby {
     display: flex;
@@ -135,41 +110,83 @@
     font-weight: var(--font-weight-semibold);
 }
 
-.lc-call__tag {
+/* Your name on the preview's lower edge, lifted by a shadow, no box. */
+.lc-call__you {
     position: absolute;
-    top: var(--space-3);
-    left: var(--space-3);
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-full);
-    background: var(--lc-glass);
-    font-size: var(--lc-t-micro);
-    font-weight: var(--font-weight-semibold);
+    left: var(--space-4);
+    bottom: var(--space-4);
+    color: var(--lc-on-accent);
+    font-size: var(--lc-t-label);
+    font-weight: var(--font-weight-medium);
+    line-height: 44px;
+    text-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 80%, transparent), 0 0 12px color-mix(in srgb, var(--ink) 60%, transparent);
 }
 
 .lc-call__toggles {
     position: absolute;
-    right: var(--space-3);
-    bottom: var(--space-3);
+    right: var(--space-4);
+    bottom: var(--space-4);
     display: flex;
-    gap: var(--space-2);
+    gap: var(--space-3);
 }
 
 .lc-call__toggle {
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: 48px;
+    height: 48px;
     border: 0;
     border-radius: var(--radius-full);
-    background: var(--lc-line-strong);
-    color: var(--lc-ink-1);
+    background: color-mix(in srgb, var(--ink) 55%, transparent);
+    backdrop-filter: blur(8px);
+    color: var(--lc-on-accent);
     cursor: pointer;
-    transition: background var(--lc-fast) var(--lc-ease);
+    /* callfix1: the microphone's ring grows with your voice, so you can see it hears you. */
+    box-shadow: 0 0 0 calc(var(--level, 0) * 6px) color-mix(in srgb, var(--azure) 55%, transparent);
+    transition: background-color var(--lc-fast) var(--lc-ease), box-shadow 100ms linear;
 }
 
-.lc-call__toggle[aria-pressed='false'] {
-    background: var(--lc-danger-tint);
-    color: var(--lc-danger);
+.lc-call__toggle:hover { background: color-mix(in srgb, var(--ink) 70%, transparent); }
+
+/* Off is red and solid, the same as in the call. */
+.lc-call__toggle[aria-pressed='false'],
+.lc-call__toggle[aria-pressed='false']:hover {
+    background: var(--danger);
+    color: var(--lc-on-accent);
+}
+
+.lc-call__toggle:focus-visible { outline: 2px solid var(--lc-info); outline-offset: 3px; }
+
+/* Which camera and microphone, once the browser has named them. */
+.lc-call__devices { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.lc-call__device {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.lc-call__device svg {
+    position: absolute;
+    left: var(--space-3);
+    color: var(--lc-ink-3);
+    pointer-events: none;
+}
+
+.lc-call__device select {
+    width: 100%;
+    height: 44px;
+    padding: 0 var(--space-3) 0 40px;
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--lc-r-md);
+    background: var(--lc-well);
+    color: var(--lc-ink-1);
+    font: inherit;
+    font-size: var(--lc-t-label);
+}
+
+@media (max-width: 719px) {
+    .lc-call__device select { font-size: 16px; }
 }
 
 .lc-call__warn {
@@ -207,9 +224,10 @@
 
 .lc-call__way[aria-checked='true'] {
     background: var(--lc-raised-hover);
-    box-shadow: inset 0 1px 0 var(--lc-highlight);
     color: var(--lc-ink-1);
 }
+
+.lc-call__way[aria-checked='true'] svg { color: var(--azure-soft); }
 
 .lc-call__hint {
     margin: calc(var(--space-1) * -1) 0 0;
@@ -421,29 +439,9 @@
     100% { opacity: 0; transform: scale(1.15); }
 }
 
-.lc-call__stage {
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-    background: var(--lc-well);
-    color: var(--lc-ink-1);
-    font-family: var(--lc-font-body);
-}
-
-.lc-call__stage .lc-call__chip { background: var(--lc-line); color: var(--lc-ink-2); }
-.lc-call__stage .lc-call__chip b { color: var(--lc-ink-1); font-family: var(--lc-font-mono); }
-
-.lc-call__meeting {
-    position: relative;
-    flex: 1;
-    min-height: 0;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .lc-call__toggle,
     .lc-call__way { transition: none; }
     .lc-call__connect-ring { animation: none; opacity: 0.5; transform: none; }
 }
 
-/* contact2c: the last minute of a free call, counted in seconds. */
-.lc-call__stage .lc-call__chip.is-ending { background: var(--lc-danger-tint); color: var(--lc-ink-1); box-shadow: inset 0 0 0 1px var(--lc-danger); }

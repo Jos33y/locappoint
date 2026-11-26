@@ -160,9 +160,10 @@ const quiet = (flag) => new URLSearchParams(window.location.search).get(flag) ==
 // Online sessions: ?online=1 offers Haircut in person or online; ?online=only offers it online only;
 // ?callsoon=1: a confirmed room call 8 minutes from now (Tolu, two people), and an hour later a free
 // first call on audio (Funmi). Skipped late at night, so the day never wraps.
-if (new URLSearchParams(window.location.search).get('callsoon') === '1') {
+// callfix1: ?callsoon=on puts Tolu's call 2 minutes in, and ?calllive=1 has one person in its room.
+if (['1', 'on'].includes(new URLSearchParams(window.location.search).get('callsoon'))) {
   const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).split(':').map(Number)
-  const at = h * 60 + m + 8
+  const at = h * 60 + m + (new URLSearchParams(window.location.search).get('callsoon') === 'on' ? -2 : 8)
   const hhmm = (x) => `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}:00`
   if (at + 90 < 24 * 60) {
     DATA.appointments.push(
@@ -1058,6 +1059,8 @@ const callFn = (body) => {
     ways: (new URLSearchParams(window.location.search).get('callways') || 'video,audio').split(','),
     state: state === 'joinslow' ? 'open' : state, opens_at: iso(starts - 10 * 60000), starts_at: iso(starts), ends_at: iso(starts + 15 * 60000), closes_at: iso(starts + 30 * 60000),
   }
+  const late = Number(new URLSearchParams(window.location.search).get('calllate'))
+  if (late) Object.assign(entry, { starts_at: iso(now - (15 - late) * 60000 - 20000), ends_at: iso(now + late * 60000 - 20000), closes_at: iso(now + (late + 15) * 60000) })
   // contact2d: ?callkind=visit is a visit's call: audio only, open from 2 hours before to 1 hour after.
   if (new URLSearchParams(window.location.search).get('callkind') === 'visit') {
     const s = state === 'early' ? now + 3 * 3600000 : state === 'ended' ? now - 3 * 3600000 : now + 60 * 60000
@@ -1081,8 +1084,10 @@ const callFn = (body) => {
     if (body.action === 'uninvite') window.__guests = window.__guests.filter((g) => g.id !== body.guest_id)
     return { data: { guests: window.__guests, max: 2 }, error: null }
   }
+  // callfix1: ?room= lets the join through, into the fake RealtimeKit room; ?calllate=N puts the call N minutes from its end.
+  if (body.action === 'join' && new URLSearchParams(window.location.search).get('room')) return { data: { auth_token: `fake-${body.way}-${Date.now()}` }, error: null }
   if (body.action === 'join') return { data: null, error: { message: 'Calls are not switched on yet', context: { status: 503, json: async () => ({ error: 'Calls are not switched on yet. Try again soon.' }) } } }
-  return { data: { ...entry, live: 0, ready: true }, error: null }
+  return { data: { ...entry, live: new URLSearchParams(window.location.search).get('calllive') === '1' ? 1 : 0, ready: true }, error: null }
 }
 
 const tripFn = (body) => {

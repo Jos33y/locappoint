@@ -1,24 +1,229 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { RealtimeKitProvider, useRealtimeKitClient } from '@cloudflare/realtimekit-react'
-import { RtkMeeting, provideRtkDesignSystem } from '@cloudflare/realtimekit-react-ui'
-import { Headphones, Video } from 'lucide-react'
+import { RtkDebugger, RtkParticipantsAudio, provideRtkDesignSystem } from '@cloudflare/realtimekit-react-ui'
+import {
+    ChevronLeft, Clock, Ellipsis, Expand, Headphones, Lock, Mic, MicOff, MonitorUp, PhoneOff, Settings, Stethoscope, Video, VideoOff, SignalLow, X,
+} from 'lucide-react'
 import { minutesUntil } from '../../services/calls'
 import { rtkTheme } from './rtkTheme'
 import { Connecting } from './CallLoading'
+import { useRoom } from './useRoom'
+import '../../styles/app/call-room.css'
 
-// The call itself: RealtimeKit's meeting screens in our look, under our own bar. The room closes
-// 15 minutes after the booked end (a free first call at its cap, with none after), so this leaves on
-// its own then. When the service allows both ways,
-// switching leaves the room and comes back in the other way, with the microphone as it was.
-const CallStage = ({ entry, authToken, way, media, onLeft, onSwitch }) => {
-    const [meeting, initMeeting] = useRealtimeKitClient()
+// callfix1: the call, drawn by us on RealtimeKit's engine. The person you came to see fills the stage
+// and you sit small in the corner; one line on top says what this is and how long is left. Colour
+// carries the state: a red control is off, an azure one is on and active, Leave is the widest and
+// always last. Who is speaking gets a thin azure ring. Settings and RealtimeKit's own troubleshooting
+// sit under More, for whoever needs them. The room still closes on its own at the booked time.
+
+const initials = (name) => String(name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase()
+const firstName = (name) => String(name || '').trim().split(/\s+/)[0] || ''
+const canShare = () => typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getDisplayMedia) && !/iPhone|iPad|iPod/.test(navigator.userAgent)
+
+// A camera: RealtimeKit draws into our own video element. Its shape follows the picture.
+const Camera = ({ who, mirror = false, onShape }) => {
+    const el = useRef(null)
+    useEffect(() => {
+        const v = el.current
+        if (!v || !who?.registerVideoElement) return undefined
+        who.registerVideoElement(v)
+        return () => { try { who.deregisterVideoElement?.(v) } catch { /* already gone */ } }
+    }, [who])
+    return (
+        <video
+            ref={el}
+            className={`lc-room__video${mirror ? ' is-mirror' : ''}`}
+            autoPlay
+            muted
+            playsInline
+            onLoadedMetadata={(e) => onShape?.(e.currentTarget.videoWidth / Math.max(1, e.currentTarget.videoHeight))}
+        />
+    )
+}
+
+// A shared screen, from its own track.
+const Screen = ({ track }) => {
+    const el = useRef(null)
+    useEffect(() => {
+        if (el.current && track) el.current.srcObject = new MediaStream([track])
+    }, [track])
+    return <video ref={el} className="lc-room__screen" autoPlay muted playsInline aria-label="Shared screen" />
+}
+
+// What sits on a tile's lower edge: the name, a red slashed mic when muted, and a dot for the line.
+const Label = ({ name, audio, line, you = false }) => (
+    <span className="lc-room__label">
+        <span className={`lc-room__dot is-${line}`} aria-label={line === 'good' ? 'Good connection' : line === 'fair' ? 'Fair connection' : 'Weak connection'} />
+        <span className="lc-room__name">{you ? 'You' : name}</span>
+        {!audio && <MicOff size={14} className="lc-room__muted" aria-label="Microphone off" />}
+    </span>
+)
+
+// The person you are with, filling the stage at the shape of their picture.
+const Main = ({ person, speaking, children }) => {
+    const [shape, setShape] = useState(16 / 9)
+    return (
+        <div className={`lc-room__tile is-main${speaking ? ' is-speaking' : ''}${person.video ? '' : ' is-face'}`} style={{ '--ar': person.video ? shape : 16 / 9 }}>
+            {person.video
+                ? <Camera key={`v-${person.id}`} who={person.participant} onShape={setShape} />
+                : <span className="lc-room__face is-large" aria-hidden="true">{initials(person.name)}</span>}
+            <Label name={person.name} audio={person.audio} line={person.quality} />
+            {children}
+        </div>
+    )
+}
+
+// You, small in the corner.
+const Me = ({ meeting, me, speaking }) => {
+    const [shape, setShape] = useState(16 / 9)
+    return (
+        <div className={`lc-room__me${speaking ? ' is-speaking' : ''}`} style={{ '--ar': me.video ? shape : 4 / 3 }}>
+            {me.video
+                ? <Camera key="v-self" who={meeting.self} mirror onShape={setShape} />
+                : <span className="lc-room__face" aria-hidden="true">{initials(me.name) || 'You'}</span>}
+            <Label name={me.name} audio={me.audio} line={me.quality} you />
+        </div>
+    )
+}
+
+// A small tile beside a shared screen.
+const Thumb = ({ person, speaking, mirror, who }) => (
+    <div className={`lc-room__thumb${speaking ? ' is-speaking' : ''}`}>
+        {person.video
+            ? <Camera key={`t-${person.id}`} who={who} mirror={mirror} />
+            : <span className="lc-room__face" aria-hidden="true">{initials(person.name) || 'You'}</span>}
+        <Label name={person.name} audio={person.audio} line={person.quality} you={mirror} />
+    </div>
+)
+
+// Nobody else in yet: who you are waiting for, said once, calmly.
+const Waiting = ({ entry }) => (
+    <div className="lc-room__waiting" role="status">
+        <span className="lc-room__face is-large is-waiting" aria-hidden="true">{initials(entry.other_name)}</span>
+        <p className="lc-room__waiting-title">{entry.kind === 'visit' ? `Calling ${firstName(entry.other_name)}` : `Waiting for ${firstName(entry.other_name)}`}</p>
+        <p className="lc-room__waiting-text">{entry.kind === 'visit' ? 'Their phone rings if they have the LocAppoint app. Stay here; they appear as soon as they answer.' : 'Stay here. They appear the moment they join.'}</p>
+    </div>
+)
+
+// A round control. tone: on (ready), off (red), active (azure), leave (red, widest).
+const Control = ({ icon: Icon, label, tone = 'on', onClick, pressed, wide = false, className = '', ...rest }) => (
+    <button type="button" className={`lc-room__ctl is-${tone}${wide ? ' is-wide' : ''}${className ? ` ${className}` : ''}`} onClick={onClick} aria-label={label} aria-pressed={pressed} data-tip={label} {...rest}>
+        <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
+    </button>
+)
+
+// A dialog over the call: settings, or RealtimeKit's own troubleshooting.
+const Sheet = ({ title, onClose, children, wide = false }) => {
     const box = useRef(null)
-    const [now, setNow] = useState(() => Date.now())
+    useEffect(() => {
+        const from = document.activeElement
+        box.current?.querySelector('button, select')?.focus()
+        const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }
+        document.addEventListener('keydown', esc, true)
+        return () => { document.removeEventListener('keydown', esc, true); from?.focus?.() }
+    }, [onClose])
+    return (
+        <div className="lc-room__veil" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+            <section className={`lc-room__sheet${wide ? ' is-wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={box}>
+                <header className="lc-room__sheet-head">
+                    <h2>{title}</h2>
+                    <button type="button" className="lc-room__x" onClick={onClose} aria-label="Close"><X size={20} aria-hidden="true" /></button>
+                </header>
+                {children}
+            </section>
+        </div>
+    )
+}
+
+// Camera, microphone and speaker, from what RealtimeKit can see.
+const Devices = ({ meeting, audioOnly }) => {
+    const [lists, setLists] = useState(null)
+    const [current, setCurrent] = useState({})
+    useEffect(() => {
+        let gone = false
+        const s = meeting.self
+        Promise.all([s.getAudioDevices(), audioOnly ? [] : s.getVideoDevices(), s.getSpeakerDevices?.() || []])
+            .then(([audio, video, speaker]) => {
+                if (gone) return
+                setLists({ audio, video, speaker })
+                const now = s.getCurrentDevices?.() || {}
+                setCurrent({ audio: now.audio?.deviceId, video: now.video?.deviceId, speaker: now.speaker?.deviceId })
+            })
+            .catch(() => { if (!gone) setLists({ audio: [], video: [], speaker: [] }) })
+        return () => { gone = true }
+    }, [meeting, audioOnly])
+    const pick = (kind, id) => {
+        const device = lists[kind].find((d) => d.deviceId === id)
+        if (!device) return
+        setCurrent((c) => ({ ...c, [kind]: id }))
+        meeting.self.setDevice(device).catch(() => {})
+    }
+    // Device names can carry a hardware code, such as (04f2:b6ab); it is left off.
+    const clean = (label) => String(label || '').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '') || 'Unnamed device'
+    if (!lists) return <p className="lc-room__sheet-note">Looking for your devices</p>
+    const rows = [['video', 'Camera', Video], ['audio', 'Microphone', Mic], ['speaker', 'Speaker', Headphones]].filter(([k]) => lists[k]?.length)
+    return (
+        <div className="lc-room__devices">
+            {rows.map(([kind, label, Icon]) => (
+                <label key={kind} className="lc-room__device">
+                    <span className="lc-room__device-label"><Icon size={16} aria-hidden="true" />{label}</span>
+                    <select value={current[kind] || ''} onChange={(e) => pick(kind, e.target.value)}>
+                        {lists[kind].map((d) => <option key={d.deviceId} value={d.deviceId}>{clean(d.label)}</option>)}
+                    </select>
+                </label>
+            ))}
+            {rows.length === 0 && <p className="lc-room__sheet-note">Your browser has not shared a list of devices.</p>}
+        </div>
+    )
+}
+
+// After leaving by hand: back in with one tap, or back to the booking.
+const Left = ({ entry, onRejoin, onBack }) => (
+    <div className="lc-room lc-room--left">
+        <main className="lc-room__left">
+            <span className="lc-room__face is-large" aria-hidden="true">{initials(entry.other_name)}</span>
+            <h1 className="lc-room__left-title">You left the call</h1>
+            <p className="lc-room__left-text">{`${firstName(entry.other_name)} can stay in the room. You can go back in until it closes.`}</p>
+            <div className="lc-room__left-go">
+                <button type="button" className="lc-room__rejoin" onClick={onRejoin}>Rejoin</button>
+                <button type="button" className="lc-room__back" onClick={onBack}><ChevronLeft size={18} aria-hidden="true" />Back to the booking</button>
+            </div>
+        </main>
+    </div>
+)
+
+// How long is left, as words that change colour: amber at 3 minutes, red at the last one.
+const TimeLeft = ({ entry, now }) => {
     const endsAt = Date.parse(entry.ends_at)
     const closesAt = Date.parse(entry.closes_at)
+    const free = Number(entry.free_minutes) > 0
+    if (entry.kind === 'visit') return <p className="lc-room__time is-quiet"><Lock size={15} aria-hidden="true" /><span>Through LocAppoint, no numbers</span></p>
+    if (free && closesAt - now <= 60000) {
+        return <p className="lc-room__time is-red" role="status"><Clock size={15} aria-hidden="true" /><span>Free call ends in <b>{Math.max(0, Math.ceil((closesAt - now) / 1000))}</b> s</span></p>
+    }
+    if (now >= endsAt) return <p className="lc-room__time is-quiet"><Clock size={15} aria-hidden="true" /><span>Room closes in <b>{minutesUntil(closesAt, now)}</b> min</span></p>
+    const left = minutesUntil(endsAt, now)
+    return (
+        <p className={`lc-room__time${left <= 1 ? ' is-red' : left <= 3 ? ' is-amber' : ''}`}>
+            <Clock size={15} aria-hidden="true" /><span><b>{left}</b> min left{free ? ', free call' : ''}</span>
+        </p>
+    )
+}
+
+const CallStage = ({ entry, authToken, way, media, onLeft, onSwitch }) => {
+    const [meeting, initMeeting] = useRealtimeKitClient()
+    const room = useRoom(meeting)
+    const box = useRef(null)
+    const [now, setNow] = useState(() => Date.now())
+    const [menu, setMenu] = useState(false)
+    const [sheet, setSheet] = useState(null)
+    const [left, setLeft] = useState(false)
+    const [busy, setBusy] = useState('')
+    const closesAt = Date.parse(entry.closes_at)
     const switching = useRef(null)
+    const closing = useRef(false)
     const both = Array.isArray(entry.ways) ? entry.ways.length > 1 : true
-    const other = way === 'audio' ? 'video' : 'audio'
+    const audioOnly = way === 'audio'
 
     useEffect(() => {
         initMeeting({ authToken, defaults: { audio: media.audio, video: media.video } })
@@ -26,61 +231,168 @@ const CallStage = ({ entry, authToken, way, media, onLeft, onSwitch }) => {
 
     useEffect(() => {
         if (box.current) provideRtkDesignSystem(box.current, rtkTheme())
-    }, [])
+    }, [left])
+
+    // Devices picked in the lobby are put in place once the room is open.
+    useEffect(() => {
+        if (!meeting) return
+        const s = meeting.self
+        const use = (id, kind) => id && s.getDeviceById?.(id, kind).then((d) => d && s.setDevice(d)).catch(() => {})
+        use(media.audioDevice, 'audio')
+        if (!audioOnly) use(media.videoDevice, 'video')
+    }, [meeting]) // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         if (!meeting) return undefined
-        const left = () => (switching.current ? onSwitch(switching.current.way, switching.current.media) : onLeft())
-        meeting.self.on('roomLeft', left)
-        const close = setTimeout(() => { meeting.leave().catch(() => onLeft()) }, Math.max(0, closesAt - Date.now()))
-        return () => { meeting.self.off('roomLeft', left); clearTimeout(close) }
+        const gone = () => {
+            if (switching.current) onSwitch(switching.current.way, switching.current.media)
+            else if (closing.current) onLeft()
+            else setLeft(true)
+        }
+        meeting.self.on('roomLeft', gone)
+        const close = setTimeout(() => { closing.current = true; meeting.leave().catch(() => onLeft()) }, Math.max(0, closesAt - Date.now()))
+        return () => { meeting.self.off('roomLeft', gone); clearTimeout(close) }
     }, [meeting, closesAt]) // eslint-disable-line react-hooks/exhaustive-deps
 
     // contact2c: a free call ends at its cap with no time after, so its last minute counts in seconds.
     const free = Number(entry.free_minutes) > 0
     const lastMinute = free && closesAt - now <= 60000
     useEffect(() => {
-        const timer = setInterval(() => setNow(Date.now()), lastMinute ? 1000 : free && closesAt - Date.now() < 90000 ? 5000 : 30000)
+        const timer = setInterval(() => setNow(Date.now()), lastMinute ? 1000 : free && closesAt - Date.now() < 90000 ? 5000 : 15000)
         return () => clearInterval(timer)
     }, [lastMinute]) // eslint-disable-line react-hooks/exhaustive-deps
 
     const switchWay = () => {
         if (!meeting || switching.current) return
+        const other = audioOnly ? 'video' : 'audio'
         switching.current = { way: other, media: { audio: meeting.self.audioEnabled !== false, video: other === 'video' } }
         meeting.leave().catch(() => onSwitch(switching.current.way, switching.current.media))
     }
+    const toggle = useCallback(async (kind) => {
+        if (!meeting || busy) return
+        const s = meeting.self
+        setBusy(kind)
+        try {
+            if (kind === 'audio') await (s.audioEnabled ? s.disableAudio() : s.enableAudio())
+            if (kind === 'video') await (s.videoEnabled ? s.disableVideo() : s.enableVideo())
+            if (kind === 'share') await (s.screenShareEnabled ? s.disableScreenShare() : s.enableScreenShare())
+        } catch { /* the browser said no; the control shows how things are */ } finally {
+            setBusy('')
+        }
+    }, [meeting, busy])
+    const leave = () => { setMenu(false); meeting?.leave().catch(() => setLeft(true)) }
+    const fullScreen = () => {
+        setMenu(false)
+        if (document.fullscreenElement) document.exitFullscreen?.()
+        else document.documentElement.requestFullscreen?.().catch(() => {})
+    }
 
-    const left = minutesUntil(endsAt, now)
+    // The More menu closes on a tap outside it or on Escape.
+    const menuBox = useRef(null)
+    useEffect(() => {
+        if (!menu) return undefined
+        const away = (e) => { if (!menuBox.current?.contains(e.target)) setMenu(false) }
+        const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); setMenu(false) } }
+        document.addEventListener('pointerdown', away)
+        document.addEventListener('keydown', esc, true)
+        setTimeout(() => menuBox.current?.querySelector('[role="menuitem"]')?.focus(), 0)
+        return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc, true) }
+    }, [menu])
+
+    if (left) {
+        return <Left entry={entry} onRejoin={() => onSwitch(way, { audio: room?.self.audio !== false, video: !audioOnly && room?.self.video !== false })} onBack={onLeft} />
+    }
+
+    const person = room?.others[0]
+    const presenter = room?.others.find((p) => p.sharing)
+    const speaking = (id) => room?.speaker === id
+    const weakThem = person && person.quality === 'poor'
+    const weakMe = room && room.self.quality === 'poor'
+
     return (
-        <div className="lc-call__stage" ref={box}>
-            <header className="lc-call__bar">
-                <div className="lc-call__bar-what">
-                    <h1 className="lc-call__bar-title">{entry.service_name}</h1>
-                    <p className="lc-call__bar-meta">With {entry.other_name}</p>
+        <div className="lc-room" ref={box}>
+            <header className="lc-room__head">
+                <div className="lc-room__what">
+                    <h1 className="lc-room__title">{entry.service_name}</h1>
+                    <p className="lc-room__with">with {entry.other_name}</p>
                 </div>
-                {both && meeting && (
-                    <button type="button" className="lc-call__switch" onClick={switchWay}>
-                        {other === 'audio' ? <Headphones size={16} aria-hidden="true" /> : <Video size={16} aria-hidden="true" />}
-                        {other === 'audio' ? 'Audio only' : 'Video'}
-                    </button>
-                )}
-                {entry.kind === 'visit' ? (
-                    <span className="lc-call__chip">Through LocAppoint, no numbers</span>
-                ) : lastMinute ? (
-                    <span className="lc-call__chip is-ending" role="status">
-                        Free call ends in <b>{Math.max(0, Math.ceil((closesAt - now) / 1000))}</b> s
-                    </span>
-                ) : (
-                    <span className="lc-call__chip">
-                        {now < endsAt ? <><b>{left}</b> min left{free ? ', free call' : ''}</> : <>Closes in <b>{minutesUntil(closesAt, now)}</b> min</>}
-                    </span>
-                )}
+                <TimeLeft entry={entry} now={now} />
             </header>
-            <div className="lc-call__meeting">
-                <RealtimeKitProvider value={meeting} fallback={<Connecting name={entry.other_name} />}>
-                    <RtkMeeting mode="fill" meeting={meeting} showSetupScreen={false} applyDesignSystem={false} />
-                </RealtimeKitProvider>
-            </div>
+
+            {room && (weakMe || weakThem || room.self.sharing) && (
+                <p className={`lc-room__note${room.self.sharing && !weakMe && !weakThem ? ' is-share' : ''}`} role="status">
+                    {weakMe ? (
+                        <><SignalLow size={16} aria-hidden="true" /><span>Your connection is weak.</span>{!audioOnly && both && <button type="button" className="lc-room__note-act" onClick={switchWay}>Switch to audio only</button>}</>
+                    ) : weakThem ? (
+                        <><SignalLow size={16} aria-hidden="true" /><span>{`${firstName(person.name)}'s connection is weak`}</span></>
+                    ) : (
+                        <><MonitorUp size={16} aria-hidden="true" /><span>You are sharing your screen.</span><button type="button" className="lc-room__note-act" onClick={() => toggle('share')}>Stop sharing</button></>
+                    )}
+                </p>
+            )}
+
+            <RealtimeKitProvider value={meeting} fallback={<Connecting name={entry.other_name} />}>
+                {room && (
+                    <main className={`lc-room__stage${presenter ? ' is-sharing' : ''}${person ? '' : ' is-alone'}`}>
+                        {presenter ? (
+                            <>
+                                <div className="lc-room__shared"><Screen track={presenter.participant.screenShareTracks?.video} /></div>
+                                <div className="lc-room__rail">
+                                    {room.others.map((p) => <Thumb key={p.id} person={p} who={p.participant} speaking={speaking(p.id)} />)}
+                                    <Thumb person={{ ...room.self, name: room.self.name }} who={meeting.self} mirror speaking={speaking(room.self.id)} />
+                                </div>
+                            </>
+                        ) : person ? (
+                            <>
+                                <div className="lc-room__fill">
+                                    <Main person={person} speaking={speaking(person.id)}>
+                                        <Me meeting={meeting} me={room.self} speaking={speaking(room.self.id)} />
+                                    </Main>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <Waiting entry={entry} />
+                                <Me meeting={meeting} me={room.self} speaking={false} />
+                            </>
+                        )}
+                    </main>
+                )}
+                <RtkParticipantsAudio meeting={meeting} />
+            </RealtimeKitProvider>
+
+            {room && (
+                <nav className="lc-room__controls" aria-label="Call controls">
+                    <Control icon={room.self.audio ? Mic : MicOff} label={room.self.audio ? 'Turn microphone off' : 'Turn microphone on'} tone={room.self.audio ? 'on' : 'off'} pressed={!room.self.audio} onClick={() => toggle('audio')} />
+                    {!audioOnly && <Control icon={room.self.video ? Video : VideoOff} label={room.self.video ? 'Turn camera off' : 'Turn camera on'} tone={room.self.video ? 'on' : 'off'} pressed={!room.self.video} onClick={() => toggle('video')} />}
+                    {canShare() && <Control icon={MonitorUp} label={room.self.sharing ? 'Stop sharing your screen' : 'Share your screen'} tone={room.self.sharing ? 'active' : 'on'} pressed={room.self.sharing} onClick={() => toggle('share')} className="lc-room__ctl-share" />}
+                    {both && <Control icon={Headphones} label={audioOnly ? 'Audio only is on. Switch to video' : 'Switch to audio only, uses far less data'} tone={audioOnly ? 'active' : 'on'} pressed={audioOnly} onClick={switchWay} />}
+                    <div className="lc-room__more" ref={menuBox}>
+                        <Control icon={Ellipsis} label="More" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)} />
+                        {menu && (
+                            <div className="lc-room__menu" role="menu" aria-label="More">
+                                <button type="button" role="menuitem" className="lc-room__menu-item" onClick={() => { setMenu(false); setSheet('settings') }}><Settings size={18} aria-hidden="true" />Settings</button>
+                                <button type="button" role="menuitem" className="lc-room__menu-item" onClick={() => { setMenu(false); setSheet('trouble') }}><Stethoscope size={18} aria-hidden="true" />Troubleshooting</button>
+                                {document.documentElement.requestFullscreen && <button type="button" role="menuitem" className="lc-room__menu-item lc-room__menu-full" onClick={fullScreen}><Expand size={18} aria-hidden="true" />Full screen</button>}
+                            </div>
+                        )}
+                    </div>
+                    <span className="lc-room__gap" aria-hidden="true" />
+                    <Control icon={PhoneOff} label="Leave the call" tone="leave" wide onClick={leave} />
+                </nav>
+            )}
+
+            {sheet === 'settings' && meeting && (
+                <Sheet title="Settings" onClose={() => setSheet(null)}>
+                    <Devices meeting={meeting} audioOnly={audioOnly} />
+                </Sheet>
+            )}
+            {sheet === 'trouble' && meeting && (
+                <Sheet title="Troubleshooting" onClose={() => setSheet(null)} wide>
+                    <p className="lc-room__sheet-note">How your microphone, camera and connection are doing, measured live.</p>
+                    <div className="lc-room__debug"><RtkDebugger meeting={meeting} /></div>
+                </Sheet>
+            )}
         </div>
     )
 }
