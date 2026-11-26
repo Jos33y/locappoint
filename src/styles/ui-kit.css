@@ -110,7 +110,6 @@
     .ui-sheet__panel::before { display: none; }
 }
 
-
 .ui-time {
     position: relative;
     display: inline-block;
@@ -130,33 +129,6 @@
     transform: rotate(45deg);
     pointer-events: none;
 }
-
-.ui-time__select {
-    min-height: 44px;
-    padding: 0 30px 0 var(--space-3);
-    border: 0;
-    border-radius: var(--lc-r-md);
-    background: var(--lc-well);
-    box-shadow: inset 0 0 0 1px var(--lc-line-strong);
-    color: var(--lc-ink-1);
-    font-family: var(--lc-font-mono);
-    font-size: 16px;
-    font-variant-numeric: tabular-nums;
-    appearance: none;
-    color-scheme: dark;
-    cursor: pointer;
-    transition: box-shadow var(--lc-fast) var(--lc-ease);
-}
-
-.ui-time__select:focus {
-    outline: none;
-    box-shadow: inset 0 0 0 1.5px var(--azure), 0 0 0 4px var(--lc-info-tint);
-}
-
-.ui-time.is-invalid .ui-time__select {
-    box-shadow: inset 0 0 0 1.5px var(--lc-danger), 0 0 0 4px var(--lc-danger-tint);
-}
-
 
 .ui-stepper {
     display: flex;
@@ -217,7 +189,6 @@
 .ui-stepper__seg.is-current::after { transform: scaleX(1); }
 
 .ui-stepper__seg.is-current::after { background: var(--azure-soft); }
-
 
 .ui-phone {
     position: relative;
@@ -292,7 +263,6 @@
 }
 
 .ui-phone__screen { overflow: hidden; }
-
 
 .ui-picker {
     display: flex;
@@ -414,7 +384,6 @@
     font-weight: var(--font-weight-medium);
 }
 
-
 .ui-qr {
     display: inline-grid;
     place-items: center;
@@ -432,7 +401,6 @@
 
 .ui-qr__modules { fill: var(--ink); }
 
-
 @media (prefers-reduced-motion: reduce) {
     .ui-sheet,
     .ui-sheet__panel,
@@ -445,7 +413,6 @@
         transition: none;
     }
 }
-
 
 .ui-affix {
     display: flex;
@@ -493,7 +460,6 @@
     font-family: var(--lc-font-mono);
     font-variant-numeric: tabular-nums;
 }
-
 
 .ui-picker-wrap {
     position: relative;
@@ -724,7 +690,6 @@
     max-width: none;
 }
 
-
 .ui-phone-field {
     display: flex;
     gap: var(--space-2);
@@ -764,7 +729,6 @@
 }
 
 .ui-phone-field input.ui-input::placeholder { color: var(--lc-ink-4); }
-
 
 .ui-picker-trigger--sm {
     min-height: 40px;

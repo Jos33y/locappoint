@@ -1,4 +1,4 @@
-export const LEGAL_UPDATED = '25 November 2026'
+export const LEGAL_UPDATED = '26 November 2026'
 
 export const PENDING = 'Published before public launch'
 
@@ -37,20 +37,6 @@ export const SUBPROCESSORS = [
         data: 'Name, email address, email content',
         location: null,
         status: 'Active',
-    },
-    {
-        name: 'ipapi.co (Kloudend, Inc.)',
-        purpose: 'Approximate location for waitlist site analytics, only after consent',
-        data: 'IP address',
-        location: 'United States',
-        status: 'Active, consent only',
-    },
-    {
-        name: 'country.is',
-        purpose: 'Fallback for the location lookup above, only after consent',
-        data: 'IP address',
-        location: 'Not stated by provider',
-        status: 'Active, consent only',
     },
     {
         name: 'Meta Platforms (WhatsApp Business API)',

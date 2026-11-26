@@ -14,7 +14,6 @@
     gap: 24px;
 }
 
-
 /* Brand lockup: mark + wordmark + beta tag */
 
 .loca-app-header__brand {
@@ -63,13 +62,6 @@
     /* Flip to live: change this class to .loca-app-header__beta--live in JSX */
 }
 
-.loca-app-header__beta--live {
-    background: rgba(43, 140, 90, 0.10);
-    border-color: rgba(43, 140, 90, 0.28);
-    color: var(--success);
-}
-
-
 /* Nav */
 
 .loca-app-header__nav {
@@ -111,7 +103,6 @@
 .loca-app-header__navlink:hover::after {
     transform: scaleX(1);
 }
-
 
 /* Actions */
 
@@ -158,7 +149,6 @@
     border-color: var(--lc-azure-hover);
 }
 
-
 /* The language switcher in the header draws on our tokens, so its list is never see-through
    (its own stylesheet uses older variables). */
 .loca-app-header .language-btn {
@@ -171,7 +161,6 @@
     border-color: var(--lc-line-strong);
     box-shadow: var(--lc-shadow-overlay);
 }
-
 
 /* Wide screens: the drawer is not a box, its nav sits in the bar and the menu extras stay hidden. */
 
@@ -188,7 +177,6 @@
     align-items: center;
     gap: 10px;
 }
-
 
 /* Mobile menu button - hidden on desktop */
 
@@ -208,7 +196,6 @@
     color: var(--text-primary);
     border-color: var(--border-medium);
 }
-
 
 /* Responsive */
 

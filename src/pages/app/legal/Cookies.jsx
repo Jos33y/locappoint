@@ -37,17 +37,6 @@ const ESSENTIAL_APP = [
     { name: 'locappoint_reloaded_at', type: 'Session storage', purpose: 'Reloads the page once after we release an update, and never twice in a row', kept: 'Until you close the tab' },
 ]
 
-const ESSENTIAL_WAITLIST = [
-    { name: 'locappoint-landing-lang', type: 'Local storage', purpose: 'Remembers the language you chose', kept: 'Until you clear it' },
-    { name: 'locappoint_consent', type: 'Local storage', purpose: 'Remembers your privacy choice', kept: '12 months, then we ask again' },
-    { name: 'locappoint_reloaded_at', type: 'Session storage', purpose: 'Reloads the page once after we release an update, and never twice in a row', kept: 'Until you close the tab' },
-]
-
-const ANALYTICS_WAITLIST = [
-    { name: 'locappoint_session_id', type: 'Session storage', purpose: 'Groups the pages you view in one visit', kept: 'Until you close the tab' },
-    { name: 'locappoint_session_data', type: 'Session storage', purpose: 'Marks that the visit has been counted', kept: 'Until you close the tab' },
-]
-
 const sections = [
     {
         id: 'what',
@@ -71,19 +60,6 @@ const sections = [
         ),
     },
     {
-        id: 'waitlist-site',
-        label: 'waitlist.locappoint.com',
-        body: (
-            <>
-                <p>The waitlist site uses the essential storage below:</p>
-                <StorageTable rows={ESSENTIAL_WAITLIST} />
-                <p>With your consent only, it also measures visits:</p>
-                <StorageTable rows={ANALYTICS_WAITLIST} />
-                <p>When you allow analytics, your IP address is sent once per visit to ipapi.co (or, if that fails, to country.is) to look up your approximate location. We keep the country, region, city and time zone, not the IP address. Without your consent, none of this happens.</p>
-            </>
-        ),
-    },
-    {
         id: 'page-counts',
         label: 'Business page counts',
         body: (
@@ -99,11 +75,10 @@ const sections = [
     },
     {
         id: 'choices',
-        label: 'Changing your choice',
+        label: 'Clearing storage',
         body: (
             <>
-                <p>On the waitlist site, use <strong>Cookie settings</strong> in the footer to change your choice at any time. Refusing is as easy as accepting, and the site works the same either way.</p>
-                <p>You can also clear stored data in your browser settings. If you clear essential storage, you will be signed out and your language choice will be reset.</p>
+                <p>You can clear stored data in your browser settings. If you clear essential storage, you will be signed out and your language choice will be reset.</p>
                 <p>Questions: <a href={`mailto:${LEGAL_ENTITY.email}`}>{LEGAL_ENTITY.email}</a>. More about how we handle data is in our <Link to="/privacy">Privacy Policy</Link>.</p>
             </>
         ),

@@ -2,11 +2,6 @@
    sign-in. Compact, flat, 1px lines, one status style; figures in Inter with tabular numbers.
    Scrollbars: nothing in admin scrolls sideways, and inner scroll areas keep a hairline bar. */
 
-@import './dashboard.css';
-@import './analytics.css';
-@import './tables.css';
-@import './overview.css';
-
 /* ===== FRAME ===== */
 .admin {
     min-height: 100vh;
@@ -385,7 +380,6 @@
     cursor: pointer;
 }
 
-.admin-topbar__btn,
 .admin-topbar__search {
     display: inline-flex;
     align-items: center;
@@ -405,11 +399,8 @@
 
 .admin-topbar__search { width: 280px; background: var(--surface-0); color: var(--lc-ink-3); }
 .admin-topbar__search-text { flex: 1; text-align: left; }
-.admin-topbar__btn:hover:not(:disabled),
 .admin-topbar__search:hover { border-color: rgba(244, 246, 251, 0.2); color: var(--lc-ink-1); }
-.admin-topbar__btn:disabled { opacity: 0.6; cursor: default; }
 
-.admin-topbar__btn:focus-visible,
 .admin-topbar__search:focus-visible,
 .admin-topbar__icon:focus-visible {
     outline: 2px solid var(--azure);
@@ -551,8 +542,7 @@
 @media (max-width: 767px) {
     .admin-topbar__search { display: none; }
     .admin-topbar__search-icon { display: inline-flex; }
-    .admin-topbar__btn { width: 44px; height: 44px; padding: 0; justify-content: center; border: 0; background: none; }
-    .admin-topbar__btn span { display: none; }
+
     .admin__content { padding: var(--space-3) var(--space-3) var(--space-8); }
     .admin-cmd { padding: var(--space-3); }
     .admin-cmd__box { max-height: calc(100vh - 2 * var(--space-3)); }
@@ -736,7 +726,6 @@
 .admin .al-panel__ctl [data-tip]::after,
 .admin .al-panel__foot [data-tip]:last-child::after,
 .admin .al-head__tools [data-tip]::after,
-.admin .section-head__actions [data-tip]::after,
 .admin .admin-topbar__actions [data-tip]::after,
 .admin .ap-head__tools [data-tip]:last-child::after { left: auto; right: 0; transform: none; }
 

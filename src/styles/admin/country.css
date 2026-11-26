@@ -1,0 +1,18 @@
+/* A country as its flag and name (clean1: moved from the retired tables.css). */
+.country-display { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.country-display--unknown { color: var(--lc-ink-3); }
+.country-flag { flex-shrink: 0; border-radius: 2px; box-shadow: 0 0 0 1px var(--lc-line); }
+.country-code-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 16px;
+    padding: 0 4px;
+    border: 1px solid var(--lc-line-strong);
+    border-radius: 4px;
+    color: var(--lc-ink-2);
+    font-size: 12px;
+    font-weight: var(--font-weight-medium);
+}
+.country-name { min-width: 0; color: var(--lc-ink-2); overflow-wrap: anywhere; }

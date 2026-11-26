@@ -31,11 +31,6 @@
     border-color: var(--border-medium);
 }
 
-.language-icon {
-    color: var(--text-secondary);
-    flex-shrink: 0;
-}
-
 .language-code {
     font-weight: var(--font-weight-medium);
     text-transform: uppercase;
@@ -117,22 +112,6 @@
     color: var(--accent-primary);
 }
 
-.language-country {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    background: rgba(45, 127, 240, 0.1);
-    border: 1px solid rgba(45, 127, 240, 0.2);
-    border-radius: var(--radius-sm);
-    color: var(--accent-primary);
-    font-size: var(--text-xs);
-    font-weight: var(--font-weight-semibold);
-    text-transform: uppercase;
-    flex-shrink: 0;
-}
-
 .language-name {
     flex: 1;
     font-family: var(--font-body);
@@ -156,11 +135,11 @@
     .language-btn {
         padding: var(--space-2);
     }
-    
+
     .language-code {
         display: none;
     }
-    
+
     .language-dropdown {
         min-width: 140px;
     }

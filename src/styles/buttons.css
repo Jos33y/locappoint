@@ -91,45 +91,6 @@
     color: var(--text-primary);
 }
 
-.btn--link {
-    background: transparent;
-    border-color: transparent;
-    color: var(--azure-link);
-    padding: 0;
-    height: auto;
-}
-
-.btn--link:hover:not(:disabled) {
-    color: var(--azure-soft);
-}
-
-.btn--danger {
-    background: var(--danger);
-    border-color: var(--danger);
-    color: #FFFFFF;
-}
-
-.btn--danger:hover:not(:disabled) {
-    opacity: 0.9;
-    color: var(--lc-on-accent);
-}
-
-/* Icon-only buttons */
-
-.btn--icon {
-    width: 40px;
-    padding: 0;
-    border-radius: var(--radius-md);
-}
-
-.btn--icon.btn--sm {
-    width: 32px;
-}
-
-.btn--icon.btn--lg {
-    width: 52px;
-}
-
 /* Screen-reader-only utility used by labels around inputs in CTA sections */
 .sr-only {
     position: absolute;

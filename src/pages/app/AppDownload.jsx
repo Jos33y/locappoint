@@ -11,7 +11,6 @@ import { isNative, WEB_ORIGIN } from '../../services/native'
 import { loadRelease, releaseFile } from '../../services/release'
 import { AppStage, citySample } from './AppShots'
 import { Alert, Ring, daylightOf } from './home/Drawings'
-import '../../styles/app/home.css'
 import '../../styles/app/download.css'
 
 const PAGE = `${WEB_ORIGIN}/app`

@@ -11,7 +11,7 @@ const sections = [
                 <p>Locappoint is a booking platform for local service businesses. The operating company is <strong>{orPending(LEGAL_ENTITY.legalName)}</strong>. Full company details are on the <Link to="/legal/notice">Legal Notice</Link>.</p>
                 <p>We have two roles, depending on the data:</p>
                 <ul className="legal__list">
-                    <li><strong>Controller</strong> for your account, your business profile, anything you send us through the waitlist, partnership or contact forms, and analytics on our waitlist site.</li>
+                    <li><strong>Controller</strong> for your account, your business profile, anything you send us through the contact form, and anything you sent through our former waitlist and partnership forms.</li>
                     <li><strong>Processor</strong> for the booking records a business keeps about its own clients. The business decides why that data is used; we handle it on its behalf under our <Link to="/legal/dpa">Data Processing Agreement</Link>.</li>
                 </ul>
             </>
@@ -26,8 +26,7 @@ const sections = [
                     <li><strong>Account.</strong> Name, email address, phone number, password (stored hashed by our authentication provider), account type (business or client) and preferred language. If you sign in with Google or Apple, we receive your name, email address and an account identifier from that provider.</li>
                     <li><strong>Business profile.</strong> Business name, public web address, category, city, address, description, services, prices, working hours and images you upload. This information is public on your business page. Your business phone, WhatsApp and email are not: they are never shown to clients, and we use them only to reach you about your bookings and your account.</li>
                     <li><strong>Bookings.</strong> The business, service, date and time, the client&apos;s name and contact details, and any notes added to the booking.</li>
-                    <li><strong>Forms.</strong> Waitlist: email address, whether you are a business or a client, business type, city and name if you give them. Partnership application: name, email, phone, category, business name, city, country and your message. Contact form: name, email, phone if given, subject and message.</li>
-                    <li><strong>Waitlist site analytics, only with your consent.</strong> A random session identifier, pages and sections viewed, clicks, scroll depth, time on page, device type, browser, operating system, screen size, referring site, campaign tags and browser language. Approximate location (country, region, city and time zone) is looked up from your IP address. We store the location result, not the IP address.</li>
+                    <li><strong>Forms.</strong> Our former waitlist (closed November 2026): email address, whether you are a business or a client, business type, city and name if you gave them. Partnership application, from the same former site: name, email, phone, category, business name, city, country and your message. Contact form: name, email, phone if given, subject and message.</li>
                     <li><strong>Searches.</strong> When you search for a service on Locappoint, on the website, in the app or on WhatsApp: the words, the city and area or a map point rounded to about 1 km, how many people, and how many results we found; your country, from our hosting provider's lookup of your connection or from your WhatsApp number's country code, and your device's time zone. If you are signed in, the search is linked to your account. No IP address or exact address is kept.</li>
                     <li><strong>Tell me when.</strong> If you ask us to tell you when someone offers what you searched for, or when Locappoint opens in your country: the email or WhatsApp number you give us, with that search.</li>
                     <li><strong>Server logs.</strong> Our hosting server records IP addresses and requests to keep the service secure and working.</li>
@@ -51,7 +50,6 @@ const sections = [
                     <li><strong>Publishing business pages.</strong> Basis: our contract with the business.</li>
                     <li><strong>Following up on waitlist and partnership applications.</strong> Basis: steps you asked us to take before a contract.</li>
                     <li><strong>Replying to contact messages.</strong> Basis: our legitimate interest in answering people who write to us.</li>
-                    <li><strong>Waitlist site analytics.</strong> Basis: your consent, which you can withdraw at any time.</li>
                     <li><strong>Search records</strong>, to see where people want Locappoint and which businesses to bring on. Basis: our legitimate interest in growing the service where it is needed.</li>
                     <li><strong>Tell me when.</strong> Basis: your request.</li>
                     <li><strong>Reading a booking chat when a problem is reported</strong>, only if the person reporting chose to share it. Basis: our legitimate interest in settling disputes fairly and keeping people safe.</li>
@@ -181,7 +179,7 @@ const sections = [
         id: 'cookies',
         label: 'Cookies and device storage',
         body: (
-            <p>The main site uses essential storage only, for example to keep you signed in. The waitlist site also uses analytics storage, but only if you allow it. The full list is in our <Link to="/legal/cookies">Cookie Policy</Link>.</p>
+            <p>LocAppoint uses essential storage only, for example to keep you signed in. The full list is in our <Link to="/legal/cookies">Cookie Policy</Link>.</p>
         ),
     },
     {

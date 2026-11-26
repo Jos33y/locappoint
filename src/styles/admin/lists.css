@@ -130,8 +130,7 @@
     font-size: 13px;
 }
 
-.al-btn,
-.al-icon {
+.al-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -150,11 +149,8 @@
     cursor: pointer;
 }
 
-.al-icon { width: 32px; padding: 0; color: var(--lc-ink-3); }
-.al-btn:hover:not(:disabled),
-.al-icon:hover:not(:disabled) { border-color: rgba(244, 246, 251, 0.2); color: var(--lc-ink-1); }
-.al-btn:disabled,
-.al-icon:disabled { opacity: 0.55; cursor: default; }
+.al-btn:hover:not(:disabled) { border-color: rgba(244, 246, 251, 0.2); color: var(--lc-ink-1); }
+.al-btn:disabled { opacity: 0.55; cursor: default; }
 .al-btn.is-quiet { background: none; border-color: transparent; color: var(--lc-ink-2); }
 .al-btn.is-primary { background: var(--azure); border-color: var(--azure); color: var(--lc-on-accent); }
 .al-btn.is-primary:hover:not(:disabled) { border-color: var(--azure); color: var(--lc-on-accent); }
@@ -165,7 +161,6 @@
 .al-chip__btn:focus-visible,
 .al-chip__x:focus-visible,
 .al-btn:focus-visible,
-.al-icon:focus-visible,
 .al-sort select:focus-visible,
 .al-link:focus-visible,
 .al-plain:focus-visible,
@@ -326,7 +321,6 @@
 .al-panel__foot { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--lc-line); background: var(--lc-overlay); }
 .al-panel__skel { display: flex; flex-direction: column; gap: 12px; }
 
-
 .al-logo { width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--lc-r-sm); object-fit: cover; border: 1px solid var(--lc-line); }
 .al-logo.is-blank { display: inline-flex; align-items: center; justify-content: center; background: var(--lc-overlay); color: var(--lc-ink-1); font-size: 16px; font-weight: var(--font-weight-semibold); }
 
@@ -442,9 +436,8 @@
     .al-ctl__line { display: none; }
     .al-ib { width: 44px; min-height: 44px; }
     .al-head__tools .al-btn,
-    .al-head__tools .al-icon,
     .al-btn { min-height: 44px; }
-    .al-icon { width: 44px; min-height: 44px; }
+
     .al-pills button { min-height: 36px; }
     .al-chip__btn,
     .al-chip__x { min-height: 36px; }
