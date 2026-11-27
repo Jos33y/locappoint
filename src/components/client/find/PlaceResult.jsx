@@ -41,7 +41,7 @@ export const PlaceResult = ({ place, from = '/client/search' }) => {
                             <span>{reviewCount(place.rating.count)}</span>
                         </span>
                     ) : (
-                        <span className="lc-cl-result__rating is-new">New on Locappoint</span>
+                        <span className="lc-cl-result__rating is-new">New on LocAppoint</span>
                     )}
                     <TrustLine trust={place.trust} small className="lc-cl-result__trust" />
                     <span className="lc-cl-result__what">{what}</span>

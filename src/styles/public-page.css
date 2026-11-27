@@ -1138,7 +1138,7 @@
     }
 }
 
-/* The Locappoint badge on every cover, photo or pattern: white, so it reads on any ground (doc 30). */
+/* The LocAppoint badge on every cover, photo or pattern: white, so it reads on any ground (doc 30). */
 .lc-pub__badge {
     position: absolute;
     right: var(--space-3);

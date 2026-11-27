@@ -1,5 +1,5 @@
 // Verify: the owner's ID check for the gold badge, through Stripe Identity (document and a matching
-// selfie, taken live). Stripe keeps the images; we keep only the result. Locappoint pays per check.
+// selfie, taken live). Stripe keeps the images; we keep only the result. LocAppoint pays per check.
 //
 // start: opens a check on Stripe's own page (or picks up one left half way, which costs no try).
 // check: asks Stripe how it went and stores it. The page calls it when the owner comes back, and

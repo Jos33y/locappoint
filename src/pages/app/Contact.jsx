@@ -12,7 +12,7 @@ import { useCity } from '../../hooks/useCity'
 import '../../styles/app/talk.css'
 
 // WhatsApp Business number for direct chat, with the opening words filled in.
-const WHATSAPP_URL = 'https://wa.me/351934695914?text=' + encodeURIComponent("Hi Locappoint, I'd like to chat about ")
+const WHATSAPP_URL = 'https://wa.me/351934695914?text=' + encodeURIComponent("Hi LocAppoint, I'd like to chat about ")
 const EMPTY = { name: '', email: '', phone: '', subject: '', message: '' }
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 

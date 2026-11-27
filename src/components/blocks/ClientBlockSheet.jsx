@@ -6,7 +6,7 @@ import { supportError } from '../../services/support'
 import '../../styles/client-blocks.css'
 
 // Block a client from booking online, from one of their bookings. A reason is required, and
-// Locappoint reviews every block, so a business cannot quietly turn people away.
+// LocAppoint reviews every block, so a business cannot quietly turn people away.
 export const ClientBlockSheet = ({ booking, onDone, onClose }) => {
     const [reason, setReason] = useState('')
     const [note, setNote] = useState('')
@@ -51,7 +51,7 @@ export const ClientBlockSheet = ({ booking, onDone, onClose }) => {
                 <div className="lc-cbk-done" role="status">
                     <CircleCheck size={28} aria-hidden="true" />
                     <p>{name} can no longer book you online. Their existing bookings stay, and you can still add them yourself.</p>
-                    <p>Locappoint reviews every block and tells you what we decide. {reason === 'unsafe' ? 'Because you said rude or unsafe, we opened a safety ticket too; it is in Support.' : ''}</p>
+                    <p>LocAppoint reviews every block and tells you what we decide. {reason === 'unsafe' ? 'Because you said rude or unsafe, we opened a safety ticket too; it is in Support.' : ''}</p>
                 </div>
             ) : (
                 <form id="lc-cbk-form" className="lc-cbk-form" onSubmit={send} noValidate>
@@ -59,7 +59,7 @@ export const ClientBlockSheet = ({ booking, onDone, onClose }) => {
                         <li>They cannot book you online, with their account, email or phone.</li>
                         <li>They are not told they are blocked. They see that you are not taking online bookings from them.</li>
                         <li>Their bookings already made stay. You can still add them yourself.</li>
-                        <li>Locappoint reviews every block. Blocks without a fair reason are lifted. <a href="/legal/policies#blocks" target="_blank" rel="noopener noreferrer">How blocks work</a></li>
+                        <li>LocAppoint reviews every block. Blocks without a fair reason are lifted. <a href="/legal/policies#blocks" target="_blank" rel="noopener noreferrer">How blocks work</a></li>
                     </ul>
                     <div className={`ui-field${errors.reason ? ' has-error' : ''}`}>
                         <p className="ui-field__label lc-cbk-label">Why</p>

@@ -506,8 +506,8 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
                         <p className="lc-bk-notice" role="alert">
                             {notice}
                             {contest && (user
-                                ? <> <button type="button" className="lc-bk-link" onClick={() => navigate('/client/support')}>Something wrong? Tell Locappoint</button></>
-                                : <> <a className="lc-bk-link" href="mailto:hello@locappoint.com?subject=I%20cannot%20book%20a%20business">Something wrong? Tell Locappoint</a></>)}
+                                ? <> <button type="button" className="lc-bk-link" onClick={() => navigate('/client/support')}>Something wrong? Tell LocAppoint</button></>
+                                : <> <a className="lc-bk-link" href="mailto:hello@locappoint.com?subject=I%20cannot%20book%20a%20business">Something wrong? Tell LocAppoint</a></>)}
                         </p>
                     )}
                     <TimeGrid
@@ -610,8 +610,8 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
                         <p className="lc-bk-notice" role="alert">
                             {notice}
                             {contest && (user
-                                ? <> <button type="button" className="lc-bk-link" onClick={() => navigate('/client/support')}>Something wrong? Tell Locappoint</button></>
-                                : <> <a className="lc-bk-link" href="mailto:hello@locappoint.com?subject=I%20cannot%20book%20a%20business">Something wrong? Tell Locappoint</a></>)}
+                                ? <> <button type="button" className="lc-bk-link" onClick={() => navigate('/client/support')}>Something wrong? Tell LocAppoint</button></>
+                                : <> <a className="lc-bk-link" href="mailto:hello@locappoint.com?subject=I%20cannot%20book%20a%20business">Something wrong? Tell LocAppoint</a></>)}
                         </p>
                     )}
                 </>
@@ -631,8 +631,8 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
                         <p className="lc-bk-notice" role="alert">
                             {notice}
                             {contest && (user
-                                ? <> <button type="button" className="lc-bk-link" onClick={() => navigate('/client/support')}>Something wrong? Tell Locappoint</button></>
-                                : <> <a className="lc-bk-link" href="mailto:hello@locappoint.com?subject=I%20cannot%20book%20a%20business">Something wrong? Tell Locappoint</a></>)}
+                                ? <> <button type="button" className="lc-bk-link" onClick={() => navigate('/client/support')}>Something wrong? Tell LocAppoint</button></>
+                                : <> <a className="lc-bk-link" href="mailto:hello@locappoint.com?subject=I%20cannot%20book%20a%20business">Something wrong? Tell LocAppoint</a></>)}
                         </p>
                     )}
                 </div>

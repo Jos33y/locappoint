@@ -60,7 +60,7 @@ const onPaystack = async (raw: string, signature: string | null) => {
     const event = JSON.parse(raw)
     if (event?.event !== 'charge.success') return json(200, { ignored: event?.event })
     const reference = String(event.data?.reference || '')
-    if (!/^lc_[0-9a-f]{24}$/.test(reference)) return json(200, { ignored: 'not a Locappoint checkout' })
+    if (!/^lc_[0-9a-f]{24}$/.test(reference)) return json(200, { ignored: 'not a LocAppoint checkout' })
 
     // Ask Paystack again rather than trusting the event body alone.
     const checked = await paystackCall(PAYSTACK, `transaction/verify/${encodeURIComponent(reference)}`)
@@ -101,7 +101,7 @@ const sendRefunds = async () => {
                 const out = await paystackCall(PAYSTACK, 'refund', {
                     transaction: r.payment_ref,
                     amount: minor(r.amount),
-                    merchant_note: `Locappoint refund: ${r.reason}`,
+                    merchant_note: `LocAppoint refund: ${r.reason}`,
                 })
                 ref = String(out.data?.id || '')
             }

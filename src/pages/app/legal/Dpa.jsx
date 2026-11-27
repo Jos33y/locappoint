@@ -8,8 +8,8 @@ const sections = [
         label: 'Parties and scope',
         body: (
             <>
-                <p>This agreement is between the business that holds a Locappoint business account (the <strong>controller</strong>) and {orPending(LEGAL_ENTITY.legalName)}, operator of Locappoint (the <strong>processor</strong>). It meets the requirements of Article 28 of the GDPR and forms part of our <Link to="/terms">Terms of Service</Link>.</p>
-                <p>It covers personal data about the controller&apos;s clients and staff that we process to provide Locappoint. It does not cover data we control ourselves, such as the business owner&apos;s own account, which our <Link to="/privacy">Privacy Policy</Link> covers.</p>
+                <p>This agreement is between the business that holds a LocAppoint business account (the <strong>controller</strong>) and {orPending(LEGAL_ENTITY.legalName)}, operator of LocAppoint (the <strong>processor</strong>). It meets the requirements of Article 28 of the GDPR and forms part of our <Link to="/terms">Terms of Service</Link>.</p>
+                <p>It covers personal data about the controller&apos;s clients and staff that we process to provide LocAppoint. It does not cover data we control ourselves, such as the business owner&apos;s own account, which our <Link to="/privacy">Privacy Policy</Link> covers.</p>
             </>
         ),
     },
@@ -22,7 +22,7 @@ const sections = [
                 <li><strong>Duration.</strong> While the business account is open, then until deletion under the section on ending the agreement.</li>
                 <li><strong>Data subjects.</strong> The controller&apos;s clients and, where added, its staff.</li>
                 <li><strong>Types of data.</strong> Name, email address, phone number, booking details (service, date, time, status) and notes attached to a booking.</li>
-                <li><strong>Special categories.</strong> None. The controller must not enter health data or other special categories of data in Locappoint.</li>
+                <li><strong>Special categories.</strong> None. The controller must not enter health data or other special categories of data in LocAppoint.</li>
             </ul>
         ),
     },
@@ -30,7 +30,7 @@ const sections = [
         id: 'instructions',
         label: 'Instructions',
         body: (
-            <p>We process the data only on the controller&apos;s documented instructions. The Terms, this agreement and the controller&apos;s use of Locappoint&apos;s settings are those instructions. If the law requires us to process data otherwise, we tell the controller first unless the law forbids it. If we believe an instruction breaks data protection law, we tell the controller.</p>
+            <p>We process the data only on the controller&apos;s documented instructions. The Terms, this agreement and the controller&apos;s use of LocAppoint&apos;s settings are those instructions. If the law requires us to process data otherwise, we tell the controller first unless the law forbids it. If we believe an instruction breaks data protection law, we tell the controller.</p>
         ),
     },
     {

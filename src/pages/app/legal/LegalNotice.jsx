@@ -47,7 +47,7 @@ const sections = [
 const LegalNotice = () => (
     <LegalLayout
         title="Legal Notice"
-        lede="Who runs Locappoint and how to reach us."
+        lede="Who runs LocAppoint and how to reach us."
         sections={sections}
     />
 )

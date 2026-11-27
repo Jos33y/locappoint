@@ -243,7 +243,7 @@ const RelPanel = ({ row, onClose, onPrev, onNext, pos, onChanged, onBusiness }) 
                         ) : d.badge ? (
                             <>
                                 <p className="al-note">Held since {new Date(d.badge_since || row.badge_since || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}. Removing it hides it at once and tells the owner why.</p>
-                                <NoteAction label="Why. The owner reads this." hint="Charging clients outside Locappoint, see ticket 1050." button="Remove the badge" danger
+                                <NoteAction label="Why. The owner reads this." hint="Charging clients outside LocAppoint, see ticket 1050." button="Remove the badge" danger
                                     onDo={async (note) => after(await setBadge({ businessId: row.business_id, action: 'remove', note }))} />
                             </>
                         ) : (

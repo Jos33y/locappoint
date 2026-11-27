@@ -74,7 +74,7 @@ const Invite = () => {
             <header className="biz-page__head">
                 <div>
                     <h1 className="biz-page__title">Invite a business</h1>
-                    <p className="lc-inv__lead">Know a barber, salon or clinic that should be on Locappoint? Send them your link. You earn points as they grow.</p>
+                    <p className="lc-inv__lead">Know a barber, salon or clinic that should be on LocAppoint? Send them your link. You earn points as they grow.</p>
                 </div>
             </header>
 
@@ -98,7 +98,7 @@ const Invite = () => {
                         <section className="lc-inv__card lc-inv__points" aria-label="Your points">
                             <span className="lc-inv__eyebrow">Your points</span>
                             <b className="lc-inv__big biz-num">{Math.round(points)}</b>
-                            <p className="lc-inv__note">Points will be exchangeable for Locappoint perks. We will tell you what before you can use them.</p>
+                            <p className="lc-inv__note">Points will be exchangeable for LocAppoint perks. We will tell you what before you can use them.</p>
                         </section>
                         <section className="lc-inv__card lc-inv__link" aria-label="Your invite link">
                             <span className="lc-inv__eyebrow">Your invite link</span>
@@ -108,7 +108,7 @@ const Invite = () => {
                                 <Button
                                     variant="secondary"
                                     icon={MessageCircle}
-                                    href={`https://wa.me/?text=${encodeURIComponent(`I take bookings with Locappoint. Set up your own page here: ${link}`)}`}
+                                    href={`https://wa.me/?text=${encodeURIComponent(`I take bookings with LocAppoint. Set up your own page here: ${link}`)}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >

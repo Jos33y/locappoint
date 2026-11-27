@@ -10,7 +10,7 @@ const Pricing = ({ level = 2 }) => {
     return (
         <section className="lc-home-section" id="pricing" aria-labelledby="lc-home-price">
             <div className="lc-home__wrap">
-                <Head id="lc-home-price" level={level} title="Free until your clients pay online" lede="No subscription and no card. When online payments arrive, a small fee applies only to bookings clients pay for on Locappoint." />
+                <Head id="lc-home-price" level={level} title="Free until your clients pay online" lede="No subscription and no card. When online payments arrive, a small fee applies only to bookings clients pay for on LocAppoint." />
                 <div className="lc-home-price">
                     <article className="lc-home-slip" aria-label="What you pay">
                         <header className="lc-home-slip__head">
@@ -21,7 +21,7 @@ const Pricing = ({ level = 2 }) => {
                             {INCLUDED.map((item) => (
                                 <li key={item}><span>{item}</span><b>Included</b></li>
                             ))}
-                            <li><span>New clients who find you on Locappoint</span><b>No extra charge</b></li>
+                            <li><span>New clients who find you on LocAppoint</span><b>No extra charge</b></li>
                             <li><span>Walk-ins and bookings you add yourself</span><b>Never a fee</b></li>
                             <li>
                                 <span>When online payments arrive <small>A small fee on paid bookings only. The first month of it is free for our first 100 businesses, and everyone hears at least 30 days before.</small></span>

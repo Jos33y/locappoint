@@ -269,7 +269,7 @@ export default async ({ browser, url, check, cover, root }) => {
     check(view.label === 'Next free time' && /^(Today|Tomorrow|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) \d\d:\d\d$/.test(view.time), `the door sign shows the next real free time: ${view.label} ${view.time}`)
     check(view.panelShown && !view.barShown && view.aside.length === 1 && /lc-door/.test(view.aside[0]), `wide screen: only the door sign in the side column, no bottom bar: ${view.aside.join(', ')}`)
     check(view.hoursInMain && view.findInMain && view.hoursFill === 'rgba(0, 0, 0, 0)', `hours and Find us sit in the main column, flat: ${view.hoursFill}`)
-    check(view.badge && !view.coverband, 'the cover photo carries the white Locappoint badge, and no city band fighting the owner\'s own cover')
+    check(view.badge && !view.coverband, 'the cover photo carries the white LocAppoint badge, and no city band fighting the owner\'s own cover')
     check(JSON.stringify(view.actions) === '["Directions"]', `no phone or WhatsApp to the business on its page, Directions only: ${view.actions.join(', ')}`)
     check(!(await p.evaluate(() => [...document.querySelectorAll('.lc-pub a[href]')].some((a) => /^tel:|wa\.me\/351912345678/.test(a.getAttribute('href'))))), 'no link to the business number anywhere on the page')
     check(/^Femtos Barbearia takes bookings on LocAppoint in Lisbon\.$/.test(view.city) && view.band && view.mark, `the page closes in its city: ${view.city}`)

@@ -1,5 +1,5 @@
 // Support: our reply on a ticket, a written warning, and the team's copy of every new ticket or reply.
-// The conversation lives in Locappoint (Support, or the booking link for guests), so every email
+// The conversation lives in LocAppoint (Support, or the booking link for guests), so every email
 // points back there rather than asking for a reply by email.
 
 import { layout } from '../layout.ts'
@@ -51,7 +51,7 @@ export const SUPPORT: Record<string, Render> = {
                 title: head,
                 preheader: esc(oneLine(p.body).slice(0, 110)),
                 h1: head,
-                sub: `${name ? `${esc(name)}, ` : ''}Locappoint support answered ${esc(ref(p) || 'your ticket')}, ${esc(subjectRaw)}.`,
+                sub: `${name ? `${esc(name)}, ` : ''}LocAppoint support answered ${esc(ref(p) || 'your ticket')}, ${esc(subjectRaw)}.`,
                 day: esc(longDay(today())),
                 place: 'Support',
                 rows: [
@@ -59,7 +59,7 @@ export const SUPPORT: Record<string, Render> = {
                     slot({
                         state: resolved ? 'booked' : 'waiting',
                         flag: STATUS_LINE[p.status] || 'Waiting on you',
-                        title: resolved ? 'Anything else, reply and it opens again' : 'Reply in Locappoint',
+                        title: resolved ? 'Anything else, reply and it opens again' : 'Reply in LocAppoint',
                         sub: esc(subjectRaw),
                         button: { label: resolved ? 'Open ticket' : 'Reply', href: link, width: 130 },
                     }),
@@ -70,7 +70,7 @@ export const SUPPORT: Record<string, Render> = {
             text: [
                 head,
                 '',
-                `Locappoint support answered ${ref(p) || 'your ticket'}, ${subjectRaw}.`,
+                `LocAppoint support answered ${ref(p) || 'your ticket'}, ${subjectRaw}.`,
                 '',
                 plain(p.body),
                 '',
@@ -94,9 +94,9 @@ export const SUPPORT: Record<string, Render> = {
         return {
             from: FROM,
             to: row.recipient_email!,
-            subject: forBusiness ? `A warning from Locappoint about ${bizRaw || 'your business'}` : 'A warning from Locappoint about a booking',
+            subject: forBusiness ? `A warning from LocAppoint about ${bizRaw || 'your business'}` : 'A warning from LocAppoint about a booking',
             html: layout({
-                title: 'A warning from Locappoint',
+                title: 'A warning from LocAppoint',
                 preheader: esc(oneLine(p.body).slice(0, 110)),
                 h1: 'A warning from us.',
                 sub: `${name ? `${esc(name)}, ` : ''}after looking into a report${about ? ` about ${esc(about)}` : ''}, we are writing to you directly.`,

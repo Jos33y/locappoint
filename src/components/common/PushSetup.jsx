@@ -137,7 +137,7 @@ export const PushRow = ({ Row }) => {
     }
 
     const detail = blocked
-        ? 'Blocked on this phone. Open your phone\'s Settings, then Apps, Locappoint, Notifications, and allow them.'
+        ? 'Blocked on this phone. Open your phone\'s Settings, then Apps, LocAppoint, Notifications, and allow them.'
         : 'Bookings and changes on this phone, the moment they happen.'
 
     return (

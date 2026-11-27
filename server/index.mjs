@@ -187,4 +187,4 @@ http.createServer((req, res) => {
         console.error('Request failed:', req.url, err)
         if (!res.headersSent) send(req, res, 200, 'text/html; charset=utf-8', template, { 'Cache-Control': 'no-store' })
     })
-}).listen(PORT, () => console.log(`Locappoint web on :${PORT}, serving ${DIST}${SUPABASE_URL ? '' : ' (no Supabase: generic page details only)'}`))
+}).listen(PORT, () => console.log(`LocAppoint web on :${PORT}, serving ${DIST}${SUPABASE_URL ? '' : ' (no Supabase: generic page details only)'}`))

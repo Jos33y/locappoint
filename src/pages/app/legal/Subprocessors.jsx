@@ -51,7 +51,7 @@ const sections = [
 const Subprocessors = () => (
     <LegalLayout
         title="Sub-processors"
-        lede="The companies that help us run Locappoint, what each one does, and where it processes data."
+        lede="The companies that help us run LocAppoint, what each one does, and where it processes data."
         sections={sections}
     />
 )

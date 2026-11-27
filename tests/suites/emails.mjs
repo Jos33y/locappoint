@@ -36,7 +36,7 @@ const RECEIPT = {
     token: 'a'.repeat(32),
     business: { name: 'Femtos <Barbers>', address: 'Rua da Rosa 12', city: 'Lisbon' },
     booking: { service: 'Skin fade & beard trim', date: '2026-10-01', time: '10:30' },
-    lines: [{ label: 'Skin fade & beard trim', amount: 18.5 }, { label: 'Locappoint service fee', amount: 0.49 }],
+    lines: [{ label: 'Skin fade & beard trim', amount: 18.5 }, { label: 'LocAppoint service fee', amount: 0.49 }],
     total: 18.99,
     currency: 'EUR',
     method: 'card',
@@ -94,14 +94,14 @@ const CASES = [
     ['support_reply', { audience: 'client', ticket_id: 'aaaa-bbbb', number: 1042, subject: 'Skin fade <b>at</b> Femtos, 1 Oct', status: 'waiting', body: 'We checked.\nOne charge, one hold that drops in 3 days. <b>bold</b>', guest: false, manage_token: null }],
     ['support_reply', { audience: 'client', ticket_id: 'aaaa-bbbb', number: 1042, subject: 'Skin fade at Femtos, 1 Oct', status: 'resolved', body: 'Refund sent. It shows in 5 to 10 days.', guest: true, name: null }],
     ['support_reply', { audience: 'business', ticket_id: 'cccc-dddd', number: 7, subject: 'Calendar shows Saturday closed', status: 'waiting', body: 'Which week is it?', guest: false, manage_token: null }],
-    ['support_warning', { audience: 'business', ticket_id: 'cccc-dddd', number: 7, body: 'Please do not charge clients outside Locappoint for bookings made here.' }],
+    ['support_warning', { audience: 'business', ticket_id: 'cccc-dddd', number: 7, body: 'Please do not charge clients outside LocAppoint for bookings made here.' }],
     ['support_warning', { audience: 'client', ticket_id: 'cccc-dddd', number: 7, body: 'Three missed visits this month. Please cancel in time.', guest: true }],
     ['support_team', { event: 'new', ticket_id: 'aaaa-bbbb', number: 1042, subject: 'Charged twice <x>', category: 'payment', priority: 1, side: 'client', who: 'Joe <script>', body: 'I was charged twice' }],
     ['block_review', { audience: 'business', decision: 'kept', client_name: 'Joe <b>Silva</b>', reason: 'no_shows', note: 'Three no-shows since August.', business_name: 'Femtos <Barbers>' }],
     ['reliability', { audience: 'business', event: 'won', score: 96, kept_pct: 98, counts: { cancels: 1, late_cancels: 0 }, business_name: 'Femtos <Barbers>' }],
     ['reliability', { audience: 'business', event: 'warning', score: 82, kept_pct: 91, counts: { cancels: 2, late_cancels: 1, late_requests: 1, no_shows: 0 }, business_name: 'Femtos' }],
     ['reliability', { audience: 'business', event: 'lost', score: 80, kept_pct: 90, counts: { cancels: 3, late_cancels: 1 }, business_name: 'Femtos' }],
-    ['reliability', { audience: 'business', event: 'removed', score: 95, kept_pct: 99, note: 'Charging clients <b>outside</b> Locappoint.\nSee ticket 1050.', business_name: 'Femtos' }],
+    ['reliability', { audience: 'business', event: 'removed', score: 95, kept_pct: 99, note: 'Charging clients <b>outside</b> LocAppoint.\nSee ticket 1050.', business_name: 'Femtos' }],
     ['verification', { audience: 'business', event: 'approved', verified_until: '2027-10-07T10:00:00Z', business_name: 'Femtos <Barbers>' }],
     ['verification', { audience: 'business', event: 'rejected', note: 'The street sign is <b>not</b> in the video.', business_name: 'Femtos' }],
     ['verification', { audience: 'business', event: 'expired', reason: 'address', business_name: 'Femtos' }],
@@ -241,7 +241,7 @@ export default async ({ browser, check, server, root }) => {
             check(where.test(msg.html) && where.test(msg.text), `${label} links back to the conversation`)
             check(msg.subject.startsWith('#') && /(we replied|resolved)$/.test(msg.subject), `${label} subject has the number and the state: ${msg.subject}`)
             check(!msg.html.includes('<b>bold</b>') && !msg.html.includes('<b>at</b>') && msg.html.includes('We checked.<br>One') === extra.body.includes('\n'), `${label} escapes our words and keeps line breaks`)
-            check(/not to this email/.test(msg.html) && /not to this email/.test(msg.text), `${label} says to reply in Locappoint`)
+            check(/not to this email/.test(msg.html) && /not to this email/.test(msg.text), `${label} says to reply in LocAppoint`)
             check(!msg.attachments, `${label} carries no calendar invite`)
         }
         if (kind === 'support_warning') {

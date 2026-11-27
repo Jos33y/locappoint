@@ -5,7 +5,7 @@ import { categoryKey, categoryLabel } from '../src/constants/categories.js'
 
 export const ORIGIN = 'https://locappoint.com'
 const DEFAULT_IMAGE = `${ORIGIN}/og-image.png`
-const SITE = 'Locappoint'
+const SITE = 'LocAppoint'
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const clip = (text, n) => {
@@ -27,19 +27,19 @@ const HOME = {
 export const PAGES = {
     '/': HOME,
     '/explore': { title: 'Explore free times near you in Portugal and Nigeria | LocAppoint', description: 'Barbers, hair and nail salons, clinics, studios and more. See prices, real free times and reviews, and book online in a minute, with no account.' },
-    '/for-business': { title: 'Booking software with no cut of your new clients | LocAppoint for business', description: 'Your own booking page and link, real free times, reminders that cut no-shows, and clients who book while you work. No monthly fee and no commission on new clients.' },
+    '/for-business': { title: 'Booking software with no cut of your new clients | LocAppoint for business', description: 'Your own booking page and link, real free times, reminders that cut no-shows, and clients who book while you work. No monthly fee, and no cut of your new clients.' },
     '/pricing': { title: 'Pricing | LocAppoint', description: 'Free during the beta, with no subscription and no card. New clients cost nothing extra. Later, a small fee applies only to bookings clients pay online.' },
-    '/app': { title: 'Get the Locappoint app for Android and iPhone', description: 'Your bookings, your calendar and your reminders, one tap away. Free to download, on the same account as the website.' },
-    '/contact': { title: 'Contact Locappoint', description: 'Questions, help with a booking, or a business that wants to join. Write to us and a person replies.' },
-    '/partnership': { title: 'Partner with Locappoint', description: 'Bring Locappoint to the businesses you work with in Portugal and Nigeria.' },
-    '/privacy': { title: 'Privacy Policy | Locappoint', description: 'What Locappoint collects, why, how long we keep it, and how to get it deleted.' },
-    '/terms': { title: 'Terms of Service | Locappoint', description: 'The terms for booking with, and taking bookings on, Locappoint.' },
-    '/legal/notice': { title: 'Legal notice | Locappoint', description: 'The company behind Locappoint and how to reach it.' },
-    '/legal/cookies': { title: 'Cookies | Locappoint', description: 'The few cookies and storage items Locappoint uses, and why.' },
-    '/legal/dpa': { title: 'Data Processing Agreement | Locappoint', description: 'How Locappoint processes client data on behalf of the businesses that use it.' },
-    '/legal/subprocessors': { title: 'Subprocessors | Locappoint', description: 'The services Locappoint relies on to run, and what each one handles.' },
-    '/legal/ranking': { title: 'How businesses are ranked | Locappoint', description: 'How Locappoint orders businesses in search and lists.' },
-    '/legal/delete-account': { title: 'Delete your Locappoint account', description: 'How to delete your account or your WhatsApp messages, from the app, the website or by email.' },
+    '/app': { title: 'Get the LocAppoint app for Android and iPhone', description: 'Your bookings, your calendar and your reminders, one tap away. Free to download, on the same account as the website.' },
+    '/contact': { title: 'Contact LocAppoint', description: 'Questions, help with a booking, or a business that wants to join. Write to us and a person replies.' },
+    '/partnership': { title: 'Partner with LocAppoint', description: 'Bring LocAppoint to the businesses you work with in Portugal and Nigeria.' },
+    '/privacy': { title: 'Privacy Policy | LocAppoint', description: 'What LocAppoint collects, why, how long we keep it, and how to get it deleted.' },
+    '/terms': { title: 'Terms of Service | LocAppoint', description: 'The terms for booking with, and taking bookings on, LocAppoint.' },
+    '/legal/notice': { title: 'Legal notice | LocAppoint', description: 'The company behind LocAppoint and how to reach it.' },
+    '/legal/cookies': { title: 'Cookies | LocAppoint', description: 'The few cookies and storage items LocAppoint uses, and why.' },
+    '/legal/dpa': { title: 'Data Processing Agreement | LocAppoint', description: 'How LocAppoint processes client data on behalf of the businesses that use it.' },
+    '/legal/subprocessors': { title: 'Subprocessors | LocAppoint', description: 'The services LocAppoint relies on to run, and what each one handles.' },
+    '/legal/ranking': { title: 'How businesses are ranked | LocAppoint', description: 'How LocAppoint orders businesses in search and lists.' },
+    '/legal/delete-account': { title: 'Delete your LocAppoint account', description: 'How to delete your account or your WhatsApp messages, from the app, the website or by email.' },
 }
 
 // Signed-in screens and one-off links: never in search results.
@@ -195,11 +195,11 @@ export const headTags = (m) => [
 ].map((t) => `  ${t}`).join('\n')
 
 // The legal name also sits in the page itself, for checkers that read the HTML without running the app.
-const LEGAL_LINE = `<noscript>Locappoint is operated by ${LEGAL.name} (${LEGAL.rc}), ${LEGAL.address}. Contact: ${LEGAL.email}.</noscript>`
+const LEGAL_LINE = `<noscript>LocAppoint is operated by ${LEGAL.name} (${LEGAL.rc}), ${LEGAL.address}. Contact: ${LEGAL.email}.</noscript>`
 
 export const injectHead = (html, m) => html
     .replace(/<!-- seo:start[\s\S]*?<!-- seo:end -->/, `<!-- seo -->\n${headTags(m)}\n  <!-- /seo -->`)
-    .replace(/<div id="root"><\/div>(?!\s*<noscript>Locappoint is operated)/, `<div id="root"></div>\n  ${LEGAL_LINE}`)
+    .replace(/<div id="root"><\/div>(?!\s*<noscript>Loc[Aa]ppoint is operated)/, `<div id="root"></div>\n  ${LEGAL_LINE}`)
 
 // The legal pages' own words inside the page (dist/legal.json, written at build), for checkers that
 // read the HTML without running the app. The app replaces them as soon as it starts.

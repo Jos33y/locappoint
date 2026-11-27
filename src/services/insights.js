@@ -49,7 +49,7 @@ export const moneyFor = (country) => (value) => {
 
 export const SOURCE_LABEL = {
     direct: 'Typed or saved link',
-    locappoint: 'Locappoint search',
+    locappoint: 'LocAppoint search',
     whatsapp: 'WhatsApp',
     instagram: 'Instagram',
     facebook: 'Facebook',

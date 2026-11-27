@@ -5,7 +5,7 @@ export const WHATSAPP_LIVE = true
 
 // "Set it up with us": a founder on WhatsApp sets the page up with the owner.
 export const SETUP_NUMBER = '2348068007905'
-export const setupLink = (cityName) => `https://wa.me/${SETUP_NUMBER}?text=${encodeURIComponent(`Hi, I want to set up my Locappoint booking page in ${cityName}.`)}`
+export const setupLink = (cityName) => `https://wa.me/${SETUP_NUMBER}?text=${encodeURIComponent(`Hi, I want to set up my LocAppoint booking page in ${cityName}.`)}`
 
 // One sample day per city: the owner, a client, a service, and the times that drawing shows. A country
 // shows its sample city's day (COUNTRIES in services/engine.js).
@@ -45,7 +45,7 @@ export const PLACES = [
     { key: 'link', title: 'Your link, where you already post', text: 'WhatsApp, Instagram and the QR poster on your wall. locappoint.com/your-name opens with your name, photo and prices.' },
     { key: 'google', title: 'On Google', text: 'Your page carries its hours, prices and reviews in a form Google reads, for people searching nearby.' },
     { key: 'whatsapp', title: 'Booking on WhatsApp', text: 'Clients book, move and cancel by message, and you hear about it on WhatsApp too.', live: WHATSAPP_LIVE },
-    { key: 'browse', title: 'Locappoint in your country', text: 'Clients browse or say what they need, and we match your services and real free times.' },
+    { key: 'browse', title: 'LocAppoint in your country', text: 'Clients browse or say what they need, and we match your services and real free times.' },
 ]
 
 // The two countries, each in its four worlds (doc 30).

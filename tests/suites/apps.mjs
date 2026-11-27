@@ -110,7 +110,7 @@ export default async ({ browser, url, check }) => {
     check(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'the download page fits at 320px')
     await p.evaluate(() => document.querySelector('.lc-dl-faq__item summary').click())
     await wait(200)
-    check(await p.evaluate(() => document.querySelector('.lc-dl-faq__item').open && /signed with Locappoint/.test(document.querySelector('.lc-dl-faq__item p').textContent)), 'questions open in place')
+    check(await p.evaluate(() => document.querySelector('.lc-dl-faq__item').open && /signed with LocAppoint/.test(document.querySelector('.lc-dl-faq__item p').textContent)), 'questions open in place')
     await p.close()
 
     p = await open('/app', 390, 844, '&native=1&release=1')

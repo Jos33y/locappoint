@@ -1,4 +1,4 @@
-// Blocks with reasons: the owner blocks from a booking, sees the list in Clients, Locappoint reviews
+// Blocks with reasons: the owner blocks from a booking, sees the list in Clients, LocAppoint reviews
 // in admin, a blocked client sees a neutral line with a way to tell us, and the written policies.
 
 export default async ({ browser, url, check }) => {
@@ -21,7 +21,7 @@ export default async ({ browser, url, check }) => {
     await p.waitForFunction(() => document.querySelector('.ui-sheet'), { timeout: 5000 }).catch(() => {})
     check(await click(p, '.ui-sheet .biz-bks__row', 'Block from booking online'), 'the booking sheet offers to block the client')
     await wait()
-    check(/Block Jameson\?/.test(await text(p, '.ui-sheet')) && /Locappoint reviews every block/.test(await text(p, '.ui-sheet')), 'the block sheet says what happens and that we review it')
+    check(/Block Jameson\?/.test(await text(p, '.ui-sheet')) && /LocAppoint reviews every block/.test(await text(p, '.ui-sheet')), 'the block sheet says what happens and that we review it')
     await click(p, '.ui-sheet .ui-btn', 'Block from booking online'); await wait()
     check(/Pick the reason/.test(await text(p, '.ui-sheet')) && (await rpcs(p, 'block_client')).length === 0, 'no block without a reason')
     await click(p, '.ui-sheet .ui-chip', 'Repeated no-shows')
@@ -35,7 +35,7 @@ export default async ({ browser, url, check }) => {
     p = await open('/portal/clients')
     check(/1 client blocked from booking online/.test(await text(p, '.lc-cbk-line')), 'Clients says how many are blocked')
     await click(p, '.lc-cbk-line', '1 client'); await wait()
-    check(/Rui Costa/.test(await text(p, '.ui-sheet')) && /Locappoint is reviewing/.test(await text(p, '.ui-sheet')), 'the list shows who, why and the review')
+    check(/Rui Costa/.test(await text(p, '.ui-sheet')) && /LocAppoint is reviewing/.test(await text(p, '.ui-sheet')), 'the list shows who, why and the review')
     await click(p, '.ui-sheet .ui-btn', 'Unblock'); await wait(500)
     check((await rpcs(p, 'unblock_client')).some((a) => a.p_block === 'bk1'), 'the owner can unblock')
     await p.close()
@@ -71,7 +71,7 @@ export default async ({ browser, url, check }) => {
     await click(p, '.ui-btn', 'Confirm booking'); await wait(900)
     const notice = await text(p, '.lc-bk-notice')
     check(/not taking online bookings from you/.test(notice) && !/blocked/i.test(notice), `the client sees a neutral line: ${notice}`)
-    check(await p.evaluate(() => Boolean([...document.querySelectorAll('.lc-bk-notice a')].find((a) => /Tell Locappoint/.test(a.textContent) && a.href.startsWith('mailto:hello@locappoint.com')))), 'a guest can tell us by email')
+    check(await p.evaluate(() => Boolean([...document.querySelectorAll('.lc-bk-notice a')].find((a) => /Tell LocAppoint/.test(a.textContent) && a.href.startsWith('mailto:hello@locappoint.com')))), 'a guest can tell us by email')
     await p.close()
 
     // The written policies

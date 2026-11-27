@@ -1,6 +1,6 @@
 // Payouts: lets a business owner connect where their money goes. Stripe (Portugal) through Stripe's
 // own onboarding page, on Accounts v2; Paystack (Nigeria) with a bank and account number on our
-// screen. The only writer of public.business_payouts. Locappoint never stores an ID, an IBAN or a
+// screen. The only writer of public.business_payouts. LocAppoint never stores an ID, an IBAN or a
 // full account number.
 //
 // Deploy: npx supabase functions deploy payouts
@@ -273,7 +273,7 @@ Deno.serve(async (req) => {
                 bank_code: code,
                 account_number: account,
                 percentage_charge: 0,
-                description: `Locappoint business ${business.id}`,
+                description: `LocAppoint business ${business.id}`,
                 primary_contact_email: user.email ?? undefined,
                 metadata: JSON.stringify({ business_id: business.id }),
             }

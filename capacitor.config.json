@@ -1,6 +1,6 @@
 {
   "appId": "com.locappoint.app",
-  "appName": "Locappoint",
+  "appName": "LocAppoint",
   "webDir": "dist",
   "backgroundColor": "#10141D",
   "appendUserAgent": "LocappointApp/dev",

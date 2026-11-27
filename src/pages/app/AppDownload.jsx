@@ -14,7 +14,7 @@ import { Alert, Ring, daylightOf } from './home/Drawings'
 import '../../styles/app/download.css'
 
 const PAGE = `${WEB_ORIGIN}/app`
-const INVITE = `mailto:hello@locappoint.com?subject=${encodeURIComponent('iPhone app invite')}&body=${encodeURIComponent('The email I use for Locappoint: ')}`
+const INVITE = `mailto:hello@locappoint.com?subject=${encodeURIComponent('iPhone app invite')}&body=${encodeURIComponent('The email I use for LocAppoint: ')}`
 
 const size = (bytes) => (bytes ? `${(bytes / 1048576).toFixed(1)} MB` : '')
 
@@ -29,9 +29,9 @@ const device = () => {
 }
 
 const FAQ = [
-    ['Is it safe to install outside Google Play?', 'Yes, when it comes from this page. Every Android build is signed with Locappoint\'s own key, and your phone only accepts updates signed the same way. Google Play is reviewing the app. Everything lives in your account, so moving to the Play version later loses nothing.'],
+    ['Is it safe to install outside Google Play?', 'Yes, when it comes from this page. Every Android build is signed with LocAppoint\'s own key, and your phone only accepts updates signed the same way. Google Play is reviewing the app. Everything lives in your account, so moving to the Play version later loses nothing.'],
     ['Why is iPhone invite only for now?', 'The iPhone app is in Apple\'s TestFlight while the App Store listing is prepared. Ask for an invite and we send it to your email. Until then, locappoint.com in Safari does everything the app does.'],
-    ['Does it cost anything?', 'The app is free to download. Clients book for free, and Locappoint is free for businesses during the beta.'],
+    ['Does it cost anything?', 'The app is free to download. Clients book for free, and LocAppoint is free for businesses during the beta.'],
     ['Do I need a new account?', 'No. Sign in with the email or Google account you already use on locappoint.com. Your bookings, clients and settings are already there.'],
     ['How do updates work?', 'On Android the app tells you when a new version is ready, and one tap gets it. On iPhone, TestFlight brings new versions to you.'],
     ['Which phones does it run on?', 'Android 7.0 and newer, and iPhone with iOS 15 and newer.'],
@@ -72,7 +72,7 @@ const AppDownload = () => {
                 <section className="lc-dl-hero" aria-labelledby="lc-dl-title">
                     <div className="lc-dl-hero__copy">
                         <img className="lc-dl-hero__icon" src="/brand/loca-app-icon.svg" alt="" width="96" height="96" />
-                        <p className="lc-dl-hero__kicker">The Locappoint app</p>
+                        <p className="lc-dl-hero__kicker">The LocAppoint app</p>
                         <h1 id="lc-dl-title" className="lc-dl-hero__title">Every booking.<br />In your pocket.</h1>
                         <p className="lc-dl-hero__lede">Run your day as a business, or book your next appointment as a client. One app, on the same account as the website.</p>
 
@@ -164,7 +164,7 @@ const AppDownload = () => {
                                     <ol className="lc-dl-card__steps">
                                         <li><b>Download</b><span>Tap the button, then open the file when it finishes.</span></li>
                                         <li><b>Allow</b><span>If your phone asks, allow installs from your browser, for this one app.</span></li>
-                                        <li><b>Sign in</b><span>Open Locappoint and use your usual account.</span></li>
+                                        <li><b>Sign in</b><span>Open LocAppoint and use your usual account.</span></li>
                                     </ol>
                                 </>
                             )}
@@ -178,7 +178,7 @@ const AppDownload = () => {
                             <p className="lc-dl-card__text">In Apple&apos;s TestFlight for businesses in the beta, until the App Store listing is live. Ask and we send the invite to your email.</p>
                             <Button size="lg" variant="secondary" icon={Mail} href={INVITE} className="lc-dl-card__cta">Ask for an invite</Button>
                             <ol className="lc-dl-card__steps">
-                                <li><b>Ask</b><span>Send us the email you use for Locappoint.</span></li>
+                                <li><b>Ask</b><span>Send us the email you use for LocAppoint.</span></li>
                                 <li><b>TestFlight</b><span>Install Apple&apos;s TestFlight app, then open our invite.</span></li>
                                 <li><b>Or today</b><span>In Safari, tap Share, then Add to Home Screen.</span></li>
                             </ol>
@@ -189,7 +189,7 @@ const AppDownload = () => {
                 <section className="lc-dl-trust" aria-label="Good to know">
                     <div>
                         <ShieldCheck size={22} aria-hidden="true" />
-                        <h3>Signed by Locappoint</h3>
+                        <h3>Signed by LocAppoint</h3>
                         <p>Every build carries our key. Only install it from this page or Google Play.</p>
                     </div>
                     <div>

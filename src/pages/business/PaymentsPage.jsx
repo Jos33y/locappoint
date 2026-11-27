@@ -17,14 +17,14 @@ const PARTNER = {
         client: 'By card when they book',
         days: 3,
         note: 'Paid out every working day, automatically. Your very first payout takes about a week.',
-        privacy: 'Stripe keeps your ID and bank details. Locappoint only sees your bank name and the last four digits.',
+        privacy: 'Stripe keeps your ID and bank details. LocAppoint only sees your bank name and the last four digits.',
     },
     paystack: {
         name: 'Paystack',
         client: 'By transfer or card',
         days: 1,
         note: 'Paid out every working day, automatically, in naira.',
-        privacy: 'Paystack pays you. Locappoint keeps only your bank name and the last four digits.',
+        privacy: 'Paystack pays you. LocAppoint keeps only your bank name and the last four digits.',
     },
 }
 
@@ -168,7 +168,7 @@ const Needs = ({ due }) => {
                 {items.map((item) => <li key={item}>{item}</li>)}
             </ul>
             {items.includes(TAX) && (
-                <p className="biz-pay__weeknote">EU rules (DAC7) ask platforms to report what each business earns once a year. Stripe collects your tax number for that report, and you get a copy. Locappoint never sees the number.</p>
+                <p className="biz-pay__weeknote">EU rules (DAC7) ask platforms to report what each business earns once a year. Stripe collects your tax number for that report, and you get a copy. LocAppoint never sees the number.</p>
             )}
         </div>
     )
@@ -443,7 +443,7 @@ const PaymentsPage = () => {
         <header className="biz-page__head biz-pay__head">
             <div>
                 <h1 className="biz-page__title">Payments</h1>
-                <p className="biz-page__sub">Where your money goes when clients pay on Locappoint.</p>
+                <p className="biz-page__sub">Where your money goes when clients pay on LocAppoint.</p>
             </div>
             {p?.test && <Status tone="warning" size="sm">Test mode</Status>}
         </header>
@@ -497,7 +497,7 @@ const PaymentsPage = () => {
         title = formOpen ? (at === 'ready' ? 'Change where we pay you' : 'Where should we pay you?') : 'Payouts are on'
         lede = formOpen
             ? 'Pick your bank and type your account number. Your bank confirms the name before anything is saved.'
-            : 'Every payment from Locappoint goes to this account. If it is not yours, change it now.'
+            : 'Every payment from LocAppoint goes to this account. If it is not yours, change it now.'
         action = formOpen ? (
             <BankForm
                 onCancel={at === 'ready' ? () => setEditing(false) : null}
@@ -552,7 +552,7 @@ const PaymentsPage = () => {
         )
     } else {
         title = 'Payouts are on'
-        lede = 'Every payment from Locappoint goes to this account. If it is not yours, change it on Stripe.'
+        lede = 'Every payment from LocAppoint goes to this account. If it is not yours, change it on Stripe.'
         action = (
             <div className="biz-pay__act">
                 <Button variant="secondary" loading={busy} iconRight={ArrowUpRight} onClick={() => go('manage')}>Manage on Stripe</Button>

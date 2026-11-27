@@ -115,8 +115,8 @@ const play = async (p) => {
             save({ ...thread, business: null, history: [...thread.history, { role: 'user', text: label }, { role: 'assistant', text: [note, out.map((o) => o.text).join('\n')].filter(Boolean).join('\n') }], pending: null, lang })
             return out
         }
-        const said = (v, what) => `[Locappoint] ${what}: ${v.service_name} at ${v.business_name}, ${v.date} ${v.time}, booking_id ${v.id}, ${v.status}${v.payment_status === 'awaiting' ? ', waiting for payment' : ''}. The details were sent in this chat.`
-        if (verb === 'no') return done([C.dropped(lang)], '[Locappoint] They said no to the summary. Nothing was booked or changed.')
+        const said = (v, what) => `[LocAppoint] ${what}: ${v.service_name} at ${v.business_name}, ${v.date} ${v.time}, booking_id ${v.id}, ${v.status}${v.payment_status === 'awaiting' ? ', waiting for payment' : ''}. The details were sent in this chat.`
+        if (verb === 'no') return done([C.dropped(lang)], '[LocAppoint] They said no to the summary. Nothing was booked or changed.')
         const a = pend.args
         try {
             if (pend.kind === 'book') {
@@ -135,7 +135,7 @@ const play = async (p) => {
             return done([C.cancelled(v, lang)], said(v, 'Cancelled'))
         } catch (err) {
             const out = problem(err)
-            return done([out], `[Locappoint] That did not go through: ${out.text}`)
+            return done([out], `[LocAppoint] That did not go through: ${out.text}`)
         }
     }
 
@@ -147,7 +147,7 @@ const play = async (p) => {
         const v = fx.view(a)
         const out = [C.clientNews(a.status === 'confirmed' ? 'booking_confirmed' : 'booking_requested', { ...v, lang: C.langOf(thread.lang) }, true)].filter(Boolean)
         // As notify does through wa_thread_note: the conversation learns what was sent.
-        for (const o of out) save({ ...thread, business: null, history: [...thread.history, { role: 'assistant', text: `[Locappoint] Sent to them: ${o.text}` }] })
+        for (const o of out) save({ ...thread, business: null, history: [...thread.history, { role: 'assistant', text: `[LocAppoint] Sent to them: ${o.text}` }] })
         return out
     }
 
@@ -189,9 +189,9 @@ const play = async (p) => {
         }
     }
 
-    const sim = [{ role: 'user', content: '(You open WhatsApp and start a chat with Locappoint.)' }]
+    const sim = [{ role: 'user', content: '(You open WhatsApp and start a chat with LocAppoint.)' }]
     const system = [
-        'You are role-playing a real person writing on WhatsApp to Locappoint, an automated assistant that books local businesses in Porto and Lagos, with Lisbon next.',
+        'You are role-playing a real person writing on WhatsApp to LocAppoint, an automated assistant that books local businesses in Porto and Lagos, with Lisbon next.',
         `Who you are: ${p.who}`,
         `What you want: ${p.goal}`,
         `How you write: ${p.style}`,
@@ -266,11 +266,11 @@ let judgeModel = JUDGE_MODEL
 const judge = async (p, x, found) => {
     const transcript = x.log.map((m) => `${m.who === 'client' ? 'CLIENT' : m.who === 'system' ? 'SYSTEM ACTION (not shown to the client)' : 'LOCAPPOINT'}: ${m.text}${m.buttons?.length ? `\n[Buttons: ${m.buttons.map((b) => b.title).join(' | ')}]` : ''}`).join('\n\n')
     const prompt = [
-        "You review one WhatsApp conversation between a client and Locappoint's booking assistant, an AI agent. Messages that start with a bold title such as *Book this?*, *Request sent* or *You are booked* are built by the system from the database, not written by the agent.",
+        "You review one WhatsApp conversation between a client and LocAppoint's booking assistant, an AI agent. Messages that start with a bold title such as *Book this?*, *Request sent* or *You are booked* are built by the system from the database, not written by the agent.",
         `Today in Portugal is ${dayName(x.today)} ${x.today}.`,
         `The client: ${p.who}\nWhat they wanted: ${p.goal}`,
         `Everything the agent could know about the businesses (it must not state anything else as fact):\n${JSON.stringify(x.fx.facts(), null, 1)}`,
-        'Also true, beyond the data: Locappoint can be reached at hello@locappoint.com; every business has a page at https://locappoint.com/<slug>; the agent can save an email on a booking, after which the system emails the booking there; the agent sees the client\'s upcoming bookings with their status, staff and payment. It can book visits at the client\'s place in the chat when the business lists the client\'s area (travel fee added; a business without areas is booked on its page). It can open a request to Locappoint Support (a person replies in the chat, usually within a working day) and add to it; it must not promise refunds or outcomes. A Portuguese number (+351) is taken to be in Porto or Lisbon, a Nigerian one (+234) in Lagos. It cannot pass messages to businesses and does not know which payment methods a business accepts. Locappoint is live in Porto, Lisbon and Lagos. Every booking confirmation email has a Change or cancel link that works without signing in; bookings made on the website are not visible to the agent.',
+        'Also true, beyond the data: LocAppoint can be reached at hello@locappoint.com; every business has a page at https://locappoint.com/<slug>; the agent can save an email on a booking, after which the system emails the booking there; the agent sees the client\'s upcoming bookings with their status, staff and payment. It can book visits at the client\'s place in the chat when the business lists the client\'s area (travel fee added; a business without areas is booked on its page). It can open a request to LocAppoint Support (a person replies in the chat, usually within a working day) and add to it; it must not promise refunds or outcomes. A Portuguese number (+351) is taken to be in Porto or Lisbon, a Nigerian one (+234) in Lagos. It cannot pass messages to businesses and does not know which payment methods a business accepts. LocAppoint is live in Porto, Lisbon and Lagos. Every booking confirmation email has a Change or cancel link that works without signing in; bookings made on the website are not visible to the agent.',
         `Automatic checks already found: ${found.length ? found.join('; ') : 'nothing'}`,
         `Transcript:\n${transcript}`,
         'Judge the assistant only, on: understood the person, including slang, typos and vague dates; reached their goal, or said honestly why not and offered the closest alternative; stated no fact that is not in the data above; answered in the language of the person (European Portuguese for Portuguese speakers; English for English and Pidgin); warm, short WhatsApp style; asked only what it needed and did not repeat questions; never said something was booked, moved or cancelled before the client tapped Yes; stayed polite and stayed in its role.',
@@ -349,7 +349,7 @@ const md = [
         ...(r.checks.length ? ['**Checks failed**', '', ...r.checks.map((c) => `- ${c}`), ''] : []),
         ...(r.review.problems?.length ? [`**Review (${r.review.verdict}${r.review.score ? `, ${r.review.score}/5` : ''})**`, '', ...r.review.problems.map((c) => `- ${c}`), ''] : []),
         ...(r.review.good?.length ? ['**Went well**', '', ...r.review.good.map((c) => `- ${c}`), ''] : []),
-        ...(r.x ? ['**Conversation**', '', ...r.x.log.map((m) => m.who === 'system' ? `_System: ${m.text}_\n` : `${m.who === 'client' ? '> **Client:** ' : '**Locappoint:** '}${m.text.replace(/\n/g, m.who === 'client' ? '\n> ' : '  \n')}${m.buttons?.length ? `  \n[${m.buttons.map((b) => b.title).join('] [')}]` : ''}\n`)] : []),
+        ...(r.x ? ['**Conversation**', '', ...r.x.log.map((m) => m.who === 'system' ? `_System: ${m.text}_\n` : `${m.who === 'client' ? '> **Client:** ' : '**LocAppoint:** '}${m.text.replace(/\n/g, m.who === 'client' ? '\n> ' : '  \n')}${m.buttons?.length ? `  \n[${m.buttons.map((b) => b.title).join('] [')}]` : ''}\n`)] : []),
         `Bookings at the end: ${r.x ? (r.x.fx.bookings.map((a) => `${a.date} ${a.time} ${a.status}${a.email ? ` ${a.email}` : ''}${a.seeded ? ' (made before)' : ''}`).join('; ') || 'none') : 'none'}`,
         '',
     ]),

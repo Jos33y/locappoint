@@ -1,4 +1,4 @@
-// WhatsApp webhook, the "whatsapp" Edge Function. Meta calls it for every message to the Locappoint
+// WhatsApp webhook, the "whatsapp" Edge Function. Meta calls it for every message to the LocAppoint
 // number.
 // - Owners and staff (3a): link a phone with the code from Settings, "today", Accept and Decline on
 //   requests, On my way and Arrived for visits at the client's place.
@@ -6,7 +6,7 @@
 //   only when the client taps Yes (or answers yes), and then through the same database functions as
 //   the website. Paid services get a Stripe Checkout link; the payment webhook confirms them.
 // - Clients (3c): visits at their place booked here (area, address, directions), and problems
-//   reported to Locappoint Support, whose replies come back here through notify.
+//   reported to LocAppoint Support, whose replies come back here through notify.
 // - Everyone: STOP and START.
 //
 // Deploy: npx supabase functions deploy whatsapp --no-verify-jwt
@@ -115,14 +115,14 @@ const settle = async (phone: string, thread: Thread, verb: 'yes' | 'no', code: s
     const lang = C.langOf(thread.lang)
     const p = thread.pending
     if (!p || p.nonce !== code) return [C.expired(lang)]
-    // What happened goes into the conversation as a [Locappoint] line, so the agent knows it later
+    // What happened goes into the conversation as a [LocAppoint] line, so the agent knows it later
     // and never mistakes it for something it said itself.
     const done = (out: Outgoing[], note = '') => saveThread(phone, {
         history: [...thread.history, { role: 'user', text: label }, { role: 'assistant', text: [note, out.map((o) => o.text).join('\n')].filter(Boolean).join('\n') }],
         pending: null, lang,
     }).then(() => out)
-    const said = (v: any, what: string) => `[Locappoint] ${what}: ${v.service_name} at ${v.business_name}, ${v.date} ${v.time}, booking_id ${v.id}, ${v.status}${v.payment_status === 'awaiting' ? ', waiting for payment' : ''}. The details were sent in this chat.`
-    if (verb === 'no') return done([C.dropped(lang)], '[Locappoint] They said no to the summary. Nothing was booked or changed.')
+    const said = (v: any, what: string) => `[LocAppoint] ${what}: ${v.service_name} at ${v.business_name}, ${v.date} ${v.time}, booking_id ${v.id}, ${v.status}${v.payment_status === 'awaiting' ? ', waiting for payment' : ''}. The details were sent in this chat.`
+    if (verb === 'no') return done([C.dropped(lang)], '[LocAppoint] They said no to the summary. Nothing was booked or changed.')
     const a = p.args as Record<string, any>
     try {
         if (p.kind === 'book') {
@@ -143,7 +143,7 @@ const settle = async (phone: string, thread: Thread, verb: 'yes' | 'no', code: s
         return done([C.cancelled(v, lang)], said(v, 'Cancelled'))
     } catch (err) {
         const out = problem(err)
-        return done([out], `[Locappoint] That did not go through: ${out.text}`)
+        return done([out], `[LocAppoint] That did not go through: ${out.text}`)
     }
 }
 

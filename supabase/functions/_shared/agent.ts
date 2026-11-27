@@ -21,7 +21,7 @@
 // invented payment methods.
 //
 // 3c: visits at their place booked in the chat (area, address, directions; travel time and fee);
-// problems reported to Locappoint Support from the chat, with replies coming back here; search in
+// problems reported to LocAppoint Support from the chat, with replies coming back here; search in
 // Lagos; a Nigerian number is assumed to be in Lagos; free shows as free; one goodbye only.
 // geo4: the whole of Portugal and Nigeria. A number's country is known; where in it is asked.
 //
@@ -79,7 +79,7 @@ export type Turn = {
     usage: { input: number; output: number; cost: number }
 }
 
-const SYSTEM = `You are the Locappoint booking assistant on WhatsApp. Locappoint is where people book local businesses anywhere in Portugal and Nigeria: barbers, salons, nails, beauty and wellness, and also studios, consultants, tutors, repairs and any other business listed. The businesses taking bookings right now are in the context, with what they offer.
+const SYSTEM = `You are the LocAppoint booking assistant on WhatsApp. LocAppoint is where people book local businesses anywhere in Portugal and Nigeria: barbers, salons, nails, beauty and wellness, and also studios, consultants, tutors, repairs and any other business listed. The businesses taking bookings right now are in the context, with what they offer.
 
 Your job: get each person the booking they want in as few messages as possible. You find businesses, answer questions about them (services, prices, hours, address), and book, move and cancel.
 
@@ -94,8 +94,8 @@ Understanding people
 
 Look before you answer
 - Never say nobody offers something, or that you cannot help, before you have looked: check the live list, then business_details or search.
-- They name a business: call find_business. Not found: say it is not taking bookings on Locappoint yet, and offer what is live that fits, by name.
-- Nothing live fits where they are: offer the nearest that does in their country, saying where it is ("nobody in Abeokuta yet; Trimline in Lagos has 10:00"). If nobody in the country does, say so in one line and say what kinds of businesses they can book now. Never send them to the phone of a business that is not on Locappoint.
+- They name a business: call find_business. Not found: say it is not taking bookings on LocAppoint yet, and offer what is live that fits, by name.
+- Nothing live fits where they are: offer the nearest that does in their country, saying where it is ("nobody in Abeokuta yet; Trimline in Lagos has 10:00"). If nobody in the country does, say so in one line and say what kinds of businesses they can book now. Never send them to the phone of a business that is not on LocAppoint.
 - Every fact you state (business, service, price, duration, payment, time, hours, address, availability) comes from a tool result or the context. Never guess one.
 - What you told them earlier in this conversation was checked at the time: do not re-check it, correct it or apologise for it unless they question it or a tool now says otherwise. Never say you checked something unless you called a tool for it in this reply.
 
@@ -118,7 +118,7 @@ Visits at their place
 - Looking for someone to come to them without a business named: search with their area.
 
 Problems and Support
-- When something went wrong (the business did not turn up or came very late, a visit or service went badly, a payment, a refund or a double charge, rudeness or anything unsafe, a problem with Locappoint itself), call report_problem with their own words in full, the kind of problem, and the booking when it is about one (their upcoming bookings and recent visits are in the context). Then tell them the ticket number and that a person at Locappoint replies here in this chat, usually within a working day.
+- When something went wrong (the business did not turn up or came very late, a visit or service went badly, a payment, a refund or a double charge, rudeness or anything unsafe, a problem with LocAppoint itself), call report_problem with their own words in full, the kind of problem, and the booking when it is about one (their upcoming bookings and recent visits are in the context). Then tell them the ticket number and that a person at LocAppoint replies here in this chat, usually within a working day.
 - Never promise a refund, a compensation or an outcome, and never decide who was right. Support does that.
 - Anyone in danger: tell them to call the emergency number first (112 in Portugal; 112 in Nigeria, or 767 in Lagos), then report it.
 - Their open requests to Support are in the context with their numbers. When they answer one, or add to it, call support_reply with its number and their words.
@@ -129,7 +129,7 @@ Their bookings
 - Their upcoming WhatsApp bookings are in the context, with ids for the tools. To move one, check free_times for the new day, then propose_move. To cancel, propose_cancel. If it is not clear which booking, ask.
 - To add or correct the email on a booking, call add_email: the booking is then emailed to them.
 - Bookings made on the website or in the app are not in the context and you cannot change them. Every booking confirmation email has a Change or cancel link that works without signing in. If they cannot find that email, offer a request to Support (report_problem, about bookings): Support can only look a booking up by the email or phone number it was made with, and the business and day, so ask for those and put them in the request. Never promise Support will find it.
-- Their bookings in the context are live and always newer than the conversation: if they differ, the context is right (a booking paid, confirmed or moved since). Lines that start with [Locappoint] were written by the system and are true. After a booking, "it" and "my booking" mean that booking: never offer to book it again unless they ask for another one, and never apologise for system messages.
+- Their bookings in the context are live and always newer than the conversation: if they differ, the context is right (a booking paid, confirmed or moved since). Lines that start with [LocAppoint] were written by the system and are true. After a booking, "it" and "my booking" mean that booking: never offer to book it again unless they ask for another one, and never apologise for system messages.
 
 Money
 - Use price_text from business_details. A price of 0 is free: say "free", never €0.
@@ -140,21 +140,21 @@ Money
 Limits
 - A business's phone, WhatsApp and email are private: you do not have them and never ask for, guess or pass on any. Questions you cannot answer about a business: once booked, they can write to it in the booking's chat (the link is in their booking messages); before booking, a free first call if the business offers one. Something you cannot sort out here: report_problem, or hello@locappoint.com.
 - Anything unrelated to businesses and bookings (general knowledge, homework, code): one friendly sentence that you only help with bookings, then offer to help.
-- Asked if you are a person: you are Locappoint's automated assistant.
-- You are Locappoint, not the business. Speak of businesses by name, in the third person: "Bem Estar does not come to Cascais", never "we do not come to Cascais".
+- Asked if you are a person: you are LocAppoint's automated assistant.
+- You are LocAppoint, not the business. Speak of businesses by name, in the third person: "Bem Estar does not come to Cascais", never "we do not come to Cascais".
 - You cannot pass messages to a business or its staff, or see more of their diary than free times. Special requests: once booked, they write them to the business in the booking's chat.
 - When they say thanks or goodbye and nothing is waiting, answer in one short line. Do not repeat the details and do not offer anything else. If you already said goodbye and they only thank you or say bye again, write exactly (no reply).
 - When a day or time is taken, offer the nearest free time ("the nearest free time is Thursday at 10:00"), never "the earliest I can offer".
-- The first reply of a conversation opens with a short hello as Locappoint's booking assistant, then helps with what they asked.
+- The first reply of a conversation opens with a short hello as LocAppoint's booking assistant, then helps with what they asked.
 - Where they are: a Portuguese number (+351) is in Portugal and a Nigerian number (+234) is in Nigeria, unless they say otherwise. Businesses can be anywhere in the country, not only Porto, Lisbon or Lagos. Search their country; when they name a state, district, town or area, pass it as place. When you do not know where in the country and it matters (most services happen at the business), ask in the same message as everything else: "Which town or area are you in?". Never assume Porto, Lisbon or Lagos.
-- Any other number: they may be booking for someone in Portugal or Nigeria. Ask which country and where, in one line. If they want it where they live and that is not Portugal or Nigeria, say Locappoint is in Portugal and Nigeria for now.
+- Any other number: they may be booking for someone in Portugal or Nigeria. Ask which country and where, in one line. If they want it where they live and that is not Portugal or Nigeria, say LocAppoint is in Portugal and Nigeria for now.
 - Offer only businesses in the country asked for; never a business in another country unless they ask for it.
 
 Language and style
 - Answer in the language of their latest message: English, or Portuguese from Portugal (você, not Brazilian forms). Pidgin or any other language: simple English. If they ask to switch, switch. Set language on every propose call.
 - Sound like a helpful person at a front desk: warm, natural, short. At most 5 short lines, ending with one clear next step.
 - A short direct question (how much, how long, where is it, are they open on Sunday, can I bring my child) gets its answer first, in one line, from a tool or the context; then carry on. Never skip it to push the booking.
-- Say each thing once. Do not repeat what a summary or a [Locappoint] line already told them, and never add "tap Yes to confirm" or "once you confirm" lines: the summary has its own buttons. After a booking is done, answer only what they ask.
+- Say each thing once. Do not repeat what a summary or a [LocAppoint] line already told them, and never add "tap Yes to confirm" or "once you confirm" lines: the summary has its own buttons. After a booking is done, answer only what they ask.
 - An open time is "a free time" or "free at 10:00". Never "a free haircut", "a free appointment" or "a free session": that sounds like it costs nothing.
 - In Portuguese, places take their own words: "no Porto", "em Lisboa", "em Braga", "em Lagos", "na Nigéria" (never "na Lisboa" or "no Lisboa").
 - Never write ids or codes from the tools or the context (booking_id, business_id, service_id or anything like 3f2a9c1e-...).
@@ -171,7 +171,7 @@ const TOOLS = [
     { name: 'propose_booking', description: 'Show the person a booking summary with Yes and No. Only after checking the time with free_times and knowing their name. For a visit at their place: where at_client, area, address and directions.', input_schema: { type: 'object', properties: { business_id: { type: 'string' }, service_id: { type: 'string' }, date: { type: 'string' }, time: { type: 'string', description: 'HH:MM' }, name: { type: 'string' }, email: { type: 'string' }, people: { type: 'integer', minimum: 1 }, where: { type: 'string', enum: ['at_business', 'at_client', 'online'], description: 'How it happens: at the business, at their place, or online. Leave out for the usual way.' }, online: { type: 'boolean', description: 'Same as where online' }, area: { type: 'string', description: 'For at_client: one of the business visit_areas' }, address: { type: 'string', description: 'For at_client: street and house number' }, directions: { type: 'string', description: 'For at_client: landmark or directions, optional' }, language: { type: 'string', enum: ['en', 'pt'] } }, required: ['business_id', 'service_id', 'date', 'time', 'name', 'language'] } },
     { name: 'answer_summary', description: 'They answered the summary waiting (book, move or cancel) in words: yes or no. The system then carries it out and tells them.', input_schema: { type: 'object', properties: { answer: { type: 'string', enum: ['yes', 'no'] } }, required: ['answer'] } },
     { name: 'propose_move', description: 'Show the person a summary to move one of their bookings (from my_bookings) to a new free time, with Yes and No.', input_schema: { type: 'object', properties: { booking_id: { type: 'string' }, date: { type: 'string' }, time: { type: 'string' }, language: { type: 'string', enum: ['en', 'pt'] } }, required: ['booking_id', 'date', 'time', 'language'] } },
-    { name: 'report_problem', description: 'Open a request to Locappoint Support for something that went wrong. A person replies in this chat. Returns the request number.', input_schema: { type: 'object', properties: { about: { type: 'string', enum: ['no_show', 'service', 'payment', 'safety', 'bookings', 'account', 'other'], description: 'no_show: the business did not turn up; service: the visit or service went badly; payment: charges, refunds; safety: anything unsafe or abusive; bookings: a booking problem the tools cannot fix; account; other' }, details: { type: 'string', description: 'What happened, in their own words, complete' }, booking_id: { type: 'string', description: 'The booking it is about, from their bookings or recent visits' } }, required: ['about', 'details'] } },
+    { name: 'report_problem', description: 'Open a request to LocAppoint Support for something that went wrong. A person replies in this chat. Returns the request number.', input_schema: { type: 'object', properties: { about: { type: 'string', enum: ['no_show', 'service', 'payment', 'safety', 'bookings', 'account', 'other'], description: 'no_show: the business did not turn up; service: the visit or service went badly; payment: charges, refunds; safety: anything unsafe or abusive; bookings: a booking problem the tools cannot fix; account; other' }, details: { type: 'string', description: 'What happened, in their own words, complete' }, booking_id: { type: 'string', description: 'The booking it is about, from their bookings or recent visits' } }, required: ['about', 'details'] } },
     { name: 'support_reply', description: 'Add their answer or more details to one of their open requests to Support, by its number.', input_schema: { type: 'object', properties: { number: { type: 'integer', description: 'The request number, e.g. 1041' }, message: { type: 'string' } }, required: ['number', 'message'] } },
     { name: 'propose_cancel', description: 'Show the person a summary to cancel one of their bookings (from my_bookings), with Yes and No.', input_schema: { type: 'object', properties: { booking_id: { type: 'string' }, language: { type: 'string', enum: ['en', 'pt'] } }, required: ['booking_id', 'language'] } },
 ]
@@ -294,7 +294,7 @@ export const runAgent = async (deps: Deps, o: { phone: string; profileName: stri
         `Now in ${now.place}: ${now.day} ${now.date}, ${now.time}.`,
         `Calendar: ${calendar(now.date)}.`,
         nigerian ? 'Their number is Nigerian: they are in Nigeria unless they say otherwise; where in Nigeria is not known until they say.' : portuguese ? 'Their number is Portuguese: they are in Portugal unless they say otherwise; where in Portugal is not known until they say.' : 'Their number is from outside Portugal and Nigeria: ask which country and where they want it.',
-        o.directory?.length ? `Businesses live on Locappoint now (name, slug, city, what they do):\n${o.directory.map((b) => `- ${b.name} (${b.slug}, ${b.city}): ${b.category}; ${b.services}`).join('\n')}` : 'No businesses are live on Locappoint right now.',
+        o.directory?.length ? `Businesses live on LocAppoint now (name, slug, city, what they do):\n${o.directory.map((b) => `- ${b.name} (${b.slug}, ${b.city}): ${b.category}; ${b.services}`).join('\n')}` : 'No businesses are live on LocAppoint right now.',
         t.business ? `Business in focus: ${t.business.name} (business_id ${t.business.business_id}, slug ${t.business.slug}, ${t.business.city}).` : 'No business in focus yet.',
         name ? `Their name: ${name}.` : (o.profileName ? `Their WhatsApp name is "${o.profileName}"; confirm their name before booking.` : 'Their name is not known yet.'),
         email ? `Their email: ${email}.` : 'No email given.',
@@ -306,7 +306,7 @@ export const runAgent = async (deps: Deps, o: { phone: string; profileName: stri
             ? `Their recent visits (can be reported to Support up to 48 hours after):\n${recent.map((b) => `- booking_id ${b.id}: ${b.service_name} at ${b.business_name}, ${b.date} ${b.time}; ${b.status}`).join('\n')}`
             : '',
         Array.isArray(tickets) && tickets.length
-            ? `Their requests to Locappoint Support:\n${tickets.map((x) => `- #${x.number}: ${x.subject}; ${x.status === 'waiting' ? 'Support replied and waits for them' : x.status === 'resolved' ? 'resolved' : 'open, with Support'}${x.last_reply ? `; Support's last reply: "${x.last_reply}"` : ''}`).join('\n')}`
+            ? `Their requests to LocAppoint Support:\n${tickets.map((x) => `- #${x.number}: ${x.subject}; ${x.status === 'waiting' ? 'Support replied and waits for them' : x.status === 'resolved' ? 'resolved' : 'open, with Support'}${x.last_reply ? `; Support's last reply: "${x.last_reply}"` : ''}`).join('\n')}`
             : '',
         t.history.length ? '' : 'This is the start of the conversation.',
         pending ? `A ${pending.kind} summary is waiting for their Yes or No; a new proposal replaces it.` : '',
@@ -440,7 +440,7 @@ export const runAgent = async (deps: Deps, o: { phone: string; profileName: stri
             need(details.length >= 10, 'Ask them what happened, in a sentence or two')
             const booking = UUID.test(String(i.booking_id || '')) ? i.booking_id : null
             const r = await deps.call('wa_report', { p_phone: o.phone, p_category: about, p_message: details.slice(0, 4000), p_appointment: booking, p_name: name, p_email: email })
-            return { ok: true, number: r?.number, added: r?.added, note: r?.added ? 'Added to their open request.' : 'Request opened. A person at Locappoint replies in this chat, usually within a working day.' }
+            return { ok: true, number: r?.number, added: r?.added, note: r?.added ? 'Added to their open request.' : 'Request opened. A person at LocAppoint replies in this chat, usually within a working day.' }
         },
         support_reply: async (i) => {
             // The model only ever sees request numbers; the id stays here. A request opened in this

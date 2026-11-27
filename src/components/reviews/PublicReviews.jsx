@@ -7,7 +7,7 @@ import '../../styles/reviews.css'
 
 export const RatingLine = ({ reviews }) => {
     if (!reviews) return null
-    if (!reviews.count) return <p className="lc-rating is-new">New on Locappoint</p>
+    if (!reviews.count) return <p className="lc-rating is-new">New on LocAppoint</p>
     return (
         <a className="lc-rating" href="#reviews">
             <Stars value={Number(reviews.average)} size={14} />

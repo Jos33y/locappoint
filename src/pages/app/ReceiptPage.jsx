@@ -13,8 +13,8 @@ import '../../styles/client/receipt.css'
 // invoice. Prints on one page, so "Save as PDF" in the print dialog gives the client a file.
 
 const METHOD = {
-    card: 'Paid by card on Locappoint',
-    transfer: 'Paid by bank transfer on Locappoint',
+    card: 'Paid by card on LocAppoint',
+    transfer: 'Paid by bank transfer on LocAppoint',
     at_visit: 'Paid at the visit',
 }
 
@@ -51,13 +51,13 @@ const ReceiptPage = () => {
     const when = r ? visitDay(r.booking?.date, r.booking?.time) : ''
 
     useEffect(() => {
-        if (r) document.title = `${refund ? 'Refund receipt' : 'Receipt'} ${r.number}, ${r.business?.name || 'Locappoint'}`
+        if (r) document.title = `${refund ? 'Refund receipt' : 'Receipt'} ${r.number}, ${r.business?.name || 'LocAppoint'}`
     }, [r, refund])
 
     return (
         <main className="lc-rcpt">
             <header className="lc-rcpt__top">
-                <Link to="/" className="lc-rcpt__brand" aria-label="Locappoint home">
+                <Link to="/" className="lc-rcpt__brand" aria-label="LocAppoint home">
                     <PinMark className="lc-rcpt__mark" />
                     <span>Loc<b>Appoint</b></span>
                 </Link>
@@ -75,7 +75,7 @@ const ReceiptPage = () => {
                 <EmptyState
                     title="This link does not open a receipt"
                     body="It may be incomplete. Open it again from your receipt email."
-                    actions={<Button to="/">Go to Locappoint</Button>}
+                    actions={<Button to="/">Go to LocAppoint</Button>}
                 />
             )}
 
@@ -130,7 +130,7 @@ const ReceiptPage = () => {
                     </p>
 
                     <p className="lc-rcpt__fine">
-                        Proof of payment issued through Locappoint for {r.business?.name}. Not a tax invoice: for an invoice with your tax number, ask {r.business?.name}.
+                        Proof of payment issued through LocAppoint for {r.business?.name}. Not a tax invoice: for an invoice with your tax number, ask {r.business?.name}.
                     </p>
 
                     {r.manage_token && (

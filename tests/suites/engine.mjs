@@ -265,7 +265,7 @@ export default async ({ browser, url, check }) => {
     check(missNote.p_query === 'nothing like this' && missNote.p_options === 0 && missNote.p_later === 0, 'a search that found nothing is kept too')
     await p.close()
 
-    // Someone in Kenya: told where Locappoint works, and can ask for Kenya.
+    // Someone in Kenya: told where LocAppoint works, and can ask for Kenya.
     p = await browser.newPage()
     p.errors = []
     p.on('pageerror', (e) => p.errors.push(e.message))
@@ -276,11 +276,11 @@ export default async ({ browser, url, check }) => {
     await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
     await p.goto(`${url}/?path=${encodeURIComponent('/client')}`, { waitUntil: 'networkidle0' })
     await wait(900)
-    check(/We are in Portugal and Nigeria\. Kenya is on the list\./.test(await text(p, '.lc-eng__abroad')) && /Booking for someone in Portugal or Nigeria\? Search here\./.test(await text(p, '.lc-eng__abroad')), `a visitor from Kenya is told where Locappoint works: ${await text(p, '.lc-eng__abroad')}`)
+    check(/We are in Portugal and Nigeria\. Kenya is on the list\./.test(await text(p, '.lc-eng__abroad')) && /Booking for someone in Portugal or Nigeria\? Search here\./.test(await text(p, '.lc-eng__abroad')), `a visitor from Kenya is told where LocAppoint works: ${await text(p, '.lc-eng__abroad')}`)
     const ab = await p.evaluate(() => ({ head: document.querySelector('.lc-eng__abroad .lc-eng__headline')?.textContent || '', scene: Boolean(document.querySelector('.lc-scene--abroad .lc-pattern--adire') && document.querySelector('.lc-scene--abroad .lc-pattern--azulejo')), count: document.querySelector('.lc-eng__abroad .lc-eng__lede')?.textContent || '', pick: [...document.querySelectorAll('.lc-eng__country')].map((b) => b.textContent) }))
     check(ab.head === 'We are in Portugal and Nigeria. Kenya is on the list.' && ab.scene, `the abroad screen: our two worlds and theirs, not yet: ${ab.head}`)
     check(/121 searches came from Kenya this month/.test(ab.count) && ab.pick.join('|') === 'Book in Portugal|Book in Nigeria', `with the count and a country to book in: ${ab.count} / ${ab.pick.join('|')}`)
-    await p.evaluate(() => [...document.querySelectorAll('.lc-eng__abroad .ui-btn')].find((b) => /Want Locappoint in Kenya/.test(b.textContent))?.click())
+    await p.evaluate(() => [...document.querySelectorAll('.lc-eng__abroad .ui-btn')].find((b) => /Want LocAppoint in Kenya/.test(b.textContent))?.click())
     await wait(300)
     await p.$eval('.lc-eng__abroad .lc-wish input', (el) => el.select())
     await p.type('.lc-eng__abroad .lc-wish input', '+254 712 345 678')
@@ -288,7 +288,7 @@ export default async ({ browser, url, check }) => {
     await wait(500)
     const ke = (await calls(p, 'search_wish_add')).pop() || {}
     check(ke.p_target_country === 'KE' && ke.p_origin_country === 'KE' && ke.p_phone === '+254 712 345 678' && ke.p_email === null, `asking for Kenya keeps the country and the number: ${JSON.stringify(ke)}`)
-    check(/We will tell you when Locappoint opens in Kenya/.test(await text(p, '.lc-eng__abroad')), 'and says it is done')
+    check(/We will tell you when LocAppoint opens in Kenya/.test(await text(p, '.lc-eng__abroad')), 'and says it is done')
     check(((await calls(p, 'search_place_interest')).pop() || {}).p_country === 'KE', 'the count is asked for Kenya')
     await p.type('.lc-eng__what input', 'haircut')
     await p.evaluate(() => document.querySelector('.lc-eng__form').requestSubmit())

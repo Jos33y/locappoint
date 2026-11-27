@@ -30,7 +30,7 @@ export default async ({ browser, url, check }) => {
     p = await open('/portal/crash', 390, 844, '&chunk=1')
     await wait(1500)
     check(await p.evaluate(() => { try { return Number(sessionStorage.getItem('locappoint_reloaded_at')) > 0 } catch { return false } }), 'a stale file reloads the page once')
-    check(await p.evaluate(() => /A new version of Locappoint is ready/.test(document.querySelector('.lc-sys-crash')?.textContent || '')), 'if it fails again, it says a new version is ready')
+    check(await p.evaluate(() => /A new version of LocAppoint is ready/.test(document.querySelector('.lc-sys-crash')?.textContent || '')), 'if it fails again, it says a new version is ready')
     check((await rpcs(p, 'report_client_error')).filter((r) => /dynamically imported/.test(r.p_message)).length === 1, 'the first stale file is fixed quietly; only a file still missing after the reload is reported')
     await p.close()
 
@@ -75,7 +75,7 @@ export default async ({ browser, url, check }) => {
             releases: [...document.querySelectorAll('.er-chip')].map((c) => c.textContent).join(','),
         }
     })
-    check(pan.devices.includes('Safari 17 on iPhone, iOS 17.5') && pan.devices.includes('Locappoint app on Android 14, SM-A546B'), `devices in words: ${pan.devices.join(' | ')}`)
+    check(pan.devices.includes('Safari 17 on iPhone, iOS 17.5') && pan.devices.includes('LocAppoint app on Android 14, SM-A546B'), `devices in words: ${pan.devices.join(' | ')}`)
     check(pan.ours === 2 && pan.lib === 2 && /Agenda-B7x\.js, line 40/.test(pan.stackText) && !pan.scrolls, `the stack reads by frame, ours picked out, no scrollbar of its own: ${pan.stackText}`)
     check(pan.releases === 'index-A2c,index-B7x', `every release it came in: ${pan.releases}`)
     await p.evaluate(() => [...document.querySelectorAll('.al-panel__foot .al-btn')].find((b) => /Resolve/.test(b.textContent))?.click())

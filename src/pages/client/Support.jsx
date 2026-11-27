@@ -8,7 +8,7 @@ const ClientSupport = () => (
             <div>
                 <h1 className="biz-page__title">Support</h1>
                 <p className="biz-page__sub">
-                    Talk to a person at Locappoint about a booking, a payment or your account.
+                    Talk to a person at LocAppoint about a booking, a payment or your account.
                 </p>
             </div>
         </header>

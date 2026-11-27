@@ -1,4 +1,4 @@
-// A block the business made was reviewed by Locappoint: kept, or lifted with the reason.
+// A block the business made was reviewed by LocAppoint: kept, or lifted with the reason.
 
 import { layout } from '../layout.ts'
 import { said, slot } from '../blocks.ts'
@@ -43,7 +43,7 @@ export const BLOCKS: Record<string, Render> = {
                     ...(note ? [said('note', esc(note).replace(/\r?\n/g, '<br>'))] : []),
                     slot({ state: kept ? 'booked' : 'waiting', flag: kept ? 'Kept' : 'Lifted', title: esc(clientRaw), sub: 'Blocked clients are in Clients.', button: { label: 'Open Clients', href: link, width: 140 } }),
                 ],
-                small: 'Locappoint reviews every block so clients are treated fairly. Disagree? Reply in Support and a person looks again.',
+                small: 'LocAppoint reviews every block so clients are treated fairly. Disagree? Reply in Support and a person looks again.',
                 fallback: link,
             }),
             text: [head, '', sub.replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>'), ...(note ? ['', `Our note: ${note}`] : []), '', `Open Clients: ${link}`, '', 'Disagree? Reply in Support and a person looks again.', '', ...FOOTER_TEXT].join('\n'),

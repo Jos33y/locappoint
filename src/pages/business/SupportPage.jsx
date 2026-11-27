@@ -25,14 +25,14 @@ const SupportPage = () => {
             <header className="biz-page__head">
                 <div>
                     <h1 className="biz-page__title">Support</h1>
-                    <p className="biz-page__sub">Talk to a person at Locappoint. Quick answers are in <Link to="/portal/help">Help</Link>.</p>
+                    <p className="biz-page__sub">Talk to a person at LocAppoint. Quick answers are in <Link to="/portal/help">Help</Link>.</p>
                 </div>
             </header>
             {paused && (
                 <div className="lc-sup-paused" role="alert">
                     <CirclePause size={20} aria-hidden="true" />
                     <div>
-                        <p className="lc-sup-paused__title">Bookings are paused by Locappoint</p>
+                        <p className="lc-sup-paused__title">Bookings are paused by LocAppoint</p>
                         <p>{paused.reason}</p>
                         <p>Reply on the ticket about it and a person reviews it. Your page stays up while we look.</p>
                     </div>

@@ -19,7 +19,7 @@ const shortDay = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'nume
 // inside a word, so "MethodName:simulateEvent" and "/assets/CountrySwitch-DkRS0wec.css" stay readable.
 export const breakable = (text) => String(text || '').split(/(?<=[:,/.\-_?&=])/).map((part, i) => <span key={i}>{i > 0 && <wbr />}{part}</span>)
 
-// A user agent in words: "Safari 17 on iPhone, iOS 17.5", "Locappoint app on Android 14, SM-A546B".
+// A user agent in words: "Safari 17 on iPhone, iOS 17.5", "LocAppoint app on Android 14, SM-A546B".
 export const device = (ua) => {
     const s = String(ua || '')
     if (!s) return 'Unknown device'
@@ -35,8 +35,8 @@ export const device = (ua) => {
         : /Mac OS X/.test(s) ? 'Mac'
         : /Linux/.test(s) ? 'Linux' : 'an unknown system'
     const v = (re) => m(re)?.[1]
-    const app = /;\s*wv\)/.test(s) || /Locappoint/i.test(s)
-    const browser = app ? 'Locappoint app'
+    const app = /;\s*wv\)/.test(s) || /LocAppoint/i.test(s)
+    const browser = app ? 'LocAppoint app'
         : v(/Edg(?:A|iOS)?\/(\d+)/) ? `Edge ${v(/Edg(?:A|iOS)?\/(\d+)/)}`
         : v(/OPR\/(\d+)/) ? `Opera ${v(/OPR\/(\d+)/)}`
         : v(/SamsungBrowser\/(\d+)/) ? `Samsung Internet ${v(/SamsungBrowser\/(\d+)/)}`

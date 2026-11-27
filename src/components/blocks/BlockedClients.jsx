@@ -41,7 +41,7 @@ export const BlockedClients = ({ businessId }) => {
             </button>
             <Sheet open={open} onClose={() => setOpen(false)} title="Blocked clients">
                 <div className="lc-cbk-list">
-                    <p className="lc-cbk-list__lead">Blocked clients cannot book you online. Locappoint reviews every block. Block someone from one of their bookings.</p>
+                    <p className="lc-cbk-list__lead">Blocked clients cannot book you online. LocAppoint reviews every block. Block someone from one of their bookings.</p>
                     {error && <p className="lc-cbk-error" role="alert">{error}</p>}
                     <ul>
                         {rows.map((r) => (
@@ -50,12 +50,12 @@ export const BlockedClients = ({ businessId }) => {
                                     <b>{r.name || r.email || 'Client'}</b>
                                     <span>{REASON_LABEL[r.reason] || r.reason}{r.note ? `: ${r.note}` : ''}</span>
                                     <span className="lc-cbk-item__when">Blocked {new Date(r.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
-                                    {r.review_note && <span className="lc-cbk-item__review">Locappoint: {r.review_note}</span>}
+                                    {r.review_note && <span className="lc-cbk-item__review">LocAppoint: {r.review_note}</span>}
                                 </div>
                                 <div className="lc-cbk-item__side">
                                     {r.status === 'active'
                                         ? <Status tone={r.review === 'kept' ? 'neutral' : 'warning'} size="sm">{REVIEW_LABEL[r.review]}</Status>
-                                        : <Status tone="neutral" size="sm">{r.lifted_by === 'locappoint' ? 'Lifted by Locappoint' : 'Lifted by you'}</Status>}
+                                        : <Status tone="neutral" size="sm">{r.lifted_by === 'locappoint' ? 'Lifted by LocAppoint' : 'Lifted by you'}</Status>}
                                     {r.status === 'active' && <Button size="sm" variant="secondary" loading={busy === r.id} onClick={() => lift(r.id)}>Unblock</Button>}
                                 </div>
                             </li>

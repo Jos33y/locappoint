@@ -36,7 +36,7 @@ const Needs = () => (
                 <div><span>Every year after</span><b>USD {COSTS.yearly}</b></div>
             </footer>
             <p className="lc-st-costs__note"><b>D-U-N-S number:</b> issued free on 14 November, through Apple's look-up. <b>Google Play</b>, <b>Google Maps billing</b> and the <b>Apple Developer Program:</b> paid.</p>
-            <p className="lc-st-costs__note"><b>Verified badge:</b> EUR 1.25 per ID check that passes, through Stripe Identity, paid by Locappoint. About EUR 25 for the first 20 businesses.</p>
+            <p className="lc-st-costs__note"><b>Verified badge:</b> EUR 1.25 per ID check that passes, through Stripe Identity, paid by LocAppoint. About EUR 25 for the first 20 businesses.</p>
         </article>
     </section>
 )

@@ -190,7 +190,7 @@ const ManageBooking = () => {
                                 ) : (
                                     <>
                                         <p className="lc-again-stop__title">Stop follow-up emails?</p>
-                                        <p>You will not get emails after a visit asking you to book again, from any business on Locappoint. Confirmations and changes to your bookings still arrive.</p>
+                                        <p>You will not get emails after a visit asking you to book again, from any business on LocAppoint. Confirmations and changes to your bookings still arrive.</p>
                                         {stop.error && <p className="lc-mb__error" role="alert">{stop.error}</p>}
                                         <div className="lc-again-stop__actions">
                                             <Button variant="secondary" onClick={() => setStop({ status: 'idle', error: '' })}>Keep them</Button>

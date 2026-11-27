@@ -8,7 +8,7 @@ import '../../styles/system.css'
 const CrashScreen = ({ full, update }) => (
     <div className={`lc-sys-crash${full ? ' is-full' : ''}`} role="alert">
         <div className="lc-sys-crash__box">
-            <h1 className="lc-sys-crash__title">{update ? 'A new version of Locappoint is ready' : 'This screen did not load'}</h1>
+            <h1 className="lc-sys-crash__title">{update ? 'A new version of LocAppoint is ready' : 'This screen did not load'}</h1>
             <p className="lc-sys-crash__text">
                 {update
                     ? 'Reload to get it. Nothing you saved is lost.'

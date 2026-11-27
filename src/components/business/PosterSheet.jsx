@@ -11,13 +11,13 @@ const COPY = {
         head: 'Book your next visit',
         scan: 'Point your phone camera at the code',
         points: ['Pick a time in seconds', 'Reminder the day before', 'No app to install'],
-        by: 'Bookings by Locappoint',
+        by: 'Bookings by LocAppoint',
     },
     pt: {
         head: 'Marque a sua próxima visita',
         scan: 'Aponte a câmara do telemóvel ao código',
         points: ['Escolha a hora em segundos', 'Lembrete na véspera', 'Sem instalar nada'],
-        by: 'Marcações com Locappoint',
+        by: 'Marcações com LocAppoint',
     },
 }
 

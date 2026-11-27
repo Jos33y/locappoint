@@ -84,8 +84,8 @@ const KINDS = {
         weekly_statement: () => ({ label: 'Weekly statement', tone: 'info' }),
         review_new: (p) => ({ label: `New review, ${p.rating} ${Number(p.rating) === 1 ? 'star' : 'stars'}`, tone: Number(p.rating) >= 4 ? 'success' : Number(p.rating) === 3 ? 'info' : 'warning' }),
         support_reply: (p) => ({ label: p.status === 'resolved' ? 'Support: resolved' : 'Support replied', tone: 'info' }),
-        support_warning: () => ({ label: 'Warning from Locappoint', tone: 'danger' }),
-        block_review: (p) => ({ label: p.decision === 'kept' ? 'Block kept' : 'Block lifted by Locappoint', tone: p.decision === 'kept' ? 'info' : 'warning' }),
+        support_warning: () => ({ label: 'Warning from LocAppoint', tone: 'danger' }),
+        block_review: (p) => ({ label: p.decision === 'kept' ? 'Block kept' : 'Block lifted by LocAppoint', tone: p.decision === 'kept' ? 'info' : 'warning' }),
         reliability: (p) => RELIABILITY[p.event] || { label: 'Reliability', tone: 'info' },
         verification: (p) => VERIFICATION[p.event] || { label: 'Verified badge', tone: 'info' },
     },
@@ -100,7 +100,7 @@ const KINDS = {
         review_reply: () => ({ label: 'Reply to your review', tone: 'info' }),
         trip_on_way: (p) => ({ label: p.minutes ? `On the way, about ${p.minutes} min` : 'On the way', tone: 'info' }),
         support_reply: (p) => ({ label: p.status === 'resolved' ? 'Support: resolved' : 'Support replied', tone: 'info' }),
-        support_warning: () => ({ label: 'Warning from Locappoint', tone: 'danger' }),
+        support_warning: () => ({ label: 'Warning from LocAppoint', tone: 'danger' }),
     },
 }
 
@@ -108,7 +108,7 @@ const RELIABILITY = {
     won: { label: 'Reliable badge earned', tone: 'success' },
     warning: { label: 'Reliability slipping', tone: 'warning' },
     lost: { label: 'Reliable badge lost', tone: 'danger' },
-    removed: { label: 'Badge removed by Locappoint', tone: 'danger' },
+    removed: { label: 'Badge removed by LocAppoint', tone: 'danger' },
 }
 
 const VERIFICATION = {
@@ -176,7 +176,7 @@ export const describeItem = (item) => {
         ...kind,
         time: SUPPORT_KINDS.includes(item.kind) || item.kind === 'block_review' || item.kind === 'reliability' || item.kind === 'verification' ? '' : String(p.time || '').slice(0, 5),
         day: SUPPORT_KINDS.includes(item.kind) || item.kind === 'block_review' || item.kind === 'reliability' || item.kind === 'verification' ? '' : p.date ? shortDay(p.date) : item.kind === 'weekly_statement' && p.from ? shortDay(p.from) : '',
-        title: item.kind === 'verification' ? 'Your Verified badge' : item.kind === 'reliability' ? 'Your reliability' : item.kind === 'block_review' ? p.client_name || 'A client' : SUPPORT_KINDS.includes(item.kind) ? `${p.number ? `#${p.number} ` : ''}${p.subject || 'Locappoint support'}` : item.kind === 'referral_points' ? 'Points earned' : item.kind === 'weekly_statement' ? `Your week, ${shortDay(p.from)} to ${shortDay(p.to)}` : forBusiness ? p.client_name || 'A client' : p.service_name || 'Your booking',
+        title: item.kind === 'verification' ? 'Your Verified badge' : item.kind === 'reliability' ? 'Your reliability' : item.kind === 'block_review' ? p.client_name || 'A client' : SUPPORT_KINDS.includes(item.kind) ? `${p.number ? `#${p.number} ` : ''}${p.subject || 'LocAppoint support'}` : item.kind === 'referral_points' ? 'Points earned' : item.kind === 'weekly_statement' ? `Your week, ${shortDay(p.from)} to ${shortDay(p.to)}` : forBusiness ? p.client_name || 'A client' : p.service_name || 'Your booking',
         sub: reviewLine(item, p) || (forBusiness
             ? [p.service_name, duration, price]
             : [p.business_name, p.staff_name ? `with ${p.staff_name}` : '', price]

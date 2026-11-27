@@ -128,7 +128,7 @@ const LoginBlock = ({ member, businessName, onChanged }) => {
         return <p className="lc-team-note">{`Signs in as ${member.login_email}. They see their own bookings and clients, nothing else.`}</p>
     }
 
-    const message = `${firstName(member.display_name)}, this is your login for ${businessName} on Locappoint. Open it to see your bookings: ${link}`
+    const message = `${firstName(member.display_name)}, this is your login for ${businessName} on LocAppoint. Open it to see your bookings: ${link}`
     return (
         <div className="lc-team-login">
             <p className="lc-team-note">

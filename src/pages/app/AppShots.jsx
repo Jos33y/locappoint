@@ -51,7 +51,7 @@ export const AppStage = ({ city, world = city, light = false }) => {
     const [daylight] = useState(() => daylightOf())
     const sample = citySample(city)
     return (
-        <div className={`lc-dl-stage is-${city}${light ? ' is-light' : ''}`} role="img" aria-label={`The Locappoint app: ${sample.client}'s booking at ${sample.business}, and the same booking arriving on the business's phone`}>
+        <div className={`lc-dl-stage is-${city}${light ? ' is-light' : ''}`} role="img" aria-label={`The LocAppoint app: ${sample.client}'s booking at ${sample.business}, and the same booking arriving on the business's phone`}>
             <span className="lc-dl-stage__wall" aria-hidden="true"><CityPattern world={world} centred /></span>
             <div className="lc-dl-stage__phone is-client">
                 <ClientPhone city={world} sample={sample} daylight={daylight} />

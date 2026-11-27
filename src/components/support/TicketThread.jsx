@@ -6,7 +6,7 @@ import { supportError, ticketRef, whenSent } from '../../services/support'
 import { shortDay } from '../../services/inbox'
 import '../../styles/support.css'
 
-const WHO = { support: 'Locappoint support', you: 'You', system: '' }
+const WHO = { support: 'LocAppoint support', you: 'You', system: '' }
 
 // One conversation: what it is about, every message, and the reply box. Notes from our team never
 // reach this screen; the database leaves them out.
@@ -50,7 +50,7 @@ export const TicketThread = ({ ticket, onReply, onClose, compact = false }) => {
                 <p className="lc-sup-thread__ref">
                     <span>{ticketRef(ticket)}</span>
                     <span>{CATEGORY_LABEL[ticket.category] || 'Support'}</span>
-                    {ticket.from_us && <span>From Locappoint</span>}
+                    {ticket.from_us && <span>From LocAppoint</span>}
                 </p>
                 <h2 className="lc-sup-thread__title">{ticket.subject}</h2>
                 <div className="lc-sup-thread__state">

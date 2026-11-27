@@ -60,7 +60,7 @@ export default async ({ browser, url, check }) => {
         scene: document.querySelector('.auth-brand')?.className,
         phone: document.querySelector('.auth-form input[name="phone"]')?.placeholder,
     }))
-    check(/Create your Locappoint account/.test(view.title || ''), `a neutral sign-up has a neutral headline: ${view.title}`)
+    check(/Create your LocAppoint account/.test(view.title || ''), `a neutral sign-up has a neutral headline: ${view.title}`)
     check(/is-ticket/.test(view.scene || ''), 'and shows the ticket a client keeps')
     const stub = await p.evaluate(() => document.querySelector('.auth-brand .lc-home-ticket__who')?.textContent)
     check(stub && stub !== 'Your business', `a client's ticket names a business, not the owner's "Your business": ${stub}`)

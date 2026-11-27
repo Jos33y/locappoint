@@ -179,7 +179,7 @@ const Businesses = () => {
             <section className={`lc-br-top is-${market.code}`}>
                 <div className="lc-br-top__inner">
                     <div className="lc-br-top__text">
-                        <h1 className="lc-br-hero__title">{open ? 'The good ones near you, with the real free times.' : `${market.name} is opening on Locappoint.`}</h1>
+                        <h1 className="lc-br-hero__title">{open ? 'The good ones near you, with the real free times.' : `${market.name} is opening on LocAppoint.`}</h1>
                         {!open && <p className="lc-br-hero__lede">Set up your booking page now. Bookings open as the first businesses go live.</p>}
                         <EngineBox title="What do you need?" browseTo="/explore" compact bare startWith={startWith} />
                         {open && (
@@ -245,7 +245,7 @@ const Businesses = () => {
                 {!hasBusiness && open && asked.length === 0 && (
                     <section className="lc-br-cta">
                         <h2>Run a business in {market.name}?</h2>
-                        <p>Get your own booking page on Locappoint. Free during the beta.</p>
+                        <p>Get your own booking page on LocAppoint. Free during the beta.</p>
                         <div className="lc-br-cta__buttons">
                             <Button to={join.pathname} state={join.state} iconRight={ArrowRight}>Get your booking page</Button>
                             <Button to="/partnership" variant="secondary">Apply as a partner</Button>

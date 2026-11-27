@@ -1,6 +1,6 @@
 import { supabase } from '../config/supabase'
 
-// Blocks with reasons (client-blocks.sql). Owners block from a booking; Locappoint reviews every one.
+// Blocks with reasons (client-blocks.sql). Owners block from a booking; LocAppoint reviews every one.
 const call = async (name, args) => {
     const { data, error } = await supabase.rpc(name, args)
     if (error) throw error
@@ -18,9 +18,9 @@ export const BLOCK_REASONS = [
 export const REASON_LABEL = Object.fromEntries(BLOCK_REASONS.map((r) => [r.value, r.label]))
 
 export const REVIEW_LABEL = {
-    pending: 'Locappoint is reviewing',
+    pending: 'LocAppoint is reviewing',
     kept: 'Reviewed, kept',
-    lifted: 'Lifted by Locappoint',
+    lifted: 'Lifted by LocAppoint',
 }
 
 export const blockClient = ({ appointmentId, reason, note = '' }) =>

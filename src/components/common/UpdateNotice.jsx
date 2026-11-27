@@ -32,7 +32,7 @@ const UpdateNotice = () => {
 
     return (
         <div className="lc-sys-update" role="status">
-            <p className="lc-sys-update__text">{`Version ${release.version} of Locappoint is ready.`}</p>
+            <p className="lc-sys-update__text">{`Version ${release.version} of LocAppoint is ready.`}</p>
             <button type="button" className="lc-sys-update__go" onClick={update}><Download size={16} aria-hidden="true" />Update</button>
             <button type="button" className="lc-sys-update__x" aria-label="Not now" onClick={() => setRelease(null)}><X size={16} aria-hidden="true" /></button>
         </div>

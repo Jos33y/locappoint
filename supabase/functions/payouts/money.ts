@@ -133,7 +133,7 @@ export const stripeMoney = (o: {
         .filter((t) => t.currency === cur && !PAYOUT_MOVES.has(t.type) && inMonth(num(t.created)))
         .reduce((s, t) => s + major(t.net), 0)
 
-    // Each booking's own figure after Stripe's fee and Locappoint's, by its payment intent.
+    // Each booking's own figure after Stripe's fee and LocAppoint's, by its payment intent.
     const netByIntent = new Map<string, number>()
     for (const t of o.txns) {
         if (!['charge', 'payment'].includes(t.type)) continue

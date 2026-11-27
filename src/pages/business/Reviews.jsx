@@ -122,7 +122,7 @@ const ReviewItem = ({ review, focused, onSaved, onReport }) => (
             <span className="lc-bizrv__shown">Shown as {review.author}</span>
         </header>
         {review.body ? <p className="lc-bizrv__body">{review.body}</p> : <p className="lc-bizrv__body is-empty">Stars only, no text</p>}
-        {review.hidden && <p className="lc-bizrv__flag">Removed by Locappoint after a report. It no longer shows on your page.</p>}
+        {review.hidden && <p className="lc-bizrv__flag">Removed by LocAppoint after a report. It no longer shows on your page.</p>}
         {!review.hidden && review.reported && <p className="lc-bizrv__flag">Reported. It stays up while we look, and we will reply by email.</p>}
         {!review.hidden && (
             <div className="lc-bizrv__foot">

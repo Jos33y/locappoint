@@ -8,7 +8,7 @@ const sections = [
         label: 'Who we are',
         body: (
             <>
-                <p>Locappoint is a booking platform for local service businesses. The operating company is <strong>{orPending(LEGAL_ENTITY.legalName)}</strong>. Full company details are on the <Link to="/legal/notice">Legal Notice</Link>.</p>
+                <p>LocAppoint is a booking platform for local service businesses. The operating company is <strong>{orPending(LEGAL_ENTITY.legalName)}</strong>. Full company details are on the <Link to="/legal/notice">Legal Notice</Link>.</p>
                 <p>We have two roles, depending on the data:</p>
                 <ul className="legal__list">
                     <li><strong>Controller</strong> for your account, your business profile, anything you send us through the contact form, and anything you sent through our former waitlist and partnership forms.</li>
@@ -27,8 +27,8 @@ const sections = [
                     <li><strong>Business profile.</strong> Business name, public web address, category, city, address, description, services, prices, working hours and images you upload. This information is public on your business page. Your business phone, WhatsApp and email are not: they are never shown to clients, and we use them only to reach you about your bookings and your account.</li>
                     <li><strong>Bookings.</strong> The business, service, date and time, the client&apos;s name and contact details, and any notes added to the booking.</li>
                     <li><strong>Forms.</strong> Our former waitlist (closed November 2026): email address, whether you are a business or a client, business type, city and name if you gave them. Partnership application, from the same former site: name, email, phone, category, business name, city, country and your message. Contact form: name, email, phone if given, subject and message.</li>
-                    <li><strong>Searches.</strong> When you search for a service on Locappoint, on the website, in the app or on WhatsApp: the words, the city and area or a map point rounded to about 1 km, how many people, and how many results we found; your country, from our hosting provider's lookup of your connection or from your WhatsApp number's country code, and your device's time zone. If you are signed in, the search is linked to your account. No IP address or exact address is kept.</li>
-                    <li><strong>Tell me when.</strong> If you ask us to tell you when someone offers what you searched for, or when Locappoint opens in your country: the email or WhatsApp number you give us, with that search.</li>
+                    <li><strong>Searches.</strong> When you search for a service on LocAppoint, on the website, in the app or on WhatsApp: the words, the city and area or a map point rounded to about 1 km, how many people, and how many results we found; your country, from our hosting provider's lookup of your connection or from your WhatsApp number's country code, and your device's time zone. If you are signed in, the search is linked to your account. No IP address or exact address is kept.</li>
+                    <li><strong>Tell me when.</strong> If you ask us to tell you when someone offers what you searched for, or when LocAppoint opens in your country: the email or WhatsApp number you give us, with that search.</li>
                     <li><strong>Server logs.</strong> Our hosting server records IP addresses and requests to keep the service secure and working.</li>
                     <li><strong>Business page counts.</strong> How many times each business page is opened, a booking is started and a time is picked, per day, by source (such as Instagram or a QR code) and by phone or computer. No identifier, cookie or IP address is kept, so a count cannot be traced back to you.</li>
                     <li><strong>Site visit counts.</strong> How many times each public page of locappoint.com is seen, per day, by where the visit came from (such as a search engine or WhatsApp), phone or computer, and country, and whether the visit went on to open a business page or book. Nothing is stored on your device. To count visitors per day we keep, for that day only, a one-way hash of your connection made with a key that is replaced every day and deleted the next night, so a visitor cannot be recognised from one day to the next. Signed-in screens are not counted.</li>
@@ -51,7 +51,7 @@ const sections = [
                     <li><strong>Publishing business pages.</strong> Basis: our contract with the business.</li>
                     <li><strong>Following up on waitlist and partnership applications.</strong> Basis: steps you asked us to take before a contract.</li>
                     <li><strong>Replying to contact messages.</strong> Basis: our legitimate interest in answering people who write to us.</li>
-                    <li><strong>Search records</strong>, to see where people want Locappoint and which businesses to bring on. Basis: our legitimate interest in growing the service where it is needed.</li>
+                    <li><strong>Search records</strong>, to see where people want LocAppoint and which businesses to bring on. Basis: our legitimate interest in growing the service where it is needed.</li>
                     <li><strong>Tell me when.</strong> Basis: your request.</li>
                     <li><strong>Reading a booking chat when a problem is reported</strong>, only if the person reporting chose to share it. Basis: our legitimate interest in settling disputes fairly and keeping people safe.</li>
                     <li><strong>Checking work gallery photos</strong> for unsafe content and for contact details written in them, before they are shown. Basis: our legitimate interest in keeping business pages safe and keeping contact inside bookings.</li>
@@ -77,7 +77,7 @@ const sections = [
         label: 'When you message us on WhatsApp',
         body: (
             <>
-                <p>You can find and book businesses by sending a message to Locappoint on WhatsApp. Businesses can also get their booking news there.</p>
+                <p>You can find and book businesses by sending a message to LocAppoint on WhatsApp. Businesses can also get their booking news there.</p>
                 <ul className="legal__list">
                     <li><strong>What we receive.</strong> Your phone number, your WhatsApp profile name, the messages you send us and the booking details in the conversation, such as the service, the time and, for a visit at your place, the address you give. We do not see your contacts, your other chats or your status.</li>
                     <li><strong>Who handles it.</strong> Meta (WhatsApp) carries the messages between you and us. Our booking assistant reads your messages to answer and to suggest free times, using Anthropic&apos;s Claude. It books only after you say yes. Under its commercial terms, Anthropic does not use these messages to train its models. Both are listed on the <Link to="/legal/subprocessors">Sub-processors</Link> page.</li>
@@ -98,8 +98,8 @@ const sections = [
                 <ul className="legal__list">
                     <li><strong>Calls.</strong> Calls run through Cloudflare. They are never recorded, transcribed or summarised, and we keep no copy of what is said or shown. We keep only that a call room existed for the booking. Either side can invite guests by email, up to two per booking; a guest&apos;s email and link are kept so the invitation works.</li>
                     <li><strong>Calls for a visit.</strong> For a visit at the business or at your place, either of you can call the other through LocAppoint, audio only, from 2 hours before until 1 hour after, without either phone number. A call rings the other side with a notification on their phone and a note in the booking chat that you called.</li>
-                    <li><strong>Who can read the chat.</strong> The client, the business owner and the staff member assigned to the booking. Nobody at Locappoint reads it, with one exception below.</li>
-                    <li><strong>When Support can read it.</strong> Only when you report a problem from the chat and leave &quot;Let Support read this chat&quot; switched on. That permission covers that report only. Every time someone at Locappoint opens the chat, we write down who and when.</li>
+                    <li><strong>Who can read the chat.</strong> The client, the business owner and the staff member assigned to the booking. Nobody at LocAppoint reads it, with one exception below.</li>
+                    <li><strong>When Support can read it.</strong> Only when you report a problem from the chat and leave &quot;Let Support read this chat&quot; switched on. That permission covers that report only. Every time someone at LocAppoint opens the chat, we write down who and when.</li>
                     <li><strong>Contact details stay out.</strong> Before a message is sent, it is checked automatically for phone numbers, emails and links to other apps, and a message with them is not sent. This is a check by software; nobody reads your messages for it. Either of you can choose to share your own number in a booking; we record who shared it, and when. If someone presses Send on a message the check held back, we note that it happened: the booking, which side, what kind of detail (a number, an email, a handle or a link) and when, at most once a minute. We never keep the words. Our team uses these notes to see whether bookings are being taken off LocAppoint, and when a chat is shared with a report, Support sees the notes for that booking beside it.</li>
                     <li><strong>Notifications.</strong> When a message arrives we may tell you by push notification, with the sender&apos;s name and the start of the message, or by email or WhatsApp, which say only that there is a new message, never what it says.</li>
                     <li><strong>How long we keep it.</strong> The chat closes 24 hours after the booked time ends and is deleted 90 days after it closes. The record of who read it goes with it. Guest invitations are deleted 90 days after they were sent.</li>
@@ -194,7 +194,7 @@ const sections = [
         id: 'children',
         label: 'Children',
         body: (
-            <p>Locappoint is not directed at children under 16, and we do not knowingly collect their data. If you believe a child has given us personal data, contact us and we will delete it.</p>
+            <p>LocAppoint is not directed at children under 16, and we do not knowingly collect their data. If you believe a child has given us personal data, contact us and we will delete it.</p>
         ),
     },
     {

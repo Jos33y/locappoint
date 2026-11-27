@@ -1,6 +1,6 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Menu, X } from 'lucide-react'
+import { LayoutDashboard, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '../../hooks/useAuth'
 import LanguageSwitcher from './LanguageSwitcher'
@@ -94,8 +94,9 @@ const AppHeader = () => {
                         </div>
 
                         {user ? (
-                            <button onClick={handleDashboard} className="loca-app-header__btn loca-app-header__btn--primary loca-app-header__dash">
-                                {t('nav.dashboard', 'Dashboard')}
+                            <button onClick={handleDashboard} className="loca-app-header__btn loca-app-header__btn--primary loca-app-header__dash" aria-label={t('nav.dashboard', 'Dashboard')}>
+                                <LayoutDashboard size={18} strokeWidth={2} aria-hidden="true" className="loca-app-header__dash-icon" />
+                                <span className="loca-app-header__dash-text">{t('nav.dashboard', 'Dashboard')}</span>
                             </button>
                         ) : (
                             <div className="loca-app-header__bar-only">

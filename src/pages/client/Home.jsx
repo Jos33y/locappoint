@@ -132,7 +132,7 @@ const ClientHome = () => {
 
             {brandNew && popular.length > 0 && (
                 <section className="lc-cl-popular" aria-labelledby="lc-cl-popular-title">
-                    <h2 id="lc-cl-popular-title" className="lc-cl-home__h2">Popular on Locappoint</h2>
+                    <h2 id="lc-cl-popular-title" className="lc-cl-home__h2">Popular on LocAppoint</h2>
                     <ul className="lc-cl-popular__list">
                         {popular.map((place) => <PlaceResult key={place.id} place={place} from="/client" />)}
                     </ul>

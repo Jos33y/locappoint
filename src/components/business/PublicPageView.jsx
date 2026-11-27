@@ -69,7 +69,7 @@ const CityFoot = ({ business, name }) => {
     )
 }
 
-// bookOnWhatsApp: the link that opens the Locappoint WhatsApp with the business named, once WhatsApp is live.
+// bookOnWhatsApp: the link that opens the LocAppoint WhatsApp with the business named, once WhatsApp is live.
 // nextFree: the next real free time (useNextFree); onBookNext opens the booking at that time.
 // onBookAt(service, slot) opens the booking for the service offered first, at one of its free times.
 export const PublicPageView = ({ business, services, week, preview = false, onBook, reviews, photos = null, onMoreReviews, trust = null, bookOnWhatsApp = null, nextFree = null, onBookNext, onBookAt, bookBar = true }) => {

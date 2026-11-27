@@ -43,7 +43,7 @@ const NewQuestion = ({ side, businessId, preset = '', onSent, onClose }) => {
         <Sheet
             open
             onClose={onClose}
-            title="Write to Locappoint"
+            title="Write to LocAppoint"
             footer={(
                 <div className="lc-sup-sheet__actions">
                     <Button variant="quiet" onClick={onClose}>Cancel</Button>
@@ -77,7 +77,7 @@ const NewQuestion = ({ side, businessId, preset = '', onSent, onClose }) => {
 const Row = ({ t, active, onOpen }) => {
     const status = TICKET_STATUS[t.status] || TICKET_STATUS.open
     const Icon = CATEGORY_ICON[t.category] || MessageCircle
-    const preview = t.preview?.body ? `${t.preview.from === 'support' ? 'Locappoint: ' : 'You: '}${t.preview.body}` : ''
+    const preview = t.preview?.body ? `${t.preview.from === 'support' ? 'LocAppoint: ' : 'You: '}${t.preview.body}` : ''
     return (
         <li>
             <button type="button" className={`lc-sup-row${active ? ' is-active' : ''}${t.unread ? ' is-unread' : ''} is-${t.status}`} aria-current={active || undefined} onClick={() => onOpen(t.id)}>

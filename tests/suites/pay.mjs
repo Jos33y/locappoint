@@ -158,7 +158,7 @@ export default async ({ browser, url, check, server, root }) => {
     p = await open(`/r/${'r'.repeat(32)}`)
     const paper = await text(p, '.lc-rcpt__paper')
     check(/Receipt/.test(paper) && /FEM-00012/.test(paper) && /Femtos Barbearia/.test(paper), `the receipt says what it is, its number and the business: ${paper.slice(0, 80)}`)
-    check(/Locappoint service fee/.test(paper) && /12[.,]49/.test(await text(p, '.lc-rcpt__lines tfoot')), 'with each line and the total')
+    check(/LocAppoint service fee/.test(paper) && /12[.,]49/.test(await text(p, '.lc-rcpt__lines tfoot')), 'with each line and the total')
     check(/Paid by card/.test(paper) && /Not a tax invoice/.test(paper), 'how it was paid, and that it is not a tax invoice')
     check(await p.evaluate(() => [...document.querySelectorAll('.lc-rcpt .ui-btn')].some((b) => /Print or save PDF/.test(b.textContent))), 'it prints, or saves as a PDF')
     check(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth) && p.errors.length === 0, `the receipt fits a phone with no errors: ${p.errors.join(' | ')}`)
@@ -189,7 +189,7 @@ export default async ({ browser, url, check, server, root }) => {
     check(await pay.paystackSigned(raw, psig, 'sk_test_x') && !(await pay.paystackSigned(raw, psig, 'sk_test_y')), 'Paystack events are checked against the secret key')
     const b = { id: 'a1', name: 'Haircut at Femtos', when: 'Fri 9 Oct at 10:00', price: 25, clientFee: 0.5, businessFee: 0.93, total: 25.5, currency: 'EUR', email: 'ana@guest.pt' }
     const s = pay.stripeSession(b, 'https://locappoint.com', false)
-    check(s['payment_intent_data[application_fee_amount]'] === 143 && s['line_items[0][price_data][unit_amount]'] === 2500 && s['line_items[1][price_data][unit_amount]'] === 50, 'Stripe: price and service fee as lines, Locappoint fee as the application fee')
+    check(s['payment_intent_data[application_fee_amount]'] === 143 && s['line_items[0][price_data][unit_amount]'] === 2500 && s['line_items[1][price_data][unit_amount]'] === 50, 'Stripe: price and service fee as lines, LocAppoint fee as the application fee')
     check(s['payment_method_types[0]'] === 'card' && s.success_url.includes('{CHECKOUT_SESSION_ID}'), 'card only, and the return carries the checkout reference')
     const home = pay.stripeSession({ ...b, travelFee: 5, total: 30.5 }, 'https://locappoint.com', false)
     check(home['line_items[1][price_data][product_data][name]'] === 'Travel to you' && home['line_items[1][price_data][unit_amount]'] === 500 && home['line_items[2][price_data][unit_amount]'] === 50, 'a home visit adds the travel fee as its own line, before the service fee')

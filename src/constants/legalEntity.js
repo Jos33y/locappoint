@@ -3,7 +3,7 @@ export const LEGAL_UPDATED = '26 November 2026'
 export const PENDING = 'Published before public launch'
 
 export const LEGAL_ENTITY = {
-    tradingName: 'Locappoint',
+    tradingName: 'LocAppoint',
     legalName: 'Locappoint Technologies Ltd',
     registeredAddress: 'No. 3, Military Road, Enugu, Enugu State, Nigeria',
     registry: 'Corporate Affairs Commission, Nigeria',
@@ -47,7 +47,7 @@ export const SUBPROCESSORS = [
     },
     {
         name: 'Anthropic, PBC (Claude)',
-        purpose: 'Understands booking messages sent to Locappoint on WhatsApp and suggests replies, and checks work gallery photos before they are shown; it cannot book, publish or change anything on its own',
+        purpose: 'Understands booking messages sent to LocAppoint on WhatsApp and suggests replies, and checks work gallery photos before they are shown; it cannot book, publish or change anything on its own',
         data: 'Message content, first name, the booking details in the conversation; work gallery photos',
         location: 'United States',
         status: 'Active',

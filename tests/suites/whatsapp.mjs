@@ -95,7 +95,7 @@ export default async ({ browser, url, check, server, root }) => {
         check(/\nFree\n/.test(free) && !/0[.,]00/.test(free), 'a free service says Free')
         const inside = c3.clientNews('support_reply', { number: 1042, body: 'We called the business.', lang: 'en' }, true)
         const outside = c3.clientNews('support_reply', { number: 1042, body: 'We called the business.', lang: 'en' }, false)
-        check(/Locappoint Support, request #1042/.test(inside?.text || '') && outside?.kind === 'template:lc_client_support' && clean(outside.text), 'a Support reply on WhatsApp, inside and outside 24 hours')
+        check(/LocAppoint Support, request #1042/.test(inside?.text || '') && outside?.kind === 'template:lc_client_support' && clean(outside.text), 'a Support reply on WhatsApp, inside and outside 24 hours')
         check(c3.CLIENT_TEMPLATES.lc_client_support?.sample?.length === 2, 'the Support template has its sample for Meta')
         const visitNews = c3.clientNews('booking_confirmed', { business_name: 'Fade Lab', service_name: 'Haircut', date: day(2), time: '17:00', timezone: 'Africa/Lagos', mode: 'at_client', address: '5 Admiralty Way', client_address: '14 Fola Osibo Road', client_zone: 'Lekki Phase 1', lang: 'en' }, true)
         check(/At your place: 14 Fola Osibo Road, Lekki Phase 1/.test(visitNews.text) && !/Admiralty/.test(visitNews.text), 'a confirmed visit shows their address, not the shop')
@@ -292,8 +292,8 @@ export default async ({ browser, url, check, server, root }) => {
     check(/BUSY_WAIT_MS/.test(waSrc) && /typing\(m\.id\)/.test(waSrc) && /history: \[\.\.\.thread\.history, \{ role: 'user', text: message/.test(waSrc), 'when busy: one more try after a wait, typing shows, and an unanswered message is kept')
 
     // Round 4: an email added from the chat, system notes after a Yes, and an empty answer asked again.
-    check(r3Body.tools.some((t) => t.name === 'add_email') && /\[Locappoint\]/.test(r3Body.system[0].text), 'the agent can add an email to a booking and trusts [Locappoint] notes')
-    check(/\[Locappoint\] \$\{what\}/.test(waSrc) && !/'\(booked\)'/.test(waSrc), 'after a Yes the conversation records what happened, never "(booked)"')
+    check(r3Body.tools.some((t) => t.name === 'add_email') && /\[LocAppoint\]/.test(r3Body.system[0].text), 'the agent can add an email to a booking and trusts [LocAppoint] notes')
+    check(/\[LocAppoint\] \$\{what\}/.test(waSrc) && !/'\(booked\)'/.test(waSrc), 'after a Yes the conversation records what happened, never "(booked)"')
     const empty = script([{ stop_reason: 'end_turn', content: [], usage: {} }, { stop_reason: 'end_turn', content: [{ type: 'text', text: 'You have nothing booked yet.' }], usage: {} }])
     const emptyTurn = await agent.runAgent({ call: fakeCall, claude: empty, nonce: () => 'abcdef012345' }, { phone: '351911222333', profileName: '', message: 'and my booking?', thread })
     check(empty.seen[1]?.tool_choice?.type === 'none' && emptyTurn.replies[0].text === 'You have nothing booked yet.', 'an empty answer is asked for once more, in words')

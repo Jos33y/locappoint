@@ -338,6 +338,45 @@ export default async ({ browser, url, check, root }) => {
         }
     }
 
+    // The header fits every phone and tablet width, signed in (Dashboard as its icon on phones) or not,
+    // in both countries, with the disc clear of the country name.
+    {
+        const bad = []
+        for (const signed of [true, false]) {
+            for (const c of ['porto', 'lagos']) {
+                const hp = await browser.newPage()
+                await hp.goto(`${url}/?path=${encodeURIComponent('/')}&city=${c}${signed ? '' : '&guest=1&nobiz=1'}`, { waitUntil: 'networkidle0' })
+                for (const w of [320, 360, 375, 390, 414, 430, 460, 480, 540, 600, 820, 1024]) {
+                    await hp.setViewport({ width: w, height: 844 })
+                    await wait(150)
+                    const r = await hp.evaluate(() => {
+                        const d = document.querySelector('.loca-app-header__city .lc-country__disc')?.getBoundingClientRect()
+                        const l = [...document.querySelectorAll('.loca-app-header__city .ui-picker-trigger *')].find((e) => e.children.length === 0 && /Portugal|Nigeria/.test(e.textContent))?.getBoundingClientRect()
+                        return { over: document.documentElement.scrollWidth > innerWidth, gap: d && l ? Math.round(l.left - d.right) : 99 }
+                    })
+                    if (r.over || r.gap < 6) bad.push(`${signed ? 'signed in' : 'visitor'} ${c} ${w}px ${JSON.stringify(r)}`)
+                }
+                await hp.close()
+            }
+        }
+        check(bad.length === 0, `the header fits every width, signed in or not: ${bad.join('; ')}`)
+    }
+
+    // name1: the brand is LocAppoint everywhere people read it. Kept as registered or as Meta approved:
+    // the company name (Locappoint Technologies Ltd) and the bodies of approved WhatsApp templates.
+    const walk = (dir, out = []) => {
+        for (const e of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+            const rel = path.join(dir, e.name)
+            if (e.isDirectory()) { if (e.name !== 'node_modules') walk(rel, out) } else if (/\.(jsx?|mjs|ts|css|xml)$/.test(e.name)) out.push(rel)
+        }
+        return out
+    }
+    const old = ['src', 'server', 'supabase/functions', 'android/app/src/main/res'].filter((d) => fs.existsSync(path.join(root, d))).flatMap((d) => walk(d))
+        .flatMap((f) => read(f.split(path.sep).join('/')).split('\n').map((line, i) => [f, i + 1, line]))
+        .filter(([, , line]) => /Locappoint(?! Technologies)/.test(line) && !/^\s*body: '/.test(line))
+        .map(([f, n]) => `${f}:${n}`)
+    check(old.length === 0, `the brand reads LocAppoint everywhere: ${old.slice(0, 8).join(', ')}`)
+
     // Speed: fonts as woff2 through the build, and a manifest for the server's preload tags.
     const tokens = read('src/styles/tokens.css')
     const fonts = [...tokens.matchAll(/url\('\.\.\/assets\/fonts\/(Switzer-\w+\.woff2)'\)/g)].map((m) => m[1])

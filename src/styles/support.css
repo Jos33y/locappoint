@@ -554,7 +554,7 @@
 }
 .lc-sup-link__head p { margin: 4px 0 0; color: var(--lc-ink-2); font-size: var(--lc-t-label); line-height: var(--lc-lh-snug); }
 
-/* A business paused by Locappoint. */
+/* A business paused by LocAppoint. */
 .lc-sup-paused {
     display: flex;
     gap: var(--space-3);

@@ -1,6 +1,6 @@
 // LogoIcon - Locked brand mark. Source SVG lives at public/brand/loca-mark.svg.
 
-const LogoIcon = ({ size = 32, className = '', alt = 'Locappoint' }) => (
+const LogoIcon = ({ size = 32, className = '', alt = 'LocAppoint' }) => (
     <img
         src="/brand/loca-mark.svg"
         width={size}

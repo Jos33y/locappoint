@@ -74,7 +74,7 @@ export const ReportSheet = ({ booking, side = 'client', token = null, businessId
                     <CircleCheck size={28} aria-hidden="true" />
                     <p className="lc-sup-sent__title">{sent.added ? `Added to ${ticketRef(sent)}` : `Ticket ${ticketRef(sent)} is open`}</p>
                     <p>
-                        A person at Locappoint reads it and replies by email{token ? ' and on this page' : ', in the bell and in Support'}, usually within one working day.
+                        A person at LocAppoint reads it and replies by email{token ? ' and on this page' : ', in the bell and in Support'}, usually within one working day.
                         {urgent ? ' Payment and safety reports are answered first.' : ''}
                     </p>
                 </div>

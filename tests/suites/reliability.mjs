@@ -42,7 +42,7 @@ export default async ({ browser, url, check }) => {
 
     p = await open('/portal/insights', '&rel=new', 390, 844)
     await p.waitForFunction(() => document.querySelector('.lc-rel'), { timeout: 5000 }).catch(() => {})
-    check(/New on Locappoint/.test(await text(p, '.lc-rel-new')) && /6 of 10/.test(await text(p, '.lc-rel-new')), 'under 10 bookings: new, with the count to go')
+    check(/New on LocAppoint/.test(await text(p, '.lc-rel-new')) && /6 of 10/.test(await text(p, '.lc-rel-new')), 'under 10 bookings: new, with the count to go')
     check(!(await p.$('.lc-rel-score__value')), 'and no score yet')
     await p.close()
 
@@ -96,7 +96,7 @@ export default async ({ browser, url, check }) => {
     check((await rpcs(p, 'admin_excuse_cancellation')).some((a) => a.p_appointment === 'p1' && /Hospital/.test(a.p_note)), 'staff excuse a cancellation with a reason')
     await p.evaluate(() => [...document.querySelectorAll('.rl-badge .al-btn')].find((b) => /Remove the badge/.test(b.textContent))?.click()); await wait()
     check(await p.evaluate(() => document.querySelector('.rl-badge .al-btn.is-danger:disabled') !== null), 'removing needs a reason first')
-    await p.type('.rl-badge textarea', 'Charging clients outside Locappoint')
+    await p.type('.rl-badge textarea', 'Charging clients outside LocAppoint')
     await p.evaluate(() => [...document.querySelectorAll('.rl-badge .al-btn.is-danger')].find((b) => /Remove the badge/.test(b.textContent))?.click()); await wait(500)
     check((await rpcs(p, 'admin_badge')).some((a) => a.p_action === 'remove' && a.p_business === 'b1' && /Charging/.test(a.p_note)), 'staff remove the badge with a note the owner reads')
     // A business with no badge has nothing to remove; a removed one can be restored.

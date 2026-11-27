@@ -286,7 +286,7 @@ const REVIEWS = [
   { id: 'rv3', appointment_id: 'p7', rating: 1, body: 'Never went there but it looks bad.', client_name: 'Rui Costa', author: 'Rui C.', service: 'Haircut', staff_name: null, date: dk(-12), time: '12:00', created_at: `${dk(-11)}T09:00:00Z`, reply: null, replied_at: null, hidden: false, reported: true, visit_month: 'September 2026' },
 ]
 const summary = (items) => ({ count: items.length, average: items.length ? Math.round((items.reduce((s, r) => s + r.rating, 0) / items.length) * 10) / 10 : null, stars: [5, 4, 3, 2, 1].map((n) => items.filter((r) => r.rating === n).length) })
-const LADDER = [['joined', 0, 10, 'Joins Locappoint'], ['bookings_1', 1, 20, 'First booking'], ['bookings_10', 10, 30, '10 bookings'], ['bookings_25', 25, 50, '25 bookings'], ['bookings_50', 50, 75, '50 bookings'], ['bookings_100', 100, 100, '100 bookings']].map(([milestone, bookings, points, label]) => ({ milestone, bookings, points, label }))
+const LADDER = [['joined', 0, 10, 'Joins LocAppoint'], ['bookings_1', 1, 20, 'First booking'], ['bookings_10', 10, 30, '10 bookings'], ['bookings_25', 25, 50, '25 bookings'], ['bookings_50', 50, 75, '50 bookings'], ['bookings_100', 100, 100, '100 bookings']].map(([milestone, bookings, points, label]) => ({ milestone, bookings, points, label }))
 const INVITED = [
   { business_name: 'Corte Fino', city: 'Lisbon', joined_at: `${dk(-40)}T10:00:00Z`, live: true, bookings: 12, points: 60, reached: ['joined', 'bookings_1', 'bookings_10'] },
   { business_name: 'Studio Unhas Porto', city: 'Porto', joined_at: `${dk(-3)}T10:00:00Z`, live: false, bookings: 0, points: 10, reached: ['joined'] },
@@ -517,7 +517,7 @@ const RECEIPT = {
   kind: 'payment', number: 'FEM-00012', client_name: 'Joseey John',
   business: { name: 'Femtos Barbearia', address: 'Rua de Cedofeita 120', city: 'Porto', country: 'PT' },
   booking: { service: 'Barba com toalha quente', staff: 'Miles Farra', date: '2026-10-06', time: '11:00' },
-  lines: [{ label: 'Barba com toalha quente', amount: 12 }, { label: 'Locappoint service fee', amount: 0.49 }],
+  lines: [{ label: 'Barba com toalha quente', amount: 12 }, { label: 'LocAppoint service fee', amount: 0.49 }],
   total: 12.49, currency: 'EUR', method: 'card', refund_of: null, issued_at: '2026-10-03T10:00:00Z', manage_token: 'tok-1234567890abcdef1234567890abcdef',
 }
 const receiptRpc = (name) => {
@@ -834,7 +834,7 @@ const supportRpc = (name, args) => {
   if (['my_ticket', 'reply_ticket', 'close_ticket'].includes(name)) return { data: { ...SUPPORT_ROWS().find((r) => r.id === args.p_id), unread: false, can_reply: true, status: name === 'close_ticket' ? 'resolved' : 'waiting', messages: SUPPORT_THREAD }, error: null }
   if (name === 'open_ticket' || name === 'report_by_link') return { data: { id: 'st9', number: 1050, added: false }, error: null }
   if (name === 'tickets_by_link') return { data: { can_report: true, rows: [] }, error: null }
-  if (name === 'my_business_suspension') return { data: sp.has('paused') ? { since: sAgo(60), reason: 'Two reports of charging outside Locappoint this week.' } : null, error: null }
+  if (name === 'my_business_suspension') return { data: sp.has('paused') ? { since: sAgo(60), reason: 'Two reports of charging outside LocAppoint this week.' } : null, error: null }
   if (name === 'admin_tickets') return { data: { total: 2, counts: { open: 2, urgent: 1, waiting: 0, resolved: 4 }, rows: [
     { id: 'st1', number: 1042, subject: 'Haircut at Femtos Barbearia, 4 Oct', category: 'payment', priority: 1, status: 'open', side: 'client', who: 'Ana Silva', email: 'ana@x.pt', guest: false, business_name: 'Femtos Barbearia', has_booking: true, last_from: 'user', last_message_at: sAgo(40), created_at: sAgo(300) },
     { id: 'st3', number: 1040, subject: 'Clients cannot see Saturday', category: 'bookings', priority: 3, status: 'open', side: 'business', who: 'Rui Costa', email: 'rui@femtos.pt', guest: false, business_name: 'Femtos Barbearia', has_booking: false, last_from: 'user', last_message_at: sAgo(900), created_at: sAgo(1000) },
@@ -879,7 +879,7 @@ const MY_REL = () => {
 }
 const REL_MORE = () => (new URLSearchParams(window.location.search).get('relmore') === '1' ? [
   { business_id: 'b4', business_name: 'Trimline Grooming', slug: 'trimline-grooming', city: 'Lagos', score: 82, shown: true, bookings: 31, completed: 26, kept_pct: 90, parts: { kept: 28.4, showed: 25, answers: 13.6, clean: 15 }, counts: {}, badge: true, badge_since: '2026-09-01T03:33:00Z', below_since: new Date(Date.now() - 2 * 86400000).toISOString(), warned_at: new Date(Date.now() - 2 * 86400000).toISOString(), removed_at: null, removed_note: null, computed_at: new Date(Date.now() - 3600000).toISOString() },
-  { business_id: 'b5', business_name: 'Corte Fino', slug: 'corte-fino', city: 'Lisbon', score: 74, shown: true, bookings: 22, completed: 18, kept_pct: 86, parts: { kept: 24, showed: 20, answers: 15, clean: 15 }, counts: {}, badge: false, badge_since: null, below_since: null, warned_at: null, removed_at: new Date(Date.now() - 6 * 86400000).toISOString(), removed_note: 'Charging clients outside Locappoint, ticket 1050.', computed_at: new Date(Date.now() - 3600000).toISOString() },
+  { business_id: 'b5', business_name: 'Corte Fino', slug: 'corte-fino', city: 'Lisbon', score: 74, shown: true, bookings: 22, completed: 18, kept_pct: 86, parts: { kept: 24, showed: 20, answers: 15, clean: 15 }, counts: {}, badge: false, badge_since: null, below_since: null, warned_at: null, removed_at: new Date(Date.now() - 6 * 86400000).toISOString(), removed_note: 'Charging clients outside LocAppoint, ticket 1050.', computed_at: new Date(Date.now() - 3600000).toISOString() },
 ] : [])
 const ADMIN_REL = () => ({ total: 2 + REL_MORE().length, counts: { all: 2 + REL_MORE().length, badge: 1 + REL_MORE().filter((r) => r.badge).length, warned: REL_MORE().filter((r) => r.warned_at).length, removed: REL_MORE().filter((r) => r.removed_at).length, new: 1 }, rows: [...REL_MORE(),
   { business_id: 'b1', business_name: 'Femtos Barbearia', slug: 'femtos-barbearia', city: 'Lisbon', score: 96, shown: true, bookings: 48, completed: 41, kept_pct: 98, parts: { kept: 36.7, showed: 25, answers: 19.3, clean: 15 }, counts: MY_REL().counts, badge: true, badge_since: '2026-08-20T03:33:00Z', below_since: null, warned_at: null, removed_at: null, removed_note: null, computed_at: new Date(Date.now() - 3600000).toISOString() },

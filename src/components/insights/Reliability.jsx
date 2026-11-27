@@ -46,7 +46,7 @@ const Status = ({ r }) => {
     if (r.removed) {
         return (
             <p className="lc-rel-status is-bad">
-                <b>Locappoint removed your badge.</b> {r.removed_note}
+                <b>LocAppoint removed your badge.</b> {r.removed_note}
             </p>
         )
     }
@@ -114,7 +114,7 @@ export const Reliability = ({ businessId }) => {
 
             {!r.shown ? (
                 <div className="lc-rel-new">
-                    <p className="lc-rel-new__title">New on Locappoint</p>
+                    <p className="lc-rel-new__title">New on LocAppoint</p>
                     <div className="lc-rel-meter" role="meter" aria-valuemin={0} aria-valuemax={MIN_BOOKINGS} aria-valuenow={Math.min(r.bookings, MIN_BOOKINGS)} aria-label="Bookings towards your score">
                         <span style={{ width: `${Math.min(100, (r.bookings / MIN_BOOKINGS) * 100)}%` }} />
                     </div>
@@ -172,7 +172,7 @@ export const Reliability = ({ businessId }) => {
                             ))}
                         </ul>
                     )}
-                    {Number(r.counts?.excused) > 0 && <p className="lc-rel-note">{r.counts.excused === 1 ? 'One cancellation was excused by Locappoint and does not count.' : `${r.counts.excused} cancellations were excused by Locappoint and do not count.`}</p>}
+                    {Number(r.counts?.excused) > 0 && <p className="lc-rel-note">{r.counts.excused === 1 ? 'One cancellation was excused by LocAppoint and does not count.' : `${r.counts.excused} cancellations were excused by LocAppoint and do not count.`}</p>}
                     <p className="lc-rel-note">Cancelled for a reason you can prove, like illness? Tell us in Support and we can excuse it.</p>
                 </div>
                 <div>

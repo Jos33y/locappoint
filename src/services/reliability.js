@@ -37,7 +37,7 @@ export const BADGE_MIN = 90
 export const BADGE_KEEP = 85
 export const MIN_BOOKINGS = 10
 
-// The phone check asks for a linked WhatsApp once Locappoint is live on WhatsApp.
+// The phone check asks for a linked WhatsApp once LocAppoint is live on WhatsApp.
 export const checkLabel = (c, r) => (r?.wa_live && c.live ? c.live : c.label)
 
 export const keptLine = (pct) => (pct === null || pct === undefined ? '' : `Keeps ${pct}% of bookings`)

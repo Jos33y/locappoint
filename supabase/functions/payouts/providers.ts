@@ -6,7 +6,7 @@
 //
 // Managed Risk: Stripe carries fraud and negative-balance risk, so each payment is a direct charge
 // on the business's own account (the business is the seller; client money never sits with
-// Locappoint) and Locappoint takes an application fee. Express plus Managed Risk is in public
+// LocAppoint) and LocAppoint takes an application fee. Express plus Managed Risk is in public
 // preview, so account creation pins the preview version.
 
 export type Payout = {
@@ -103,7 +103,7 @@ export const newStripeAccount = (o: { country: string; currency: string; email: 
             profile: {
                 business_url: o.url,
                 doing_business_as: o.name.slice(0, 100),
-                product_description: 'Appointments booked and paid through Locappoint',
+                product_description: 'Appointments booked and paid through LocAppoint',
             },
             responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' },
         },

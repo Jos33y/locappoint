@@ -97,7 +97,7 @@ export const hereNow = () => new Promise((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(
         (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, metres: Math.round(p.coords.accuracy || 0) }),
         (err) => reject(new Error(err?.code === 1
-            ? 'Location is off for Locappoint. Turn it on in your browser or phone settings, or find the address.'
+            ? 'Location is off for LocAppoint. Turn it on in your browser or phone settings, or find the address.'
             : 'We could not get your position. Try again by a window, or find the address.')),
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     )

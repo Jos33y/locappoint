@@ -26,10 +26,10 @@ export const VERIFICATION: Record<string, Render> = {
                 ? { subject: 'Your Verified badge: one more step', head: 'Not yet.', pre: 'What to fix, then we look again.', sub: 'We looked at what you sent and need one more thing before the badge goes on. Your ID check still counts.', flag: 'What to fix', state: 'waiting' as const, button: 'Send it again' }
                 : event === 'expired'
                     ? { subject: `${bizRaw} needs a new video for the Verified badge`, head: 'Your badge needs a new video.', pre: address ? 'Your address changed.' : 'A year has passed.', sub: address ? 'Your address changed, so the gold badge waits until we see the new place. Your ID check still counts.' : 'It has been a year since we saw your place. Send a new 30 to 60 second video and the badge comes back. Your ID check still counts.', flag: 'New video', state: 'waiting' as const, button: 'Send a video' }
-                    : { subject: `We removed the Verified badge from ${bizRaw}`, head: 'We removed your Verified badge.', pre: 'Our reason is inside. Reply in Support if you disagree.', sub: `Locappoint staff removed the gold badge from ${biz}. It stays off until we restore it.`, flag: 'Removed', state: 'waiting' as const, button: 'Open Support' }
+                    : { subject: `We removed the Verified badge from ${bizRaw}`, head: 'We removed your Verified badge.', pre: 'Our reason is inside. Reply in Support if you disagree.', sub: `LocAppoint staff removed the gold badge from ${biz}. It stays off until we restore it.`, flag: 'Removed', state: 'waiting' as const, button: 'Open Support' }
 
         const href = event === 'removed' ? `${SITE}/portal/support` : link
-        const small = 'The gold badge means a person at Locappoint checked your ID through Stripe and saw your place. Stripe keeps the ID photos; we delete the video once we decide.'
+        const small = 'The gold badge means a person at LocAppoint checked your ID through Stripe and saw your place. Stripe keeps the ID photos; we delete the video once we decide.'
         return {
             from: FROM,
             to: row.recipient_email!,

@@ -1,7 +1,7 @@
 import { supabase } from '../config/supabase'
 import { WEB_ORIGIN, isNative } from './native'
 
-// Demand (doc 35): every search is kept, so we can see where people want Locappoint, including
+// Demand (doc 35): every search is kept, so we can see where people want LocAppoint, including
 // countries we are not in yet. Kept: the words, the city and area or a pin rounded to about 1 km,
 // the searcher's country, and how much we found. Never a name or an exact address.
 

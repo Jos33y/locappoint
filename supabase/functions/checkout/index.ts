@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
         const id = String(input.appointment_id || '')
         if (!UUID.test(id)) return reply(400, { error: 'We could not find this booking' })
         const app = input.target === 'app'
-        // Back to the Locappoint WhatsApp chat after paying; only our own number, read from the database.
+        // Back to the LocAppoint WhatsApp chat after paying; only our own number, read from the database.
         let back: string | null = null
         if (input.target === 'whatsapp') {
             const { data: wa } = await db.from('wa_config').select('number').eq('id', 1).maybeSingle()
@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
 
         const service = String((a as any).services?.service_name || 'Booking').trim()
         const extras = Array.isArray(a.addons) ? a.addons.map((x: any) => String(x?.name || '').trim()).filter(Boolean) : []
-        const business = String((a as any).businesses?.business_name || 'Locappoint')
+        const business = String((a as any).businesses?.business_name || 'LocAppoint')
         const booking: Booking = {
             id,
             name: `${[service, ...extras].join(' + ')} at ${business}`,

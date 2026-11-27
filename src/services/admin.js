@@ -1,6 +1,6 @@
 import { supabase } from '../config/supabase'
 
-// Read-only views for Locappoint staff. Every function checks users.is_admin on the server (admin.sql).
+// Read-only views for LocAppoint staff. Every function checks users.is_admin on the server (admin.sql).
 const call = async (name, args) => {
     const { data, error } = await supabase.rpc(name, args)
     if (error) throw error

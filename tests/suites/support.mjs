@@ -43,7 +43,7 @@ export default async ({ browser, url, check }) => {
     check(/We are (online|away)/.test(await text(p, '.lc-sup-desk__title')) && (await p.evaluate(() => document.querySelectorAll('.lc-sup-start').length)) === 3, 'the desk says if we are in, with three ways to start')
     check(await click(p, '.lc-sup-row', 'Clients cannot see Saturday'), 'a ticket opens')
     await wait()
-    check(/Locappoint support/.test(await text(p, '.lc-sup-msgs')), 'our reply shows as Locappoint support')
+    check(/LocAppoint support/.test(await text(p, '.lc-sup-msgs')), 'our reply shows as LocAppoint support')
     await p.type('.lc-sup-reply textarea', 'Thanks, all good now')
     await click(p, '.lc-sup-reply .ui-btn', 'Send'); await wait()
     check((await rpcs(p, 'reply_ticket')).some((a) => a.p_id === 'st2' && a.p_body === 'Thanks, all good now'), 'a reply goes to that ticket')
@@ -87,7 +87,7 @@ export default async ({ browser, url, check }) => {
     await p.close()
 
     p = await open('/portal/support', 1272, 900, '&paused=1')
-    check(/paused by Locappoint/.test(await text(p, '.lc-sup-paused')) && /Two reports/.test(await text(p, '.lc-sup-paused')), 'a paused business sees why')
+    check(/paused by LocAppoint/.test(await text(p, '.lc-sup-paused')) && /Two reports/.test(await text(p, '.lc-sup-paused')), 'a paused business sees why')
     await p.close()
 
     p = await open('/portal/support', 390, 844, '&notickets=1')

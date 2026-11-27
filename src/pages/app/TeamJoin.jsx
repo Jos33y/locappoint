@@ -56,7 +56,7 @@ const TeamJoin = () => {
                     <>
                         <h1 className="lc-tj__title">This link no longer works</h1>
                         <p className="lc-tj__sub">It expired or was already used. Ask whoever sent it for a new one.</p>
-                        <Button variant="secondary" to="/">Go to Locappoint</Button>
+                        <Button variant="secondary" to="/">Go to LocAppoint</Button>
                     </>
                 )}
 
@@ -92,7 +92,7 @@ const TeamJoin = () => {
                     </>
                 )}
             </div>
-            <Link className="lc-tj__foot" to="/">What is Locappoint?</Link>
+            <Link className="lc-tj__foot" to="/">What is LocAppoint?</Link>
         </main>
     )
 }

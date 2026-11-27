@@ -24,7 +24,7 @@ export const ExamplePage = ({ world }) => {
     const { business, services, week } = sample
     const first = services[0]
     return (
-        <figure className="lc-example" aria-label={`Example: how a ${categoryLabel(business.category).toLowerCase()} page looks on Locappoint`}>
+        <figure className="lc-example" aria-label={`Example: how a ${categoryLabel(business.category).toLowerCase()} page looks on LocAppoint`}>
             <figcaption className="lc-example__cap">How your page will look</figcaption>
             <div className="lc-example__stage" aria-hidden="true">
                 <PhoneFrame label="Example booking page">

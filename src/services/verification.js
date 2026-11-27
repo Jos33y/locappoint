@@ -1,7 +1,7 @@
 import { supabase } from '../config/supabase'
 
 // The gold badge, "Verified" (verified.sql, the verify function). The ID check runs on Stripe's
-// page; the walk-through video goes to a private bucket only the owner and Locappoint can open.
+// page; the walk-through video goes to a private bucket only the owner and LocAppoint can open.
 export const VIDEO_BUCKET = 'verification-videos'
 export const VIDEO_MAX_MB = 50
 export const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime']

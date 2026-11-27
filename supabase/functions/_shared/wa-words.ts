@@ -1,4 +1,4 @@
-// What Locappoint says on WhatsApp to owners and staff. Shared by notify (booking news) and the
+// What LocAppoint says on WhatsApp to owners and staff. Shared by notify (booking news) and the
 // whatsapp function (replies). No Deno APIs, so tests can run it under Node.
 //
 // Reply ids, kept short because they travel inside buttons:
@@ -54,6 +54,7 @@ export const MINUTES = [10, 15, 20, 30, 45]
 // The templates Meta must approve, in the order of their values. Category: Utility.
 export const TEMPLATES = {
     lc_booking_request: {
+        // Spelled as Meta approved it; the words must match the approved template exactly.
         body: 'New request for {{1}}: {{2}} asked for {{3}}, {{4}}. Tap Accept or Decline, or open Locappoint to answer.',
         buttons: ['Accept', 'Decline'],
         sample: ['Barbearia Rio', 'Ana Silva', 'Haircut', 'tomorrow at 10:30'],
@@ -172,14 +173,14 @@ export const HELP = (name: string) => buttons(
 )
 
 export const LINKED = (name: string, count: number) => buttons(
-    `Linked${name ? `, ${name}` : ''}. This WhatsApp is now yours on Locappoint.\n\n${count ? 'To get bookings here, switch on WhatsApp for each business in Locappoint, Settings, Notifications.' : 'Bookings can come here once you are on a business team.'}`,
+    `Linked${name ? `, ${name}` : ''}. This WhatsApp is now yours on LocAppoint.\n\n${count ? 'To get bookings here, switch on WhatsApp for each business in LocAppoint, Settings, Notifications.' : 'Bookings can come here once you are on a business team.'}`,
     [{ id: 'day', title: 'Today' }],
 )
 
-export const BAD_CODE = text('That code is not right or has run out. Get a new one in Locappoint, Settings, Notifications, and send it within 30 minutes.')
+export const BAD_CODE = text('That code is not right or has run out. Get a new one in LocAppoint, Settings, Notifications, and send it within 30 minutes.')
 export const STOPPED = text('WhatsApp is off for this number. Nothing more will come here. Write START to turn it back on.')
 export const STARTED = buttons('WhatsApp is back on for this number.', [{ id: 'day', title: 'Today' }])
-export const UNKNOWN = text('Booking by WhatsApp is coming soon. For now, book on locappoint.com.\n\nRun a business on Locappoint? Link this number in Settings, Notifications.')
-export const NOT_YOURS = text('That booking is not yours to change. Ask the owner, or open it in Locappoint.')
+export const UNKNOWN = text('Booking by WhatsApp is coming soon. For now, book on locappoint.com.\n\nRun a business on LocAppoint? Link this number in Settings, Notifications.')
+export const NOT_YOURS = text('That booking is not yours to change. Ask the owner, or open it in LocAppoint.')
 export const GONE = text('That booking is no longer there.')
-export const TRY_AGAIN = text('That did not work. Try again in a minute, or open Locappoint.')
+export const TRY_AGAIN = text('That did not work. Try again in a minute, or open LocAppoint.')

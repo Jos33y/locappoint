@@ -105,7 +105,7 @@ export const callModel = async (body: Record<string, unknown>) => {
         return out
     }
     if (which === 'openrouter') {
-        const res = await post('https://openrouter.ai/api/v1/chat/completions', { Authorization: `Bearer ${env('OPENROUTER_API_KEY')}`, 'content-type': 'application/json', 'HTTP-Referer': 'https://locappoint.com', 'X-Title': 'Locappoint' }, toOpenAI(body, 'openrouter'))
+        const res = await post('https://openrouter.ai/api/v1/chat/completions', { Authorization: `Bearer ${env('OPENROUTER_API_KEY')}`, 'content-type': 'application/json', 'HTTP-Referer': 'https://locappoint.com', 'X-Title': 'LocAppoint' }, toOpenAI(body, 'openrouter'))
         const json: any = await res.json().catch(() => ({}))
         if (res.status === 429) throw new BusyError(`OpenRouter 429: ${String(json?.error?.message || '').slice(0, 200)}`)
         if (!res.ok || json?.error) throw new Error(`OpenRouter ${res.status}: ${String(json?.error?.message || '').slice(0, 300)}`)

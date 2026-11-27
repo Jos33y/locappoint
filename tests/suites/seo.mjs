@@ -59,7 +59,7 @@ export default async ({ check, root }) => {
     fs.writeFileSync(path.join(dist, 'legal.json'), JSON.stringify(legal))
     check(Object.keys(legal).length === 9 && Object.values(legal).every((h) => h.startsWith('<article') && h.length > 1000), `all nine legal pages render as plain HTML: ${Object.entries(legal).map(([k, v]) => `${k} ${v.length}`).join(', ')}`)
     check(/When you message us on WhatsApp/.test(legal['/privacy']) && /90 days, then deleted automatically/.test(legal['/privacy']) && /Send STOP/.test(legal['/privacy']), 'the privacy policy covers WhatsApp: what we get, how long, how to stop')
-    check(/If you used Locappoint on WhatsApp/.test(legal['/legal/delete-account']) && /Delete my WhatsApp data/.test(legal['/legal/delete-account']), 'the deletion page tells WhatsApp-only clients how to get their data deleted')
+    check(/If you used LocAppoint on WhatsApp/.test(legal['/legal/delete-account']) && /Delete my WhatsApp data/.test(legal['/legal/delete-account']), 'the deletion page tells WhatsApp-only clients how to get their data deleted')
 
     const port = 40000 + Math.floor(Math.random() * 20000)
     const proc = spawn(process.execPath, [path.join(root, 'server', 'index.mjs')], {
@@ -69,7 +69,7 @@ export default async ({ check, root }) => {
     let log = ''
     proc.stdout.on('data', (d) => { log += d })
     proc.stderr.on('data', (d) => { log += d })
-    for (let i = 0; i < 50 && !log.includes('Locappoint web on'); i++) await new Promise((r) => setTimeout(r, 100))
+    for (let i = 0; i < 50 && !log.includes('LocAppoint web on'); i++) await new Promise((r) => setTimeout(r, 100))
 
     // node:http, not fetch, because fetch will not send a different Host header.
     const get = (p, headers = {}) => new Promise((resolve, reject) => {
@@ -85,7 +85,7 @@ export default async ({ check, root }) => {
     const ld = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]))
 
     try {
-        check(log.includes('Locappoint web on'), `the server starts: ${log.slice(0, 200)}`)
+        check(log.includes('LocAppoint web on'), `the server starts: ${log.slice(0, 200)}`)
 
         // Home
         let r = await get('/')
@@ -94,7 +94,7 @@ export default async ({ check, root }) => {
         check(/<link rel="canonical" href="https:\/\/locappoint.com\/">/.test(r.body) && /index, follow/.test(meta(r.body, 'name', 'robots')), 'home is canonical and indexable')
         check(ld(r.body).some((d) => d['@type'] === 'Organization') && ld(r.body).some((d) => d['@type'] === 'WebSite'), 'home tells Google who we are')
         check(ld(r.body).find((d) => d['@type'] === 'WebSite')?.potentialAction?.target?.urlTemplate === 'https://locappoint.com/explore?q={search_term_string}', 'the site search points at Explore')
-        check(ld(r.body).some((d) => d['@type'] === 'Organization' && d.legalName === 'Locappoint Technologies Ltd') && /<noscript>Locappoint is operated by Locappoint Technologies Ltd \(RC 9267124\)/.test(r.body), 'the legal name is on the page, for Meta and Google')
+        check(ld(r.body).some((d) => d['@type'] === 'Organization' && d.legalName === 'Locappoint Technologies Ltd') && /<noscript>LocAppoint is operated by Locappoint Technologies Ltd \(RC 9267124\)/.test(r.body), 'the legal name is on the page, for Meta and Google')
         check(/rel="manifest"/.test(r.body) && /rel="apple-touch-icon"/.test(r.body), 'icons and the manifest stay in place')
         const head = r.body.split('</head>')[0]
         check(head.includes('<link rel="modulepreload" href="/assets/AppHome-3.js">') && head.includes('<link rel="modulepreload" href="/assets/shared-2.js">') && head.includes('<link rel="preload" href="/assets/AppHome-3.css" as="style">'), 'the home screen and what it needs are fetched with the page, not after the app starts')
@@ -115,7 +115,7 @@ export default async ({ check, root }) => {
         // A business page
         r = await get('/femtos-barbearia')
         const b = ld(r.body).find((d) => d['@type'] === 'HairSalon')
-        check(r.status === 200 && meta(r.body, 'property', 'og:title') === 'Femtos &lt;Barbearia&gt;, Lisbon: book online | Locappoint', `a shared business link previews the business: ${meta(r.body, 'property', 'og:title')}`)
+        check(r.status === 200 && meta(r.body, 'property', 'og:title') === 'Femtos &lt;Barbearia&gt;, Lisbon: book online | LocAppoint', `a shared business link previews the business: ${meta(r.body, 'property', 'og:title')}`)
         check(meta(r.body, 'property', 'og:image') === 'https://cdn.example/banner.jpg' && meta(r.body, 'property', 'og:url') === 'https://locappoint.com/femtos-barbearia', 'with its own photo and address')
         check(/^Barbershop in Bairro Alto, Lisbon\. See prices/.test(meta(r.body, 'name', 'description')), `without a description of its own it still reads well: ${meta(r.body, 'name', 'description')}`)
         check(r.body.split('</head>')[0].includes('<link rel="modulepreload" href="/assets/PublicBusinessPage-4.js">') && !r.body.includes('AppHome-3.js'), 'a business link fetches the business screen early, not the home screen')
@@ -145,7 +145,7 @@ export default async ({ check, root }) => {
 
         // Other pages
         r = await get('/app')
-        check(/<title>Get the Locappoint app for Android and iPhone<\/title>/.test(r.body), 'the download page has its own title')
+        check(/<title>Get the LocAppoint app for Android and iPhone<\/title>/.test(r.body), 'the download page has its own title')
         r = await get('/privacy/')
         check(!/modulepreload/.test(r.body), 'other pages are served as before')
         check(/<link rel="canonical" href="https:\/\/locappoint.com\/privacy">/.test(r.body), 'a trailing slash points to the one canonical address')

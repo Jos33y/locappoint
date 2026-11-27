@@ -66,7 +66,7 @@ const SUPPORT: Record<string, (p: Record<string, unknown>) => [string, string]> 
         p.status === 'resolved' ? 'Support: resolved' : 'Support replied',
         `${Number(p.number) > 0 ? `#${Number(p.number)} ` : ''}${oneLine(p.subject)}: ${oneLine(p.body)}`,
     ],
-    support_warning: (p) => ['A warning from Locappoint', oneLine(p.body)],
+    support_warning: (p) => ['A warning from LocAppoint', oneLine(p.body)],
 }
 
 const supportPush = (row: Row): Push | null => {

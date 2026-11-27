@@ -246,10 +246,10 @@ const AuthPage = () => {
     const [headline, sub] = booking
         ? (signin ? ['Sign in to finish your booking', 'We take you straight back to confirm it.'] : ['Create your account to book', 'It takes a minute. We take you straight back to confirm.'])
         : signin
-            ? ['Sign in to Locappoint', 'Welcome back.']
+            ? ['Sign in to LocAppoint', 'Welcome back.']
             : ownerIntent
                 ? ['Get found and booked in Portugal and Nigeria', 'Free during the beta. No card needed.']
-                : ['Create your Locappoint account', 'Book local businesses in a few taps. Set up your own business whenever you are ready.']
+                : ['Create your LocAppoint account', 'Book local businesses in a few taps. Set up your own business whenever you are ready.']
 
     // The side panel: the owner's day for owners, that day waiting for anyone signing in, the ticket for clients.
     const scene = booking ? 'ticket' : signin ? 'welcome' : ownerIntent ? 'owner' : 'ticket'

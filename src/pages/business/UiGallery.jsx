@@ -53,7 +53,7 @@ const UiGallery = () => {
         <div className="biz-page ui-gallery">
             <header>
                 <p className="ui-label">Internal</p>
-                <h1 className="ui-title">Locappoint primitives</h1>
+                <h1 className="ui-title">LocAppoint primitives</h1>
                 <p className="ui-gallery__note">Every screen is built from these. Change a primitive here and every screen changes with it.</p>
             </header>
 

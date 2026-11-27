@@ -149,7 +149,7 @@ const PublicBusinessPage = () => {
     useEffect(() => {
         if (state.status !== 'ready') return undefined
         const previous = document.title
-        document.title = `${state.business.business_name}, book online | Locappoint`
+        document.title = `${state.business.business_name}, book online | LocAppoint`
         return () => { document.title = previous }
     }, [state])
 

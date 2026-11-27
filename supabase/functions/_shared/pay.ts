@@ -2,8 +2,8 @@
 // events. No Deno APIs, so the tests run it under Node.
 //
 // Stripe: Checkout on the business's own account (direct charge, Stripe-Account header) with
-// Locappoint's fee as an application fee. Paystack: a transaction split to the business's
-// subaccount, Locappoint's fee as a flat transaction charge, card and bank transfer.
+// LocAppoint's fee as an application fee. Paystack: a transaction split to the business's
+// subaccount, LocAppoint's fee as a flat transaction charge, card and bank transfer.
 
 export class ProviderError extends Error {
     status: number
@@ -113,7 +113,7 @@ export const stripeSession = (b: Booking, site: string, app: boolean, o: Session
     // Each extra line in order: the travel fee for a visit at the client's place, then the service fee.
     const extra: [string, number][] = []
     if ((b.travelFee || 0) > 0) extra.push(['Travel to you', b.travelFee!])
-    if (b.clientFee > 0) extra.push(['Locappoint service fee', b.clientFee])
+    if (b.clientFee > 0) extra.push(['LocAppoint service fee', b.clientFee])
     extra.forEach(([name, amount], i) => {
         Object.assign(params, {
             [`line_items[${i + 1}][quantity]`]: 1,

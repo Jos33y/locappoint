@@ -61,7 +61,7 @@ export default async ({ browser, url, check, server, root }) => {
         label: document.querySelector('.biz-pay__days')?.getAttribute('aria-label') || '',
     }))
     check(week.days >= 7 && week.paid === 1 && week.lands === 1 && /reaches your bank on/.test(week.label), `the week strip shows today and the landing day, and reads aloud: ${week.label}`)
-    check(/Locappoint only sees your bank name and the last four digits/.test(v.text), 'it says what Locappoint keeps')
+    check(/LocAppoint only sees your bank name and the last four digits/.test(v.text), 'it says what LocAppoint keeps')
     check(await p.evaluate(() => document.querySelector('.biz-pay__head .ui-status')?.textContent === 'Test mode'), 'test mode is marked by the title, not inside a sentence')
     await click(p, 'Continue to Stripe')
     await wait(1400)
@@ -233,7 +233,7 @@ export default async ({ browser, url, check, server, root }) => {
     const acct = prov.newStripeAccount({ country: 'PT', currency: 'EUR', email: 'a@b.pt', name: 'Femtos', url: 'https://locappoint.com/femtos', businessId: 'b1' })
     check(acct.dashboard === 'express' && acct.identity.country === 'pt' && acct.defaults.currency === 'eur', 'a v2 account: Express dashboard, Portugal, euros')
     check(acct.defaults.responsibilities.fees_collector === 'stripe' && acct.defaults.responsibilities.losses_collector === 'stripe', 'Managed Risk: Stripe collects its fees and carries losses')
-    check(acct.configuration.merchant.capabilities.card_payments.requested === true && !acct.configuration.recipient, 'the business takes cards directly; no transfers through Locappoint')
+    check(acct.configuration.merchant.capabilities.card_payments.requested === true && !acct.configuration.recipient, 'the business takes cards directly; no transfers through LocAppoint')
     check(prov.STRIPE_PREVIEW_VERSION.endsWith('.preview'), 'account creation uses the preview version Express with Managed Risk needs')
     const link = prov.onboardingLink('acct_1', { return_url: 'https://x/r', refresh_url: 'https://x/e' })
     check(link.use_case.type === 'account_onboarding' && !('configurations' in link.use_case.account_onboarding) && link.use_case.account_onboarding.collection_options.fields === 'eventually_due', 'onboarding asks for everything once and sends no configurations list (Stripe rejects it)')

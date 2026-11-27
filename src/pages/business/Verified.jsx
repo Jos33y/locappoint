@@ -106,9 +106,9 @@ const Hero = ({ v }) => {
             </section>
         )
     }
-    if (v.removed) return <section className="lc-ver-hero is-bad"><p><b>Locappoint removed your Verified badge.</b> {v.removed_note}</p><Button variant="secondary" size="sm" icon={LifeBuoy} to="/portal/support">Talk to us in Support</Button></section>
+    if (v.removed) return <section className="lc-ver-hero is-bad"><p><b>LocAppoint removed your Verified badge.</b> {v.removed_note}</p><Button variant="secondary" size="sm" icon={LifeBuoy} to="/portal/support">Talk to us in Support</Button></section>
     if (v.paused) return <section className="lc-ver-hero is-bad"><p><b>Your page is paused,</b> so the badge does not show. It comes back when bookings open again.</p></section>
-    if (v.status === 'submitted') return <section className="lc-ver-hero"><p><b>With us now.</b> A person at Locappoint checks it, usually within 2 working days. We tell you by email and in the bell.</p></section>
+    if (v.status === 'submitted') return <section className="lc-ver-hero"><p><b>With us now.</b> A person at LocAppoint checks it, usually within 2 working days. We tell you by email and in the bell.</p></section>
     if (v.status === 'rejected') return <section className="lc-ver-hero is-warn"><p><b>Not yet.</b> {v.review_note || 'Send a new video and we look again.'}</p></section>
     if (v.status === 'expired') {
         return <section className="lc-ver-hero is-warn"><p><b>Your badge needs a new video.</b> {v.expired_reason === 'address' ? 'Your address changed, so show us the new place.' : 'It has been a year since we saw your place.'} Your ID check still counts.</p></section>
@@ -223,7 +223,7 @@ const Verified = () => {
             <header className="biz-page__head">
                 <div>
                     <h1 className="biz-page__title">Verified badge</h1>
-                    <p className="biz-page__sub">The gold badge tells clients a person at Locappoint checked who you are and saw your place. It is free.</p>
+                    <p className="biz-page__sub">The gold badge tells clients a person at LocAppoint checked who you are and saw your place. It is free.</p>
                 </div>
             </header>
 
@@ -256,7 +256,7 @@ const Verified = () => {
                                 ) : (
                                     <>
                                         {id.status === 'failed' && <p className="lc-ver-error">{id.error || 'Stripe could not verify it.'} {id.left > 0 ? `${id.left} ${id.left === 1 ? 'try' : 'tries'} left.` : ''}</p>}
-                                        <p className="lc-ver-note">About two minutes on Stripe&apos;s page: a photo of your ID card or passport, then a selfie. Stripe keeps the photos; Locappoint never sees them.</p>
+                                        <p className="lc-ver-note">About two minutes on Stripe&apos;s page: a photo of your ID card or passport, then a selfie. Stripe keeps the photos; LocAppoint never sees them.</p>
                                         <div className="lc-ver-act">
                                             {id.left > 0
                                                 ? <Button icon={IdCard} iconRight={ArrowUpRight} loading={busy === 'id'} onClick={startId}>{id.status === 'failed' ? 'Try again with Stripe' : 'Check my ID with Stripe'}</Button>
@@ -269,7 +269,7 @@ const Verified = () => {
                             <Step n={2} done={placeDone} title={place.has_address ? 'Show us your place' : 'Meet us on a call'}>
                                 {place.has_address ? (
                                     <>
-                                        <p className="lc-ver-note">A 30 to 60 second video. Start at the street sign or your door number, walk in, and show where clients sit. Only Locappoint sees it, and we delete it once we decide.</p>
+                                        <p className="lc-ver-note">A 30 to 60 second video. Start at the street sign or your door number, walk in, and show where clients sit. Only LocAppoint sees it, and we delete it once we decide.</p>
                                         {placeDone && <p className="lc-ver-ok"><Check size={14} aria-hidden="true" /> Video sent. You can replace it until we decide.</p>}
                                         {recording ? (
                                             <Recorder onDone={send} onCancel={() => setRecording(false)} />
@@ -293,7 +293,7 @@ const Verified = () => {
                             </Step>
 
                             <Step n={3} done={false} title="We take a look">
-                                <p className="lc-ver-note">A person at Locappoint checks both, usually within 2 working days. The badge lasts a year; a new address needs a new video.</p>
+                                <p className="lc-ver-note">A person at LocAppoint checks both, usually within 2 working days. The badge lasts a year; a new address needs a new video.</p>
                             </Step>
                         </ol>
                     )}

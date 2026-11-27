@@ -8,18 +8,18 @@ const sections = [
         label: 'About these terms',
         body: (
             <>
-                <p>These terms are an agreement between you and <strong>{orPending(LEGAL_ENTITY.legalName)}</strong>, which operates Locappoint (&ldquo;we&rdquo;, &ldquo;us&rdquo;). Company details are on the <Link to="/legal/notice">Legal Notice</Link>.</p>
-                <p>Sections 1 to 11 apply to everyone. Sections 12 to 17 apply only to businesses. Sections 18 to 20 apply only to clients who book appointments. By creating an account or using Locappoint you accept the parts that apply to you. If you act for a business, you confirm you have authority to accept them on its behalf.</p>
-                <p>Locappoint is currently in a closed beta. Features may change, and we may pause parts of the service while we improve them.</p>
+                <p>These terms are an agreement between you and <strong>{orPending(LEGAL_ENTITY.legalName)}</strong>, which operates LocAppoint (&ldquo;we&rdquo;, &ldquo;us&rdquo;). Company details are on the <Link to="/legal/notice">Legal Notice</Link>.</p>
+                <p>Sections 1 to 11 apply to everyone. Sections 12 to 17 apply only to businesses. Sections 18 to 20 apply only to clients who book appointments. By creating an account or using LocAppoint you accept the parts that apply to you. If you act for a business, you confirm you have authority to accept them on its behalf.</p>
+                <p>LocAppoint is currently in a closed beta. Features may change, and we may pause parts of the service while we improve them.</p>
             </>
         ),
     },
     {
         id: 'service',
-        label: 'What Locappoint does',
+        label: 'What LocAppoint does',
         body: (
             <>
-                <p>Locappoint gives businesses tools to publish their services, prices and opening hours on a public page at locappoint.com/their-name, and to take bookings. It lets clients find those businesses and book with them, and it sends confirmations and reminders.</p>
+                <p>LocAppoint gives businesses tools to publish their services, prices and opening hours on a public page at locappoint.com/their-name, and to take bookings. It lets clients find those businesses and book with them, and it sends confirmations and reminders.</p>
                 <p>We provide the platform. We are not a party to the appointment itself. The service is provided by the business, under an agreement between the business and the client.</p>
             </>
         ),
@@ -43,7 +43,7 @@ const sections = [
             <>
                 <p>You must not:</p>
                 <ul className="legal__list">
-                    <li>use Locappoint for anything illegal, or to offer illegal services</li>
+                    <li>use LocAppoint for anything illegal, or to offer illegal services</li>
                     <li>impersonate another person or business, or publish false or misleading information</li>
                     <li>enter health information or other special categories of personal data in booking notes or messages</li>
                     <li>send spam, malware or harmful content</li>
@@ -58,7 +58,7 @@ const sections = [
         label: 'Reporting illegal content',
         body: (
             <>
-                <p>If you see content on Locappoint that you believe is illegal, such as a business page, image or review, email <a href={`mailto:${LEGAL_ENTITY.email}`}>{LEGAL_ENTITY.email}</a> with the page address, what the problem is, and why you believe it is illegal. Include your name and email unless the report concerns child sexual abuse material.</p>
+                <p>If you see content on LocAppoint that you believe is illegal, such as a business page, image or review, email <a href={`mailto:${LEGAL_ENTITY.email}`}>{LEGAL_ENTITY.email}</a> with the page address, what the problem is, and why you believe it is illegal. Include your name and email unless the report concerns child sexual abuse material.</p>
                 <p>We confirm receipt, review the report carefully and without undue delay, and tell you what we decided. If we remove or restrict content, we tell the person who posted it why and how to challenge the decision.</p>
             </>
         ),
@@ -67,7 +67,7 @@ const sections = [
         id: 'availability',
         label: 'Availability',
         body: (
-            <p>We work to keep Locappoint available and accurate, but we cannot promise it will always be uninterrupted or error-free. We may carry out maintenance, and we may change or remove features. If a change significantly affects paying businesses, we give notice as described in section 9.</p>
+            <p>We work to keep LocAppoint available and accurate, but we cannot promise it will always be uninterrupted or error-free. We may carry out maintenance, and we may change or remove features. If a change significantly affects paying businesses, we give notice as described in section 9.</p>
         ),
     },
     {
@@ -75,8 +75,8 @@ const sections = [
         label: 'Intellectual property',
         body: (
             <>
-                <p><strong>Your content.</strong> You keep all rights to the content you upload, such as your business name, descriptions, logo and photos. You give us a non-exclusive licence to host and display it through Locappoint, for as long as it is on the platform, so we can run your page.</p>
-                <p><strong>Our platform.</strong> The Locappoint software, brand and design belong to us. Using Locappoint does not give you rights in them beyond using the service.</p>
+                <p><strong>Your content.</strong> You keep all rights to the content you upload, such as your business name, descriptions, logo and photos. You give us a non-exclusive licence to host and display it through LocAppoint, for as long as it is on the platform, so we can run your page.</p>
+                <p><strong>Our platform.</strong> The LocAppoint software, brand and design belong to us. Using LocAppoint does not give you rights in them beyond using the service.</p>
             </>
         ),
     },
@@ -87,7 +87,7 @@ const sections = [
             <>
                 <p>Nothing in these terms limits liability for death or personal injury caused by negligence, for fraud, for gross negligence or wilful misconduct, or for anything else that cannot be limited by law.</p>
                 <p><strong>If you are a client (consumer)</strong>, your statutory rights are not affected by these terms.</p>
-                <p><strong>If you are a business</strong>, our total liability for any claim related to Locappoint is limited to the fees you paid us in the twelve months before the claim. We are not liable to businesses for indirect or consequential loss, such as lost profits or lost bookings.</p>
+                <p><strong>If you are a business</strong>, our total liability for any claim related to LocAppoint is limited to the fees you paid us in the twelve months before the claim. We are not liable to businesses for indirect or consequential loss, such as lost profits or lost bookings.</p>
             </>
         ),
     },
@@ -95,7 +95,7 @@ const sections = [
         id: 'changes',
         label: 'Changes to these terms',
         body: (
-            <p>We may update these terms. For material changes, we tell account holders by email or in the platform at least 30 days before they take effect, unless a change is needed sooner to comply with the law or to address an unforeseen danger. Businesses may end their account before the change takes effect. If you keep using Locappoint after that date, the new terms apply.</p>
+            <p>We may update these terms. For material changes, we tell account holders by email or in the platform at least 30 days before they take effect, unless a change is needed sooner to comply with the law or to address an unforeseen danger. Businesses may end their account before the change takes effect. If you keep using LocAppoint after that date, the new terms apply.</p>
         ),
     },
     {
@@ -120,11 +120,11 @@ const sections = [
         label: 'Businesses: pricing and payment',
         body: (
             <>
-                <p><strong>During the beta.</strong> Locappoint is free for businesses. There is no subscription and nothing to pay.</p>
-                <p><strong>When online payments arrive.</strong> Clients will be able to pay for bookings on Locappoint. From then on, clients pay a small service fee on bookings they pay online, and businesses pay a small fee on each booking a client pays through Locappoint. For the first 100 businesses to go live on Locappoint, across all our cities, the first month after online payments start for their account carries no business fee. Walk-ins and bookings you add yourself never carry a fee.</p>
-                <p><strong>Notice.</strong> We will tell you the exact fees, and whether VAT applies, at least 30 days before any fee applies to your account. You can stop using Locappoint before then at no cost.</p>
-                <p><strong>Weekly statement.</strong> Each week we send you a statement of the bookings made on Locappoint. During the beta it shows what a fee would have been and that nothing is owed. It is not an invoice.</p>
-                <p><strong>Fee changes.</strong> We will tell you at least 30 days before any fee changes take effect. You can stop using Locappoint before the new fee applies.</p>
+                <p><strong>During the beta.</strong> LocAppoint is free for businesses. There is no subscription and nothing to pay.</p>
+                <p><strong>When online payments arrive.</strong> Clients will be able to pay for bookings on LocAppoint. From then on, clients pay a small service fee on bookings they pay online, and businesses pay a small fee on each booking a client pays through LocAppoint. For the first 100 businesses to go live on LocAppoint, across all our cities, the first month after online payments start for their account carries no business fee. Walk-ins and bookings you add yourself never carry a fee.</p>
+                <p><strong>Notice.</strong> We will tell you the exact fees, and whether VAT applies, at least 30 days before any fee applies to your account. You can stop using LocAppoint before then at no cost.</p>
+                <p><strong>Weekly statement.</strong> Each week we send you a statement of the bookings made on LocAppoint. During the beta it shows what a fee would have been and that nothing is owed. It is not an invoice.</p>
+                <p><strong>Fee changes.</strong> We will tell you at least 30 days before any fee changes take effect. You can stop using LocAppoint before the new fee applies.</p>
             </>
         ),
     },
@@ -174,7 +174,7 @@ const sections = [
         label: 'Clients: booking an appointment',
         body: (
             <>
-                <p>When you book, you make an agreement with the business, not with us. The business sets its services, prices and cancellation rules, and shows them on its page before you confirm. Locappoint does not currently take payments: you pay the business directly, as it tells you.</p>
+                <p>When you book, you make an agreement with the business, not with us. The business sets its services, prices and cancellation rules, and shows them on its page before you confirm. LocAppoint does not currently take payments: you pay the business directly, as it tells you.</p>
                 <p>After booking you receive a confirmation. Check the details and contact the business if anything is wrong.</p>
             </>
         ),
@@ -190,7 +190,7 @@ const sections = [
         id: 'consumer-rights',
         label: 'Clients: your rights and complaints',
         body: (
-            <p>Nothing in these terms affects your rights as a consumer. Complaints about an appointment or service go to the business that provided it. If something went wrong with Locappoint itself, such as a booking that did not reach the business, write to us and we will help.</p>
+            <p>Nothing in these terms affects your rights as a consumer. Complaints about an appointment or service go to the business that provided it. If something went wrong with LocAppoint itself, such as a booking that did not reach the business, write to us and we will help.</p>
         ),
     },
 ]
@@ -198,7 +198,7 @@ const sections = [
 const Terms = () => (
     <LegalLayout
         title="Terms of Service"
-        lede="The agreement between Locappoint and the people who use it. Part of it covers everyone, part only businesses, part only clients."
+        lede="The agreement between LocAppoint and the people who use it. Part of it covers everyone, part only businesses, part only clients."
         sections={sections}
     />
 )

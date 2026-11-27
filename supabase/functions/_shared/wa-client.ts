@@ -1,4 +1,4 @@
-// What Locappoint says on WhatsApp to clients, in English or European Portuguese. The agent's model
+// What LocAppoint says on WhatsApp to clients, in English or European Portuguese. The agent's model
 // never writes these: summaries, payment links and results are built here from database values,
 // so a price, time or address is never paraphrased. No Deno APIs, so tests can run it under Node.
 
@@ -75,7 +75,7 @@ export const money = (amount: unknown, currency: unknown, lang: Lang) => {
 }
 
 const manage = (b: Booking) => (b.manage_token ? `${SITE}/b/${b.manage_token}` : '')
-const biz = (b: Booking) => oneLine(b.business_name) || 'Locappoint'
+const biz = (b: Booking) => oneLine(b.business_name) || 'LocAppoint'
 const svc = (b: Booking) => oneLine(b.service_name) || 'Booking'
 const where = (b: Booking, lang: Lang) => {
     // A visit at their place: their own address (the business sees it only once it confirms).
@@ -117,6 +117,7 @@ export const CLIENT_TEMPLATES = {
     },
     // Values: {{1}} ticket number, {{2}} the reply.
     lc_client_support: {
+        // Spelled as Meta approved it; the words must match the approved template exactly.
         body: 'Locappoint Support replied to your request #{{1}}: {{2}} Reply here to answer.',
         sample: ['1042', 'We have refunded the second charge. It reaches your card in 5 to 10 days.'],
     },
@@ -205,7 +206,7 @@ export const clientNews = (event: string, b: Booking & { lang?: string, web?: bo
         ? (pt ? 'O reembolso segue para o seu cartão.' : 'Your refund is on its way to your card.') : ''
     switch (event) {
         case 'support_reply':
-            return text(lines(pt ? `*Apoio Locappoint, pedido #${(b as any).number}*` : `*Locappoint Support, request #${(b as any).number}*`,
+            return text(lines(pt ? `*Apoio LocAppoint, pedido #${(b as any).number}*` : `*LocAppoint Support, request #${(b as any).number}*`,
                 String((b as any).body || '').trim().slice(0, 900),
                 pt ? 'Responda aqui para continuar.' : 'Reply here to answer.'))
         case 'booking_requested':

@@ -40,7 +40,7 @@ export const LinkSupport = ({ token, booking, title }) => {
                 <span className="lc-mb__icon" aria-hidden="true"><LifeBuoy size={20} /></span>
                 <div>
                     <h2 id="lc-sup-link-title" className="lc-mb__heading">{state.rows.length ? 'Your report' : 'Something went wrong?'}</h2>
-                    <p>{state.rows.length ? 'Our replies show here and arrive by email.' : 'Tell Locappoint. A person reads every report and replies by email and on this page.'}</p>
+                    <p>{state.rows.length ? 'Our replies show here and arrive by email.' : 'Tell LocAppoint. A person reads every report and replies by email and on this page.'}</p>
                 </div>
                 {state.can_report && (
                     <Button variant="secondary" onClick={() => setReporting(true)}>{state.rows.length ? 'Add to it' : 'Report a problem'}</Button>

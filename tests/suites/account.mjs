@@ -68,7 +68,7 @@ export default async ({ browser, url, check }) => {
     // Android update notice
     p = await open('/portal', 390, 844, '&native=android&release=1&installed=1.0.2')
     await wait(500)
-    check(await p.evaluate(() => /Version 1\.0\.7 of Locappoint is ready/.test(document.querySelector('.lc-sys-update')?.textContent || '')), 'an older Android app is told a new version is ready')
+    check(await p.evaluate(() => /Version 1\.0\.7 of LocAppoint is ready/.test(document.querySelector('.lc-sys-update')?.textContent || '')), 'an older Android app is told a new version is ready')
     await p.evaluate(() => document.querySelector('.lc-sys-update__x').click())
     await wait(200)
     check(await p.evaluate(() => !document.querySelector('.lc-sys-update')), 'and can put it off')

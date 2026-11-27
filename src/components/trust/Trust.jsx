@@ -4,15 +4,15 @@ import '../../styles/trust.css'
 
 // The blue Reliable badge: earned from the score, checked every night, never bought.
 export const ReliableBadge = ({ small = false }) => (
-    <span className={`lc-trust-badge${small ? ' is-small' : ''}`} title="Reliable: keeps its bookings. Locappoint checks every night.">
+    <span className={`lc-trust-badge${small ? ' is-small' : ''}`} title="Reliable: keeps its bookings. LocAppoint checks every night.">
         <ShieldCheck size={small ? 12 : 14} strokeWidth={2.25} aria-hidden="true" />
         Reliable
     </span>
 )
 
-// The gold Verified badge: the owner's ID checked, the place seen, approved by a person at Locappoint.
+// The gold Verified badge: the owner's ID checked, the place seen, approved by a person at LocAppoint.
 export const VerifiedBadge = ({ small = false }) => (
-    <span className={`lc-trust-badge is-gold${small ? ' is-small' : ''}`} title="Verified: the owner's ID is checked and Locappoint has seen the place.">
+    <span className={`lc-trust-badge is-gold${small ? ' is-small' : ''}`} title="Verified: the owner's ID is checked and LocAppoint has seen the place.">
         <BadgeCheck size={small ? 12 : 14} strokeWidth={2.25} aria-hidden="true" />
         Verified
     </span>

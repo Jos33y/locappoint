@@ -113,7 +113,7 @@ const PayReturn = () => {
         icon = <RotateCcw size={24} />
         title = 'We could not find this payment'
         text = <>If you paid, the confirmation email is on its way. Nothing is charged twice.</>
-        actions = app ? null : <Button variant="secondary" to="/">Go to Locappoint</Button>
+        actions = app ? null : <Button variant="secondary" to="/">Go to LocAppoint</Button>
     }
 
     const showTicket = paid && state?.date && state?.time
@@ -133,7 +133,7 @@ const PayReturn = () => {
     return (
         <main className={`lc-paid is-${tone}`}>
             <header className="lc-paid__top">
-                <Link to="/" className="lc-paid__brand" aria-label="Locappoint home">
+                <Link to="/" className="lc-paid__brand" aria-label="LocAppoint home">
                     <PinMark className="lc-paid__mark" />
                     <span>Loc<b>Appoint</b></span>
                 </Link>
@@ -163,7 +163,7 @@ const PayReturn = () => {
 
                 {event && !app && <AddToCalendar booking={event} />}
 
-                {app && phase !== 'checking' && <p className="lc-paid__app">Close this window to go back to the Locappoint app.</p>}
+                {app && phase !== 'checking' && <p className="lc-paid__app">Close this window to go back to the LocAppoint app.</p>}
                 {actions && <div className={`lc-paid__actions${paid ? ' is-pair' : ''}`}>{actions}</div>}
             </section>
         </main>

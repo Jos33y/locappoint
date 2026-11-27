@@ -1,4 +1,4 @@
-// The Reliable badge: earned, at risk, lost, or removed by Locappoint with the reason.
+// The Reliable badge: earned, at risk, lost, or removed by LocAppoint with the reason.
 
 import { layout } from '../layout.ts'
 import { said, slot } from '../blocks.ts'
@@ -45,7 +45,7 @@ export const RELIABILITY: Record<string, Render> = {
             : event === 'lost'
                 ? `Your score has been under 85 for a week, or a safety report was upheld. It comes back by itself once your score is 90 or more with every check done.`
                 : event === 'removed'
-                    ? `Locappoint staff removed the Reliable badge from ${esc(bizRaw)}. It stays off until we restore it.`
+                    ? `LocAppoint staff removed the Reliable badge from ${esc(bizRaw)}. It stays off until we restore it.`
                     : score < 85
                         ? `Your score is ${score}. Stay under 85 for 7 days and the Reliable badge goes. A week of kept bookings brings it back up.`
                         : `Your score is ${score}. The badge is safe above 85. Here is what cost points.`

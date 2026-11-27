@@ -1,6 +1,6 @@
 import { supabase } from '../config/supabase'
 
-// WhatsApp for owners and staff (whatsapp.sql, the whatsapp function). One Locappoint number for
+// WhatsApp for owners and staff (whatsapp.sql, the whatsapp function). One LocAppoint number for
 // everyone. A person links their WhatsApp by sending us a code from it; then each business they
 // work at can send its bookings there.
 const call = async (name, args) => {

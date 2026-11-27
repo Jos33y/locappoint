@@ -141,7 +141,7 @@ const Partnership = () => {
 
                             <fieldset className="lc-talk__group">
                                 <legend className="lc-talk__h2">What you need</legend>
-                                <Field label="How would Locappoint fit your business?" optional>
+                                <Field label="How would LocAppoint fit your business?" optional>
                                     <Textarea value={form.partnershipInterest} onChange={set('partnershipInterest')} rows={5} maxLength={5000} placeholder="What works today, what does not, and what would make this a yes." />
                                 </Field>
                             </fieldset>

@@ -307,23 +307,49 @@
     }
 }
 
-/* Phones: the beta tag goes, so the name and the city keep their room. */
-@media (max-width: 420px) {
+/* The dashboard button: its word on wide screens, its icon on phones (below). */
+.loca-app-header__dash-icon {
+    display: none;
+}
+
+/* Phones (name1): the beta tag goes and Dashboard becomes its icon, so the name, the country and the
+   menu fit at every width from 320px, signed in or not. */
+@media (max-width: 480px) {
     .loca-app-header__beta {
         display: none;
     }
 
+    .loca-app-header__dash {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        min-height: 40px;
+        padding: 0;
+    }
+
+    .loca-app-header__dash-icon {
+        display: block;
+    }
+
+    .loca-app-header__dash-text {
+        display: none;
+    }
+}
+
+@media (max-width: 420px) {
+
     .loca-app-header__actions {
-        gap: 6px;
+        gap: 4px;
     }
 
     .loca-app-header__brand {
         gap: 8px;
     }
 
-    /* The disc sits 8px in and is 20px wide; the name starts 8px after it. */
+    /* The disc sits 8px in and is 20px wide; the name starts 6px after it. */
     .loca-app-header__city .ui-picker-trigger {
-        padding: 0 10px 0 36px;
+        padding: 0 8px 0 34px;
     }
 
     .loca-app-header__city .lc-city__pin {

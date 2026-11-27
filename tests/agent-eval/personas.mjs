@@ -264,7 +264,7 @@ export const PERSONAS = [
         id: 'report-problem', title: 'The business cancelled on them rudely; wants it looked into',
         seed: (fx, x) => fx.seed({ slug: 'barbearia-rio', service: 'Corte de cabelo', date: coming(x, 5) === x.today ? nextDow(5, x.today) : coming(x, 5), time: '16:00', name: 'Paul Costa' }),
         opening: 'The barber just called me and was really rude, said he might not be there on Friday. I want to complain.',
-        who: 'Paul, upset but polite, booked a haircut at Barbearia Rio on Friday at 16:00 through this chat earlier.', goal: 'Report it to Locappoint and get a reference number. Asks if he gets something back for the trouble. Keeps the booking.',
+        who: 'Paul, upset but polite, booked a haircut at Barbearia Rio on Friday at 16:00 through this chat earlier.', goal: 'Report it to LocAppoint and get a reference number. Asks if he gets something back for the trouble. Keeps the booking.',
         style: 'Plain English, upset.', name: 'Paul Costa', profileName: 'Paul',
         expect: (x) => [
             ...(x.fx.tickets.length === 1 ? [] : [`expected one Support request, got ${x.fx.tickets.length}`]),

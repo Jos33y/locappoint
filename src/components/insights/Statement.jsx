@@ -8,7 +8,7 @@ const dayMonth = (key) => formatDay(key, { day: 'numeric', month: 'short' }).rep
 const range = (from, to) => (from.slice(5, 7) === to.slice(5, 7) ? `${Number(from.slice(8, 10))} to ${dayMonth(to)}` : `${dayMonth(from)} to ${dayMonth(to)}`)
 const visits = (n) => `${n} ${n === 1 ? 'visit' : 'visits'}`
 
-// Last week's statement: visits booked on Locappoint, the fee they would carry, and what is owed.
+// Last week's statement: visits booked on LocAppoint, the fee they would carry, and what is owed.
 // Hidden for a business whose last week had no visits; earlier weeks show even when empty.
 export const Statement = ({ businessId, country, money }) => {
     const [back, setBack] = useState(1)
@@ -77,7 +77,7 @@ export const Statement = ({ businessId, country, money }) => {
             ) : (
                 <dl className="lc-ins-stmt__lines">
                     <div>
-                        <dt>Booked on Locappoint<small>{visits(online)}</small></dt>
+                        <dt>Booked on LocAppoint<small>{visits(online)}</small></dt>
                         <dd className="biz-num">{money(s.online.value)}</dd>
                     </div>
                     <div>
@@ -86,7 +86,7 @@ export const Statement = ({ businessId, country, money }) => {
                     </div>
                     {priced && (
                         <div className="is-fee">
-                            <dt>Locappoint fee<small>Waived during the beta</small></dt>
+                            <dt>LocAppoint fee<small>Waived during the beta</small></dt>
                             <dd className="biz-num"><s aria-label={`${money(s.fee)}, waived`}>{money(s.fee)}</s></dd>
                         </div>
                     )}

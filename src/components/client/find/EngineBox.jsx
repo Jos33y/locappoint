@@ -164,7 +164,7 @@ export const EngineBox = ({ title = 'What do you need?', browseTo = '/client/sea
     const [from, setFrom] = useState({ when: 'default', time: 'default', people: 'default', mode: 'default' })
     const byHand = (field, set) => (v) => { set(v); setFrom((f) => ({ ...f, [field]: 'hand' })) }
     // Someone searching from a country we are not in: they may be booking for someone here, or asking
-    // for Locappoint at home. Either way they are told, and can ask for their country.
+    // for LocAppoint at home. Either way they are told, and can ask for their country.
     const [abroad, setAbroad] = useState(null)
     const [askHome, setAskHome] = useState(false)
     // The empty screens: how many asked here before, and the contact once "Tell me when" is done.
@@ -375,7 +375,7 @@ export const EngineBox = ({ title = 'What do you need?', browseTo = '/client/sea
     const here = result.near || result.region || ''
     // A place named and found as a point: someone within 15 km is near it; further, say how far.
     const farFrom = result.near && !(result.nearest != null && result.nearest <= 15) ? result.near : ''
-    const shareText = `Take bookings on Locappoint, free: ${WEB_ORIGIN}`
+    const shareText = `Take bookings on LocAppoint, free: ${WEB_ORIGIN}`
     const missedLine = (place) => (interest.missed > 0 ? `${interest.missed} searches in ${place} found nobody to book this month.` : '')
 
     return (
@@ -466,8 +466,8 @@ export const EngineBox = ({ title = 'What do you need?', browseTo = '/client/sea
                         {interest.missed > 0 ? ` ${interest.missed} searches came from ${countryName(abroad)} this month.` : ''}
                     </p>
                     {askHome
-                        ? <TellMeWhen country={abroad} title={`Tell me when ${countryName(abroad)} opens`} label="Tell me" done={`Done. We will tell you when Locappoint opens in ${countryName(abroad)}.`} />
-                        : <Button size="sm" variant="secondary" onClick={() => setAskHome(true)}>{`Want Locappoint in ${countryName(abroad)}?`}</Button>}
+                        ? <TellMeWhen country={abroad} title={`Tell me when ${countryName(abroad)} opens`} label="Tell me" done={`Done. We will tell you when LocAppoint opens in ${countryName(abroad)}.`} />
+                        : <Button size="sm" variant="secondary" onClick={() => setAskHome(true)}>{`Want LocAppoint in ${countryName(abroad)}?`}</Button>}
                     <span className="lc-eng__pick">
                         <button type="button" className="lc-eng__country" onClick={() => pickCity('pt')}><span className="lc-eng__countryart" aria-hidden="true"><CityPattern world="azulejo" centred size={14} /></span><span>Book in <b>Portugal</b></span></button>
                         <button type="button" className="lc-eng__country" onClick={() => pickCity('ng')}><span className="lc-eng__countryart" aria-hidden="true"><CityPattern world="adire" centred size={14} /></span><span>Book in <b>Nigeria</b></span></button>
@@ -478,7 +478,7 @@ export const EngineBox = ({ title = 'What do you need?', browseTo = '/client/sea
                 <div className="lc-eng__abroad">
                     <p className="lc-eng__note">
                         <Globe size={16} aria-hidden="true" />
-                        <span>{`You are in ${countryName(abroad)}. Locappoint books businesses in Portugal and Nigeria, so search here to book for someone there.`}</span>
+                        <span>{`You are in ${countryName(abroad)}. LocAppoint books businesses in Portugal and Nigeria, so search here to book for someone there.`}</span>
                     </p>
                 </div>
             )}
@@ -499,8 +499,8 @@ export const EngineBox = ({ title = 'What do you need?', browseTo = '/client/sea
                     <p className="lc-eng__note">
                         {[
                             farFrom ? (result.nearest != null
-                                ? `Nobody near ${farFrom} is on Locappoint yet. The nearest, from ${Math.round(result.nearest)} km:`
-                                : `Nobody near ${farFrom} is on Locappoint yet. These are in ${result.cityName}:`) : '',
+                                ? `Nobody near ${farFrom} is on LocAppoint yet. The nearest, from ${Math.round(result.nearest)} km:`
+                                : `Nobody near ${farFrom} is on LocAppoint yet. These are in ${result.cityName}:`) : '',
                             result.loosened === 'price' ? `Nothing ${(result.understood.find((c) => c.field === 'price')?.label || '').toLowerCase()}. These cost more:` : '',
                         ].filter(Boolean).join(' ')}
                     </p>
