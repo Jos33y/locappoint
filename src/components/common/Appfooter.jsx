@@ -43,7 +43,7 @@ const AppFooter = () => {
                             </span>
                         </Link>
                         <p className="loca-app-footer__desc">
-                            Book local businesses at a real free time, or take bookings without the messages. Live in Portugal and Nigeria.
+                            Book appointments with local businesses, or take bookings without the messages. Live in Portugal and Nigeria.
                         </p>
                     </div>
 

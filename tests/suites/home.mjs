@@ -166,7 +166,7 @@ export default async ({ browser, url, check, root }) => {
     const h1 = await p.evaluate(() => document.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim())
     check(h1 === 'Get found. Get booked.', `the business page speaks to owners: ${h1}`)
     check(/in Portugal and Nigeria/.test(text) && !/Porto, Lisbon and Lagos/.test(text), 'geo1: it names the two countries, not three cities')
-    check(/Sound familiar\?/.test(text) && /Then the chair fills itself\./.test(text), 'it names the problem, then the fix')
+    check(/What it replaces/.test(text) && /Then the bookings come in\./.test(text), 'it names the problem, then the fix')
     check(!/first ten|Cohort 1|\d+\s*\/\s*\d+\s*live|ten minutes|trial|\bSoon\b/i.test(text), 'no business counts, timing claims, trial wording or Soon tags')
     check(!/[\u2014\u2013]/.test(text), 'no long dashes on the page')
     check((text.match(/Free during the beta/g) || []).length <= 2, 'free during the beta is said where it matters, not everywhere')

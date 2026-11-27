@@ -14,7 +14,7 @@ const Problem = () => {
         <section className="lc-home-section lc-home-problem" aria-labelledby="lc-home-problem">
             <div className="lc-home__wrap lc-home-problem__grid">
                 <div>
-                    <Head id="lc-home-problem" title="Sound familiar?" />
+                    <Head id="lc-home-problem" title="What it replaces" />
                     <ul className="lc-home-pains">
                         {PAINS.map((p) => (
                             <li key={p.pain}>

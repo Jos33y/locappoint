@@ -34,7 +34,7 @@ const Half = ({ side, art }) => (
 const Sides = () => (
     <section className="lc-home-section" aria-labelledby="lc-sides-title">
         <div className="lc-home__wrap">
-            <Head id="lc-sides-title" title="One booking. Both sides of it." lede="Whichever side of the appointment you are on, LocAppoint was built for you." />
+            <Head id="lc-sides-title" title="One booking. Both sides of it." lede="What the person booking gets, and what the business gets." />
             <div className="lc-sides">
                 <Half side="client" art={<Slots />} />
                 <span className="lc-sides__tear" aria-hidden="true" />

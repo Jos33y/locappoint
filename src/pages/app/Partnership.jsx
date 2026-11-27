@@ -88,7 +88,7 @@ const Partnership = () => {
                 <section className="lc-talk__hero">
                     <span className="lc-talk__band" aria-hidden="true"><CityPattern world={city.world} centred size={28} /></span>
                     <h1 className="lc-talk__title">Become a founding partner.</h1>
-                    <p className="lc-talk__lede">Founding partners shape what we build next, get it first, and appear with us as we grow in their country. Tell us about your business below.</p>
+                    <p className="lc-talk__lede">Founding partners tell us what to build next and get it first. Tell us about your business below.</p>
                 </section>
 
                 <div className="lc-talk__card">

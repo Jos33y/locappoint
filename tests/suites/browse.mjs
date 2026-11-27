@@ -43,7 +43,7 @@ export default async ({ browser, url, check, root }) => {
     let v = await look(p)
     check(!/cohort/i.test(v.text) && !v.counter && !/of 10\b/.test(v.text), 'no cohort and no "of 10" counter for clients')
     check(v.doors.length === 4 && ['azulejo', 'calcada', 'minho', 'arraiolos'].every((w) => v.doors.some((c) => c.includes(`lc-pattern--${w}`))), `the four worlds of Portugal as doorways: ${v.doors.join(' | ')}`)
-    check(v.title === 'Who is free near you, and when.' && v.lede === '', `the board's title, no line under it: ${v.title}`)
+    check(v.title === 'Book appointments with local businesses near you.' && v.lede === '', `the board's title, no line under it: ${v.title}`)
     check(/^\d\d:\d\d in Lisbon$/.test(v.sky), `the sun or moon at Portugal's time: ${v.sky}`)
     check(v.strip === 4, 'the four worlds end to end above the footer')
     check(v.joined.length === 0 && v.asked === '', 'one place: no "Just joined", nothing asked: no strip')

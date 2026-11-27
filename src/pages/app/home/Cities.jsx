@@ -11,7 +11,7 @@ const Cities = () => {
     return (
         <section className="lc-home-section" aria-labelledby="lc-home-cities">
             <div className="lc-home__wrap">
-                <Head id="lc-home-cities" title="Made for your country" lede="Each with its own way of booking." />
+                <Head id="lc-home-cities" title="Built for Portugal and Nigeria" lede="Your currency, your cities, and the way clients there already book." />
                 <ul className="lc-home-cities">
                     {COUNTRY_CARDS.map((c) => (
                         <li className={`lc-home-city is-${c.code}${c.code === picked.code ? ' is-picked' : ''}`} key={c.code}>

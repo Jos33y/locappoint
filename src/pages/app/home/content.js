@@ -16,8 +16,8 @@ export const CITY_SAMPLE = {
 }
 
 export const HERO = {
-    eyebrow: 'For barbers, salons and studios in Portugal and Nigeria',
-    lede: 'One link where clients pick a real free time and book while you work. No more answering messages mid-appointment, and reminders so they turn up.',
+    eyebrow: 'For businesses that take appointments, in Portugal and Nigeria',
+    lede: 'One link where clients pick an open time and book while you work. No more answering messages mid-appointment, and reminders so they turn up.',
     promises: ['No monthly fee', 'No app for your clients', 'Free during the beta'],
 }
 
@@ -30,7 +30,7 @@ export const thread = (s) => [
 ]
 
 export const PAINS = [
-    { pain: 'Answering messages mid-appointment', fix: 'Clients pick a real free time from your link. Nobody waits for your reply.' },
+    { pain: 'Answering messages mid-appointment', fix: 'Clients pick an open time from your link. Nobody waits for your reply.' },
     { pain: 'Calls you can\'t pick up', fix: 'Your page takes bookings while you work, and after you close.' },
     { pain: 'Clients who don\'t turn up', fix: 'Reminders go out the day before and two hours before, with a link to move the time.' },
 ]
@@ -45,7 +45,7 @@ export const PLACES = [
     { key: 'link', title: 'Your link, where you already post', text: 'WhatsApp, Instagram and the QR poster on your wall. locappoint.com/your-name opens with your name, photo and prices.' },
     { key: 'google', title: 'On Google', text: 'Your page carries its hours, prices and reviews in a form Google reads, for people searching nearby.' },
     { key: 'whatsapp', title: 'Booking on WhatsApp', text: 'Clients book, move and cancel by message, and you hear about it on WhatsApp too.', live: WHATSAPP_LIVE },
-    { key: 'browse', title: 'LocAppoint in your country', text: 'Clients browse or say what they need, and we match your services and real free times.' },
+    { key: 'browse', title: 'LocAppoint in your country', text: 'Clients browse or say what they need, and we match your services and open times.' },
 ]
 
 // The two countries, each in its four worlds (doc 30).
@@ -76,7 +76,7 @@ export const QUESTIONS = [
 // /for-business; the front page sends each side to its own page.
 
 export const FRONT = {
-    lede: 'Clients find a real free time near them and book it in a minute, with no account. Businesses fill their day without answering a single message.',
+    lede: 'Clients find an open time near them and book it in a minute, with no account. Businesses fill their day without answering a single message.',
     ask: 'What do you need?',
     hint: 'Haircut, nails, braids, a massage',
     find: 'Find a time',
@@ -97,7 +97,7 @@ export const SIDES = {
     client: {
         title: 'Booking a time',
         lines: [
-            'Real free times you can tap, not "message us to check".',
+            'Open times you can tap, not "message us to check".',
             'Book in a minute, with no account and no app.',
             'Reminders the day before and two hours before.',
             'Change or cancel from the link in your email.',
@@ -149,7 +149,7 @@ export const WAYS = [
     { key: 'link', title: 'A business\'s own link', text: 'In its WhatsApp status, Instagram bio and the QR poster on the wall. It opens on the page, with prices and free times.' },
     { key: 'google', title: 'On Google', text: 'Every page carries its hours, prices and reviews in a form Google reads, for people searching nearby.' },
     { key: 'whatsapp', title: 'On WhatsApp', text: 'Clients book, move and cancel by message, and the business hears about it there too.' },
-    { key: 'browse', title: 'Here, on LocAppoint', text: 'Clients say what they need and see the real free times near them, across the country.' },
+    { key: 'browse', title: 'Here, on LocAppoint', text: 'Clients say what they need and see the open times near them, across the country.' },
 ]
 
 // home4: everything a business gets, by what it does for them. Each feature has its own drawing
@@ -171,7 +171,7 @@ export const FEATURES = [
         title: 'Get booked',
         lede: 'Every way a client can book, without a message from you.',
         items: [
-            { key: 'search', title: 'Found by what they ask', text: 'Clients type "braids on Saturday near Yaba" and see your real free times.' },
+            { key: 'search', title: 'Found by what they ask', text: 'Clients type "braids on Saturday near Yaba" and see your open times.' },
             { key: 'chat', title: 'Chat inside the booking', text: 'Clients message you about their booking, and nobody hands out a personal number.' },
             { key: 'calls', title: 'Calls and online sessions', text: 'Call a client from the booking, or hold online sessions in a LocAppoint room, video or audio.' },
             { key: 'travel', title: 'Visits at the client\'s place', text: 'Set the areas you go to and your travel fee. Free times leave room to get there.' },

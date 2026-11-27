@@ -256,7 +256,7 @@ const AuthPage = () => {
     const [brandTitle, brandSub] = {
         owner: ['This is where your day fills up.', 'Set your hours, share your link, and bookings arrive with reminders sent for you.'],
         welcome: ['Pick up where you left off.', 'Your bookings, reminders and hours in one place.'],
-        ticket: ['Your next booking, without the phone calls.', 'See the real free times at local barbers, salons and clinics, and pick one.'],
+        ticket: ['Your next booking, without the phone calls.', 'See open times at local businesses near you, and pick one.'],
     }[scene]
 
     return (

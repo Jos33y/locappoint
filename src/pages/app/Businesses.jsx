@@ -131,7 +131,7 @@ const JoinCard = ({ join, world, wide = false }) => (
 )
 
 // What a client gets from booking here, said once under the search (doc 43).
-const PROMISES = ['Real free times, not requests', 'No account needed', 'Reminders before every visit']
+const PROMISES = ['Open times you can book, not requests', 'No account needed', 'Reminders before every visit']
 
 const Businesses = () => {
     const [state, setState] = useState({ status: 'loading', places: [] })
@@ -179,7 +179,7 @@ const Businesses = () => {
             <section className={`lc-br-top is-${market.code}`}>
                 <div className="lc-br-top__inner">
                     <div className="lc-br-top__text">
-                        <h1 className="lc-br-hero__title">{open ? 'Who is free near you, and when.' : `${market.name} is opening on LocAppoint.`}</h1>
+                        <h1 className="lc-br-hero__title">{open ? 'Book appointments with local businesses near you.' : `${market.name} is opening on LocAppoint.`}</h1>
                         {!open && <p className="lc-br-hero__lede">Set up your booking page now. Bookings open as the first businesses go live.</p>}
                         <EngineBox title="What do you need?" browseTo="/explore" compact bare startWith={startWith} />
                         {open && (

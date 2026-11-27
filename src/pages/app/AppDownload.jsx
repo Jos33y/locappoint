@@ -92,7 +92,7 @@ const AppDownload = () => {
                 <section className="lc-dl-section" aria-labelledby="lc-dl-made">
                     <header className="lc-dl-section__head">
                         <p className="lc-dl-section__kicker">Made for the phone</p>
-                        <h2 id="lc-dl-made" className="lc-dl-section__title">Everything you open the website for. Closer.</h2>
+                        <h2 id="lc-dl-made" className="lc-dl-section__title">Everything the website does, one tap away.</h2>
                     </header>
                     <div className="lc-dl-bento">
                         <article className="lc-dl-tile is-wide">
@@ -117,7 +117,7 @@ const AppDownload = () => {
 
                         <article className="lc-dl-tile">
                             <p className="lc-dl-tile__label"><Bell size={16} aria-hidden="true" />Reminders</p>
-                            <h3 className="lc-dl-tile__title">Fewer empty chairs.</h3>
+                            <h3 className="lc-dl-tile__title">Fewer gaps in your day.</h3>
                             <p className="lc-dl-tile__text">Clients are reminded the day before and two hours before. You do nothing.</p>
                             <div className="lc-dl-tile__push" aria-hidden="true">
                                 <Alert title="Reminder" line={`Today 15:30 at ${sample.business}`} sub={sample.service} when="13:30" />
@@ -220,7 +220,7 @@ const AppDownload = () => {
                 <section className={`lc-dl-end is-${city.code}${city.light ? ' is-light' : ''}`} aria-labelledby="lc-dl-end">
                     <span className="lc-dl-end__band" aria-hidden="true"><CityPattern world={city.world} centred /></span>
                     <img className="lc-dl-end__icon" src="/brand/loca-app-icon.svg" alt="" width="64" height="64" />
-                    <h2 id="lc-dl-end" className="lc-dl-end__title">Ready when you are.</h2>
+                    <h2 id="lc-dl-end" className="lc-dl-end__title">Your day, on your phone.</h2>
                     <div className="lc-dl-hero__ctas">
                         {on === 'ios' ? <>{iosCta(true)}{androidCta}</> : <>{androidCta}{iosCta(false)}</>}
                     </div>

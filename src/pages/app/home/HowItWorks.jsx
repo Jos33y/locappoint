@@ -15,7 +15,7 @@ const HowItWorks = () => {
     return (
         <section className="lc-home-section" aria-labelledby="lc-home-how">
             <div className="lc-home__wrap">
-                <Head id="lc-home-how" title="Then the chair fills itself." lede="Three steps from sign-up to bookings that arrive on their own." big />
+                <Head id="lc-home-how" title="Then the bookings come in." lede="Three steps from sign-up to your first booking." big />
                 <ol className="lc-home-steps">
                     {STEPS.map((step, i) => (
                         <li className="lc-home-steps__item" key={step.key}>
