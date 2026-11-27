@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import { ArrowDown, Bell, CalendarCheck, Download, Gift, Link2, Mail, RefreshCw, ShieldCheck, Smartphone, UserRound } from 'lucide-react'
+import { ArrowDown, Bell, CalendarCheck, Download, Gift, Link2, RefreshCw, ShieldCheck, Smartphone, UserRound } from 'lucide-react'
 import AppHeader from '../../components/common/AppHeader'
 import AppFooter from '../../components/common/Appfooter'
 import { Button, QrCode } from '../../components/ui'
@@ -14,7 +14,6 @@ import { Alert, Ring, daylightOf } from './home/Drawings'
 import '../../styles/app/download.css'
 
 const PAGE = `${WEB_ORIGIN}/app`
-const INVITE = `mailto:hello@locappoint.com?subject=${encodeURIComponent('iPhone app invite')}&body=${encodeURIComponent('The email I use for LocAppoint: ')}`
 
 const size = (bytes) => (bytes ? `${(bytes / 1048576).toFixed(1)} MB` : '')
 
@@ -29,12 +28,12 @@ const device = () => {
 }
 
 const FAQ = [
-    ['Is it safe to install outside Google Play?', 'Yes, when it comes from this page. Every Android build is signed with LocAppoint\'s own key, and your phone only accepts updates signed the same way. Google Play is reviewing the app. Everything lives in your account, so moving to the Play version later loses nothing.'],
-    ['Why is iPhone invite only for now?', 'The iPhone app is in Apple\'s TestFlight while the App Store listing is prepared. Ask for an invite and we send it to your email. Until then, locappoint.com in Safari does everything the app does.'],
+    ['Is it safe to install from this page?', 'Yes. Every Android build is signed with LocAppoint\'s own key, and your phone only accepts updates signed the same way. Google Play is coming soon, and everything lives in your account, so nothing is lost when you move.'],
+    ['When is the iPhone app coming?', 'Soon, on the App Store. Until then, locappoint.com in Safari does everything the app does, and you can add it to your Home Screen.'],
     ['Does it cost anything?', 'The app is free to download. Clients book for free, and LocAppoint is free for businesses during the beta.'],
     ['Do I need a new account?', 'No. Sign in with the email or Google account you already use on locappoint.com. Your bookings, clients and settings are already there.'],
-    ['How do updates work?', 'On Android the app tells you when a new version is ready, and one tap gets it. On iPhone, TestFlight brings new versions to you.'],
-    ['Which phones does it run on?', 'Android 7.0 and newer, and iPhone with iOS 15 and newer.'],
+    ['How do updates work?', 'The app tells you when a new version is ready, and one tap gets it.'],
+    ['Which phones does it run on?', 'Android 7.0 and newer. iPhone follows with the App Store.'],
 ]
 
 const AppDownload = () => {
@@ -60,8 +59,8 @@ const AppDownload = () => {
         ? <Button size="lg" icon={Download} href={apk} variant={on === 'ios' ? 'secondary' : 'primary'} className="lc-dl-hero__cta">Download for Android</Button>
         : <Button size="lg" icon={ArrowDown} href="#get" variant="secondary" className="lc-dl-hero__cta">{release === null ? 'Android now, iPhone soon' : 'Get the app'}</Button>
     const iosCta = (primary) => (
-        <Button size="lg" icon={Mail} href={INVITE} variant={primary ? 'primary' : 'secondary'} className="lc-dl-hero__cta">
-            {primary ? 'Ask for an iPhone invite' : 'iPhone invite'}
+        <Button size="lg" icon={Smartphone} href="#lc-dl-ios" variant={primary ? 'primary' : 'secondary'} className="lc-dl-hero__cta">
+            {primary ? 'Add to your Home Screen' : 'iPhone, coming soon'}
         </Button>
     )
 
@@ -159,7 +158,7 @@ const AppDownload = () => {
                             {release === null && <p className="lc-dl-card__text">The Android app is live. If the download does not show, refresh this page.</p>}
                             {release && (
                                 <>
-                                    <p className="lc-dl-card__text">While Google Play reviews the app, install it straight from here.</p>
+                                    <p className="lc-dl-card__text">Install it straight from here. Google Play is coming soon.</p>
                                     <Button size="lg" icon={Download} href={apk} className="lc-dl-card__cta">Download for Android</Button>
                                     <ol className="lc-dl-card__steps">
                                         <li><b>Download</b><span>Tap the button, then open the file when it finishes.</span></li>
@@ -173,14 +172,13 @@ const AppDownload = () => {
                         <article className={`lc-dl-card${on === 'ios' ? ' is-lead' : ''}`} aria-labelledby="lc-dl-ios">
                             <header className="lc-dl-card__head">
                                 <h3 id="lc-dl-ios" className="lc-dl-card__title">iPhone</h3>
-                                <span className="lc-dl-card__meta">TestFlight beta</span>
+                                <span className="lc-dl-card__meta">Coming soon</span>
                             </header>
-                            <p className="lc-dl-card__text">In Apple&apos;s TestFlight for businesses in the beta, until the App Store listing is live. Ask and we send the invite to your email.</p>
-                            <Button size="lg" variant="secondary" icon={Mail} href={INVITE} className="lc-dl-card__cta">Ask for an invite</Button>
+                            <p className="lc-dl-card__text">The iPhone app is coming soon to the App Store. Until then, locappoint.com in Safari does everything the app does.</p>
                             <ol className="lc-dl-card__steps">
-                                <li><b>Ask</b><span>Send us the email you use for LocAppoint.</span></li>
-                                <li><b>TestFlight</b><span>Install Apple&apos;s TestFlight app, then open our invite.</span></li>
-                                <li><b>Or today</b><span>In Safari, tap Share, then Add to Home Screen.</span></li>
+                                <li><b>Open</b><span>Go to locappoint.com in Safari and sign in.</span></li>
+                                <li><b>Share</b><span>Tap the Share button at the bottom of the screen.</span></li>
+                                <li><b>Add</b><span>Tap Add to Home Screen. LocAppoint opens like an app.</span></li>
                             </ol>
                         </article>
                     </div>

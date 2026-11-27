@@ -29,7 +29,7 @@ export const PAGES = {
     '/explore': { title: 'Explore free times near you in Portugal and Nigeria | LocAppoint', description: 'Barbers, hair and nail salons, clinics, studios and more. See prices, real free times and reviews, and book online in a minute, with no account.' },
     '/for-business': { title: 'Booking software with no cut of your new clients | LocAppoint for business', description: 'Your own booking page and link, real free times, reminders that cut no-shows, and clients who book while you work. No monthly fee, and no cut of your new clients.' },
     '/pricing': { title: 'Pricing | LocAppoint', description: 'Free during the beta, with no subscription and no card. New clients cost nothing extra. Later, a small fee applies only to bookings clients pay online.' },
-    '/app': { title: 'Get the LocAppoint app for Android and iPhone', description: 'Your bookings, your calendar and your reminders, one tap away. Free to download, on the same account as the website.' },
+    '/app': { title: 'Get the LocAppoint app for Android', description: 'Your bookings, your calendar and your reminders, one tap away. Free to download, on the same account as the website.' },
     '/contact': { title: 'Contact LocAppoint', description: 'Questions, help with a booking, or a business that wants to join. Write to us and a person replies.' },
     '/partnership': { title: 'Partner with LocAppoint', description: 'Bring LocAppoint to the businesses you work with in Portugal and Nigeria.' },
     '/privacy': { title: 'Privacy Policy | LocAppoint', description: 'What LocAppoint collects, why, how long we keep it, and how to get it deleted.' },

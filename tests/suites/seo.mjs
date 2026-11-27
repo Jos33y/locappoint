@@ -145,7 +145,7 @@ export default async ({ check, root }) => {
 
         // Other pages
         r = await get('/app')
-        check(/<title>Get the LocAppoint app for Android and iPhone<\/title>/.test(r.body), 'the download page has its own title')
+        check(/<title>Get the LocAppoint app for Android<\/title>/.test(r.body), 'the download page has its own title')
         r = await get('/privacy/')
         check(!/modulepreload/.test(r.body), 'other pages are served as before')
         check(/<link rel="canonical" href="https:\/\/locappoint.com\/privacy">/.test(r.body), 'a trailing slash points to the one canonical address')

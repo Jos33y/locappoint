@@ -51,7 +51,7 @@ export default async ({ browser, url, check }) => {
     })
     check(/\/storage\/v1\/object\/public\/downloads\/locappoint-1\.0\.7\.apk$/.test(android.href), `Android downloads the published file: ${android.href}`)
     check(/Version 1\.0\.7, 6\.0 MB/.test(android.text), 'the version and size are shown')
-    check(await p.evaluate(() => [...document.querySelectorAll('.lc-dl-card a')].some((l) => /Ask for an invite/.test(l.textContent) && l.getAttribute('href').startsWith('mailto:hello@locappoint.com'))), 'iPhone asks for a TestFlight invite')
+    check(await p.evaluate(() => { const t = document.querySelector('.lc-dl__main')?.textContent || ''; return /coming soon to the App Store/.test(t) && /Add to Home Screen/.test(t) && !/TestFlight|invite|review/i.test(t) && !document.querySelector('.lc-dl__main a[href^="mailto:"]') }), 'iPhone is coming soon to the App Store, with Safari until then; no TestFlight, invites or reviews named')
     check(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'the download page fits a phone')
     check(p.errors.length === 0, `no page errors on the download page: ${p.errors.join(' | ')}`)
     await p.close()
@@ -103,7 +103,7 @@ export default async ({ browser, url, check }) => {
 
     // The phone reading the page decides which button leads
     p = await open('/app', 390, 844, '&guest=1&nobiz=1&release=1&device=ios')
-    check(await p.evaluate(() => /Ask for an iPhone invite/.test(document.querySelector('.lc-dl-hero__ctas .ui-btn')?.textContent || '') && document.querySelectorAll('.lc-dl-card')[1].classList.contains('is-lead')), 'on an iPhone the invite leads')
+    check(await p.evaluate(() => /Add to your Home Screen/.test(document.querySelector('.lc-dl-hero__ctas .ui-btn')?.textContent || '') && document.querySelectorAll('.lc-dl-card')[1].classList.contains('is-lead')), 'on an iPhone, Add to your Home Screen leads')
     await p.close()
     p = await open('/app', 320, 700, '&guest=1&nobiz=1&release=1&device=android')
     check(await p.evaluate(() => /Download for Android/.test(document.querySelector('.lc-dl-hero__ctas .ui-btn')?.textContent || '') && /\.apk$/.test(document.querySelector('.lc-dl-hero__ctas .ui-btn')?.getAttribute('href') || '')), 'on Android the download leads, straight to the file')

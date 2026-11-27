@@ -14,7 +14,7 @@ const SETUP = `https://wa.me/2348068007905?text=${encodeURIComponent('Hi, I want
 const COLUMNS = [
     { title: 'For clients', links: [['Explore free times', '/explore'], ['Get the app', '/app'], ['Contact us', '/contact']] },
     { title: 'For business', links: [['LocAppoint for business', '/for-business'], ['Pricing', '/pricing'], ['Set it up with us', SETUP], ['Business dashboard', '/portal'], ['Become a partner', '/partnership']] },
-    { title: 'Company', links: [['hello@locappoint.com', 'mailto:hello@locappoint.com'], ['+351 934 695 914', 'tel:+351934695914'], ['Service status', 'https://status.locappoint.com']] },
+    { title: 'Company', links: [['hello@locappoint.com', 'mailto:hello@locappoint.com'], ['+351 934 695 914', 'tel:+351934695914']] },
     { title: 'Legal', links: [['Privacy', '/privacy'], ['Terms', '/terms'], ['Cookies', '/legal/cookies'], ['Legal notice', '/legal/notice']] },
 ]
 
