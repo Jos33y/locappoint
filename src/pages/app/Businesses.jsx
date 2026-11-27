@@ -179,7 +179,7 @@ const Businesses = () => {
             <section className={`lc-br-top is-${market.code}`}>
                 <div className="lc-br-top__inner">
                     <div className="lc-br-top__text">
-                        <h1 className="lc-br-hero__title">{open ? 'The good ones near you, with the real free times.' : `${market.name} is opening on LocAppoint.`}</h1>
+                        <h1 className="lc-br-hero__title">{open ? 'Who is free near you, and when.' : `${market.name} is opening on LocAppoint.`}</h1>
                         {!open && <p className="lc-br-hero__lede">Set up your booking page now. Bookings open as the first businesses go live.</p>}
                         <EngineBox title="What do you need?" browseTo="/explore" compact bare startWith={startWith} />
                         {open && (
