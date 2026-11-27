@@ -308,7 +308,7 @@ export default async ({ browser, url, check, cover, root }) => {
     check(view.tomorrow === 'Tomorrow' && !view.struck, `days read Tomorrow, and days you cannot pick are quiet, not struck through (${view.tomorrow})`)
     check(view.parts.length > 0 && view.parts.every((p) => ['Morning', 'Afternoon', 'Evening'].includes(p)) && view.counts.every((c) => /^\d+ times?$/.test(c)), `times grouped by part of the day with how many are free: ${view.parts.join(', ')} / ${view.counts.join(', ')}`)
     check(view.first === 1 && /earliest free time/.test(view.firstLabel), `the earliest free time is marked once: ${view.firstLabel}`)
-    check(view.slip === 'rgb(245, 241, 232)', 'the footer is a paper slip, the ticket filling in')
+    check(view.slip === 'rgba(0, 0, 0, 0)', 'the footer says the day in plain text; paper is kept for the ticket (page1, clean1 D5)')
     check(view.small.length === 0, `sheet text is 12px or more (${view.small.join(', ')})`)
     check(p.errors.length === 0, `no errors booking from the door sign: ${p.errors}`)
     await p.close()
@@ -402,6 +402,64 @@ export default async ({ browser, url, check, cover, root }) => {
     // A demo page takes no bookings: no book half on the door sign and no bar.
     p = await open('/femtos-barbearia&demo=1', 390, 844, true)
     check(await p.evaluate(() => !document.querySelector('.lc-pub__bookbar, .lc-door__book')), 'demo: no booking on the door sign and no bar')
+    await p.close()
+
+    // page1 (doc 38): the public page, the sheet and the ticket on the narrowest phone, by touch.
+    p = await open('/femtos-barbearia&guest=1&nobiz=1&worst=1&noreviews=1', 320, 700, true)
+    await wait(600)
+    let pg = await p.evaluate(() => {
+        const box = (sel) => document.querySelector(sel)?.getBoundingClientRect()
+        const badge = document.querySelector('.lc-pub .lc-trust-badge')
+        const foot = [...document.querySelectorAll('.loca-app-footer__sep')].filter((e) => e.getClientRects().length).length
+        const mail = [...document.querySelectorAll('.loca-app-footer__list a')].find((a) => a.textContent.includes('@'))
+        const stub = box('.lc-pub__ticketwho')
+        return {
+            where: document.querySelector('.lc-pub__where')?.textContent,
+            badgeBox: badge ? getComputedStyle(badge).backgroundColor : '',
+            seps: foot,
+            mailLines: mail ? Math.round(mail.getBoundingClientRect().height / parseFloat(getComputedStyle(mail).lineHeight || '20')) : 0,
+            mailH: mail ? Math.round(mail.getBoundingClientRect().height) : 0,
+            whoCut: (() => { const e = document.querySelector('.lc-pub__ticketwho'); return e ? e.scrollHeight > e.clientHeight + 1 : true })(),
+            route: Math.round(box('.lc-pub__route')?.height || 0),
+            imgs: [...document.querySelectorAll('img.lc-face')].every((i) => i.getAttribute('width') && i.getAttribute('height')),
+        }
+    })
+    check(pg.where === 'Barbershop in Lagos', `a landmark typed as the area stays out of "Barbershop in": ${pg.where}`)
+    check(pg.badgeBox === 'rgba(0, 0, 0, 0)', `the badges are a mark and a word, no pill: ${pg.badgeBox}`)
+    check(pg.seps === 0 && pg.mailH <= 44, `the footer on a phone: no stray dots, the email on one line (${pg.seps} dots, ${pg.mailH}px)`)
+    check(!pg.whoCut, 'the ticket preview shows the business name in full')
+    check(pg.route >= 44, `Get directions has a 44px tap area on touch: ${pg.route}px`)
+    check(pg.imgs, 'business photos carry their size, so nothing jumps as they load')
+    await p.evaluate(() => document.querySelector('.lc-pub__svc')?.click())
+    await wait(800)
+    pg = await p.evaluate(() => ({
+        meta: document.querySelector('[role="dialog"] .lc-bk-service__meta')?.textContent,
+        price: (() => { const pr = document.querySelector('[role="dialog"] .lc-bk-service__price')?.getBoundingClientRect(); const nm = document.querySelector('[role="dialog"] .lc-bk-service__name')?.getBoundingClientRect(); return pr && nm ? pr.top >= nm.bottom - 1 : false })(),
+        sum: getComputedStyle(document.querySelector('.lc-bk-foot__sum') || document.body).backgroundColor,
+        tabs: [...document.querySelectorAll('.lc-bk-day')].filter((d) => d.tabIndex === 0).length,
+    }))
+    check(pg.meta === '8 h', `the sheet's service line says how long, not the business again: ${pg.meta}`)
+    check(pg.price, 'on a phone the price sits under the service name')
+    check(pg.sum === 'rgba(0, 0, 0, 0)', `the footer summary is plain text, paper kept for the ticket: ${pg.sum}`)
+    check(pg.tabs === 1, `the days are one keyboard stop: ${pg.tabs}`)
+    await p.evaluate(() => document.querySelector('.lc-bk-day[tabindex="0"]')?.focus())
+    const dayBefore = await p.evaluate(() => document.querySelector('.lc-bk-day[aria-pressed="true"]')?.dataset.key)
+    await p.keyboard.press('ArrowRight')
+    await wait(400)
+    const dayAfter = await p.evaluate(() => ({ key: document.querySelector('.lc-bk-day[aria-pressed="true"]')?.dataset.key, focused: document.activeElement?.dataset.key }))
+    check(dayAfter.key && dayAfter.key !== dayBefore && dayAfter.focused === dayAfter.key, `the arrow keys move to the next open day and pick it: ${dayBefore} to ${JSON.stringify(dayAfter)}`)
+    await p.close()
+
+    // A short screen (200% zoom): the head keeps only the service, so the days show without scrolling.
+    p = await open('/femtos-barbearia&guest=1&nobiz=1', 640, 400)
+    await p.evaluate(() => document.querySelector('.lc-pub__svc')?.click())
+    await wait(800)
+    pg = await p.evaluate(() => {
+        const days = document.querySelector('.lc-bk-days__row')?.getBoundingClientRect()
+        const foot = document.querySelector('.lc-bk-foot')?.getBoundingClientRect()
+        return { strap: Boolean(document.querySelector('.lc-bk-head__biz')?.getClientRects().length), days: days && foot ? days.bottom <= foot.top : false }
+    })
+    check(!pg.strap && pg.days, `at 200% zoom the days are in view above the footer: ${JSON.stringify(pg)}`)
     await p.close()
 
     const read = (rel) => fs.readFileSync(path.join(root, ...rel.split('/')), 'utf8')

@@ -146,7 +146,7 @@ const ManageBooking = () => {
     if (rhythm?.gap_days) {
         againText = rhythm.due_date && rhythm.due_date < rhythm.today
             ? `You come about every ${gapLabel(rhythm.gap_days)}, so you are due.`
-            : `You come about every ${gapLabel(rhythm.gap_days)}. Next due ${shortDate(rhythm.due_date)}.`
+            : `You come about every ${gapLabel(rhythm.gap_days)}. Next due ${shortDate(rhythm.due_date).replace(' ', '\u00a0')}.`
     }
 
     return (

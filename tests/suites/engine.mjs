@@ -116,8 +116,8 @@ export default async ({ browser, url, check }) => {
     let a2 = await ask2('kids cut friday after 5')
     check(a2.p_query === 'kids cut' && a2.p_window === '17:00-23:59' && a2.p_dates?.length === 1 && new Date(`${a2.p_dates[0]}T12:00:00Z`).getUTCDay() === 5, `"kids cut friday after 5": what, day and time apart: ${JSON.stringify([a2.p_query, a2.p_window, a2.p_dates])}`)
     let read = await chipsNow()
-    // On a Thursday, Friday is tomorrow and the chip says so.
-    check(read.length === 2 && read.includes('After 17:00') && read.some((c) => /Fri|Tomorrow/.test(c)), `what was understood shows as chips: ${JSON.stringify(read)}`)
+    // On a Thursday, Friday is tomorrow and the chip says so; on a Friday it is today.
+    check(read.length === 2 && read.includes('After 17:00') && read.some((c) => /Fri|Tomorrow|Today/.test(c)), `what was understood shows as chips: ${JSON.stringify(read)}`)
     await p.evaluate(() => [...document.querySelectorAll('.lc-eng__read')].find((c) => /After/.test(c.textContent))?.click())
     await wait(700)
     a2 = (await calls(p, 'engine_match')).pop() || {}

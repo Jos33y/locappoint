@@ -26,6 +26,19 @@ export const DayStrip = ({ days, selected, onSelect, duration, nowMinutes, usual
         return () => cancelAnimationFrame(frame)
     }, [selected])
 
+    // page1 (clean1 #6): the days are one stop on the keyboard; the arrows, Home and End move to the
+    // next open day and pick it, so a keyboard reaches the times without tabbing through 24 days.
+    const open = days.filter((d) => d.windows.length > 0 && hasTimeLeft(d, duration, nowMinutes)).map((d) => d.key)
+    const onKey = (e) => {
+        const at = open.indexOf(selected)
+        const to = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: open.length - 1 }[e.key]
+        if (to === undefined || !open.length) return
+        e.preventDefault()
+        const key = open[Math.max(0, Math.min(open.length - 1, to < 0 && at < 0 ? 0 : to))]
+        onSelect(key)
+        requestAnimationFrame(() => rowRef.current?.querySelector(`[data-key="${key}"]`)?.focus())
+    }
+
     const page = (direction) => {
         const row = rowRef.current
         if (row) row.scrollBy({ left: direction * (row.clientWidth - 64), behavior: 'smooth' })
@@ -56,6 +69,8 @@ export const DayStrip = ({ days, selected, onSelect, duration, nowMinutes, usual
                             className={`lc-bk-day${closed ? ' is-closed' : ''}${d.today ? ' is-today' : ''}${d.key === usual && !closed && !done ? ' is-usual' : ''}`}
                             aria-pressed={d.key === selected}
                             disabled={closed || done}
+                            tabIndex={d.key === (open.includes(selected) ? selected : open[0]) ? 0 : -1}
+                            onKeyDown={onKey}
                             onClick={() => onSelect(d.key)}
                         >
                             <span className="lc-bk-day__wd">{d.today ? 'Today' : i === 1 ? 'Tomorrow' : d.date.toLocaleDateString('en-GB', { weekday: 'short' })}</span>

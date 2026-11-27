@@ -152,9 +152,12 @@ const lisbonToday = () => {
 const withoutFirstPickable = (list, date) => {
   const now = lisbonToday()
   if (date !== now.key) return list.slice(1)
-  // The sheet shows today's times after now on its own step, so the first one shown falls within the hour.
+  // The sheet shows today's times after now, so the first one shown falls within the hour; before
+  // opening (early morning) it is the day's first time.
   const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
-  return list.filter((s) => mins(s.slot_time) > now.minutes + 60)
+  const first = list.find((s) => mins(s.slot_time) > now.minutes)
+  const cut = Math.max(now.minutes + 60, first ? mins(first.slot_time) : 0)
+  return list.filter((s) => mins(s.slot_time) > cut)
 }
 const quiet = (flag) => new URLSearchParams(window.location.search).get(flag) === '1'
 // Online sessions: ?online=1 offers Haircut in person or online; ?online=only offers it online only;

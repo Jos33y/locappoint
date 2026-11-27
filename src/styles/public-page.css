@@ -1260,24 +1260,20 @@
 
 .lc-pub__ticketwho,
 .lc-pub__ticketwhere {
-    display: -webkit-box;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
+    overflow-wrap: break-word;
 }
 
+/* page1: the business name in full; the area is a place name (area.js), never a cut landmark. */
 .lc-pub__ticketwho {
     margin-top: var(--space-1);
     font-size: var(--lc-t-label);
     font-weight: var(--font-weight-semibold);
     line-height: 1.2;
-    -webkit-line-clamp: 3;
 }
 
 .lc-pub__ticketwhere {
     color: var(--lc-paper-ink-2);
     font-size: 12px;
-    -webkit-line-clamp: 2;
 }
 
 @container (min-width: 800px) {

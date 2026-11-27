@@ -111,6 +111,43 @@ export default async ({ browser, url, check }) => {
     check(booked?.p_staff_id === 'm2' && booked?.p_service_id === 's1' && booked?.p_client_email === 'ana@guest.pt' && /911111111/.test(booked?.p_client_phone || ''), `books the same service with the same person: ${JSON.stringify(booked)}`)
     check(p.errors.length === 0, `no page errors on the manage page: ${p.errors.join(' | ')}`)
 
+    // page1 (doc 38): the manage page on a phone. Confirmed once (the stamp), the stamp under the business on
+    // a narrow ticket, Cancel in the danger colour on its own line, the report card laid out like its
+    // neighbours, the date tile's month at 12px.
+    await p.close()
+    p = await open('/b/tok-1234567890abcdef1234567890abcdef', 320, 700, '&guest=1&guestchat=1')
+    await wait(500)
+    let mb = await p.evaluate(() => {
+        const r = (sel) => document.querySelector(sel)?.getBoundingClientRect()
+        const cancel = [...document.querySelectorAll('.lc-cl-bk__actions .ui-btn')].find((b) => /Cancel booking/.test(b.textContent))
+        const others = [...document.querySelectorAll('.lc-cl-bk__actions .ui-btn')].filter((b) => b !== cancel)
+        const report = document.querySelector('.lc-sup-link__head .ui-btn')?.getBoundingClientRect()
+        const words = document.querySelector('.lc-sup-link__head > div')?.getBoundingClientRect()
+        return {
+            when: document.querySelector('.lc-cl-bk__when')?.textContent,
+            stampBelow: (r('.lc-bk-ticket__stamp')?.top || 0) >= (r('.lc-bk-ticket__addr')?.bottom || 1) - 2,
+            bizWide: Math.round(r('.lc-bk-ticket__biz')?.width || 0),
+            cancelRow: cancel && others.every((o) => o.getBoundingClientRect().bottom <= cancel.getBoundingClientRect().top + 1),
+            cancelColour: cancel ? getComputedStyle(cancel).color : '',
+            danger: getComputedStyle(document.documentElement).getPropertyValue('--lc-danger').trim(),
+            reportUnder: report && words ? Math.abs(report.left - words.left) < 2 && report.top >= words.bottom - 1 : false,
+        }
+    })
+    check(mb.when === 'Tomorrow', `a confirmed booking says Confirmed once, on the stamp: ${mb.when}`)
+    check(mb.stampBelow && mb.bizWide >= 160, `on a narrow ticket the stamp sits under the business, which keeps its width (${mb.bizWide}px)`)
+    check(mb.cancelRow, 'Cancel booking has its own line under the other actions')
+    check(mb.cancelColour && mb.cancelColour !== 'rgba(0, 0, 0, 0)' && await p.evaluate((c) => { const i = document.createElement('i'); i.style.color = c; document.body.appendChild(i); const v = getComputedStyle(i).color; i.remove(); return v }, mb.danger) === mb.cancelColour, `Cancel booking is in the danger colour at rest: ${mb.cancelColour}`)
+    check(mb.reportUnder, 'Report a problem sits under its words, like Book again and Create account')
+    await p.close()
+    p = await open('/b/tok-1234567890abcdef1234567890abcdef', 320, 700, '&guest=1')
+    await wait(500)
+    mb = await p.evaluate(() => ({
+        month: parseFloat(getComputedStyle(document.querySelector('.lc-cl-past__date small') || document.body).fontSize),
+        due: [...document.querySelectorAll('.lc-mb__text p')].map((x) => x.textContent).find((t) => /Next due/.test(t)) || '',
+    }))
+    check(mb.month >= 12, `the date tile's month is 12px or more: ${mb.month}px`)
+    check(!mb.due || /Next due \d+ [A-Z][a-z]{2}\./.test(mb.due), `the due date stays on one line: ${mb.due}`)
+
     // waweb1: no WhatsApp offer until the website messages are approved; then a switch, off until the
     // client turns it on, and their yes sent with the booking just made.
     check((await rpc(p, 'booking_wa_opt_in')).length === 0, 'no WhatsApp opt-in while it is not offered')

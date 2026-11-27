@@ -47,7 +47,8 @@ export const UpcomingBooking = ({ booking, token = null, lead = false, focused =
         <article id={`booking-${booking.id}`} className={`lc-cl-bk${lead ? ' is-lead' : ''}${focused ? ' is-focus' : ''}`}>
             <p className="lc-cl-bk__when">
                 <b>{whenLabel(booking.appointment_date)}</b>
-                <span>{confirmed ? 'Confirmed' : 'Waiting for the business to confirm'}</span>
+                {/* page1: a confirmed booking says so once, on the ticket's stamp. */}
+                {!confirmed && <span>Waiting for the business to confirm</span>}
             </p>
             <BookingTicket
                 business={business}

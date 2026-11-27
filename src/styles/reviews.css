@@ -237,11 +237,8 @@ a.lc-rating:focus-visible {
     width: fit-content;
     align-self: flex-start;
     justify-self: start;
-    padding: 2px var(--space-2);
-    border-radius: var(--radius-full);
-    background: var(--lc-info-tint);
     color: var(--lc-info);
-    font-size: 12px;
+    font-size: var(--lc-t-label);
     font-weight: var(--font-weight-semibold);
 }
 

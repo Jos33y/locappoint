@@ -18,12 +18,19 @@
     border-radius: var(--radius-md);
     color: var(--text-primary);
     cursor: pointer;
-    transition: all var(--transition-fast);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
     font-family: var(--font-body);
     font-size: var(--text-sm);
     font-weight: var(--font-weight-medium);
     position: relative;
     z-index: 1201;
+}
+
+/* page1 (clean1 #7): a visible focus ring for the keyboard. */
+.language-btn:focus-visible,
+.language-option:focus-visible {
+    outline: 2px solid var(--azure);
+    outline-offset: 2px;
 }
 
 .language-btn:hover {
@@ -33,8 +40,6 @@
 
 .language-code {
     font-weight: var(--font-weight-medium);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     font-family: var(--font-body);
 }
 
@@ -95,7 +100,7 @@
     border-radius: var(--radius-sm);
     color: var(--text-secondary);
     cursor: pointer;
-    transition: all var(--transition-fast);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
     font-family: var(--font-body);
     font-size: var(--text-sm);
     font-weight: var(--font-weight-normal);

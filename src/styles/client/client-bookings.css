@@ -118,7 +118,20 @@
     gap: var(--space-2);
 }
 
-.lc-cl-bk__cancel { margin-left: auto; }
+/* page1: the actions share the row in equal halves; one left over takes the row. Cancel sits on its
+   own line in the danger colour at rest, on phones too (clean1 #13). */
+.lc-cl-bk__actions > .ui-btn:not(.lc-cl-bk__cancel):not(.lc-cl-bk__report) {
+    flex: 1 1 calc(50% - var(--space-2));
+    min-width: 0;
+}
+
+.lc-cl-bk__actions > .lc-cl-bk__cancel,
+.lc-cl-bk__actions > .lc-cl-bk__report {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+}
+
+.lc-cl-bk__cancel.ui-btn--quiet { color: var(--lc-danger); }
 
 .lc-cl-bk__moved {
     margin: 0;
@@ -184,7 +197,7 @@
 
 .lc-cl-past__date small {
     color: var(--lc-ink-3);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: var(--font-weight-semibold);
 }
 
@@ -354,9 +367,6 @@
 @media (max-width: 479px) {
     .lc-cl-bookings__head .ui-seg { width: 100%; }
     .lc-cl-bookings__head .ui-seg__btn { flex: 1; min-width: 0; padding: 0 var(--space-2); }
-
-    .lc-cl-bk__actions .ui-btn { flex: 1 1 40%; }
-    .lc-cl-bk__cancel { margin-left: 0; }
 
     .lc-cl-past {
         grid-template-columns: 44px minmax(0, 1fr) auto;

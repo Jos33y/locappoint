@@ -337,10 +337,8 @@
 }
 
 .lc-front-board__what b {
-    overflow: hidden;
     font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: break-word;
 }
 
 .lc-front-board__what span {

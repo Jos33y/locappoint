@@ -19,6 +19,7 @@ import { zonedNow } from '../../services/business'
 import { parseDateKey } from '../../services/dates'
 import { categoryLabel } from '../../constants/categories'
 import { TrustLine } from '../trust/Trust'
+import { areaName } from './public/area'
 import { WEEK, clock } from '../../services/hours'
 import '../../styles/public-page.css'
 
@@ -83,7 +84,7 @@ export const PublicPageView = ({ business, services, week, preview = false, onBo
     const trade = categoryLabel(business.category, business.category_detail)
     const where = online
         ? [trade, business.city && `online from ${business.city}`].filter(Boolean).join(', ')
-        : [trade, [business.neighbourhood?.trim(), business.city].filter(Boolean).join(', ')].filter(Boolean).join(' in ')
+        : [trade, [areaName(business.neighbourhood), business.city].filter(Boolean).join(', ')].filter(Boolean).join(' in ')
     const bookable = !preview && !business.is_demo && Boolean(onBook) && services.some((s) => !s.is_addon)
     const toMenu = () => document.getElementById('lc-pub-menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     const world = worldOf(business)

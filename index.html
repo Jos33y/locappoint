@@ -38,17 +38,17 @@
   <link rel="apple-touch-startup-image" media="screen and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-1488x2266.png">
 
   <!-- seo:start (server/seo.mjs swaps this block per page) -->
-  <title>LocAppoint - The booking platform for local businesses</title>
-  <meta name="title" content="LocAppoint - The booking platform for local businesses">
-  <meta name="description" content="LocAppoint helps local businesses in Portugal and Nigeria get discovered and get booked. Stop losing revenue to missed appointments." />
-  <meta name="keywords" content="appointment booking, local business, Nigeria, Portugal, Lagos, Abuja, Porto, Lisbon, Braga, SME, booking system, no-show reduction" />
+  <title>Book local businesses at a real free time | LocAppoint</title>
+  <meta name="title" content="Book local businesses at a real free time | LocAppoint">
+  <meta name="description" content="Find a barber, salon, nail studio or physio near you, see the real free times and book in a minute, with no account. Businesses take bookings without the messages." />
+  <meta name="keywords" content="book a barber, hair salon booking, nail studio, physio, appointment booking, booking software, Porto, Lisbon, Lagos, Portugal, Nigeria" />
   <meta name="robots" content="index, follow">
   <meta name="language" content="English">
   <meta name="author" content="LocAppoint, a FlowleXx Group initiative">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="LocAppoint - The booking platform for local businesses">
-  <meta property="og:description" content="Local businesses lose thousands a year to missed appointments. LocAppoint fixes that.">
+  <meta property="og:title" content="Book local businesses at a real free time | LocAppoint">
+  <meta property="og:description" content="Real free times at barbers, salons and studios near you, booked in a minute. Live in Portugal and Nigeria.">
   <meta property="og:image" content="https://locappoint.com/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -57,8 +57,8 @@
   <meta property="og:locale:alternate" content="pt_PT">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="LocAppoint - The booking platform for local businesses">
-  <meta name="twitter:description" content="Local businesses lose thousands a year to missed appointments. LocAppoint fixes that.">
+  <meta name="twitter:title" content="Book local businesses at a real free time | LocAppoint">
+  <meta name="twitter:description" content="Real free times at barbers, salons and studios near you, booked in a minute. Live in Portugal and Nigeria.">
   <meta name="twitter:image" content="https://locappoint.com/og-image.png">
   <meta name="twitter:site" content="@locappoint">
   <meta name="twitter:creator" content="@locappoint">
@@ -71,7 +71,7 @@
     "name": "LocAppoint",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Web",
-    "description": "LocAppoint helps local businesses in Portugal and Nigeria get discovered and get booked.",
+    "description": "Book local businesses at a real free time, or take bookings without the messages. Live in Portugal and Nigeria.",
     "url": "https://locappoint.com",
     "author": {
       "@type": "Organization",
@@ -108,7 +108,7 @@
       background: #10141D;
       min-height: 100vh;
     }
-    /* Boot loader. Target paint under 200ms. Removes itself on window load (3s hard fallback). */
+    /* Boot loader. Target paint under 200ms. Removed when the app signals ready (30s hard fallback). */
     #loca-boot {
       position: fixed;
       inset: 0;
@@ -152,7 +152,7 @@
     }
     .loca-boot__arc {
       fill: none;
-      stroke: url(#loca-boot-gradient);
+      stroke: #2D7FF0;
       stroke-width: 2.5;
       stroke-linecap: round;
       stroke-dasharray: 70 170;
@@ -171,12 +171,6 @@
   <div id="loca-boot" aria-hidden="true">
     <div class="loca-boot__stage">
       <svg class="loca-boot__ring" viewBox="0 0 92 92" aria-hidden="true">
-        <defs>
-          <linearGradient id="loca-boot-gradient" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#2D7FF0" />
-            <stop offset="100%" stop-color="#E89A3E" />
-          </linearGradient>
-        </defs>
         <circle class="loca-boot__track" cx="46" cy="46" r="38" />
         <circle class="loca-boot__arc" cx="46" cy="46" r="38" />
       </svg>

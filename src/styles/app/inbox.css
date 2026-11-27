@@ -17,7 +17,7 @@
     background: var(--lc-azure-button);
     box-shadow: 0 0 0 2px var(--lc-canvas);
     color: var(--lc-on-accent);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: var(--font-weight-bold);
     line-height: 1;
 }

@@ -1,5 +1,6 @@
 import { BusinessMark } from '../../brand/BusinessFace'
 import { shownPrice } from '../../../services/business'
+import { areaName } from './area'
 import '../../../styles/public-page.css'
 
 // A new business has no reviews to show, so the page shows what booking it gets you instead: the paper
@@ -7,7 +8,7 @@ import '../../../styles/public-page.css'
 // lands once, on a real booking (doc 30), never on a preview.
 export const TicketPreview = ({ business, name, nextFree, currency }) => {
     const service = nextFree.service
-    const area = business.neighbourhood?.trim() || business.city
+    const area = areaName(business.neighbourhood) || business.city
     return (
         <section className="lc-pub__first" aria-labelledby="lc-pub-first">
             <div className="lc-pub__firsttext">

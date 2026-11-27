@@ -162,6 +162,17 @@ export default async ({ browser, url, check, server, root }) => {
     check(/Paid by card/.test(paper) && /Not a tax invoice/.test(paper), 'how it was paid, and that it is not a tax invoice')
     check(await p.evaluate(() => [...document.querySelectorAll('.lc-rcpt .ui-btn')].some((b) => /Print or save PDF/.test(b.textContent))), 'it prints, or saves as a PDF')
     check(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth) && p.errors.length === 0, `the receipt fits a phone with no errors: ${p.errors.join(' | ')}`)
+    // page1 (doc 38, clean1 D8 and #12): the receipt is paper like the ticket, the wordmark's Appoint azure.
+    const look = await p.evaluate(() => {
+        const probe = (v) => { const i = document.createElement('i'); i.style.color = `var(${v})`; document.body.appendChild(i); const c = getComputedStyle(i).color; i.remove(); return c }
+        return {
+            paper: getComputedStyle(document.querySelector('.lc-rcpt__paper')).backgroundColor === probe('--lc-paper').replace('rgb(', 'rgb(') || getComputedStyle(document.querySelector('.lc-rcpt__paper')).backgroundColor,
+            want: probe('--lc-paper'),
+            got: getComputedStyle(document.querySelector('.lc-rcpt__paper')).backgroundColor,
+            appoint: getComputedStyle(document.querySelector('.lc-rcpt__brand b')).color === probe('--azure'),
+        }
+    })
+    check(look.got === look.want && look.appoint, `the receipt is paper, and Appoint is azure: ${JSON.stringify(look)}`)
     await p.close()
     p = await open(`/r/${'q'.repeat(32)}`, '&receipt=refund')
     check(/Refund receipt/.test(await text(p, '.lc-rcpt__title')) && /FEM-00012/.test(await text(p, '.lc-rcpt__facts')) && /Back to the card/.test(await text(p, '.lc-rcpt__how')), 'a refund receipt names the receipt it refunds and where the money goes')

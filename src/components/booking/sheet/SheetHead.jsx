@@ -3,6 +3,7 @@ import CityPattern from '../../brand/CityPattern'
 import { patternOf } from '../../brand/world'
 import { DurationDial } from '../../business/DurationDial'
 import { durationLabel, shownPrice } from '../../../services/business'
+import { areaName } from '../../business/public/area'
 import '../../../styles/client/booking-sheet.css'
 
 // Where you are booking, before when: the business's logo or tile under a strap of its world, then the
@@ -10,7 +11,7 @@ import '../../../styles/client/booking-sheet.css'
 // lives only in the strap.
 export const SheetHead = ({ business, service, duration, currency, priced }) => {
     const world = patternOf(business)
-    const area = [business.neighbourhood?.trim(), business.city].filter(Boolean).join(', ')
+    const area = [areaName(business.neighbourhood), business.city].filter(Boolean).join(', ')
     return (
         <div className={`lc-bk-head is-${world}`}>
             <span className="lc-bk-head__strap" aria-hidden="true"><CityPattern world={world} centred size={16} /></span>
@@ -25,7 +26,8 @@ export const SheetHead = ({ business, service, duration, currency, priced }) => 
                 <DurationDial minutes={duration} size={32} />
                 <span className="lc-bk-service__text">
                     <span className="lc-bk-service__name">{service.service_name.trim()}</span>
-                    <span className="lc-bk-service__meta">{durationLabel(duration)} at {business.business_name}</span>
+                    {/* The business is named in the line above; the service line says how long. */}
+                    <span className="lc-bk-service__meta">{durationLabel(duration)}</span>
                 </span>
                 {priced && <span className="lc-bk-service__price">{shownPrice(service.price, currency)}</span>}
             </div>
