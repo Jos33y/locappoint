@@ -58,7 +58,7 @@ const AppDownload = () => {
 
     const androidCta = apk
         ? <Button size="lg" icon={Download} href={apk} variant={on === 'ios' ? 'secondary' : 'primary'} className="lc-dl-hero__cta">Download for Android</Button>
-        : <Button size="lg" icon={ArrowDown} href="#get" variant="secondary" className="lc-dl-hero__cta">{release === null ? 'Android, within days' : 'Get the app'}</Button>
+        : <Button size="lg" icon={ArrowDown} href="#get" variant="secondary" className="lc-dl-hero__cta">{release === null ? 'Android now, iPhone soon' : 'Get the app'}</Button>
     const iosCta = (primary) => (
         <Button size="lg" icon={Mail} href={INVITE} variant={primary ? 'primary' : 'secondary'} className="lc-dl-hero__cta">
             {primary ? 'Ask for an iPhone invite' : 'iPhone invite'}
@@ -156,7 +156,7 @@ const AppDownload = () => {
                                 {release && <span className="lc-dl-card__meta">{`Version ${release.version}${release.size ? `, ${size(release.size)}` : ''}`}</span>}
                             </header>
                             {release === undefined && <p className="lc-dl-card__text">Checking the latest version.</p>}
-                            {release === null && <p className="lc-dl-card__text">The Android app is on its way. This page will have it within days.</p>}
+                            {release === null && <p className="lc-dl-card__text">The Android app is live. If the download does not show, refresh this page.</p>}
                             {release && (
                                 <>
                                     <p className="lc-dl-card__text">While Google Play reviews the app, install it straight from here.</p>
@@ -190,7 +190,7 @@ const AppDownload = () => {
                     <div>
                         <ShieldCheck size={22} aria-hidden="true" />
                         <h3>Signed by LocAppoint</h3>
-                        <p>Every build carries our key. Only install it from this page or Google Play.</p>
+                        <p>Every build carries our key. Only install it from this page.</p>
                     </div>
                     <div>
                         <UserRound size={22} aria-hidden="true" />

@@ -57,7 +57,7 @@ export default async ({ browser, url, check }) => {
     await p.close()
 
     p = await open('/app', 390, 844, '&guest=1&nobiz=1&release=none')
-    check(await p.evaluate(() => /on its way/.test(document.querySelector('.lc-dl-card')?.textContent || '') && !document.querySelector('.lc-dl-card a[href$=".apk"]')), 'before the first build it says the Android app is coming, with no dead link')
+    check(await p.evaluate(() => /The Android app is live\. If the download does not show, refresh this page\./.test(document.querySelector('.lc-dl-card')?.textContent || '') && !document.querySelector('.lc-dl-card a[href$=".apk"]') && document.querySelector('.lc-dl-hero__cta')?.textContent.trim() === 'Android now, iPhone soon' && !/Google Play\./.test(document.querySelector('.lc-dl-trust')?.textContent || '')), 'when the release cannot load it says the app is live, with no dead link, and never names Google Play as a place to install')
     await p.close()
 
     p = await open('/app', 1272, 900, '&guest=1&nobiz=1&release=1')
