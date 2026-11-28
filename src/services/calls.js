@@ -5,7 +5,9 @@ import { toMinutes } from './dates'
 // A booking's call room. The call function decides who may join and when; the page only asks.
 
 const OPENS_BEFORE = 10 * 60000
-const CLOSES_AFTER = 15 * 60000
+// calltime1: a call ends at its booked end; the business may add up to 10 minutes, so a way back in
+// stays shown that long. The call function decides the real end.
+const CLOSES_AFTER = 10 * 60000
 
 const readError = async (error) => {
     try {
@@ -31,6 +33,8 @@ const ask = async (action, { token = null, appointmentId = null, way = null, ...
 
 export const callStatus = (who) => ask('status', who)
 export const joinCall = (who, way) => ask('join', { ...who, way })
+// calltime1: the business adds 5 or 10 minutes; the answer is the call as it now is.
+export const addCallTime = (who, minutes) => ask('add_time', { ...who, minutes })
 
 // call1c: guests by email, two at most. Each answer is the list as it now stands.
 export const callGuests = (who) => ask('guests', who)

@@ -1109,15 +1109,40 @@ const callFn = (body) => {
     ways: (new URLSearchParams(window.location.search).get('callways') || 'video,audio').split(','),
     state: state === 'joinslow' ? 'open' : state, opens_at: iso(starts - 10 * 60000), starts_at: iso(starts), ends_at: iso(starts + 15 * 60000), closes_at: iso(starts + 30 * 60000),
   }
-  const late = Number(new URLSearchParams(window.location.search).get('calllate'))
-  if (late) Object.assign(entry, { starts_at: iso(now - (15 - late) * 60000 - 20000), ends_at: iso(now + late * 60000 - 20000), closes_at: iso(now + (late + 15) * 60000) })
+  // calltime1: ?calllate=N puts the booked end N minutes away (fixed for the page); a paid call ends
+  // there plus any added minutes. ?callrole=member is the business; ?callnext=M puts its next booking
+  // M minutes after the booked end. window.__callExtra holds the minutes added so far.
+  const q = new URLSearchParams(window.location.search)
+  const late = Number(q.get('calllate'))
+  window.__callExtra = window.__callExtra || 0
+  if (late) {
+    window.__callEnd = window.__callEnd || now + late * 60000
+    const end = window.__callEnd
+    Object.assign(entry, { starts_at: iso(end - 15 * 60000), ends_at: iso(end), closes_at: iso(end + window.__callExtra * 60000), extra_minutes: window.__callExtra })
+  } else {
+    Object.assign(entry, { closes_at: entry.ends_at, extra_minutes: window.__callExtra })
+  }
+  const nextGap = q.has('callnext') ? Number(q.get('callnext')) : null
+  if (q.get('callrole') === 'member') {
+    const room = nextGap === null ? 10 : nextGap - window.__callExtra
+    Object.assign(entry, { role: 'member', name: 'Lawrence Philip', other_name: 'Ana Silva', can_add: Math.max(0, Math.min(10 - window.__callExtra, room)), next_at: nextGap === null ? null : iso(Date.parse(entry.ends_at) + nextGap * 60000) })
+  } else entry.can_add = 0
+  if (body.action === 'add_time') {
+    const m = Number(body.minutes)
+    const refuse = (msg) => ({ data: null, error: { message: msg, context: { status: 409, json: async () => ({ error: msg }) } } })
+    if (entry.role !== 'member') return refuse('Only the business can add time')
+    if (window.__callExtra + m > 10) return refuse('You can add 10 minutes at most')
+    if (m > entry.can_add) return refuse('Your next booking starts too soon for that')
+    window.__callExtra += m
+    return callFn({ action: 'status' })
+  }
   // contact2d: ?callkind=visit is a visit's call: audio only, open from 2 hours before to 1 hour after.
   if (new URLSearchParams(window.location.search).get('callkind') === 'visit') {
     const s = state === 'early' ? now + 3 * 3600000 : state === 'ended' ? now - 3 * 3600000 : now + 60 * 60000
     Object.assign(entry, { kind: 'visit', ways: ['audio'], service_name: 'Haircut', opens_at: iso(s - 2 * 3600000), starts_at: iso(s), ends_at: iso(s + 30 * 60000), closes_at: iso(s + 90 * 60000) })
   }
   // contact2c: ?callfree=1 is a free first call: it ends at its cap, with no time after.
-  if (new URLSearchParams(window.location.search).get('callfree') === '1') Object.assign(entry, { free_minutes: 15, closes_at: entry.ends_at })
+  if (new URLSearchParams(window.location.search).get('callfree') === '1') Object.assign(entry, { free_minutes: 15, closes_at: entry.ends_at, can_add: 0 })
   // call1c: a guest's link (64 c's) is a guest; guests live in window.__guests for the page's life.
   const asGuest = typeof body.token === 'string' && body.token.startsWith('cccc')
   if (asGuest) Object.assign(entry, { role: 'guest', name: 'mum', other_name: 'Ana Silva and Lawrence Philip' })

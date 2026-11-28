@@ -143,7 +143,7 @@ const liveCount = async (meetingId: string | null) => {
     }
 }
 
-const PUBLIC_KEYS = ['appointment_id', 'role', 'name', 'other_name', 'business_name', 'service_name', 'state', 'opens_at', 'starts_at', 'ends_at', 'closes_at', 'ways', 'free_minutes', 'kind']
+const PUBLIC_KEYS = ['appointment_id', 'role', 'name', 'other_name', 'business_name', 'service_name', 'state', 'opens_at', 'starts_at', 'ends_at', 'closes_at', 'ways', 'free_minutes', 'kind', 'extra_minutes', 'can_add', 'next_at']
 const pick = (entry: Record<string, unknown>) => Object.fromEntries(PUBLIC_KEYS.map((k) => [k, entry[k]]))
 
 const join = async (entry: Record<string, any>, way: Way) => {
@@ -227,6 +227,27 @@ Deno.serve(async (req) => {
                 if (ringError) console.error('Ring failed:', ringError.message)
             }
             return reply(200, { ...pick(entry), way, auth_token: authToken })
+        }
+
+        // calltime1: the business adds 5 or 10 minutes to a paid call, 10 in all, only what fits before
+        // its next booking. call_add_minutes checks it all again; the answer is the call as it now is.
+        if (action === 'add_time') {
+            if (entry.role !== 'member') return reply(403, { error: 'Only the business can add time' })
+            const minutes = Number(input.minutes)
+            const { data: added, error: addError } = await db.rpc('call_add_minutes', { p_appointment: entry.appointment_id, p_minutes: minutes })
+            if (addError) throw addError
+            const problem = {
+                bad_minutes: 'Add 5 or 10 minutes',
+                no_room: 'This booking has no call room',
+                free: 'Free first calls cannot run longer',
+                closed: 'This call has ended',
+                too_much: 'You can add 10 minutes at most',
+                next_booking: 'Your next booking starts too soon for that',
+            }[added?.error as string]
+            if (problem) return reply(409, { error: problem })
+            const { data: after, error: againError } = await db.rpc('call_entry', { p_appointment: id, p_token: token, p_user: userId })
+            if (againError) throw againError
+            return reply(200, { ...pick(after), added: minutes })
         }
 
         if (['guests', 'invite', 'uninvite'].includes(action)) {

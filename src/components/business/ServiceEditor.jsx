@@ -117,7 +117,7 @@ const CallSettings = ({ service, set }) => {
             <Field
                 label="The call"
                 hint={room
-                    ? `Opens 10 min before, ${isFreeCall(service) ? `ends at ${FREE_CALL_MINUTES} min, as free calls do` : 'closes 15 min after'}. Clients join from their booking, emails and reminders. Never recorded.`
+                    ? `Opens 10 min before, ${isFreeCall(service) ? `ends at ${FREE_CALL_MINUTES} min, as free calls do` : 'ends on time, and you can add up to 10 min in the call'}. Clients join from their booking, emails and reminders. Never recorded.`
                     : 'Clients get the link you set for all your online services, once the booking is confirmed.'}
             >
                 <ChipGroup label="The call">

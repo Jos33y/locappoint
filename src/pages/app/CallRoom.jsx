@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CalendarClock, ChevronLeft, PhoneOff, Video } from 'lucide-react'
 import { CallLobby } from '../../components/call/CallLobby'
 import { Connecting, LobbySkeleton } from '../../components/call/CallLoading'
-import { callStatus, clockIn, joinCall, minutesUntil } from '../../services/calls'
+import { addCallTime, callStatus, clockIn, joinCall, minutesUntil } from '../../services/calls'
 import '../../styles/app/call.css'
 
 const CallStage = lazy(() => import('../../components/call/CallStage'))
@@ -53,6 +53,10 @@ const CallRoom = ({ guest = false }) => {
         return () => clearInterval(timer)
     }, [load, joined])
 
+    // calltime1: the stage asks how the call stands near the end, and the business adds time.
+    const refresh = useCallback(() => callStatus(who), [token, id]) // eslint-disable-line react-hooks/exhaustive-deps
+    const addTime = useCallback((minutes) => addCallTime(who, minutes), [token, id]) // eslint-disable-line react-hooks/exhaustive-deps
+
     const join = async (way, media) => {
         setJoining(true)
         setJoinError('')
@@ -81,7 +85,7 @@ const CallRoom = ({ guest = false }) => {
     if (joined && !joining) {
         return (
             <Suspense fallback={<Connecting name={entry.other_name} />}>
-                <CallStage key={joined.authToken} entry={entry} authToken={joined.authToken} way={joined.way} media={joined.media} onLeft={() => navigate(back, { replace: true })} onSwitch={join} />
+                <CallStage key={joined.authToken} entry={entry} authToken={joined.authToken} way={joined.way} media={joined.media} onLeft={() => navigate(back, { replace: true })} onSwitch={join} onRefresh={refresh} onAddTime={addTime} />
             </Suspense>
         )
     }
@@ -99,7 +103,7 @@ const CallRoom = ({ guest = false }) => {
             />
         )
     }
-    if (entry.state === 'ended') return <Notice icon={PhoneOff} title="This call has ended" text={Number(entry.free_minutes) > 0 ? `Free first calls last up to ${entry.free_minutes} minutes. To keep going, book one of ${entry.business_name}'s services.` : entry.kind === 'visit' ? 'Calling through LocAppoint closes an hour after the visit. The booking chat stays open a day longer.' : 'The room closes 15 minutes after the booked time.'} back={back} backLabel={homeLabel} />
+    if (entry.state === 'ended') return <Notice icon={PhoneOff} title="This call has ended" text={Number(entry.free_minutes) > 0 ? `Free first calls last up to ${entry.free_minutes} minutes. To keep going, book one of ${entry.business_name}'s services.` : entry.kind === 'visit' ? 'Calling through LocAppoint closes an hour after the visit. The booking chat stays open a day longer.' : 'The call ended at its booked time.'} back={back} backLabel={homeLabel} />
     if (entry.state === 'not_confirmed') return <Notice title="Not confirmed yet" text={`You can join once ${entry.business_name} confirms the booking.`} back={back} backLabel={homeLabel} />
     if (entry.state === 'no_room') return <Notice title="This booking has its own link" text={`${entry.business_name} sends the way in. It is on your booking.`} back={back} backLabel={homeLabel} />
 

@@ -608,3 +608,67 @@
 /* callfix2: joining the room failed. Said where the person is looking, with what to do. */
 .lc-room__failed { inset: 0; height: fit-content; max-width: 420px; margin: auto; text-align: center; }
 .lc-room__failed-do { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-5); }
+
+/* calltime1: the end, said where both people are looking. Amber at 5 and 2 minutes, red for the last
+   30 seconds, azure when time is added. Pinned under the header, over the stage, never scrolled away. */
+.lc-room__alert {
+    position: absolute;
+    top: 72px;
+    left: 50%;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: min(480px, calc(100% - 32px));
+    padding: 16px 48px 16px 20px;
+    border: 1px solid color-mix(in srgb, var(--lc-warning) 55%, transparent);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--lc-warning) 16%, #10141D);
+    color: var(--lc-ink-1);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    transform: translateX(-50%);
+    animation: lc-room-alert-in 240ms var(--lc-ease, ease-out) both;
+}
+.lc-room__alert.is-last { border-color: color-mix(in srgb, var(--lc-danger) 70%, transparent); background: color-mix(in srgb, var(--lc-danger) 22%, #10141D); }
+.lc-room__alert.is-added { border-color: color-mix(in srgb, var(--azure) 60%, transparent); background: color-mix(in srgb, var(--azure) 18%, #10141D); padding-right: 20px; }
+.lc-room__alert-text { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; margin: 0; font-size: 15px; line-height: 22px; text-align: center; }
+.lc-room__alert-text svg { flex: none; color: var(--lc-warning); }
+.lc-room__alert.is-last .lc-room__alert-text svg { color: var(--lc-danger); }
+.lc-room__alert.is-added .lc-room__alert-text svg { color: var(--azure-soft); }
+.lc-room__alert-text b { font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+.lc-room__alert-text span { flex-basis: 100%; color: var(--lc-ink-2); font-size: 14px; }
+.lc-room__alert-do { display: flex; gap: 8px; }
+.lc-room__alert-add {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--lc-ink-1);
+    color: #0B1530;
+    font: inherit;
+    font-size: 14px;
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+}
+.lc-room__alert-add:disabled { opacity: 0.6; cursor: progress; }
+.lc-room__alert-error { margin: 0; color: var(--lc-ink-1); font-size: 13px; }
+.lc-room__alert-close {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    color: var(--lc-ink-2);
+    cursor: pointer;
+}
+.lc-room__alert-add:focus-visible,
+.lc-room__alert-close:focus-visible { outline: 2px solid var(--azure-soft); outline-offset: 2px; }
+@keyframes lc-room-alert-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .lc-room__alert { animation: none; } }
+@media (max-width: 599px) { .lc-room__alert { top: 64px; } }

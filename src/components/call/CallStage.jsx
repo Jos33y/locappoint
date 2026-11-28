@@ -4,7 +4,7 @@ import { RtkDebugger, RtkParticipantsAudio, provideRtkDesignSystem } from '@clou
 import {
     ChevronLeft, Clock, Ellipsis, Expand, Headphones, Lock, Mic, MicOff, MonitorUp, PhoneOff, Settings, Stethoscope, Video, VideoOff, SignalLow, X,
 } from 'lucide-react'
-import { minutesUntil } from '../../services/calls'
+import { clockIn, minutesUntil } from '../../services/calls'
 import { rtkTheme } from './rtkTheme'
 import { Connecting } from './CallLoading'
 import { Button } from '../ui/Button'
@@ -193,6 +193,58 @@ const Left = ({ entry, onRejoin, onBack }) => (
     </div>
 )
 
+// calltime1: the room closed at its time. Said plainly, for both sides, instead of dropping back to
+// the booking without a word.
+const Ended = ({ entry, closedAt, onBack }) => (
+    <div className="lc-room lc-room--left">
+        <main className="lc-room__left" role="alert">
+            <span className="lc-room__face is-large" aria-hidden="true">{initials(entry.other_name)}</span>
+            <h1 className="lc-room__left-title">The call has ended</h1>
+            <p className="lc-room__left-text">
+                {Number(entry.free_minutes) > 0
+                    ? `Free first calls last up to ${entry.free_minutes} minutes. To keep going, book one of ${entry.business_name}'s services.`
+                    : `The booked time ran out at ${clockIn(closedAt)}.`}
+            </p>
+            <div className="lc-room__left-go">
+                <button type="button" className="lc-room__back" onClick={onBack}><ChevronLeft size={18} aria-hidden="true" />Back to the booking</button>
+            </div>
+        </main>
+    </div>
+)
+
+// calltime1: the end is said where both people are looking, at 5 minutes, 2 minutes and 30 seconds,
+// not only in the small clock. On a paid call the business can add 5 or 10 minutes from here.
+const STEPS = [300000, 120000, 30000]
+const stepOf = (left) => STEPS.filter((s) => left <= s).length
+const Ending = ({ entry, left, closesAt, onAdd, adding, addError, onClose }) => {
+    const last = left <= 30000
+    const free = Number(entry.free_minutes) > 0
+    const can = Number(entry.can_add) || 0
+    const options = [5, 10].filter((m) => m <= can)
+    const words = last ? `The call ends in ${Math.max(0, Math.ceil(left / 1000))} s` : `${Math.ceil(left / 60000)} minutes left in this call`
+    let note = ''
+    if (free) note = `Free first calls end at ${entry.free_minutes} minutes.`
+    else if (entry.role === 'member' && !options.length) {
+        note = Number(entry.extra_minutes) >= 10 ? 'This call already has the 10 extra minutes a call can have.'
+            : entry.next_at ? `Your next booking starts at ${clockIn(entry.next_at)}, so there is no time to add.` : ''
+    } else if (entry.role !== 'member') note = `${entry.business_name} can add a few minutes if you need them.`
+    return (
+        <div className={`lc-room__alert${last ? ' is-last' : ''}`} role="alert">
+            <p className="lc-room__alert-text"><Clock size={18} aria-hidden="true" /><b>{words}</b>{note && <span>{note}</span>}</p>
+            {entry.role === 'member' && options.length > 0 && (
+                <div className="lc-room__alert-do">
+                    {options.map((m) => (
+                        <button key={m} type="button" className="lc-room__alert-add" disabled={adding} onClick={() => onAdd(m)}>{`Add ${m} min`}</button>
+                    ))}
+                </div>
+            )}
+            {addError && <p className="lc-room__alert-error">{addError}</p>}
+            {!last && <button type="button" className="lc-room__alert-close" aria-label="Hide until the next warning" onClick={onClose}><X size={18} aria-hidden="true" /></button>}
+            <span className="sr-only">{`Ends at ${clockIn(closesAt)}`}</span>
+        </div>
+    )
+}
+
 // How long is left, as words that change colour: amber at 3 minutes, red at the last one.
 const TimeLeft = ({ entry, now }) => {
     const endsAt = Date.parse(entry.ends_at)
@@ -202,8 +254,9 @@ const TimeLeft = ({ entry, now }) => {
     if (free && closesAt - now <= 60000) {
         return <p className="lc-room__time is-red" role="status"><Clock size={15} aria-hidden="true" /><span>Free call ends in <b>{Math.max(0, Math.ceil((closesAt - now) / 1000))}</b> s</span></p>
     }
-    if (now >= endsAt) return <p className="lc-room__time is-quiet"><Clock size={15} aria-hidden="true" /><span>Room closes in <b>{minutesUntil(closesAt, now)}</b> min</span></p>
-    const left = minutesUntil(endsAt, now)
+    if (now >= endsAt) return <p className={`lc-room__time${closesAt - now <= 60000 ? ' is-red' : ' is-amber'}`}><Clock size={15} aria-hidden="true" /><span><b>{minutesUntil(closesAt, now)}</b> min of added time left</span></p>
+    // calltime1: counted to when the call really ends, added minutes included.
+    const left = minutesUntil(closesAt, now)
     return (
         <p className={`lc-room__time${left <= 1 ? ' is-red' : left <= 3 ? ' is-amber' : ''}`}>
             <Clock size={15} aria-hidden="true" /><span><b>{left}</b> min left{free ? ', free call' : ''}</span>
@@ -211,7 +264,9 @@ const TimeLeft = ({ entry, now }) => {
     )
 }
 
-const CallStage = ({ entry, authToken, way, media, onLeft, onSwitch }) => {
+const CallStage = ({ entry: first, authToken, way, media, onLeft, onSwitch, onRefresh, onAddTime }) => {
+    // calltime1: the call as it now is; added minutes move the end for both sides.
+    const [entry, setEntry] = useState(first)
     const [meeting, initMeeting] = useRealtimeKitClient()
     const room = useRoom(meeting)
     const box = useRef(null)
@@ -221,6 +276,11 @@ const CallStage = ({ entry, authToken, way, media, onLeft, onSwitch }) => {
     const [left, setLeft] = useState(false)
     const [busy, setBusy] = useState('')
     const closesAt = Date.parse(entry.closes_at)
+    const [ended, setEnded] = useState(null)
+    const [hidden, setHidden] = useState(0)
+    const [added, setAdded] = useState(null)
+    const [adding, setAdding] = useState(false)
+    const [addError, setAddError] = useState('')
     const switching = useRef(null)
     const closing = useRef(false)
     // callfix2: init only gets the room ready; nobody is in it until meeting.join(). Without this both
@@ -261,7 +321,7 @@ const CallStage = ({ entry, authToken, way, media, onLeft, onSwitch }) => {
         if (!meeting) return undefined
         const gone = () => {
             if (switching.current) onSwitch(switching.current.way, switching.current.media)
-            else if (closing.current) onLeft()
+            else if (closing.current) setEnded(Date.now())
             else setLeft(true)
         }
         meeting.self.on('roomLeft', gone)
@@ -269,13 +329,47 @@ const CallStage = ({ entry, authToken, way, media, onLeft, onSwitch }) => {
         return () => { meeting.self.off('roomLeft', gone); clearTimeout(close) }
     }, [meeting, closesAt]) // eslint-disable-line react-hooks/exhaustive-deps
 
-    // contact2c: a free call ends at its cap with no time after, so its last minute counts in seconds.
-    const free = Number(entry.free_minutes) > 0
-    const lastMinute = free && closesAt - now <= 60000
+    // contact2c and calltime1: in the last 6 minutes the clock ticks every second, so the warnings and
+    // the last 30 seconds are on time.
+    const timed = entry.kind !== 'visit'
+    const nearEnd = timed && closesAt - now <= 360000
     useEffect(() => {
-        const timer = setInterval(() => setNow(Date.now()), lastMinute ? 1000 : free && closesAt - Date.now() < 90000 ? 5000 : 15000)
+        const timer = setInterval(() => setNow(Date.now()), nearEnd ? 1000 : 15000)
         return () => clearInterval(timer)
-    }, [lastMinute]) // eslint-disable-line react-hooks/exhaustive-deps
+    }, [nearEnd])
+
+    // calltime1: near the end, ask how the call stands every 10 seconds, so minutes the business adds
+    // reach the client too. When the end moves later, both are told.
+    const take = useCallback((next) => {
+        if (!next?.closes_at) return
+        setEntry((was) => {
+            const gain = Math.round((Date.parse(next.closes_at) - Date.parse(was.closes_at)) / 60000)
+            if (gain > 0) { setAdded({ minutes: gain, until: next.closes_at, at: Date.now() }); setHidden(0) }
+            return { ...was, ...next }
+        })
+    }, [])
+    useEffect(() => {
+        if (!nearEnd || entered !== 'in' || !onRefresh) return undefined
+        const timer = setInterval(() => { onRefresh().then(take).catch(() => {}) }, 10000)
+        return () => clearInterval(timer)
+    }, [nearEnd, entered, onRefresh, take])
+    useEffect(() => {
+        if (!added) return undefined
+        const timer = setTimeout(() => setAdded(null), 8000)
+        return () => clearTimeout(timer)
+    }, [added])
+    const addTime = async (minutes) => {
+        if (!onAddTime || adding) return
+        setAdding(true)
+        setAddError('')
+        try {
+            take(await onAddTime(minutes))
+        } catch (err) {
+            setAddError(err.message || 'We could not add time. Try again.')
+        } finally {
+            setAdding(false)
+        }
+    }
 
     const switchWay = () => {
         if (!meeting || switching.current) return
@@ -314,6 +408,7 @@ const CallStage = ({ entry, authToken, way, media, onLeft, onSwitch }) => {
         return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc, true) }
     }, [menu])
 
+    if (ended) return <Ended entry={entry} closedAt={ended} onBack={onLeft} />
     if (left) {
         return <Left entry={entry} onRejoin={() => onSwitch(way, { audio: room?.self.audio !== false, video: !audioOnly && room?.self.video !== false })} onBack={onLeft} />
     }
@@ -333,6 +428,15 @@ const CallStage = ({ entry, authToken, way, media, onLeft, onSwitch }) => {
                 </div>
                 <TimeLeft entry={entry} now={now} />
             </header>
+
+            {entered === 'in' && added && (
+                <div className="lc-room__alert is-added" role="status">
+                    <p className="lc-room__alert-text"><Clock size={18} aria-hidden="true" /><b>{`${added.minutes} more minutes added`}</b><span>{`The call now ends at ${clockIn(added.until)}.`}</span></p>
+                </div>
+            )}
+            {entered === 'in' && !added && timed && closesAt - now <= 300000 && stepOf(closesAt - now) > hidden && (
+                <Ending entry={entry} left={closesAt - now} closesAt={closesAt} onAdd={addTime} adding={adding} addError={addError} onClose={() => setHidden(stepOf(closesAt - now))} />
+            )}
 
             {room && (weakMe || weakThem || room.self.sharing) && (
                 <p className={`lc-room__note${room.self.sharing && !weakMe && !weakThem ? ' is-share' : ''}`} role="status">
