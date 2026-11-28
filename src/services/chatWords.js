@@ -32,12 +32,21 @@ const WORD_DIGITS = [
     [/\b(eight|oito)\b/g, '8'], [/\b(nine|nove)\b/g, '9'],
 ]
 
+// chatguard1: emails in disguise too: "name @ gmail.com", "name at gmail dot com", "name (at) gmail
+// (dot) com", "[at]", or naming the mail service ("my gmail is ..."). A "." only joins when nothing is
+// around it, so "at noon. Bring" is a sentence, not an address. Keep in step with chat_has_contact.
+const EMAIL = /[a-z0-9._%+-]+\s*(@|\(\s*at\s*\)|\[\s*at\s*\]|\{\s*at\s*\}|\sat\s)\s*[a-z0-9-]+((\.|\s*\(\s*dot\s*\)\s*|\s*\[\s*dot\s*\]\s*|\s+dot\s+)[a-z0-9-]+)*(\.|\s*\(\s*dot\s*\)\s*|\s*\[\s*dot\s*\]\s*|\s+dot\s+)[a-z]{2,}\b/
+const MAIL_SERVICE = /\b(gmail|googlemail|yahoo|ymail|hotmail|outlook|icloud|protonmail)\b/
+const PLATFORM = '(ig|insta|instagram|snap|snapchat|telegram|tiktok|twitter)'
+
 export const findContact = (text) => {
     let v = String(text || '').toLowerCase()
-    if (/[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}/.test(v)) return 'email'
+    if (EMAIL.test(v) || MAIL_SERVICE.test(v)) return 'email'
     if (/(wa\.me|whatsapp\.com|chat\.whatsapp|t\.me\/|telegram\.(me|org)|instagram\.com|instagr\.am|facebook\.com|fb\.com|fb\.me|m\.me\/|tiktok\.com|snapchat\.com|twitter\.com|x\.com\/)/.test(v)) return 'link'
     if (/(^|[^a-z0-9._])@[a-z_][a-z0-9_.]{2,}/.test(v)) return 'handle'
-    if (/\b(ig|insta|instagram|snap|snapchat|telegram|tiktok|twitter)\b\s*:\s*@?[a-z0-9_.]{3,}/.test(v)) return 'handle'
+    if (new RegExp(`\\b${PLATFORM}\\b\\s*:\\s*@?[a-z0-9_.]{3,}`).test(v)) return 'handle'
+    // A platform named, then an @ a little after it, spaces or not: "insta @ femtos_barber".
+    if (new RegExp(`\\b${PLATFORM}\\b[^a-z0-9]{0,12}@\\s*[a-z0-9_.]{3,}`).test(v)) return 'handle'
     if ((v.match(NUMBER_WORDS) || []).length >= 7) return 'phone'
     v = v.replace(/\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\b/g, ' ').replace(/\b\d{1,2}[:h.]\d{2}\b/g, ' ')
     for (const [re, d] of WORD_DIGITS) v = v.replace(re, d)

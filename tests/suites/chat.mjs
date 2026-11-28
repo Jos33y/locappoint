@@ -1,8 +1,16 @@
+import { findContact } from '../../src/services/chatWords.js'
 // chat1a: the booking chat. The owner opens it from the booking sheet, the client from their booking;
 // it shows the booking, how long it stays open, the messages; sending adds one; a closed chat cannot
 // be written to. Who may read it is the database's job (chat1a-verify.sql); this checks the page.
 
 export default async ({ browser, url, check }) => {
+    // chatguard1: the same 30 cases the SQL rules were checked against (chat_has_contact): emails in
+    // disguise, handles after a platform, and everyday sentences that must go through.
+    const CASES = {"block": ["vincent.onu @ gmail.com", "Is this Bric Dev. My number vincent.onu @ gmail.com lets talk outside LocAppoint pls", "vincent.onu at gmail dot com", "vincent onu (at) gmail (dot) com", "vincentonu[at]yahoo.com", "ana.silva AT hotmail DOT com", "my gmail is vincentonu", "send it to my yahoo", "write me on outlook", "ana.silva@gmail.com", "ana silva @ sapo.pt", "find me on insta @ femtos_barber", "my IG: femtos_barber", "ig - @femtos_barber", "Call me on 0803 123 4567", "zero eight zero three one two three four five six seven", "wa.me/2348031234567", "@femtos_barber"], "pass": ["See you at 10:30 at the shop", "I am at home, coming at 5", "See you on 25/11/2026 at 10:30, it is N25,000", "Meet at noon. Bring the files", "Email me the receipt please", "I will be @ the shop at 10", "The price is 15.50 at most", "Can we do it at 3pm?", "I loved the instagram photos of your work", "Is parking at the mall ok? Thanks", "Hello vincent, I am glad to review the websites with you", "the website.com redesign looks good"]}
+    const missed = CASES.block.filter((t) => !findContact(t))
+    const wrong = CASES.pass.filter((t) => findContact(t))
+    check(!missed.length && !wrong.length, `contact rules: every disguise caught, every everyday sentence through: missed ${JSON.stringify(missed)}, wrongly stopped ${JSON.stringify(wrong)}`)
+
     const wait = (ms = 300) => new Promise((r) => setTimeout(r, ms))
     const open = async (route, extra = '', vw = 390, vh = 844) => {
         const page = await browser.newPage()
@@ -242,6 +250,9 @@ export default async ({ browser, url, check }) => {
     check(/can't be sent here/.test(guard.guard) && /Share my number/.test(guard.guard) && guard.off, `a phone number is stopped before sending, and the owner is shown the way to share: ${JSON.stringify(guard)}`)
     guard = await typeIn(p, 'my IG: femtos_barber')
     check(/can't be sent here/.test(guard.guard) && guard.off, 'a handle is stopped too')
+    // chatguard1: emails in disguise are stopped while typing too (seen live: "vincent.onu @ gmail.com").
+    guard = await typeIn(p, 'My number vincent.onu @ gmail.com lets talk outside LocAppoint pls')
+    check(/can't be sent here/.test(guard.guard) && guard.off, `an email with spaces round the @ is stopped: ${JSON.stringify(guard)}`)
     guard = await typeIn(p, 'See you on 25/11/2026 at 10:30, it is N25,000')
     check(!guard.guard && !guard.off, `dates, times and prices go through: ${JSON.stringify(guard)}`)
     await p.keyboard.press('Enter')
