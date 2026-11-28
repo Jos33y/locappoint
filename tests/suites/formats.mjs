@@ -234,6 +234,20 @@ export default async ({ browser, url, check, server, root }) => {
     check(p.errors.length === 0, `no page errors in the call: ${p.errors.join(' | ')}`)
     await p.close()
 
+    // callfix2: the stage joins the room exactly once; the other person is only there after the join.
+    p = await enter('&room=two', 390, 844)
+    const once = await p.evaluate(() => ({ joins: window.__rtk.joins, name: document.querySelector('.lc-room__tile.is-main .lc-room__name')?.textContent || '' }))
+    check(once.joins === 1 && /Lawrence/.test(once.name), `the stage joins the room once and the other person is there (callfix2): ${JSON.stringify(once)}`)
+    await p.close()
+    // A failed join is said on screen at once, with Try again that works; no controls over a room you are not in.
+    p = await enter('&room=two&joinfail=1', 390, 844)
+    const failed = await p.evaluate(() => { const a = document.querySelector('.lc-room__failed[role="alert"]'); const b = a?.getBoundingClientRect(); return { text: a?.textContent || '', seen: Boolean(b && b.top >= 0 && b.bottom <= innerHeight), controls: Boolean(document.querySelector('.lc-room__controls')), people: Boolean(document.querySelector('.lc-room__tile.is-main')) } })
+    check(/could not connect you/.test(failed.text) && failed.seen && !failed.controls && !failed.people, `a failed join shows an alert in view, nothing else: ${JSON.stringify(failed)}`)
+    await click(p, '.lc-room__failed .ui-btn', 'Try again')
+    await wait(600)
+    const retried = await p.evaluate(() => ({ joins: window.__rtk.joins, name: document.querySelector('.lc-room__tile.is-main .lc-room__name')?.textContent || '', alert: Boolean(document.querySelector('.lc-room__failed')) }))
+    check(retried.joins === 2 && /Lawrence/.test(retried.name) && !retried.alert, `Try again joins and the other person appears: ${JSON.stringify(retried)}`)
+    await p.close()
     p = await enter('&room=alone', 390, 844)
     const alone = await p.evaluate(() => ({ text: document.querySelector('.lc-room__waiting')?.textContent || '', me: document.querySelector('.lc-room__me')?.getBoundingClientRect().top || 0, sw: document.documentElement.scrollWidth }))
     check(/Waiting for Lawrence/.test(alone.text) && alone.me < 200 && alone.sw <= 390, `alone on a phone: who you wait for, and you in the top corner: ${JSON.stringify(alone)}`)

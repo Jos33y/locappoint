@@ -114,22 +114,39 @@ const makeMeeting = ({ defaults = {} }) => {
     participants.joined = joined
 
     const add = (p) => { people.set(p.id, p); joined.emit('participantJoined', p) }
-    if (scene !== 'alone') add(new Person('p1', 'Lawrence Philip', 'them', { video: scene !== 'camoff', audio: scene !== 'camoff' }))
-    if (scene === 'share') {
-        const p = people.get('p1')
-        p.screenShareEnabled = true
-        p.screenShareTracks = { video: screenStream().getVideoTracks()[0] }
+    // Like the real SDK: init only readies the room. Nobody is seen, and roomJoined never fires,
+    // until meeting.join() is called (callfix2). ?joinfail=N fails the first N joins.
+    let fails = Number(params().get('joinfail') || 0)
+    const enterRoom = () => {
+        if (scene !== 'alone') add(new Person('p1', 'Lawrence Philip', 'them', { video: scene !== 'camoff', audio: scene !== 'camoff' }))
+        if (scene === 'share') {
+            const p = people.get('p1')
+            p.screenShareEnabled = true
+            p.screenShareTracks = { video: screenStream().getVideoTracks()[0] }
+        }
+        if (scene === 'meshare') self.enableScreenShare()
+        self.roomJoined = true
+        self.emit('roomJoined')
+        if (scene === 'poor') window.__rtk.score('p1', 2)
+        if (scene === 'mepoor') window.__rtk.score('self', 2)
+        if (params().get('speak')) window.__rtk.speak(params().get('speak'))
     }
-    if (scene === 'meshare') self.enableScreenShare()
 
     const meeting = {
         self,
         participants,
+        join: async () => {
+            window.__rtk.joins += 1
+            await new Promise((r) => setTimeout(r, 50))
+            if (fails > 0) { fails -= 1; throw new Error('Could not join') }
+            enterRoom()
+        },
         leave: async () => { self.emit('roomLeft', { state: 'left' }) },
     }
     window.__rtk = {
         meeting,
         devices: [],
+        joins: 0,
         speak: (id) => participants.emit('activeSpeaker', { peerId: id, volume: 80 }),
         join: () => add(new Person('p2', 'Ruth Okafor', 'third')),
         leave: (id) => { const p = people.get(id); people.delete(id); joined.emit('participantLeft', p) },
@@ -137,12 +154,6 @@ const makeMeeting = ({ defaults = {} }) => {
             ? self.emit('mediaScoreUpdate', { kind: 'video', isScreenshare: false, score })
             : participants.emit('mediaScoreUpdate', { participantId: id, kind: 'video', isScreenshare: false, score })),
     }
-    setTimeout(() => {
-        self.emit('roomJoined')
-        if (scene === 'poor') window.__rtk.score('p1', 2)
-        if (scene === 'mepoor') window.__rtk.score('self', 2)
-        if (params().get('speak')) window.__rtk.speak(params().get('speak'))
-    }, 50)
     return meeting
 }
 

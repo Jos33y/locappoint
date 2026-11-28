@@ -604,3 +604,7 @@
     .lc-room__me,
     .lc-room__time { transition: none; }
 }
+
+/* callfix2: joining the room failed. Said where the person is looking, with what to do. */
+.lc-room__failed { inset: 0; height: fit-content; max-width: 420px; margin: auto; text-align: center; }
+.lc-room__failed-do { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-5); }

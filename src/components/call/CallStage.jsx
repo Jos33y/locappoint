@@ -7,6 +7,7 @@ import {
 import { minutesUntil } from '../../services/calls'
 import { rtkTheme } from './rtkTheme'
 import { Connecting } from './CallLoading'
+import { Button } from '../ui/Button'
 import { useRoom } from './useRoom'
 import '../../styles/app/call-room.css'
 
@@ -222,6 +223,20 @@ const CallStage = ({ entry, authToken, way, media, onLeft, onSwitch }) => {
     const closesAt = Date.parse(entry.closes_at)
     const switching = useRef(null)
     const closing = useRef(false)
+    // callfix2: init only gets the room ready; nobody is in it until meeting.join(). Without this both
+    // sides saw "Waiting for" for ever. joining, in, or failed (said on screen, with Try again).
+    const [entered, setEntered] = useState('joining')
+    const joinedFor = useRef(null)
+    const enter = useCallback((m) => {
+        setEntered('joining')
+        Promise.resolve().then(() => m.join()).then(() => setEntered('in')).catch(() => setEntered('failed'))
+    }, [])
+    useEffect(() => {
+        if (!meeting || joinedFor.current === meeting) return
+        joinedFor.current = meeting
+        if (meeting.self?.roomJoined) setEntered('in')
+        else enter(meeting)
+    }, [meeting, enter])
     const both = Array.isArray(entry.ways) ? entry.ways.length > 1 : true
     const audioOnly = way === 'audio'
 
@@ -280,7 +295,7 @@ const CallStage = ({ entry, authToken, way, media, onLeft, onSwitch }) => {
             setBusy('')
         }
     }, [meeting, busy])
-    const leave = () => { setMenu(false); meeting?.leave().catch(() => setLeft(true)) }
+    const leave = () => { setMenu(false); if (entered !== 'in') { closing.current = true; meeting?.leave().catch(() => {}); onLeft(); return } meeting?.leave().catch(() => setLeft(true)) }
     const fullScreen = () => {
         setMenu(false)
         if (document.fullscreenElement) document.exitFullscreen?.()
@@ -332,7 +347,20 @@ const CallStage = ({ entry, authToken, way, media, onLeft, onSwitch }) => {
             )}
 
             <RealtimeKitProvider value={meeting} fallback={<Connecting name={entry.other_name} />}>
-                {room && (
+                {entered === 'joining' && <Connecting name={entry.other_name} />}
+                {entered === 'failed' && (
+                    <main className="lc-room__stage is-alone">
+                        <div className="lc-room__waiting lc-room__failed" role="alert">
+                            <p className="lc-room__waiting-title">We could not connect you to the call</p>
+                            <p className="lc-room__waiting-text">Check your internet connection, then try again. If it keeps happening, leave and join again from your booking.</p>
+                            <div className="lc-room__failed-do">
+                                <Button onClick={() => enter(meeting)}>Try again</Button>
+                                <Button variant="secondary" onClick={leave}>Leave</Button>
+                            </div>
+                        </div>
+                    </main>
+                )}
+                {room && entered === 'in' && (
                     <main className={`lc-room__stage${presenter ? ' is-sharing' : ''}${person ? '' : ' is-alone'}`}>
                         {presenter ? (
                             <>
@@ -361,7 +389,7 @@ const CallStage = ({ entry, authToken, way, media, onLeft, onSwitch }) => {
                 <RtkParticipantsAudio meeting={meeting} />
             </RealtimeKitProvider>
 
-            {room && (
+            {room && entered === 'in' && (
                 <nav className="lc-room__controls" aria-label="Call controls">
                     <Control icon={room.self.audio ? Mic : MicOff} label={room.self.audio ? 'Turn microphone off' : 'Turn microphone on'} tone={room.self.audio ? 'on' : 'off'} pressed={!room.self.audio} onClick={() => toggle('audio')} />
                     {!audioOnly && <Control icon={room.self.video ? Video : VideoOff} label={room.self.video ? 'Turn camera off' : 'Turn camera on'} tone={room.self.video ? 'on' : 'off'} pressed={!room.self.video} onClick={() => toggle('video')} />}
