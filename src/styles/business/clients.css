@@ -361,23 +361,17 @@
 .lc-cli-hist__what span { color: var(--lc-ink-3); font-size: var(--lc-t-micro); }
 
 .lc-cli-hist__out {
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
-    padding: 0 var(--space-2);
-    border-radius: var(--radius-full);
-    background: var(--lc-line);
+    background: var(--lc-well);
+    box-shadow: inset 0 0 0 1px var(--lc-line);
     color: var(--lc-ink-2);
-    font-size: var(--lc-t-micro);
-    font-weight: var(--font-weight-semibold);
-    white-space: nowrap;
 }
 
-.lc-cli-hist__out.is-came { background: var(--lc-success-tint); color: var(--lc-success); }
-.lc-cli-hist__out.is-upcoming,
-.lc-cli-hist__out.is-waiting { background: var(--lc-info-tint); color: var(--lc-info); }
-.lc-cli-hist__out.is-no_show,
-.lc-cli-hist__out.is-late_cancel { background: var(--lc-warning-tint); color: var(--lc-warning); }
+/* Same colours as the booking status everywhere: waiting amber, coming blue, came green, no-show red. */
+.lc-cli-hist__out.is-came { background: var(--lc-success-tint); color: var(--lc-success); box-shadow: none; }
+.lc-cli-hist__out.is-upcoming { background: var(--lc-info-tint); color: var(--lc-info); box-shadow: none; }
+.lc-cli-hist__out.is-waiting,
+.lc-cli-hist__out.is-late_cancel { background: var(--lc-warning-tint); color: var(--lc-warning); box-shadow: none; }
+.lc-cli-hist__out.is-no_show { background: var(--lc-danger-tint); color: var(--lc-danger); box-shadow: none; }
 
 /* Empty */
 

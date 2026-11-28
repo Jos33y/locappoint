@@ -1,8 +1,20 @@
-import { useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
+import { useEdgeFade } from './useEdgeFade'
 
 export const Segmented = ({ options, value, onChange, label }) => {
     const refs = useRef([])
+    const box = useRef(null)
     const index = options.findIndex((o) => o.value === value)
+    useEdgeFade(box, [options.length])
+    // When the options scroll sideways, the picked one is brought into view (clean2 V2).
+    useLayoutEffect(() => {
+        const el = box.current
+        const picked = refs.current[index]
+        if (!el || !picked || el.scrollWidth <= el.clientWidth) return
+        const b = el.getBoundingClientRect()
+        const a = picked.getBoundingClientRect()
+        if (a.left < b.left || a.right > b.right) el.scrollLeft += (a.left + a.width / 2) - (b.left + b.width / 2)
+    }, [index])
 
     const onKeyDown = (event) => {
         if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
@@ -13,7 +25,7 @@ export const Segmented = ({ options, value, onChange, label }) => {
     }
 
     return (
-        <div className="ui-seg" role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
+        <div ref={box} className="ui-seg" role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
             {options.map((option, i) => (
                 <button
                     key={option.value}

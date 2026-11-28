@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowDownRight, ArrowUpRight, Check, Plus, QrCode } from 'lucide-react'
+import { ArrowDown, ArrowDownRight, ArrowUpRight, Check, Plus, QrCode } from 'lucide-react'
 import { useWorkspace } from '../../components/business/WorkspaceContext'
 import Agenda from '../../components/business/Agenda'
 import StaffFilter from '../../components/business/StaffFilter'
@@ -254,18 +254,29 @@ const Today = () => {
         }
     }
 
-    // Bookings waiting on the owner today. Once closed they sit at the end of the next-day panel.
+    // Bookings waiting on the owner today. The card is the heads-up; Confirm lives on the booking in
+    // the timeline, so a row takes the owner there (clean2). Without the row on screen, it opens.
+    const goTo = (b) => {
+        const row = document.getElementById(`lc-agenda-${b.id}`)
+        if (!row) return openBooking(b)
+        const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        row.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' })
+        row.classList.remove('is-spot')
+        void row.offsetWidth
+        row.classList.add('is-spot')
+        ;(row.querySelector('.biz-agenda__confirm') || row.querySelector('.biz-agenda__open'))?.focus({ preventScroll: true })
+    }
     const needs = pending.length > 0 ? (
         <div className="biz-ov__needs">
             <h2 className="biz-ov__h2">{pending.length === 1 ? '1 booking waits for you' : `${pending.length} bookings wait for you`}</h2>
             <ul className="biz-pending">
                 {pending.map((b) => (
                     <li key={b.id}>
-                        <button type="button" className="biz-pending__open" onClick={() => openBooking(b)}>
+                        <button type="button" className="biz-pending__open" onClick={() => goTo(b)}>
                             <span className="biz-num">{b.appointment_time.slice(0, 5)}</span>
-                            <span>{b.client_name}</span>
+                            <span className="biz-pending__who">{b.client_name}</span>
+                            <ArrowDown className="biz-pending__go" size={16} aria-hidden="true" />
                         </button>
-                        <button type="button" className="btn btn--secondary btn--sm" onClick={() => confirm(b)}>Confirm</button>
                     </li>
                 ))}
             </ul>

@@ -69,3 +69,17 @@
     outline: 2px solid var(--azure);
     outline-offset: 2px;
 }
+
+/* clean2 D2 and D4: on phones a closed day is the empty outlined cell (its label still says Closed),
+   and the days touch so each tap area is as wide as the screen allows; a transparent border keeps
+   the 4px look between them. */
+@media (max-width: 719px) {
+    .lc-month__closed { display: none; }
+}
+@media (max-width: 479px) {
+    .lc-month { padding: var(--space-1); }
+    .lc-month__days { gap: 0; }
+    .lc-month__dow { gap: 0; }
+    .lc-month__day { border: 2px solid transparent; background-clip: padding-box; padding: 6px; }
+    .lc-month__day.is-closed { box-shadow: inset 0 0 0 1px var(--lc-line); }
+}

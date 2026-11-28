@@ -149,3 +149,9 @@
 
 .biz-bkl__filters .ui-seg { width: max-content; max-width: 100%; }
 .biz-bkl__filters .ui-seg button { flex: none; white-space: nowrap; }
+
+/* clean2: the clear button keeps its 28px look with a 44px tap area. */
+@media (pointer: coarse) {
+    .biz-bkl__search button { position: relative; }
+    .biz-bkl__search button::after { content: ''; position: absolute; inset: -8px; border-radius: inherit; }
+}

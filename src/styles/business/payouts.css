@@ -247,13 +247,9 @@
 }
 
 .biz-pay__needlist li {
-    padding: 6px 12px;
-    border-radius: var(--radius-full);
     background: var(--lc-warning-tint);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lc-warning) 45%, transparent);
     color: var(--lc-ink-1);
-    font-size: var(--lc-t-label);
-    font-weight: var(--font-weight-medium);
 }
 
 .biz-card.is-paused .biz-pay__needlist li,
@@ -278,24 +274,16 @@
 }
 
 .biz-pay__live {
-    display: inline-flex;
     flex: none;
-    align-items: center;
-    gap: 8px;
     align-self: flex-start;
     margin-left: auto;
-    padding: 4px 12px 4px 10px;
-    border-radius: var(--radius-full);
     background: var(--lc-success-tint);
     color: var(--lc-success);
-    font-size: var(--lc-t-label);
-    font-weight: var(--font-weight-semibold);
-    white-space: nowrap;
 }
 
 .biz-pay__live i {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
     border-radius: var(--radius-full);
     background: currentColor;
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--lc-success) 25%, transparent);
@@ -515,14 +503,9 @@
 
 .biz-pay__gap {
     margin-bottom: 3px;
-    padding: 2px 10px;
-    border-radius: var(--radius-full);
     background: var(--lc-well);
     box-shadow: inset 0 0 0 1px var(--lc-line);
     color: var(--lc-ink-2);
-    font-size: var(--lc-t-micro);
-    font-weight: var(--font-weight-semibold);
-    white-space: nowrap;
 }
 
 .biz-pay__days {
@@ -787,11 +770,6 @@
     }
 }
 
-@media (max-width: 359px) {
-    .biz-pay__stopsub {
-        font-size: 10px;
-    }
-}
 
 .biz-pay__wait {
     color: var(--lc-ink-3);

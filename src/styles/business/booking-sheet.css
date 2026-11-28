@@ -70,33 +70,25 @@
 }
 
 .biz-bks__status {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 26px;
-    padding: 0 var(--space-3);
-    border-radius: var(--radius-full);
-    background: var(--lc-line);
+    background: var(--lc-well);
+    box-shadow: inset 0 0 0 1px var(--lc-line);
     color: var(--lc-ink-2);
-    font-size: var(--lc-t-micro);
-    font-weight: var(--font-weight-semibold);
-    white-space: nowrap;
 }
 
 .biz-bks__dot {
     flex: none;
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
     border-radius: var(--radius-full);
     background: currentColor;
 }
 
 /* Amber is the colour of a confirmation; waiting is the client's question to you. */
-.biz-bks__status.is-confirmed { background: var(--lc-warning-tint); color: var(--lc-warning); }
-.biz-bks__status.is-pending { background: var(--lc-info-tint); color: var(--lc-info); }
-.biz-bks__status.is-completed { background: var(--lc-success-tint); color: var(--lc-success); }
+.biz-bks__status.is-confirmed { background: var(--lc-info-tint); color: var(--lc-info); box-shadow: none; }
+.biz-bks__status.is-pending { background: var(--lc-warning-tint); color: var(--lc-warning); box-shadow: none; }
+.biz-bks__status.is-completed { background: var(--lc-success-tint); color: var(--lc-success); box-shadow: none; }
 .biz-bks__status.is-cancelled,
-.biz-bks__status.is-no_show { background: var(--lc-danger-tint); color: var(--lc-danger); }
+.biz-bks__status.is-no_show { background: var(--lc-danger-tint); color: var(--lc-danger); box-shadow: none; }
 
 .biz-bks__svc-name {
     font-size: var(--lc-t-body);

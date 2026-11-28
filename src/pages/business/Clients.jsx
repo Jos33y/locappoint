@@ -189,7 +189,7 @@ const ClientSheet = ({ client, money, onClose, onBook, onNoted }) => {
                                         <strong>{v.service || 'Service removed'}</strong>
                                         {(v.staff || v.price != null) && <span>{[v.staff, v.price != null ? money(v.price) : null].filter(Boolean).join(', ')}</span>}
                                     </span>
-                                    <span className={`lc-cli-hist__out is-${v.status === 'pending' ? 'waiting' : v.outcome}`}>{v.status === 'pending' ? 'Waiting' : OUTCOME_LABEL[v.outcome]}</span>
+                                    <span className={`lc-cli-hist__out is-${v.status === 'pending' ? 'waiting' : v.outcome}`}>{v.status === 'pending' ? 'Needs confirming' : OUTCOME_LABEL[v.outcome]}</span>
                                 </li>
                             ))}
                         </ol>

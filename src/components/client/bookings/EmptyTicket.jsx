@@ -17,7 +17,7 @@ export const EmptyTicket = () => (
         </svg>
         <div className="lc-cl-empty__text">
             <h2>Nothing booked yet</h2>
-            <p>Find a barber, salon or clinic, pick a free time and your ticket shows up here.</p>
+            <p>Find a business near you, pick an open time and your ticket shows up here.</p>
         </div>
         <Button icon={Search} to="/client/search">Find a place</Button>
     </div>

@@ -467,12 +467,9 @@
 }
 
 .biz-bp__gain {
-    padding: 2px 8px;
-    border-radius: var(--radius-full);
     background: var(--lc-success-tint);
     color: var(--lc-success);
     font-family: var(--lc-font-mono);
-    font-size: 12px;
     font-variant-numeric: tabular-nums;
 }
 

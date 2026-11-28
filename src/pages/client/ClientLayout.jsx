@@ -112,7 +112,7 @@ const ClientLayout = () => {
                         {location.pathname !== '/client/search' && (
                             <Link to="/client/search" className="biz-search lc-cl-search">
                                 <Search size={16} aria-hidden="true" />
-                                <span>Find a barber, salon or clinic</span>
+                                <span>Find a business near you</span>
                             </Link>
                         )}
                         <div className="biz-topbar__actions lc-cl-topacts">

@@ -294,14 +294,15 @@ a.ui-btn--quiet:hover { color: var(--lc-ink-1); }
     background: currentColor;
 }
 
-.ui-status--sm { padding: 1px 8px 1px 6px; font-size: var(--lc-t-micro); }
-.ui-status--md { padding: 3px 10px 3px 8px; font-size: 12px; }
+/* clean2: one tag size everywhere, the same as the owner tags below: 24px, 12px text, dot side 8px. */
+.ui-status--sm,
+.ui-status--md { height: 24px; padding: 0 10px 0 8px; font-size: var(--lc-t-micro); line-height: 1; vertical-align: middle; }
 
 .ui-status--success { background: var(--lc-success-tint); color: var(--lc-success); }
 .ui-status--warning { background: var(--lc-warning-tint); color: var(--lc-warning); }
 .ui-status--danger { background: var(--lc-danger-tint); color: var(--lc-danger); }
 .ui-status--info { background: var(--lc-info-tint); color: var(--lc-info); }
-.ui-status--neutral { background: var(--lc-card); color: var(--lc-ink-3); }
+.ui-status--neutral { background: var(--lc-well); box-shadow: inset 0 0 0 1px var(--lc-line); color: var(--lc-ink-2); }
 
 
 .ui-skel {
@@ -1028,3 +1029,28 @@ select optgroup {
         inset: -4px;
     }
 }
+
+/* clean2: one tag. Every text tag on the owner screens shares this size; each class keeps only its
+   colour and place. Neutral is the well with a 1px line; tones are a tint with the text in the tone. */
+.biz-bks__status, .biz-pay__needlist li, .biz-pay__live, .biz-pay__gap, .biz-bp__gain, .biz-paystate,
+.biz-agenda__free, .biz-soon, .biz-status, .lc-team-tag, .lc-cli-hist__out, .biz-svc__hidden {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: var(--radius-full);
+    font-size: var(--lc-t-micro);
+    font-weight: var(--font-weight-medium);
+    line-height: 1;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+/* With a dot in front, the dot side is 2px tighter so it reads centred. */
+.biz-bks__status, .biz-pay__live, .biz-paystate, .biz-status { padding-left: 8px; }
+
+/* clean2 V2: a sideways strip fades at the edge that holds more (useEdgeFade sets the classes). */
+.is-more-end { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+.is-more-start { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); }
+.is-more-start.is-more-end { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }

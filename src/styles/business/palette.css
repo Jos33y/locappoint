@@ -55,7 +55,7 @@
     background: var(--lc-raised);
     color: var(--lc-ink-3);
     font-family: var(--lc-font-mono);
-    font-size: 11px;
+    font-size: var(--lc-t-micro);
 }
 
 .lc-cmd__list {

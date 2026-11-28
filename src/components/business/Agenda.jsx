@@ -122,7 +122,7 @@ const Agenda = ({ dateKey, bookings, blocks, hours, staff, members, nowMinutes, 
                 const { booking } = item
                 const done = past || (nowMinutes != null && item.end <= nowMinutes)
                 return (
-                    <li key={booking.id} className={`biz-agenda__row${done ? ' is-past' : ''}`}>
+                    <li key={booking.id} id={`lc-agenda-${booking.id}`} className={`biz-agenda__row${done ? ' is-past' : ''}`}>
                         <span className="biz-agenda__time biz-num">
                             {shortTime(booking.appointment_time)}
                             <span className="biz-agenda__end">{minutesToLabel(item.end)}</span>

@@ -324,7 +324,7 @@
 
 .biz-weekrings__day.is-closed .biz-weekrings__num { color: var(--lc-ink-4); }
 
-.biz-weekrings__fig { color: var(--lc-ink-1); font-size: 12px; font-weight: var(--font-weight-semibold); }
+.biz-weekrings__fig { min-height: 1.2em; color: var(--lc-ink-1); font-size: 12px; font-weight: var(--font-weight-semibold); }
 
 .biz-weekrings__fig.is-word { color: var(--lc-ink-3); font-weight: var(--font-weight-medium); }
 
@@ -695,3 +695,11 @@
 .biz-ov__day.is-evening .biz-slip { flex: none; }
 
 .biz-ring.is-closed .biz-ring__pct { font-size: var(--lc-t-title); }
+
+/* clean2 V3: beside the ring the waiting card sits in the middle of the panel. In the two-column grid
+   the panel is too narrow for it, so the card goes under the ring at full width, title on one line. */
+.biz-ov__dayside:has(> .biz-ov__needs) { justify-content: center; }
+@media (min-width: 1180px) {
+    .biz-ov__day:has(.biz-ov__needs) { flex-direction: column; align-items: stretch; }
+    .biz-ov__day:has(.biz-ov__needs) .biz-ring { align-self: center; }
+}

@@ -736,3 +736,9 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
+
+/* clean2: same look, a 44px tap area. */
+@media (pointer: coarse) {
+    .lc-ins-stmt__step { position: relative; }
+    .lc-ins-stmt__step::after { content: ''; position: absolute; inset: -2px; border-radius: inherit; }
+}

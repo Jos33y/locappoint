@@ -74,7 +74,7 @@ const Invite = () => {
             <header className="biz-page__head">
                 <div>
                     <h1 className="biz-page__title">Invite a business</h1>
-                    <p className="lc-inv__lead">Know a barber, salon or clinic that should be on LocAppoint? Send them your link. You earn points as they grow.</p>
+                    <p className="lc-inv__lead">Know a business that should be on LocAppoint? Send them your link. You earn points as they grow.</p>
                 </div>
             </header>
 

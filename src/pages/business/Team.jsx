@@ -371,7 +371,7 @@ const Team = () => {
                                                 {[
                                                     m.services.length ? `${m.services.filter((id) => activeServices.some((s) => s.id === id)).length} of ${activeServices.length} services` : 'Every service',
                                                     m.own ? 'own hours' : 'opening hours',
-                                                    m.upcoming ? `${m.upcoming} ahead` : null,
+                                                    m.upcoming ? (m.upcoming === 1 ? '1 booking ahead' : `${m.upcoming} bookings ahead`) : null,
                                                 ].filter(Boolean).join(', ')}
                                             </span>
                                         </span>

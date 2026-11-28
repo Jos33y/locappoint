@@ -1,11 +1,13 @@
 import { useLayoutEffect, useRef } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
+import { useEdgeFade } from '../ui/useEdgeFade'
 import '../../styles/business/hubnav.css'
 
 // On a narrow phone the tabs scroll sideways; the open one is always brought into view.
 const HubNav = ({ hub }) => {
     const track = useRef(null)
     const { pathname } = useLocation()
+    useEdgeFade(track, [hub.pages.length])
 
     // Measured on screen, not by offsetLeft: the track is not the tabs' offset parent. Centred again
     // whenever the tabs change size (the web font arriving, the page settling), not only on navigation.

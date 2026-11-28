@@ -337,7 +337,7 @@
     flex: 1;
     display: flex;
     gap: var(--space-3);
-    min-height: 40px;
+    min-height: 44px;
     align-items: center;
     padding: 0;
     border: 0;
@@ -485,17 +485,9 @@
 
 /* call1b3: the free first call or visit, tagged in the day. */
 .biz-agenda__free {
-    display: inline-flex;
-    align-items: center;
-    min-height: 20px;
     margin-left: var(--space-2);
-    padding: 0 var(--space-2);
-    border-radius: var(--radius-full);
     background: var(--lc-success-tint);
     color: var(--lc-success);
-    font-size: var(--lc-t-micro);
-    font-weight: var(--font-weight-semibold);
-    vertical-align: 1px;
 }
 
 .biz-agenda__state {
@@ -898,4 +890,24 @@
 @media (pointer: coarse) {
     .biz-agenda__confirm,
     .biz-agenda__book { min-height: 44px; }
+}
+
+/* clean2: the waiting card points down to the booking; the arrow sits at the end of the row. */
+.biz-pending__who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.biz-pending__go { flex: none; color: var(--signal); }
+
+/* Arriving from the card: the booking's card glows amber once, then settles. */
+.biz-agenda__row { scroll-margin: calc(var(--header-height, 64px) + var(--space-6)) 0 var(--space-16); }
+.biz-agenda__row.is-spot .biz-agenda__card { animation: lc-agenda-spot 1.6s var(--lc-ease) 1; }
+@keyframes lc-agenda-spot {
+    0%, 35% { box-shadow: 0 0 0 2px var(--signal); }
+    100% { box-shadow: 0 0 0 2px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .biz-agenda__row.is-spot .biz-agenda__card { animation: none; box-shadow: 0 0 0 2px var(--signal); }
+}
+
+/* Confirm is one button everywhere: the amber outline of a booking that needs confirming, 44px on touch. */
+@media (pointer: coarse) {
+    .biz-agenda__confirm { min-height: 44px; }
 }
