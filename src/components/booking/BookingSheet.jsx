@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, CalendarClock, Clock, CreditCard, Globe2 } from 'lucide-react'
-import { Button, Chip, ChipGroup, Segmented, Sheet } from '../ui'
+import { Button, Chip, ChipGroup, PopAlert, Segmented, Sheet } from '../ui'
 import { useNow } from '../business/ShopClock'
 import { useAuth } from '../../hooks/useAuth'
 import { durationLabel, menuPrice, zonedNow } from '../../services/business'
@@ -135,6 +135,10 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
     const [minutes, setMinutes] = useState(held?.minutes ?? null)
     const [busy, setBusy] = useState({})
     const [notice, setNotice] = useState('')
+    // sheetalert1: how a notice reads: danger (it cannot go ahead), warning (fix or pick again), info.
+    const [noticeTone, setNoticeTone] = useState('warning')
+    const [hiddenAlert, setHiddenAlert] = useState('')
+    const say = (text, tone = 'warning') => { setNoticeTone(tone); setNotice(text) }
     // Set when the business is not taking online bookings from this person: the notice offers a way to tell us.
     const [contest, setContest] = useState(false)
     const [sending, setSending] = useState(false)
@@ -260,6 +264,14 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
     }
 
     const accountEmail = userProfile?.email || user?.email || ''
+    // sheetalert1: the first field to fix, brought into view with the cursor in it.
+    const showFirstProblem = () => {
+        const field = document.querySelector('.ui-sheet [aria-invalid="true"]')
+        if (!field) return
+        const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        field.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' })
+        field.focus({ preventScroll: true })
+    }
     const confirm = async () => {
         const problems = {}
         const email = accountEmail || details.email.trim().toLowerCase()
@@ -280,7 +292,11 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
             }
         }
         setErrors(problems)
-        if (Object.keys(problems).length) return
+        if (Object.keys(problems).length) {
+            setHiddenAlert('')
+            requestAnimationFrame(showFirstProblem)
+            return
+        }
         setSending(true)
         setNotice('')
         try {
@@ -332,7 +348,7 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
         } catch (err) {
             await abandonPayment(id).catch(() => {})
             setHeldId(null)
-            setNotice(err.message || 'The payment page could not open. Try again.')
+            say(err.message || 'The payment page could not open. Try again.')
         }
     }
 
@@ -344,7 +360,7 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
             setPayRef(ref)
             await openPayoutLink(url)
         } catch (err) {
-            setNotice(err.message)
+            say(err.message || 'The payment page could not open. Try again.')
         } finally {
             setReopening(false)
         }
@@ -372,9 +388,9 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
                     setMinutes(null)
                     setBusy({})
                     setStep('time')
-                    setNotice(s.state === 'refunding'
+                    say(s.state === 'refunding'
                         ? 'Your payment arrived after the time was let go. It is being refunded in full.'
-                        : 'The payment did not finish, so the time was let go. Pick a time again.')
+                        : 'The payment did not finish, so the time was let go. Pick a time again.', s.state === 'refunding' ? 'info' : 'warning')
                 }
             } catch (err) {
                 console.error('Payment check failed:', err)
@@ -393,10 +409,12 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
         if (TAKEN.includes(err?.code)) {
             setMinutes(null)
             setStep('time')
-            setNotice('That time was just taken. Pick another one.')
+            say('That time was just taken. Pick another one.')
             fetchDay(dayKey)
+        } else if (USER_ERRORS.includes(err?.code) && err.message) {
+            say(err.message, 'danger')
         } else {
-            setNotice(USER_ERRORS.includes(err?.code) && err.message ? err.message : fallback)
+            say(fallback)
         }
     }
 
@@ -423,6 +441,45 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
         if (step === 'done') clearPending()
         onClose()
     }
+
+    // sheetalert1: one pop-up at a time, just above the button the person pressed, until it is fixed,
+    // acted on or put away. Fields to fix come first, then what the booking was told, then a time
+    // that is no longer free, then a price that could not be checked.
+    const FIELD_WORDS = { name: 'your name', email: 'your email', phone: 'your phone', address: 'the address', zone: 'your area' }
+    const toFix = step === 'review' ? Object.keys(errors).filter((k) => errors[k]) : []
+    const listWords = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`)
+    const contestAction = contest
+        ? (user ? { label: 'Something wrong? Tell LocAppoint', onClick: () => navigate('/client/support') } : { label: 'Something wrong? Tell LocAppoint', href: 'mailto:hello@locappoint.com?subject=I%20cannot%20book%20a%20business' })
+        : null
+    let alert = null
+    if (toFix.length) {
+        alert = {
+            key: `fix:${toFix.join()}`,
+            tone: 'warning',
+            title: toFix.length === 1 ? errors[toFix[0]] : `${toFix.length} things to fix: ${listWords(toFix.map((k) => FIELD_WORDS[k] || k))}`,
+            action: { label: 'Show me', onClick: showFirstProblem },
+        }
+    } else if (notice && ['time', 'review', 'paying'].includes(step)) {
+        const action = contestAction
+            || (/free first calls?/i.test(notice) ? { label: 'Pick another service', onClick: close } : null)
+            || (/Create a free account/.test(notice) ? { label: 'Create a free account', onClick: () => toAuth('signup') } : null)
+            || (step === 'review' && /Pick (again|another)/.test(notice) ? { label: 'Pick another time', onClick: () => { setNotice(''); setMinutes(null); setStep('time') } } : null)
+        alert = { key: `notice:${notice}`, tone: noticeTone, title: notice, action }
+    } else if (clash) {
+        alert = {
+            key: `clash:${minutes}`,
+            tone: 'warning',
+            title: slotZone || tripMinutes
+                ? `With the travel to ${slotZone || 'your address'}, ${clock(minutes)} no longer works for ${business.business_name}.`
+                : `${clock(minutes)} is no longer free.`,
+            action: { label: 'Pick another time', onClick: () => { setMinutes(null); setStep('time') } },
+        }
+    } else if (step === 'review' && !move && !owner && quote.state === 'error') {
+        alert = { key: 'quote', tone: 'warning', title: 'We could not check how this booking is paid.', action: { label: 'Try again', onClick: () => setQuoteTry((n) => n + 1) } }
+    }
+    const pop = alert && alert.key !== hiddenAlert
+        ? <PopAlert tone={alert.tone} title={alert.title} action={alert.action} onClose={() => setHiddenAlert(alert.key)} />
+        : null
 
     let footer = null
     if (step === 'time') {
@@ -455,6 +512,7 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
             </div>
         )
     }
+    if (pop) footer = <>{pop}{footer}</>
 
     const event = minutes === null ? null : {
         id: move?.id,
@@ -502,14 +560,6 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
                     )}
                     {rebook && <RebookNote rebook={rebook} staffId={staffId} onStaff={pickStaff} picked={dayKey} usual={usual} />}
                     <DayStrip days={days} selected={dayKey} onSelect={pickDay} duration={duration} nowMinutes={nowMinutes} usual={usual} />
-                    {notice && (
-                        <p className="lc-bk-notice" role="alert">
-                            {notice}
-                            {contest && (user
-                                ? <> <button type="button" className="lc-bk-link" onClick={() => navigate('/client/support')}>Something wrong? Tell LocAppoint</button></>
-                                : <> <a className="lc-bk-link" href="mailto:hello@locappoint.com?subject=I%20cannot%20book%20a%20business">Something wrong? Tell LocAppoint</a></>)}
-                        </p>
-                    )}
                     <TimeGrid
                         state={entry?.state || 'loading'}
                         windows={windows}
@@ -539,14 +589,6 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
                         </div>
                     )}
                     <BookingTicket business={business} service={service} dateKey={dayKey} minutes={minutes} pay={!owner} quote={online ? quote.data : movedPaid} paid={Boolean(movedPaid)} mode={mode} travel={travel} zone={move?.client_zone || visit.place?.zone || visit.zone} />
-                    {clash && (
-                        <p className="lc-bk-notice" role="alert">
-                            {slotZone || tripMinutes
-                                ? `With the travel to ${slotZone || 'your address'}, ${clock(minutes)} no longer works for ${business.business_name}.`
-                                : `${clock(minutes)} is no longer free.`}
-                            {' '}<button type="button" className="lc-bk-link" onClick={() => { setMinutes(null); setStep('time') }}>Pick another time</button>
-                        </p>
-                    )}
                     {mode === 'online' && yourTime({ dateKey: dayKey, minutes, timeZone }) && (
                         <p className="lc-fmt-zone">
                             <Globe2 size={15} aria-hidden="true" />
@@ -601,19 +643,6 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
                         <p className="lc-bk-paynote">On Stripe's page you can save your card, so paying here next time is one tap.</p>
                     )}
                     {!move && !owner && quote.state === 'ready' && !online && <p className="lc-bk-paynote">Booking is free. Nothing is charged online.</p>}
-                    {!move && !owner && quote.state === 'error' && (
-                        <p className="lc-bk-notice" role="alert">
-                            We could not check how this booking is paid. <button type="button" className="lc-bk-link" onClick={() => setQuoteTry((n) => n + 1)}>Try again</button>
-                        </p>
-                    )}
-                    {notice && (
-                        <p className="lc-bk-notice" role="alert">
-                            {notice}
-                            {contest && (user
-                                ? <> <button type="button" className="lc-bk-link" onClick={() => navigate('/client/support')}>Something wrong? Tell LocAppoint</button></>
-                                : <> <a className="lc-bk-link" href="mailto:hello@locappoint.com?subject=I%20cannot%20book%20a%20business">Something wrong? Tell LocAppoint</a></>)}
-                        </p>
-                    )}
                 </>
             )}
 
@@ -627,14 +656,6 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
                     <div className="lc-bk-paying__actions">
                         <Button variant="secondary" loading={reopening} onClick={reopen}>Open the payment page again</Button>
                     </div>
-                    {notice && (
-                        <p className="lc-bk-notice" role="alert">
-                            {notice}
-                            {contest && (user
-                                ? <> <button type="button" className="lc-bk-link" onClick={() => navigate('/client/support')}>Something wrong? Tell LocAppoint</button></>
-                                : <> <a className="lc-bk-link" href="mailto:hello@locappoint.com?subject=I%20cannot%20book%20a%20business">Something wrong? Tell LocAppoint</a></>)}
-                        </p>
-                    )}
                 </div>
             )}
 

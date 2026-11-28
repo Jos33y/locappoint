@@ -66,13 +66,17 @@
     flex: 1;
     overflow-y: auto;
     scrollbar-width: thin;
-    padding: var(--space-2) var(--space-5) var(--space-5);
+    /* sheetalert1: --pop-room is the height of a PopAlert over the bottom, so nothing hides under it. */
+    padding: var(--space-2) var(--space-5) calc(var(--space-5) + var(--pop-room, 0px));
+    scroll-padding-bottom: var(--pop-room, 0px);
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
 }
 
 .ui-sheet__foot {
+    /* sheetalert1: a PopAlert rises from here, above the button that was pressed. */
+    position: relative;
     padding: var(--space-3) var(--space-5) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--lc-line);
 }

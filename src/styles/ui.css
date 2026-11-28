@@ -1054,3 +1054,67 @@ select optgroup {
 .is-more-end { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
 .is-more-start { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); }
 .is-more-start.is-more-end { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+
+/* sheetalert1: the pop-up that cannot be missed. It rises just above the footer it lives in, over the
+   content, across the sheet's width; tinted by meaning on a solid card so it reads over anything. */
+.ui-popalert {
+    position: absolute;
+    left: var(--space-4);
+    right: var(--space-4);
+    bottom: calc(100% + var(--space-2));
+    z-index: 5;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid color-mix(in srgb, var(--pop-tone) 55%, transparent);
+    border-radius: var(--lc-r-lg, 14px);
+    background: color-mix(in srgb, var(--pop-tone) 14%, var(--lc-raised));
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    color: var(--lc-ink-1);
+    text-align: left;
+    animation: ui-popalert-up 220ms var(--lc-ease, ease-out) both;
+}
+.ui-popalert.has-close { padding-right: 48px; }
+.ui-popalert.is-danger { --pop-tone: var(--lc-danger); }
+.ui-popalert.is-warning { --pop-tone: var(--lc-warning); }
+.ui-popalert.is-info { --pop-tone: var(--lc-info); }
+.ui-popalert__icon { flex: none; margin-top: 2px; color: var(--pop-tone); }
+.ui-popalert__body { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.ui-popalert__title { margin: 0; font-size: var(--lc-t-body, 15px); font-weight: var(--font-weight-semibold); line-height: var(--lc-lh-snug, 1.35); overflow-wrap: break-word; }
+.ui-popalert__text { margin: 0; color: var(--lc-ink-2); font-size: var(--lc-t-label, 14px); line-height: var(--lc-lh-snug, 1.35); }
+.ui-popalert__act {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0 0 -10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--lc-ink-1);
+    font: inherit;
+    font-size: var(--lc-t-label, 14px);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+    text-decoration-color: var(--pop-tone);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+}
+.ui-popalert__close {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    color: var(--lc-ink-2);
+    cursor: pointer;
+}
+.ui-popalert__act:focus-visible, .ui-popalert__close:focus-visible { outline: 2px solid var(--azure); outline-offset: 2px; }
+@keyframes ui-popalert-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ui-popalert { animation: none; } }

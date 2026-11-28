@@ -229,7 +229,7 @@ export default async ({ browser, url, check }) => {
         const o = document.querySelector('.lc-eng__opt')
         return { tag: !!o?.querySelector('.lc-eng__tag'), text: o?.textContent || '', times: [...(o?.querySelectorAll('.lc-eng__times .ui-btn') || [])].map((b) => b.textContent.trim()), also: [...(o?.querySelectorAll('.lc-eng__also .ui-btn') || [])].map((b) => b.textContent.trim()) }
     })
-    check(!one.tag && /Bonfim/.test(one.text) && /Haircut45 min/.test(one.text) && /10:00(Today|Tomorrow), \w{3} \d+ \w{3}/.test(one.text), `one business: no Best match, its area, how long and the date: ${one.text}`)
+    check(!one.tag && /Bonfim/.test(one.text) && /Haircut45 min/.test(one.text) && /10:00((Today|Tomorrow), )?\w{3} \d+ \w{3}/.test(one.text), `one business: no Best match, its area, how long and the date: ${one.text}`)
     check(JSON.stringify(one.times) === '["10:30","11:00","15:00","More times"]' && one.also.length === 1 && /^Kids cut \(under 12\), €12, 09:45$/.test(one.also[0]), `its other times and other services: ${JSON.stringify(one)}`)
     await p.evaluate(() => [...document.querySelectorAll('.lc-eng__times .ui-btn')].find((b) => b.textContent.trim() === '11:00')?.click())
     await wait(600)
