@@ -44,7 +44,7 @@ export const BUILT = [
             'Join anywhere: state or district, town, a pin where you stand',
             'Android app with push, from locappoint.com/app',
             'WhatsApp for owners: accept, decline, on my way',
-            'Calls and chat from the booking; offer any service as a free first call, up to 15 minutes, one per client',
+            'Calls and chat from the booking; offer any service as a free first call, up to 15 minutes, up to 3 per client',
             'Work gallery: up to 12 photos of past work under the services, each checked before it shows, dragged into the order you want',
         ],
     },
