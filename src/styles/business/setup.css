@@ -188,7 +188,6 @@
     gap: var(--space-3);
 }
 
-.lc-setup__footstrength { display: inline-flex; }
 
 .lc-setup__welcome,
 .lc-setup__live {

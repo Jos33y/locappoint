@@ -50,8 +50,8 @@ const BlockPanel = ({ row, onClose, onPrev, onNext, pos, onDone, onGo }) => {
             )}
             foot={(
                 <>
-                    {pending && <button type="button" className="al-btn is-primary" disabled={Boolean(busy)} onClick={() => go('kept')}>{busy === 'kept' ? 'Working' : 'Keep it'}</button>}
-                    {pending && <button type="button" className="al-btn" disabled={Boolean(busy)} onClick={() => go('lifted')}>{busy === 'lifted' ? 'Working' : 'Lift the block'}</button>}
+                    {pending && <button type="button" className="ui-btn ui-btn--dense ui-btn--primary" disabled={Boolean(busy)} onClick={() => go('kept')}>{busy === 'kept' ? 'Working' : 'Keep it'}</button>}
+                    {pending && <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" disabled={Boolean(busy)} onClick={() => go('lifted')}>{busy === 'lifted' ? 'Working' : 'Lift the block'}</button>}
                     <span className="rv-foot-gap" />
                     {row.ticket_id && <IconButton icon={LifeBuoy} label="Safety ticket" onClick={() => onGo('support', { ticket: row.ticket_id })} />}
                     <IconButton icon={Building2} label="The business" onClick={() => onGo('businesses', { business: row.business_id })} />
@@ -152,7 +152,7 @@ const BlocksTab = ({ onCount, onGo }) => {
 
                 <Pills label="Show" value={shown} options={VIEWS} counts={counts} onChange={(v) => { setView({ kview: v === 'pending' ? '' : v, blk: '' }); setPage(0) }} />
 
-                {error && <p className="al-error" role="alert">{error} <button type="button" className="al-btn" onClick={load}>Try again</button></p>}
+                {error && <p className="al-error" role="alert">{error} <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" onClick={load}>Try again</button></p>}
 
                 <div className={`al-card${busy && data ? ' is-busy' : ''}`}>
                     <table className="al-table al-table--blk">

@@ -7,6 +7,7 @@ import { useCity } from '../../../hooks/useCity'
 import { OwnerPhone, daylightOf } from '../home/Drawings'
 import Ticket from '../home/Ticket'
 import { CITY_SAMPLE } from '../home/content'
+import { SAMPLE_PAGES } from '../../../constants/sampleBusiness'
 
 const HOME_PATH = import.meta.env.DEV ? '/?app' : '/'
 
@@ -24,7 +25,9 @@ const Scene = ({ scene, city, booking, daylight }) => {
     if (scene === 'owner') return <OwnerPhone sample={sample} currency={city.currency} />
     if (scene === 'welcome') return <OwnerPhone sample={sample} currency={city.currency} alert={false} daylight={daylight} greeting={`${daylight.greeting}, ${sample.owner}`} />
     if (scene === 'ticket') {
-        if (!booking) return <Ticket city={city.world} sample={sample} currency={city.currency} className="auth-scene__ticket" who={sample.trade} where={sample.area} tileName={`${sample.trade} in ${sample.area}`} />
+        // clean3: the example ticket is from a named business (the one Setup shows), never a trade word.
+        const name = (SAMPLE_PAGES[city.sample] || SAMPLE_PAGES.porto).business.business_name
+        if (!booking) return <Ticket city={city.world} sample={sample} currency={city.currency} className="auth-scene__ticket" who={name} where={sample.area} tileName={name} />
         const [day, time] = splitWhen(booking.when)
         return (
             <Ticket

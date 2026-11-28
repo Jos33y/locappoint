@@ -58,7 +58,7 @@ export default async ({ browser, url, check }) => {
 
     // Book again keeps last time's extras
     p = await open('/client', 390, 844, '&extras=1')
-    await p.evaluate(() => [...document.querySelectorAll('.lc-again .ui-btn, .lc-again .btn')].find((b) => /Book again/.test(b.textContent))?.click())
+    await p.evaluate(() => [...document.querySelectorAll('.lc-again .ui-btn')].find((b) => /Book again/.test(b.textContent))?.click())
     await wait(1400)
     check(await p.evaluate(() => [...document.querySelectorAll('.lc-bk-extras .ui-chip.is-selected')].some((c) => /\+ Beard trim/.test(c.textContent))), 'Book again ticks the extra from last time')
     check(await p.evaluate(() => /Haircut \+ Beard trim/.test(document.querySelector('.lc-bk-again')?.closest('.ui-sheet')?.textContent || document.body.textContent)), 'and books the whole thing')
@@ -68,7 +68,7 @@ export default async ({ browser, url, check }) => {
     await p.close()
 
     p = await open('/client', 390, 844)
-    await p.evaluate(() => [...document.querySelectorAll('.lc-again .ui-btn, .lc-again .btn')].find((b) => /Book again/.test(b.textContent))?.click())
+    await p.evaluate(() => [...document.querySelectorAll('.lc-again .ui-btn')].find((b) => /Book again/.test(b.textContent))?.click())
     await wait(1200)
     check(await p.evaluate(() => !document.querySelector('.lc-bk-extras .ui-chip.is-selected')), 'no extras last time, none ticked')
     await p.close()

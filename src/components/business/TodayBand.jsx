@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Button } from '../ui'
 import CityPattern from '../brand/CityPattern'
 import { LIGHT_WORLDS, patternOf } from '../brand/world'
 
@@ -35,7 +35,7 @@ export const TodayBand = ({ business, daylight, hello, date, status, line, sign,
                 {line && <p className="biz-dayhead__line">{line}</p>}
                 {action && (
                     <div className="biz-band__actions">
-                        <Link className="btn btn--primary" to={action.to}>{action.label}</Link>
+                        <Button to={action.to}>{action.label}</Button>
                     </div>
                 )}
             </div>

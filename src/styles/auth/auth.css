@@ -233,6 +233,7 @@
 
 .auth-form-panel__terms a {
     color: var(--lc-ink-2);
+    white-space: nowrap;
     text-decoration: underline;
     text-decoration-color: var(--lc-line-strong);
     text-underline-offset: 2px;
@@ -584,6 +585,12 @@
     min-width: 0;
 }
 
+.auth-field__hint {
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-label);
+    line-height: var(--lc-lh-snug, 1.35);
+}
+
 .auth-field label {
     display: flex;
     align-items: center;
@@ -675,56 +682,9 @@
     }
 }
 
-.auth-submit {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    width: 100%;
-    min-height: 48px;
+/* clean3: the form's main button is `ui-btn` (large, full width); it only keeps its gap above. */
+.auth-go {
     margin-top: var(--space-1);
-    padding: 0 var(--space-5);
-    border: 1px solid var(--lc-azure-button);
-    border-radius: var(--lc-r-md);
-    background: var(--lc-azure-button);
-    color: var(--lc-on-accent);
-    font-family: var(--lc-font-body);
-    font-size: 15px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color var(--lc-fast) var(--lc-ease), transform var(--lc-fast) var(--lc-ease);
-}
-
-.auth-submit:active:not(:disabled) {
-    transform: scale(0.98);
-}
-
-@media (hover: hover) {
-    .auth-submit:hover:not(:disabled) {
-        border-color: var(--lc-azure-hover);
-        background: var(--lc-azure-hover);
-        color: var(--lc-on-accent);
-    }
-}
-
-.auth-submit:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.auth-submit--ghost {
-    border-color: var(--lc-line-strong);
-    background: transparent;
-    color: var(--lc-ink-1);
-}
-
-@media (hover: hover) {
-    .auth-submit--ghost:hover:not(:disabled) {
-        border-color: var(--lc-ink-3);
-        background: var(--lc-highlight);
-        color: var(--lc-ink-1);
-    }
 }
 
 .auth-switch {
@@ -859,7 +819,6 @@
 
 @media (prefers-reduced-motion: reduce) {
     .auth-tabs__indicator,
-    .auth-submit,
     .auth-oauth {
         transition: none;
     }

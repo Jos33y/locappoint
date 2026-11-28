@@ -1019,10 +1019,6 @@
     gap: var(--space-2);
 }
 
-.biz-actions .btn:first-child {
-    grid-column: 1 / -1;
-}
-
 .biz-move {
     padding-top: var(--space-5);
     border-top: 1px solid var(--lc-line);
@@ -1427,11 +1423,9 @@
 /* Fingers need 44px; a mouse does not, so desktop keeps the tighter controls. */
 @media (pointer: coarse) {
     .biz-seg__btn { min-height: 44px; }
-    .biz-datenav .btn { min-height: 44px; }
+    .biz-datenav .ui-btn { min-height: 44px; }
     /* clean2: same look, a 44px tap area. */
     .biz-iconbtn::after { content: ''; position: absolute; inset: -2px; border-radius: inherit; }
-    /* The older .btn on owner screens is 40px; on touch it takes the full 44 (clean3 merges the styles). */
-    .biz-content .btn { min-height: 44px; }
 }
 
 /* clean2 V6: on a tablet the bar keeps its full-width glass, the four tabs sit together in the middle. */

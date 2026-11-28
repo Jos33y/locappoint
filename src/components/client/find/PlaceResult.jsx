@@ -7,11 +7,13 @@ import { categoryLabel } from '../../../constants/categories'
 import { Stars } from '../../reviews/Stars'
 import { reviewCount } from '../../../services/reviews'
 import { TrustLine } from '../../trust/Trust'
+import { areaName } from '../../business/public/area'
 import '../../../styles/client/find-page.css'
 
 export const PlaceResult = ({ place, from = '/client/search' }) => {
     const status = openStatus(weekFromRows(place.hourRows), place.timezone)
-    const where = [place.neighbourhood?.trim(), place.city].filter(Boolean).join(', ')
+    // clean3 F2: a landmark typed as the area ("Opposite the yellow Mobil filling station") is not a place name.
+    const where = [areaName(place.neighbourhood), place.city].filter(Boolean).join(', ')
     const trade = categoryLabel(place.category, place.category_detail)
     // A business that only meets by video call has no neighbourhood to name: "online from Porto".
     const what = place.online

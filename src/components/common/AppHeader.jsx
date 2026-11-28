@@ -6,6 +6,7 @@ import { useAuth } from '../../hooks/useAuth'
 import LanguageSwitcher from './LanguageSwitcher'
 import CountrySwitch from './CountrySwitch'
 import PinMark from './PinMark'
+import { Button } from '../ui'
 import '../../styles/app/header.css'
 
 
@@ -76,12 +77,12 @@ const AppHeader = () => {
                             <LanguageSwitcher />
                             {!user && (
                                 <div className="loca-app-header__menu-actions">
-                                    <button onClick={handleSignIn} className="loca-app-header__btn loca-app-header__btn--ghost">
+                                    <Button variant="secondary" onClick={handleSignIn}>
                                         {t('nav.signIn', 'Sign in')}
-                                    </button>
-                                    <button onClick={handleGetStarted} className="loca-app-header__btn loca-app-header__btn--primary">
+                                    </Button>
+                                    <Button onClick={handleGetStarted}>
                                         {t('nav.signUp', 'Get started')}
-                                    </button>
+                                    </Button>
                                 </div>
                             )}
                         </div>
@@ -94,18 +95,18 @@ const AppHeader = () => {
                         </div>
 
                         {user ? (
-                            <button onClick={handleDashboard} className="loca-app-header__btn loca-app-header__btn--primary loca-app-header__dash" aria-label={t('nav.dashboard', 'Dashboard')}>
+                            <Button size="sm" className="loca-app-header__dash" onClick={handleDashboard} aria-label={t('nav.dashboard', 'Dashboard')}>
                                 <LayoutDashboard size={18} strokeWidth={2} aria-hidden="true" className="loca-app-header__dash-icon" />
                                 <span className="loca-app-header__dash-text">{t('nav.dashboard', 'Dashboard')}</span>
-                            </button>
+                            </Button>
                         ) : (
                             <div className="loca-app-header__bar-only">
-                                <button onClick={handleSignIn} className="loca-app-header__btn loca-app-header__btn--ghost">
+                                <Button variant="quiet" size="sm" onClick={handleSignIn}>
                                     {t('nav.signIn', 'Sign in')}
-                                </button>
-                                <button onClick={handleGetStarted} className="loca-app-header__btn loca-app-header__btn--primary">
+                                </Button>
+                                <Button size="sm" onClick={handleGetStarted}>
                                     {t('nav.signUp', 'Get started')}
-                                </button>
+                                </Button>
                             </div>
                         )}
 

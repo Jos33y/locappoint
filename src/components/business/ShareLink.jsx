@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, Copy, MessageCircle, Share2 } from 'lucide-react'
 import { pageUrl, publicHost } from '../../services/links'
 import { isNative, shareLink } from '../../services/native'
+import { Button } from '../ui'
 
 // The booking link on one line, never broken in two, with copy and share beside it. On a narrow card
 // the buttons drop under the link and share the width, so none runs out of its card.
@@ -27,22 +28,22 @@ const ShareLink = ({ business }) => {
                 <span className="biz-share__host">{publicHost()}/</span><span className="biz-share__slug">{business.slug}</span>
             </p>
             <div className="biz-share__actions">
-                <button type="button" className="btn btn--secondary" onClick={copy}>
-                    {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                    <span>{copied ? 'Copied' : 'Copy link'}</span>
-                </button>
-                <a
-                    className="btn btn--secondary"
+                <Button variant="secondary" icon={copied ? Check : Copy} onClick={copy}>
+                    {copied ? 'Copied' : 'Copy link'}
+                </Button>
+                <Button
+                    variant="secondary"
+                    icon={MessageCircle}
                     href={`https://wa.me/?text=${encodeURIComponent(`Book with ${business.business_name}: ${pageUrl(business.slug, 'wa')}`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                 >
-                    <MessageCircle size={16} aria-hidden="true" /> <span>WhatsApp</span>
-                </a>
+                    WhatsApp
+                </Button>
                 {isNative() && (
-                    <button type="button" className="btn btn--secondary" onClick={() => shareLink({ title: business.business_name, text: `Book with ${business.business_name}`, url: link }).catch(() => {})}>
-                        <Share2 size={16} aria-hidden="true" /> <span>More</span>
-                    </button>
+                    <Button variant="secondary" icon={Share2} onClick={() => shareLink({ title: business.business_name, text: `Book with ${business.business_name}`, url: link }).catch(() => {})}>
+                        More
+                    </Button>
                 )}
             </div>
             </div>

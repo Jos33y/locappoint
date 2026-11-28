@@ -202,8 +202,8 @@ export const Pager = ({ page, pages, total, size, count, onPage }) => (
         <span>{total ? `${(page * size + 1).toLocaleString('en-GB')} to ${(page * size + count).toLocaleString('en-GB')} of ${Number(total).toLocaleString('en-GB')}` : 'None'}</span>
         {pages > 1 && (
             <span className="al-pager__btns">
-                <button type="button" className="al-btn" disabled={page === 0} onClick={() => onPage(page - 1)}>Previous</button>
-                <button type="button" className="al-btn" disabled={page + 1 >= pages} onClick={() => onPage(page + 1)}>Next</button>
+                <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" disabled={page === 0} onClick={() => onPage(page - 1)}>Previous</button>
+                <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" disabled={page + 1 >= pages} onClick={() => onPage(page + 1)}>Next</button>
             </span>
         )}
     </div>

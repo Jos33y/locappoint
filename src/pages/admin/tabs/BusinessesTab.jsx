@@ -191,13 +191,13 @@ const BusinessesTab = ({ onGo }) => {
                         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, city or owner" aria-label="Search businesses" />
                     </label>
                     <FilterChip label="Country" value={view.zcountry} options={COUNTRIES} onChange={(v) => pick({ zcountry: v })} />
-                    {(view.zcountry || view.zq) && <button type="button" className="al-btn is-quiet" onClick={() => { setQuery(''); pick({ zcountry: '', zq: '' }) }}>Clear</button>}
+                    {(view.zcountry || view.zq) && <button type="button" className="ui-btn ui-btn--dense ui-btn--quiet" onClick={() => { setQuery(''); pick({ zcountry: '', zq: '' }) }}>Clear</button>}
                     <label className="al-sort"><span>Sort</span>
                         <select value={view.zsort || 'waiting'} onChange={(e) => pick({ zsort: e.target.value === 'waiting' ? '' : e.target.value })}>{SORTS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
                     </label>
                 </div>
 
-                {error && <p className="al-error" role="alert">{error} <button type="button" className="al-btn" onClick={load}>Try again</button></p>}
+                {error && <p className="al-error" role="alert">{error} <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" onClick={load}>Try again</button></p>}
 
                 <div className={`al-card${busy && data ? ' is-busy' : ''}`}>
                     <table className="al-table al-table--biz">

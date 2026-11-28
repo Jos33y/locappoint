@@ -634,7 +634,7 @@
 }
 
 /* Buttons share the panel's width and wrap to a new row, never past its edge or cut short. */
-.biz-tomorrow__actions .btn {
+.biz-tomorrow__actions .ui-btn {
     flex: 1 1 auto;
     min-width: 0;
     max-width: 100%;
@@ -643,7 +643,7 @@
 @media (min-width: 560px) {
     .biz-ahead { flex-direction: row; align-items: center; gap: var(--space-6); }
 
-    .biz-tomorrow__actions .btn { flex: 0 0 auto; }
+    .biz-tomorrow__actions .ui-btn { flex: 0 0 auto; }
 }
 
 /* The closed view's order on one column: the day in full (evening only), the next day, then the rest. */

@@ -254,10 +254,10 @@ const WhatsAppTab = ({ onGo }) => {
                         <Search size={14} aria-hidden="true" />
                         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Number or name" aria-label="Search conversations" />
                     </label>
-                    {view.wq && <button type="button" className="al-btn is-quiet" onClick={() => { setQuery(''); setView({ wq: '' }) }}>Clear</button>}
+                    {view.wq && <button type="button" className="ui-btn ui-btn--dense ui-btn--quiet" onClick={() => { setQuery(''); setView({ wq: '' }) }}>Clear</button>}
                 </div>
 
-                {error && <p className="al-error" role="alert">{error} <button type="button" className="al-btn" onClick={load}>Try again</button></p>}
+                {error && <p className="al-error" role="alert">{error} <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" onClick={load}>Try again</button></p>}
 
                 <div className={`al-card${busy && data ? ' is-busy' : ''}`}>
                     {!data && !error && <div className="wa-skel" aria-hidden="true">{[0, 1, 2, 3].map((k) => <span key={k} className="al-skel" style={{ height: 44 }} />)}</div>}

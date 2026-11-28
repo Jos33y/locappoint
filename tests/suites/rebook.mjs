@@ -27,7 +27,7 @@ export default async ({ browser, url, check }) => {
         visits: el.querySelectorAll('.lc-again__visit').length,
         dueDot: Boolean(el.querySelector('.lc-again__due-dot')),
         label: el.querySelector('.lc-again__line')?.getAttribute('aria-label') || '',
-        action: el.querySelector('.lc-again__foot .ui-btn:last-child, .lc-again__foot .btn:last-child')?.textContent?.trim(),
+        action: el.querySelector('.lc-again__foot .ui-btn:last-child')?.textContent?.trim(),
     })))
     check(cards.length === 2, `two places to book again: ${cards.length}`)
     check(cards[0]?.name === 'Femtos Barbearia' && /^Due /.test(cards[0]?.due), `soonest due first, with when: ${JSON.stringify(cards[0])}`)
@@ -36,7 +36,7 @@ export default async ({ browser, url, check }) => {
     check(cards[1]?.visits === 0 && cards[1]?.action === 'See services', `a place whose service is gone sends you to its page: ${JSON.stringify(cards[1])}`)
     check(p.errors.length === 0, `no page errors on Home: ${p.errors.join(' | ')}`)
 
-    await clickText(p, '.lc-again .ui-btn, .lc-again .btn', 'Book again')
+    await clickText(p, '.lc-again .ui-btn', 'Book again')
     await wait(900)
     check(await p.evaluate(() => Boolean(document.querySelector('.lc-bk-again'))), 'Book again opens the time picker straight away')
     check(/with Rita/.test(await text(p, '.lc-bk-again__line')), 'the sheet says it is the same as last time')
@@ -97,15 +97,15 @@ export default async ({ browser, url, check }) => {
     p = await open('/b/tok-1234567890abcdef1234567890abcdef', 390, 844, '&guest=1')
     check(/Book your next visit/.test(await text(p, '.lc-again-mb')), 'manage link for a past visit offers Book again')
     check(/every 4 weeks/.test(await text(p, '.lc-again-mb')), 'with the rhythm')
-    await clickText(p, '.lc-again-mb .ui-btn, .lc-again-mb .btn', 'Book again')
+    await clickText(p, '.lc-again-mb .ui-btn', 'Book again')
     await wait(900)
     check(await p.evaluate(() => Boolean(document.querySelector('.lc-bk-again'))), 'manage link opens the sheet')
     await p.evaluate(() => document.querySelector('.lc-bk-slot')?.click())
-    await clickText(p, '.ui-btn, .btn', 'Continue')
+    await clickText(p, '.ui-btn', 'Continue')
     await wait(400)
     const prefilled = await p.evaluate(() => [...document.querySelectorAll('.lc-bk-details input')].map((i) => i.value))
     check(prefilled.includes('Ana Guest') && prefilled.includes('ana@guest.pt'), `guest details are filled in: ${JSON.stringify(prefilled)}`)
-    await clickText(p, '.ui-btn, .btn', 'Confirm booking')
+    await clickText(p, '.ui-btn', 'Confirm booking')
     await wait(700)
     const booked = (await rpc(p, 'book_appointment')).at(-1)
     check(booked?.p_staff_id === 'm2' && booked?.p_service_id === 's1' && booked?.p_client_email === 'ana@guest.pt' && /911111111/.test(booked?.p_client_phone || ''), `books the same service with the same person: ${JSON.stringify(booked)}`)
@@ -155,7 +155,7 @@ export default async ({ browser, url, check }) => {
     p = await open('/b/tok-1234567890abcdef1234567890abcdef?again=1', 390, 844, '&guest=1&waweb=1')
     await wait(400)
     await p.evaluate(() => document.querySelector('.lc-bk-slot')?.click())
-    await clickText(p, '.ui-btn, .btn', 'Continue')
+    await clickText(p, '.ui-btn', 'Continue')
     await wait(400)
     const offer = await p.evaluate(() => {
         const row = [...document.querySelectorAll('.lc-bk-details .ui-switchrow')].find((r) => /on WhatsApp/.test(r.textContent))
@@ -163,7 +163,7 @@ export default async ({ browser, url, check }) => {
     })
     check(offer?.on === 'false' && /Reply STOP/.test(offer.text), `the booking sheet offers WhatsApp, off until they say yes: ${JSON.stringify(offer)}`)
     await p.evaluate(() => [...document.querySelectorAll('.lc-bk-details .ui-switchrow [role="switch"]')].at(-1).click())
-    await clickText(p, '.ui-btn, .btn', 'Confirm booking')
+    await clickText(p, '.ui-btn', 'Confirm booking')
     await wait(800)
     const yes = await rpc(p, 'booking_wa_opt_in')
     check(yes.length === 1 && yes[0].p_appointment, `their yes goes with the booking: ${JSON.stringify(yes)}`)
@@ -177,7 +177,7 @@ export default async ({ browser, url, check }) => {
 
     p = await open('/b/tok-1234567890abcdef1234567890abcdef?stop=1', 390, 844, '&guest=1')
     check(await text(p, '.lc-again-stop__title') === 'Stop follow-up emails?', 'stop link asks first')
-    await clickText(p, '.lc-again-stop .ui-btn, .lc-again-stop .btn', 'Stop them')
+    await clickText(p, '.lc-again-stop .ui-btn', 'Stop them')
     await wait(500)
     check((await rpc(p, 'stop_emails_by_link')).length === 1 && /^Done\./.test(await text(p, '.lc-again-stop')), 'one tap stops them and says so')
     await p.close()
@@ -187,7 +187,7 @@ export default async ({ browser, url, check }) => {
         const r = await p.evaluate(() => ({
             overflow: document.documentElement.scrollWidth > window.innerWidth,
             clipped: [...document.querySelectorAll('.lc-again')].some((el) => el.scrollWidth > el.clientWidth + 1),
-            touch: [...document.querySelectorAll('.lc-again .ui-btn, .lc-again .btn')].every((el) => el.getBoundingClientRect().height >= 36),
+            touch: [...document.querySelectorAll('.lc-again .ui-btn')].every((el) => el.getBoundingClientRect().height >= 36),
         }))
         check(!r.overflow && !r.clipped, `Book again cards fit at ${w}px`)
         check(r.touch, `Book again buttons are tappable at ${w}px`)

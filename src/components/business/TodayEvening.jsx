@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Button } from '../ui'
 import { CalendarDays, MessageCircle } from 'lucide-react'
 import { DayRing } from './DayRing'
 import { RollMoney } from './Rolling'
@@ -96,13 +96,13 @@ export const Tomorrow = ({ business, dateKey, rows, windows, free, title = 'Tomo
                 )}
                 <div className="biz-tomorrow__actions">
                     {open && shown.length > 0 && (
-                        <a className="btn btn--primary" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
-                            <MessageCircle size={16} aria-hidden="true" /> <span>Share free times</span>
-                        </a>
+                        <Button icon={MessageCircle} href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
+                            Share free times
+                        </Button>
                     )}
-                    <Link className="btn btn--secondary" to={`/portal/calendar?date=${dateKey}`}>
-                        <CalendarDays size={16} aria-hidden="true" /> <span>View in calendar</span>
-                    </Link>
+                    <Button variant="secondary" icon={CalendarDays} to={`/portal/calendar?date=${dateKey}`}>
+                        View in calendar
+                    </Button>
                 </div>
             </div>
             {aside && <div className="biz-ahead__aside">{aside}</div>}

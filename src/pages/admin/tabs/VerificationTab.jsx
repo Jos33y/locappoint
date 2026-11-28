@@ -72,12 +72,12 @@ const VerificationPanel = ({ row, onClose, onPrev, onNext, pos, onDone, onBusine
             )}
             foot={(
                 <>
-                    {deciding && <button type="button" className="al-btn is-primary" disabled={Boolean(busy) || !idOk} onClick={() => act('approve')}>{busy === 'approve' ? 'Working' : 'Approve'}</button>}
-                    {deciding && <button type="button" className="al-btn" disabled={Boolean(busy)} onClick={() => act('reject')}>{busy === 'reject' ? 'Working' : 'Not yet'}</button>}
-                    {row.status === 'approved' && row.removed && <button type="button" className="al-btn" disabled={Boolean(busy)} onClick={() => act('restore')}>{busy ? 'Working' : 'Restore the badge'}</button>}
-                    {row.status === 'approved' && !row.removed && !removing && <button type="button" className="al-btn is-danger" onClick={() => setRemoving(true)}>Remove the badge</button>}
-                    {removing && <button type="button" className="al-btn is-danger" disabled={Boolean(busy)} onClick={() => act('remove')}>{busy ? 'Working' : 'Remove it'}</button>}
-                    {removing && <button type="button" className="al-btn is-quiet" disabled={Boolean(busy)} onClick={() => setRemoving(false)}>Keep it</button>}
+                    {deciding && <button type="button" className="ui-btn ui-btn--dense ui-btn--primary" disabled={Boolean(busy) || !idOk} onClick={() => act('approve')}>{busy === 'approve' ? 'Working' : 'Approve'}</button>}
+                    {deciding && <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" disabled={Boolean(busy)} onClick={() => act('reject')}>{busy === 'reject' ? 'Working' : 'Not yet'}</button>}
+                    {row.status === 'approved' && row.removed && <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" disabled={Boolean(busy)} onClick={() => act('restore')}>{busy ? 'Working' : 'Restore the badge'}</button>}
+                    {row.status === 'approved' && !row.removed && !removing && <button type="button" className="ui-btn ui-btn--dense ui-btn--destructive" onClick={() => setRemoving(true)}>Remove the badge</button>}
+                    {removing && <button type="button" className="ui-btn ui-btn--dense ui-btn--destructive" disabled={Boolean(busy)} onClick={() => act('remove')}>{busy ? 'Working' : 'Remove it'}</button>}
+                    {removing && <button type="button" className="ui-btn ui-btn--dense ui-btn--quiet" disabled={Boolean(busy)} onClick={() => setRemoving(false)}>Keep it</button>}
                     <span className="rv-foot-gap" />
                     {row.phone && <IconButton icon={MessageCircle} label="WhatsApp the owner" href={`https://wa.me/${digits(row.phone)}`} tone="go" />}
                     {row.owner_email && <IconButton icon={Mail} label="Email the owner" href={`mailto:${row.owner_email}`} />}
@@ -179,7 +179,7 @@ const VerificationTab = ({ onCount, onGo }) => {
 
                 <Pills label="Show" value={shown} options={VIEWS} counts={counts} onChange={(v) => { setView({ vview: v === 'submitted' ? '' : v, ver: '' }); setPage(0) }} />
 
-                {error && <p className="al-error" role="alert">{error} <button type="button" className="al-btn" onClick={load}>Try again</button></p>}
+                {error && <p className="al-error" role="alert">{error} <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" onClick={load}>Try again</button></p>}
 
                 <div className={`al-card${busy && data ? ' is-busy' : ''}`}>
                     <table className="al-table al-table--ver">

@@ -942,19 +942,23 @@
         inset: -8px;
     }
 
+    /* clean3 D9: the days touch, so each takes its whole column as a tap; a transparent border keeps
+       the circle the size it was (as the month days, clean2 D4). */
     .biz-sched__days {
         width: 100%;
         max-width: 332px;
         grid-template-columns: repeat(7, minmax(0, 1fr));
-        gap: 4px;
+        gap: 0;
     }
 
     .biz-sched__day {
         width: 100%;
-        max-width: 44px;
+        max-width: 48px;
         height: auto;
         aspect-ratio: 1;
         justify-self: center;
+        border: 2px solid transparent;
+        background-clip: padding-box;
     }
 
     .biz-sched .ui-picker-trigger--sm {

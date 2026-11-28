@@ -107,8 +107,8 @@ const ErrorPanel = ({ row, onClose, onPrev, onNext, pos, onResolve, busy }) => {
             foot={(
                 <>
                     {row.resolved
-                        ? <button type="button" className="al-btn" disabled={busy} onClick={() => onResolve(row, false)}><RotateCcw size={14} aria-hidden="true" />Open again</button>
-                        : <button type="button" className="al-btn is-primary" disabled={busy} onClick={() => onResolve(row, true)}><CheckCircle2 size={14} aria-hidden="true" />Resolve</button>}
+                        ? <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" disabled={busy} onClick={() => onResolve(row, false)}><RotateCcw size={14} aria-hidden="true" />Open again</button>
+                        : <button type="button" className="ui-btn ui-btn--dense ui-btn--primary" disabled={busy} onClick={() => onResolve(row, true)}><CheckCircle2 size={14} aria-hidden="true" />Resolve</button>}
                     <IconButton icon={Copy} label={copied ? 'Copied' : 'Copy the error and stack'} onClick={copy} />
                 </>
             )}
@@ -213,7 +213,7 @@ const ErrorsTab = () => {
 
                 <Pills label="Show" value={view.eview} options={VIEWS} counts={{ all: counts.open, resolved: counts.resolved }} onChange={(v) => setView({ eview: v, err: '' })} />
 
-                {error && <p className="al-error" role="alert">{error} <button type="button" className="al-btn" onClick={load}>Try again</button></p>}
+                {error && <p className="al-error" role="alert">{error} <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" onClick={load}>Try again</button></p>}
 
                 <div className={`al-card${busy && data ? ' is-busy' : ''}`}>
                     <table className="al-table al-table--err">

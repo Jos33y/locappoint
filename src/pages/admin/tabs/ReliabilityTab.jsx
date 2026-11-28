@@ -76,7 +76,7 @@ const NoteAction = ({ label, hint, button, danger = false, onDo }) => {
     const [note, setNote] = useState('')
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
-    if (!open) return <button type="button" className={`al-btn${danger ? ' is-danger' : ''}`} onClick={() => setOpen(true)}>{button}</button>
+    if (!open) return <button type="button" className={`ui-btn ui-btn--dense ${danger ? 'ui-btn--destructive' : 'ui-btn--secondary'}`} onClick={() => setOpen(true)}>{button}</button>
     const go = async () => {
         setBusy(true)
         setError('')
@@ -98,8 +98,8 @@ const NoteAction = ({ label, hint, button, danger = false, onDo }) => {
             </label>
             {error && <p className="al-error" role="alert">{error}</p>}
             <div className="rl-form__actions">
-                <button type="button" className="al-btn is-quiet" disabled={busy} onClick={() => setOpen(false)}>Cancel</button>
-                <button type="button" className={`al-btn ${danger ? 'is-danger' : 'is-primary'}`} disabled={busy || !note.trim()} onClick={go}>{busy ? 'Working' : button}</button>
+                <button type="button" className="ui-btn ui-btn--dense ui-btn--quiet" disabled={busy} onClick={() => setOpen(false)}>Cancel</button>
+                <button type="button" className={`ui-btn ui-btn--dense ${danger ? 'ui-btn--destructive' : 'ui-btn--primary'}`} disabled={busy || !note.trim()} onClick={go}>{busy ? 'Working' : button}</button>
             </div>
         </div>
     )
@@ -238,7 +238,7 @@ const RelPanel = ({ row, onClose, onPrev, onNext, pos, onChanged, onBusiness }) 
                         {d.removed_at ? (
                             <>
                                 <section className="al-alert"><p><b>Removed by us {since(d.removed_at)} ago.</b></p><p>{d.removed_note}</p></section>
-                                <div><button type="button" className="al-btn" disabled={restoring} onClick={restore}>{restoring ? 'Working' : 'Restore the badge'}</button></div>
+                                <div><button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" disabled={restoring} onClick={restore}>{restoring ? 'Working' : 'Restore the badge'}</button></div>
                             </>
                         ) : d.badge ? (
                             <>
@@ -310,7 +310,7 @@ const ReliabilityTab = ({ onGo }) => {
 
                 <Pills label="Show" value={view.rview} options={VIEWS} counts={counts} onChange={(v) => { setView({ rview: v }); setPage(0) }} />
 
-                {error && <p className="al-error" role="alert">{error} <button type="button" className="al-btn" onClick={load}>Try again</button></p>}
+                {error && <p className="al-error" role="alert">{error} <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" onClick={load}>Try again</button></p>}
 
                 <div className={`al-card${busy && data ? ' is-busy' : ''}`}>
                     <table className="al-table al-table--rel">

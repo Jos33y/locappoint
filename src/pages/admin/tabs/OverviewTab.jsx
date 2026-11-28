@@ -210,7 +210,7 @@ const OverviewTab = ({ onGo }) => {
                 <div className="ap-error" role="alert">
                     <AlertTriangle size={16} aria-hidden="true" />
                     <span>{error}</span>
-                    <button type="button" className="ap-btn" onClick={() => load(view)}>Try again</button>
+                    <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" onClick={() => load(view)}>Try again</button>
                 </div>
             )}
 

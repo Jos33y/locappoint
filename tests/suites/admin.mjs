@@ -298,7 +298,7 @@ export default async ({ browser, url, check }) => {
                     full: Math.round(pan.width) === window.innerWidth,
                     back: Boolean(document.querySelector('.al-panel__back')?.offsetParent),
                     wide: document.documentElement.scrollWidth > window.innerWidth,
-                    small: [...document.querySelectorAll('.al-panel button, .al-panel a.al-btn, .al-panel a.al-ib')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 42 && !b.classList.contains('al-link')).map((b) => b.textContent || b.getAttribute('aria-label')),
+                    small: [...document.querySelectorAll('.al-panel button, .al-panel a.ui-btn--dense, .al-panel a.al-ib')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 42 && !b.classList.contains('al-link')).map((b) => b.textContent || b.getAttribute('aria-label')),
                     tiny: [...document.querySelectorAll('.al-panel *')].filter((e) => e.offsetParent && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).length,
                 }
             })

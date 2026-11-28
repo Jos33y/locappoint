@@ -67,7 +67,7 @@ export default async ({ browser, url, check }) => {
     await p.close()
 
     p = await open('/portal/calendar')
-    const sizes = await p.evaluate(() => [...document.querySelectorAll('.biz-seg__btn, .biz-datenav .btn')].map((b) => Math.round(b.getBoundingClientRect().height)))
+    const sizes = await p.evaluate(() => [...document.querySelectorAll('.biz-seg__btn, .biz-datenav .ui-btn')].map((b) => Math.round(b.getBoundingClientRect().height)))
     check(sizes.length > 0 && sizes.every((h) => h >= 44), `calendar controls are finger sized: ${sizes}`)
     await p.close()
 

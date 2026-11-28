@@ -68,6 +68,23 @@
 .ui-btn--lg { min-height: 52px; padding: 0 var(--space-6); font-size: 1rem; }
 .ui-btn--full { width: 100%; }
 
+/* clean3: the dense size is the admin's button (admin1 to admin3): 32px, a 6px corner, 13px words and a
+   1px line on the panel, so admin keeps its look on the one button system. Admin only. */
+.ui-btn--dense {
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: var(--font-weight-medium);
+}
+.ui-btn--dense.ui-btn--secondary { background: var(--lc-panel); box-shadow: inset 0 0 0 1px var(--lc-line-strong); }
+.ui-btn--dense.ui-btn--primary { box-shadow: none; }
+.ui-btn--dense.ui-btn--destructive { background: var(--lc-panel); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lc-danger) 45%, transparent); }
+.ui-btn--dense.ui-btn--secondary:hover:not(:disabled) { background: var(--lc-panel); box-shadow: inset 0 0 0 1px rgba(244, 246, 251, 0.2); }
+.ui-btn--dense.ui-btn--destructive:hover:not(:disabled) { background: var(--lc-panel); box-shadow: inset 0 0 0 1px var(--lc-danger); color: var(--lc-danger); }
+.ui-btn--dense:disabled { opacity: 0.55; }
+
 .ui-btn--primary {
     background: var(--lc-azure-button);
     box-shadow: var(--lc-shadow-accent), inset 0 1px 0 rgba(255, 255, 255, 0.18);
@@ -1016,6 +1033,7 @@ select optgroup {
     .loca-app-header__menu-btn,
     .loca-app-header__city .ui-picker-trigger,
     .ui-btn--sm,
+    .ui-btn--dense,
     .ui-iconbtn {
         position: relative;
     }
@@ -1023,6 +1041,7 @@ select optgroup {
     .loca-app-header__menu-btn::after,
     .loca-app-header__city .ui-picker-trigger::after,
     .ui-btn--sm::after,
+    .ui-btn--dense::after,
     .ui-iconbtn::after {
         content: '';
         position: absolute;
@@ -1118,3 +1137,81 @@ select optgroup {
 .ui-popalert__act:focus-visible, .ui-popalert__close:focus-visible { outline: 2px solid var(--azure); outline-offset: 2px; }
 @keyframes ui-popalert-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ui-popalert { animation: none; } }
+
+/* clean3 F10: the rest of the small controls keep their look on touch and get a 44px tap. Controls that
+   stand alone take an invisible ring; inline links grow by padding only (no line height moves); rows
+   that stack with no gap and tabs inside a clipped track simply stand 44px tall. */
+@media (pointer: coarse) {
+    .auth-mobile-top__brand,
+    .loca-app-header__brand,
+    .ui-chip,
+    .ui-switch,
+    .biz-textbtn,
+    .lc-bizrv__link {
+        position: relative;
+    }
+
+    .auth-mobile-top__brand::after,
+    .loca-app-header__brand::after {
+        content: '';
+        position: absolute;
+        inset: -8px;
+    }
+
+    /* The menu button drops to 32px under 380px; its ring grows to match. */
+    .loca-app-header__menu-btn::after { inset: -6px; }
+
+    .ui-chip::after,
+    .biz-textbtn::after,
+    .lc-bizrv__link::after {
+        content: '';
+        position: absolute;
+        inset: -4px;
+    }
+
+    .ui-switch::after {
+        content: '';
+        position: absolute;
+        inset: -8px -4px;
+    }
+
+    html .auth-switch__link,
+    html .lc-talk__wayvalue,
+    html .lc-sys-push__get,
+    html .lc-tj__foot {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        padding-block: 12px;
+        margin-block: -12px;
+    }
+
+    html .auth-field__aux {
+        min-height: 44px;
+        margin-block: -6px;
+    }
+
+    /* Inline links: padding on all sides, given back by margin, so the words do not move. */
+    html .auth-form-panel__terms a,
+    html .biz-page__sub a,
+    html .lc-sup-desk__hours a {
+        position: relative;
+        padding: 15px 8px;
+        margin: 0 -8px;
+    }
+
+    html .auth-tab,
+    html .legal__toc-list a {
+        min-height: 44px;
+    }
+
+    html .biz-bp__about {
+        min-height: 44px;
+    }
+
+    html .biz-bp__name {
+        padding-block: 9px;
+        margin-block: -5px;
+    }
+}

@@ -4,6 +4,7 @@ import { useAuth } from '../../../hooks/useAuth'
 import { AlertCircle, CheckCircle2, ArrowRight, MailCheck, CalendarCheck } from 'lucide-react'
 import AuthShell from './AuthShell'
 import PasswordInput from './PasswordInput'
+import { Button } from '../../../components/ui'
 import { isNative, platform } from '../../../services/native'
 import { rememberNext } from '../../../services/nextPath'
 import { useCity } from '../../../hooks/useCity'
@@ -21,7 +22,7 @@ const AUTH_ERRORS = {
     invalid_credentials: 'That email and password do not match. Check them, or use Forgot to reset your password.',
     user_already_exists: 'There is already an account with this email. Sign in instead.',
     email_exists: 'There is already an account with this email. Sign in instead.',
-    weak_password: 'Choose a stronger password: at least 6 characters, not a common one.',
+    weak_password: 'Choose a stronger password: at least 8 characters, not a common one.',
     over_email_send_rate_limit: 'Too many emails sent just now. Wait a minute and try again.',
     over_request_rate_limit: 'Too many attempts just now. Wait a minute and try again.',
     email_address_invalid: 'That email address does not look right.',
@@ -139,11 +140,11 @@ const AuthPage = () => {
                 return false
             }
             if (!formData.phone.trim()) {
-                setError('Phone is required so businesses can reach you.')
+                setError('Enter your phone number.')
                 return false
             }
-            if (formData.password.length < 6) {
-                setError('Password must be at least 6 characters.')
+            if (formData.password.length < 8) {
+                setError('Password must be at least 8 characters.')
                 return false
             }
             if (formData.password !== formData.confirmPassword) {
@@ -377,7 +378,10 @@ const AuthPage = () => {
                                 placeholder={PHONE_EXAMPLE[city.code] || PHONE_EXAMPLE.pt}
                                 required
                                 autoComplete="tel"
+                                inputMode="tel"
+                                aria-describedby="phone-hint"
                             />
+                            <span id="phone-hint" className="auth-field__hint">For booking updates. A business sees it only if you share it.</span>
                         </div>
                     </>
                 )}
@@ -408,7 +412,7 @@ const AuthPage = () => {
                         name="password"
                         value={formData.password}
                         onChange={handleInputChange}
-                        placeholder={signin ? '' : 'At least 6 characters'}
+                        placeholder={signin ? '' : 'At least 8 characters'}
                         required
                         autoComplete={activeTab === 'signin' ? 'current-password' : 'new-password'}
                     />
@@ -429,14 +433,9 @@ const AuthPage = () => {
                     </div>
                 )}
 
-                <button type="submit" className="auth-submit" disabled={loading}>
-                    {loading ? 'Please wait…' : (
-                        <>
-                            {activeTab === 'signin' ? 'Sign in' : 'Create account'}
-                            <ArrowRight size={16} strokeWidth={2} />
-                        </>
-                    )}
-                </button>
+                <Button type="submit" size="lg" full className="auth-go" loading={loading} iconRight={ArrowRight}>
+                    {activeTab === 'signin' ? 'Sign in' : 'Create account'}
+                </Button>
             </form>
 
             <p className="auth-switch">

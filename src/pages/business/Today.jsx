@@ -8,6 +8,7 @@ import { DayRing } from '../../components/business/DayRing'
 import { WeekRings } from '../../components/business/WeekRings'
 import { PageCard, ReviewsCard } from '../../components/business/TodayCards'
 import ShareLink from '../../components/business/ShareLink'
+import { Button } from '../../components/ui'
 import { NextCall, nextCall } from '../../components/business/NextCall'
 import { DaySlip, Tomorrow, freeGaps } from '../../components/business/TodayEvening'
 import { TodayBand } from '../../components/business/TodayBand'
@@ -375,12 +376,12 @@ const Today = () => {
                             <div className="biz-first">
                                 <ShareLink business={business} />
                                 <div className="biz-first__more">
-                                    <button type="button" className="btn btn--secondary" onClick={() => setPoster(true)}>
-                                        <QrCode size={16} aria-hidden="true" /> QR poster for your counter
-                                    </button>
-                                    <button type="button" className="btn btn--ghost" onClick={() => openNewBooking({ date: now.dateKey })}>
-                                        <Plus size={16} aria-hidden="true" /> Took one by phone? Add it
-                                    </button>
+                                    <Button variant="secondary" icon={QrCode} onClick={() => setPoster(true)}>
+                                        QR poster for your counter
+                                    </Button>
+                                    <Button variant="quiet" icon={Plus} onClick={() => openNewBooking({ date: now.dateKey })}>
+                                        Took one by phone? Add it
+                                    </Button>
                                 </div>
                             </div>
                         ) : needs || (counted.length ? <p className="biz-ov__calm">Nothing needs you right now.</p> : null)}

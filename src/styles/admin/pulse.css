@@ -43,8 +43,7 @@
 .ap-seg button:hover { color: var(--lc-ink-1); }
 .ap-seg button.is-on { background: var(--lc-overlay); color: var(--lc-ink-1); }
 
-.ap-icon,
-.ap-btn {
+.ap-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -60,14 +59,12 @@
 }
 
 .ap-icon { width: 32px; padding: 0; }
-.ap-btn { padding: 0 12px; margin-left: auto; white-space: nowrap; }
-.ap-icon:hover:not(:disabled),
-.ap-btn:hover { color: var(--lc-ink-1); border-color: rgba(244, 246, 251, 0.2); }
+.ap-error .ui-btn { margin-left: auto; }
+.ap-icon:hover:not(:disabled) { color: var(--lc-ink-1); border-color: rgba(244, 246, 251, 0.2); }
 .ap-icon:disabled { cursor: default; }
 
 .ap-seg button:focus-visible,
 .ap-icon:focus-visible,
-.ap-btn:focus-visible,
 .ap-link:focus-visible,
 .ap-list__row:focus-visible,
 .ap-name:focus-visible,

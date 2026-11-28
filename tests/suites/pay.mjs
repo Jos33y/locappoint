@@ -22,7 +22,7 @@ export default async ({ browser, url, check, server, root }) => {
         await click(p, '.lc-pub__svc', 'Haircut')
         await wait(900)
         await p.evaluate(() => document.querySelector('.lc-bk-slot')?.click())
-        await click(p, '.ui-btn, .btn', 'Continue')
+        await click(p, '.ui-btn', 'Continue')
         await wait(700)
     }
     const fill = async (p) => {

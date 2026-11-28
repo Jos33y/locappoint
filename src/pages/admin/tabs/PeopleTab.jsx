@@ -231,13 +231,13 @@ const PeopleTab = ({ onGo }) => {
                         <Search size={14} aria-hidden="true" />
                         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, email or phone" aria-label="Search people" />
                     </label>
-                    {view.pq && <button type="button" className="al-btn is-quiet" onClick={() => { setQuery(''); pick({ pq: '' }) }}>Clear</button>}
+                    {view.pq && <button type="button" className="ui-btn ui-btn--dense ui-btn--quiet" onClick={() => { setQuery(''); pick({ pq: '' }) }}>Clear</button>}
                     <label className="al-sort"><span>Sort</span>
                         <select value={view.psort || 'newest'} onChange={(e) => pick({ psort: e.target.value === 'newest' ? '' : e.target.value })}>{SORTS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
                     </label>
                 </div>
 
-                {error && <p className="al-error" role="alert">{error} <button type="button" className="al-btn" onClick={load}>Try again</button></p>}
+                {error && <p className="al-error" role="alert">{error} <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" onClick={load}>Try again</button></p>}
 
                 <div className={`al-card${busy && data ? ' is-busy' : ''}`}>
                     <table className="al-table al-table--people">

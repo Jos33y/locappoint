@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Sheet } from '../ui'
+import { Children, useEffect, useMemo, useRef, useState } from 'react'
+import { Button, Sheet } from '../ui'
+import { useEdgeFade } from '../ui/useEdgeFade'
 import { useWorkspace } from './WorkspaceContext'
 import { addBooking, addDays, durationLabel, formatDay, formatMoney, friendlyError, getSlots, shortTime, zonedNow } from '../../services/business'
 
@@ -16,6 +17,13 @@ const groupSlots = (slots) => {
         groups[hour < 12 ? 0 : hour < 17 ? 1 : 2].items.push(slot)
     })
     return groups.filter((g) => g.items.length > 0)
+}
+
+// clean3 F15: a day or time strip with more than it shows fades at that edge, as the filters do (clean2 C9).
+const FadeStrip = ({ className, children, ...rest }) => {
+    const box = useRef(null)
+    useEdgeFade(box, [Children.count(children)])
+    return <div ref={box} className={className} {...rest}>{children}</div>
 }
 
 const NewBookingSheet = ({ open, prefill, onClose }) => {
@@ -157,9 +165,9 @@ const NewBookingSheet = ({ open, prefill, onClose }) => {
             onClose={onClose}
             title="New booking"
             footer={
-                <button type="submit" form="biz-new-booking" className="btn btn--primary btn--lg btn--full" disabled={saving}>
+                <Button type="submit" form="biz-new-booking" size="lg" full disabled={saving}>
                     {saving ? 'Adding' : form.time && service ? `Add booking at ${shortTime(form.time)}` : 'Add booking'}
-                </button>
+                </Button>
             }
         >
             <form id="biz-new-booking" className="biz-form" onSubmit={submit}>
@@ -215,7 +223,7 @@ const NewBookingSheet = ({ open, prefill, onClose }) => {
                     {otherDate ? (
                         <input className="biz-input" type="date" value={form.date} onChange={update('date')} required />
                     ) : (
-                        <div className="biz-days" role="radiogroup" aria-label="Day">
+                        <FadeStrip className="biz-days" role="radiogroup" aria-label="Day">
                             {strip.map((dateKey, index) => (
                                 <button
                                     key={dateKey}
@@ -229,7 +237,7 @@ const NewBookingSheet = ({ open, prefill, onClose }) => {
                                     <span className="biz-day__num biz-num">{formatDay(dateKey, { day: 'numeric' })}</span>
                                 </button>
                             ))}
-                        </div>
+                        </FadeStrip>
                     )}
                     <button type="button" className="biz-textbtn" onClick={() => setOtherDate((v) => !v)}>
                         {otherDate ? 'Show the next two weeks' : 'Another date'}
@@ -253,7 +261,7 @@ const NewBookingSheet = ({ open, prefill, onClose }) => {
                             {groupSlots(slots).map((group) => (
                                 <div key={group.label} className="biz-slotgroup">
                                     <span className="biz-slotgroup__label">{group.label}</span>
-                                    <div className="biz-slotrow">
+                                    <FadeStrip className="biz-slotrow">
                                         {group.items.map((slot) => (
                                             <button
                                                 key={slot.slot_time}
@@ -266,7 +274,7 @@ const NewBookingSheet = ({ open, prefill, onClose }) => {
                                                 {shortTime(slot.slot_time)}
                                             </button>
                                         ))}
-                                    </div>
+                                    </FadeStrip>
                                 </div>
                             ))}
                         </div>

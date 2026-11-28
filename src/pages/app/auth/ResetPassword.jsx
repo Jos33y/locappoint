@@ -9,6 +9,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, AlertCircle, CheckCircle } from 'lucide-react'
 import { supabase } from '../../../config/supabase'
 import AuthShell from './AuthShell'
+import { Button } from '../../../components/ui'
 import PasswordInput from './PasswordInput'
 import '../../../styles/auth/auth.css'
 
@@ -69,8 +70,8 @@ const ResetPassword = () => {
             setError('Password is required.')
             return
         }
-        if (password.length < 6) {
-            setError('Password must be at least 6 characters.')
+        if (password.length < 8) {
+            setError('Password must be at least 8 characters.')
             return
         }
         if (password !== confirmPassword) {
@@ -125,10 +126,9 @@ const ResetPassword = () => {
                         This reset link cannot be used. It may have expired or already been used. Request a new one to continue.
                     </p>
 
-                    <Link to="/forgot-password" className="auth-submit">
+                    <Button size="lg" full className="auth-go" to="/forgot-password" iconRight={ArrowRight}>
                         Request new link
-                        <ArrowRight size={16} strokeWidth={2} />
-                    </Link>
+                    </Button>
 
                     <p className="auth-switch">
                         Remembered it?{' '}
@@ -157,10 +157,9 @@ const ResetPassword = () => {
                         Your password has been changed. Redirecting to sign in.
                     </p>
 
-                    <Link to="/auth" className="auth-submit">
+                    <Button size="lg" full className="auth-go" to="/auth" iconRight={ArrowRight}>
                         Go to sign in
-                        <ArrowRight size={16} strokeWidth={2} />
-                    </Link>
+                    </Button>
                 </div>
             </AuthShell>
         )
@@ -172,7 +171,7 @@ const ResetPassword = () => {
         <AuthShell
             scene="calm"
             brandTitle="Set a new password."
-            brandSub="Choose something at least 6 characters. You will sign in with this from now on.">
+            brandSub="Choose something at least 8 characters. You will sign in with this from now on.">
 
             <Link to="/auth" className="auth-back auth-back--inline">
                 <ArrowLeft size={14} strokeWidth={2} />
@@ -182,7 +181,7 @@ const ResetPassword = () => {
             <div className="auth-head">
                 <h1 className="auth-head__title">Set a new password.</h1>
                 <p className="auth-head__sub">
-                    Choose something at least 6 characters. You will sign in with this from now on.
+                    Choose something at least 8 characters. You will sign in with this from now on.
                 </p>
             </div>
 
@@ -204,7 +203,7 @@ const ResetPassword = () => {
                             setPassword(e.target.value)
                             if (error) setError('')
                         }}
-                        placeholder="At least 6 characters"
+                        placeholder="At least 8 characters"
                         required
                         autoFocus
                         autoComplete="new-password"
@@ -227,17 +226,9 @@ const ResetPassword = () => {
                     />
                 </div>
 
-                <button
-                    type="submit"
-                    className="auth-submit"
-                    disabled={loading || !recoveryReady}>
-                    {loading ? 'Updating…' : (
-                        <>
-                            Update password
-                            <ArrowRight size={16} strokeWidth={2} />
-                        </>
-                    )}
-                </button>
+                <Button type="submit" size="lg" full className="auth-go" loading={loading} disabled={!recoveryReady} iconRight={ArrowRight}>
+                    Update password
+                </Button>
             </form>
 
             <p className="auth-switch">

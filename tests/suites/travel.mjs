@@ -41,7 +41,7 @@ export default async ({ browser, url, check, root }) => {
     await click(p, '.lc-pub__svc', 'Haircut')
     await wait(900)
     await p.evaluate(() => document.querySelector('.lc-bk-slot')?.click())
-    await click(p, '.ui-btn, .btn', 'Continue')
+    await click(p, '.ui-btn', 'Continue')
     await wait(700)
     await click(p, '.lc-fmt-pick .ui-seg__btn', 'At your place')
     await wait(500)

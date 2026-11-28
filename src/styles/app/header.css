@@ -113,42 +113,6 @@
     flex-shrink: 0;
 }
 
-.loca-app-header__btn {
-    font-family: var(--font-body);
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: -0.005em;
-    padding: 8px 14px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
-    border: 1px solid transparent;
-    line-height: 1.2;
-    white-space: nowrap;
-}
-
-.loca-app-header__btn--ghost {
-    background: transparent;
-    color: var(--text-secondary);
-    border-color: transparent;
-}
-
-.loca-app-header__btn--ghost:hover {
-    color: var(--text-primary);
-    background: var(--surface-1);
-}
-
-.loca-app-header__btn--primary {
-    background: var(--lc-azure-button);
-    color: var(--lc-on-accent);
-    border-color: var(--lc-azure-button);
-}
-
-.loca-app-header__btn--primary:hover {
-    background: var(--lc-azure-hover);
-    border-color: var(--lc-azure-hover);
-}
-
 /* The language switcher in the header draws on our tokens, so its list is never see-through
    (its own stylesheet uses older variables). */
 .loca-app-header .language-btn {
@@ -254,16 +218,6 @@
         align-self: stretch;
     }
 
-    .loca-app-header__menu-actions .loca-app-header__btn {
-        min-height: 44px;
-        font-size: 15px;
-    }
-
-    .loca-app-header__menu-actions .loca-app-header__btn--ghost {
-        border-color: var(--border-subtle);
-        color: var(--text-primary);
-    }
-
     .loca-app-header__menu-btn {
         display: inline-flex;
     }
@@ -299,12 +253,6 @@
         font-size: 12px;
         padding: 2px 6px;
     }
-
-    /* Dashboard stays in the bar for owners, kept small. */
-    .loca-app-header__dash {
-        padding: 7px 10px;
-        font-size: 13px;
-    }
 }
 
 /* The dashboard button: its word on wide screens, its icon on phones (below). */
@@ -320,11 +268,7 @@
     }
 
     .loca-app-header__dash {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 40px;
-        min-height: 40px;
+        width: 36px;
         padding: 0;
     }
 

@@ -258,7 +258,7 @@ export default async ({ browser, url, check }) => {
                 sideRow: getComputedStyle(document.querySelector('.biz-ov__side')).flexDirection,
                 oldButton: /Open tomorrow/.test(words),
                 tomorrows: (words.match(/\btomorrow\b/gi) || []).length - (document.querySelector('.biz-sign')?.innerText.match(/\btomorrow\b/gi) || []).length,
-                clipped: [...document.querySelectorAll('.biz-ahead .btn, .biz-tomorrow__chips li')].some((el) => el.scrollWidth > el.clientWidth + 1),
+                clipped: [...document.querySelectorAll('.biz-ahead .ui-btn, .biz-tomorrow__chips li')].some((el) => el.scrollWidth > el.clientWidth + 1),
             }
         })
         check(!r.overflow && !r.clipped && r.aheadFull && r.weekFull && r.strip && r.weekTall < 200, `closed at ${w}x${h}: the next day and the week run full width, the week is one strip (${r.weekTall}px)`)
@@ -270,8 +270,8 @@ export default async ({ browser, url, check }) => {
 
     // ownerfix2: hovering Share free times keeps its words readable (a link inside a button).
     p = await at('2026-10-18T19:40:00+01:00', '&tomorrow=1', 1440, 900)
-    await p.hover('.biz-ahead a.btn--primary'); await wait(300)
-    const hov = await p.evaluate(() => { const b = document.querySelector('.biz-ahead a.btn--primary'); const cs = getComputedStyle(b); return { color: cs.color, bg: cs.backgroundColor, text: getComputedStyle(b.querySelector('span')).color } })
+    await p.hover('.biz-ahead a.ui-btn--primary'); await wait(300)
+    const hov = await p.evaluate(() => { const b = document.querySelector('.biz-ahead a.ui-btn--primary'); const cs = getComputedStyle(b); return { color: cs.color, bg: cs.backgroundColor, text: getComputedStyle(b.querySelector('span')).color } })
     check(hov.text !== hov.bg && hov.color === 'rgb(255, 255, 255)', `Share free times keeps white words on hover: ${JSON.stringify(hov)}`)
     await p.close()
 
@@ -291,7 +291,7 @@ export default async ({ browser, url, check }) => {
             const out = (el) => { const box = el.closest('.biz-ovpanel, .biz-ovcard, .biz-tomorrow')?.getBoundingClientRect(); const b = el.getBoundingClientRect(); return box ? b.right > box.right + 1 || b.left < box.left - 1 : false }
             return {
                 overflow: document.documentElement.scrollWidth > window.innerWidth,
-                spill: [...document.querySelectorAll('.biz-tomorrow__actions .btn, .biz-share__actions .btn, .biz-share__link')].filter(out).map((e) => e.textContent.trim()),
+                spill: [...document.querySelectorAll('.biz-tomorrow__actions .ui-btn, .biz-share__actions .ui-btn, .biz-share__link')].filter(out).map((e) => e.textContent.trim()),
             }
         })
         check(!r.overflow && r.spill.length === 0, `Sunday evening fits at ${w}px: ${r.spill.join(', ')}`)

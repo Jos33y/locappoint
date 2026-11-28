@@ -11,7 +11,7 @@ import { HUBS, NAV_FOOT, NAV_ITEMS, SUPPORT_NAV, hubFor, staffCanSee } from './n
 import { useSupportUnread } from '../support/useSupportUnread'
 import { BrandLoader, Mark, Ring, Wordmark } from './Brand'
 import { BusinessMark } from '../brand/BusinessFace'
-import { Sheet } from '../ui'
+import { Button, Sheet } from '../ui'
 import NewBookingSheet from './NewBookingSheet'
 import BookingDetailSheet from './BookingDetailSheet'
 import ShareLink from './ShareLink'
@@ -307,9 +307,9 @@ const BusinessShell = () => {
                             <button type="button" className="biz-iconbtn biz-topbar__share" onClick={() => setShareOpen(true)} aria-label="Share your booking link">
                                 <Share2 size={18} aria-hidden="true" />
                             </button>
-                            <button type="button" className="btn btn--primary biz-topbar__new" onClick={() => openNewBooking()} disabled={!value} data-tour="new">
-                                <Plus size={18} aria-hidden="true" /> New booking
-                            </button>
+                            <Button size="sm" icon={Plus} className="biz-topbar__new" onClick={() => openNewBooking()} disabled={!value} data-tour="new">
+                                New booking
+                            </Button>
                         </div>
                     </header>
 
@@ -318,7 +318,7 @@ const BusinessShell = () => {
                             <div className="biz-state" role="alert">
                                 <BrandLoader label="Could not load" />
                                 <p>{loadError}</p>
-                                <button type="button" className="btn btn--secondary" onClick={reloadWorkspace}>Try again</button>
+                                <Button variant="secondary" onClick={reloadWorkspace}>Try again</Button>
                             </div>
                         ) : value ? (
                             <WorkspaceContext.Provider value={value}>

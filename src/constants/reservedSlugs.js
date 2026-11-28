@@ -70,7 +70,7 @@ export const RESERVED_SLUGS = new Set([
 export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
 export const slugProblem = (slug) => {
-    if (slug.length < 3 || slug.length > 60) return 'Business URL must be 3 to 60 characters.'
+    if (slug.length < 3 || slug.length > 60) return 'Your web address needs 3 to 60 letters, numbers or hyphens.'
     if (!SLUG_PATTERN.test(slug)) return 'Use lowercase letters, numbers and single hyphens only.'
     if (RESERVED_SLUGS.has(slug)) return 'That address is reserved. Try adding your area, like rossio-baixa.'
     return null

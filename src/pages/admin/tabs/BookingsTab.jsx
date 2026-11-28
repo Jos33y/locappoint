@@ -219,13 +219,13 @@ const BookingsTab = ({ onGo }) => {
                     <FilterChip label="Came from" value={view.bsource} options={SOURCES} onChange={(v) => pick({ bsource: v })} />
                     <FilterChip label="Country" value={view.bcountry} options={COUNTRIES} onChange={(v) => pick({ bcountry: v })} />
                     <FilterChip label="Made" value={view.bdays} options={DAYS} onChange={(v) => pick({ bdays: v })} />
-                    {(view.bsource || view.bcountry || view.bdays || view.bq) && <button type="button" className="al-btn is-quiet" onClick={() => { setQuery(''); pick({ bsource: '', bcountry: '', bdays: '', bq: '' }) }}>Clear</button>}
+                    {(view.bsource || view.bcountry || view.bdays || view.bq) && <button type="button" className="ui-btn ui-btn--dense ui-btn--quiet" onClick={() => { setQuery(''); pick({ bsource: '', bcountry: '', bdays: '', bq: '' }) }}>Clear</button>}
                     <label className="al-sort"><span>Sort</span>
                         <select value={view.bsort || 'made'} onChange={(e) => pick({ bsort: e.target.value === 'made' ? '' : e.target.value })}>{SORTS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
                     </label>
                 </div>
 
-                {error && <p className="al-error" role="alert">{error} <button type="button" className="al-btn" onClick={load}>Try again</button></p>}
+                {error && <p className="al-error" role="alert">{error} <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" onClick={load}>Try again</button></p>}
 
                 <div className={`al-card${busy && data ? ' is-busy' : ''}`}>
                     <table className="al-table">

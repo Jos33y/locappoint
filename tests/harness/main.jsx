@@ -15,7 +15,6 @@ import '@src/styles/foundation.css'
 import '@src/styles/reset.css'
 import '@src/styles/base.css'
 import '@src/styles/utilities.css'
-import '@src/styles/buttons.css'
 import '@src/styles/forms.css'
 import '@src/styles/ui.css'
 import { AuthContext } from '@src/context_definition/AuthContextDefinition'
@@ -69,6 +68,8 @@ import AdminDash from '@src/pages/admin/AdminDash'
 import AdminShell from '@src/pages/admin/AdminShell'
 import AppDownload from '@src/pages/app/AppDownload'
 import AuthPage from '@src/pages/app/auth/AuthPage'
+import ForgotPassword from '@src/pages/app/auth/ForgotPassword'
+import ResetPassword from '@src/pages/app/auth/ResetPassword'
 import { installErrorHandlers } from '@src/services/errors'
 import QRCode from 'qrcode'
 import '@src/styles/admin/admin.css'
@@ -233,6 +234,8 @@ const App = () => (
         <Route path="/team/:token" element={<TeamJoin />} />
         <Route path="/app" element={<AppDownload />} />
         <Route path="/auth" element={<AuthPage />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/legal/delete-account" element={<DeleteAccount />} />
         <Route path="/admin-view/:section" element={<AdminView />} />
         <Route path="/admin-shell/:section" element={<AdminShellView />} />

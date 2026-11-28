@@ -150,9 +150,9 @@ const Calendar = () => {
                     <button type="button" className="biz-icon-btn" aria-label={`Previous ${unit}`} onClick={() => move(-1)}>
                         <ChevronLeft size={20} />
                     </button>
-                    <button type="button" className="btn btn--ghost btn--sm biz-datenav__today" onClick={() => setAnchor(today.dateKey)} aria-pressed={anchor === today.dateKey}>
+                    <Button variant="secondary" size="sm" className="biz-datenav__today" onClick={() => setAnchor(today.dateKey)} aria-pressed={anchor === today.dateKey}>
                         Today
-                    </button>
+                    </Button>
                     <button type="button" className="biz-icon-btn" aria-label={`Next ${unit}`} onClick={() => move(1)}>
                         <ChevronRight size={20} />
                     </button>

@@ -33,7 +33,7 @@ export const ImagePicker = ({ shape = 'cover', label, hint, value, fallback, onP
                 onDragLeave={() => setDragging(false)}
                 onDrop={onDrop}
             >
-                {value ? <img className="ui-picker__img" src={value} alt="" /> : <span className="ui-picker__fallback" aria-hidden="true">{fallback}</span>}
+                {value ? <img className="ui-picker__img" src={value} alt="" width={shape === 'logo' ? 256 : 1200} height={shape === 'logo' ? 256 : 400} /> : <span className="ui-picker__fallback" aria-hidden="true">{fallback}</span>}
                 {busy && <span className="ui-picker__busy" role="status"><span className="ui-picker__spin" aria-hidden="true" />Saving photo</span>}
                 {empty && (
                     <span className="ui-picker__add">

@@ -397,7 +397,7 @@
     min-width: 0;
 }
 
-.biz-share__actions .btn {
+.biz-share__actions .ui-btn {
     flex: 1 1 auto;
     min-width: 0;
     max-width: 100%;

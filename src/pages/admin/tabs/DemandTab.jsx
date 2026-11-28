@@ -54,7 +54,7 @@ const PlacePanel = ({ row, days, onClose, onPrev, onNext, pos }) => {
             )}
             foot={(
                 <>
-                    <button type="button" className="al-btn is-primary" onClick={copy} disabled={!contacts.length}>
+                    <button type="button" className="ui-btn ui-btn--dense ui-btn--primary" onClick={copy} disabled={!contacts.length}>
                         {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}{copied ? 'Copied' : 'Copy the waiting list'}
                     </button>
                     <span className="rv-foot-gap" />
@@ -170,7 +170,7 @@ const DemandTab = () => {
 
                 <Pills label="Show" value={shown} options={views} counts={counts} onChange={(v) => setView({ dview: v === 'nobody' ? '' : v, place: '' })} />
 
-                {error && <p className="al-error" role="alert">{error} <button type="button" className="al-btn" onClick={load}>Try again</button></p>}
+                {error && <p className="al-error" role="alert">{error} <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" onClick={load}>Try again</button></p>}
 
                 <div className={`al-card${busy && data ? ' is-busy' : ''}`}>
                     {shown === 'nobody' && (

@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../../hooks/useAuth'
 import { ArrowLeft, MailCheck, AlertCircle, ArrowRight } from 'lucide-react'
 import AuthShell from './AuthShell'
+import { Button } from '../../../components/ui'
 import '../../../styles/auth/auth.css'
 
 
@@ -68,10 +69,9 @@ const ForgotPassword = () => {
                         We sent a password reset link to your email. The link expires in one hour.
                     </p>
 
-                    <Link to="/auth" className="auth-submit auth-submit--ghost">
-                        <ArrowLeft size={16} strokeWidth={2} />
+                    <Button variant="secondary" size="lg" full className="auth-go" to="/auth" icon={ArrowLeft}>
                         Back to sign in
-                    </Link>
+                    </Button>
 
                     <p className="auth-switch">
                         Didn&apos;t receive it?{' '}
@@ -118,14 +118,9 @@ const ForgotPassword = () => {
                             />
                         </div>
 
-                        <button type="submit" className="auth-submit" disabled={loading}>
-                            {loading ? 'Sending…' : (
-                                <>
-                                    Send reset link
-                                    <ArrowRight size={16} strokeWidth={2} />
-                                </>
-                            )}
-                        </button>
+                        <Button type="submit" size="lg" full className="auth-go" loading={loading} iconRight={ArrowRight}>
+                            Send reset link
+                        </Button>
                     </form>
 
                     <p className="auth-switch">

@@ -81,9 +81,9 @@ export default async ({ browser, url, check }) => {
     // Admin: the video, then a decision; the video is deleted
     p = await open('/admin-view/verification', '&guest=1&ver=b1')
     check(/Femtos Barbearia/.test(await text(p, '.al-table--ver')) && /ID checked/.test(await text(p, '.al-table--ver')) && Boolean(await p.$('.al-panel .rv-video')), 'staff see the application, the ID check and the video')
-    await click(p, '.al-panel__foot .al-btn', 'Not yet'); await wait(400)
+    await click(p, '.al-panel__foot .ui-btn--dense', 'Not yet'); await wait(400)
     check((await calls(p, 'rpc', 'admin_review_verification')).some((c) => c[2].p_decision === 'reject'), 'not yet goes to the server, which asks for the note')
-    await click(p, '.al-panel__foot .al-btn', 'Approve'); await wait(500)
+    await click(p, '.al-panel__foot .ui-btn--dense', 'Approve'); await wait(500)
     check((await calls(p, 'rpc', 'admin_review_verification')).some((c) => c[2].p_decision === 'approve' && c[2].p_business === 'b1'), 'staff approve')
     check(p.errors.length === 0, `admin errors ${p.errors}`)
     await p.close()

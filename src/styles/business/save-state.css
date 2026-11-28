@@ -26,19 +26,14 @@
     height: 6px;
     border-radius: var(--radius-full);
     background: var(--azure);
-    animation: biz-save-pulse 1s var(--lc-ease) infinite alternate;
 }
 
 .biz-save.is-saved .biz-save__mark { color: var(--lc-success); }
 .biz-save.is-blocked { color: var(--lc-warning); white-space: normal; }
 .biz-save.is-error { color: var(--lc-danger); }
 
-@keyframes biz-save-pulse {
-    from { opacity: 0.35; }
-    to { opacity: 1; }
-}
-
 .biz-save__retry {
+    position: relative;
     min-height: 32px;
     padding: 0;
     border: 0;
@@ -56,6 +51,7 @@
     border-radius: 4px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .biz-save.is-saving .biz-save__mark::before { animation: none; }
+/* clean3: Try again keeps its look and takes a 44px tap on touch. */
+@media (pointer: coarse) {
+    .biz-save__retry::after { content: ''; position: absolute; inset: -6px -4px; }
 }

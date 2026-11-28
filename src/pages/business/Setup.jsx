@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Download, Eye, ImagePlus, MessageCircle, Share2 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import {
-    AffixInput, Button, Field, ImagePicker, Input, PhoneField, PhoneFrame, Picker, QrCode, Ring, Sheet, Status, Stepper, Textarea,
+    AffixInput, Button, Field, ImagePicker, Input, PhoneField, PhoneFrame, Picker, PopAlert, QrCode, Ring, Sheet, Status, Stepper, Textarea,
     downloadQr, useCountUp,
 } from '../../components/ui'
 import { Mark, Wordmark, AppLoader } from '../../components/business/Brand'
@@ -29,6 +29,7 @@ import { useSlugStatus } from '../../hooks/useSlugStatus'
 import { savedCity } from '../../services/engine'
 import { CityWall, ExamplePage, GoLiveCard, patternOf, worldOf } from './SetupScenes'
 import { isNative, shareLink } from '../../services/native'
+import { areaName } from '../../components/business/public/area'
 import '../../styles/business/setup.css'
 
 const STEPS = ['Your business', 'Services', 'Hours', 'Make it yours']
@@ -75,9 +76,9 @@ const WELCOME_STEPS = [
 
 const Welcome = ({ onStart, onLater }) => (
     <section className="lc-setup__welcome" aria-labelledby="lc-setup-welcome">
-        <h1 id="lc-setup-welcome" className="lc-setup__hero">Let's get you booked.</h1>
+        <h1 id="lc-setup-welcome" className="lc-setup__hero">Set up your booking page.</h1>
         <p className="lc-setup__lede lc-setup__lede--lg">
-            <span>Set it up once. Clients book your free times while you work.</span>
+            <span>Add your services and hours. Clients book your open times.</span>
             <span>Free during the beta.</span>
         </p>
         <ol className="lc-setup__promise">
@@ -431,11 +432,6 @@ const Setup = () => {
                             <Button variant="quiet" size="sm" to="/client">Finish later</Button>
                         </span>
                     )}
-                    {phase === 'live' && (
-                        <span className="lc-setup__topactions">
-                            <Button variant="secondary" size="sm" iconRight={ArrowRight} loading={finishing} onClick={finish}>Go to Today</Button>
-                        </span>
-                    )}
                 </header>
 
                 {phase === 'welcome' && <Welcome onStart={() => go(0)} onLater={() => navigate('/client')} />}
@@ -621,7 +617,7 @@ const Setup = () => {
                                     label="Address"
                                     optional
                                     hint={extras.address.trim()
-                                        ? `Adds a Directions button. In ${[details.neighbourhood?.trim(), cityOf(details)].filter(Boolean).join(', ')}.`
+                                        ? `Adds a Directions button. In ${[areaName(details.neighbourhood), cityOf(details)].filter(Boolean).join(', ')}.`
                                         : 'Adds a Directions button to your page'}
                                 >
                                     <AddressField
@@ -649,17 +645,21 @@ const Setup = () => {
                         {formError && <p className="lc-setup__error" role="alert">{formError}</p>}
 
                         <footer className="lc-setup__foot">
+                            {/* clean3 F1: Continue with no service said nothing; it now says what is missing, above the button. */}
+                            {phase === 1 && showErrors && services.length === 0 && (
+                                <PopAlert
+                                    tone="warning"
+                                    title="Add at least one service."
+                                    action={{ label: 'Add a service', onClick: () => document.querySelector('.lc-setup__form .biz-svc__addrow')?.click() }}
+                                    onClose={() => setShowErrors(false)}
+                                />
+                            )}
                             {phase > 0 || !business ? (
                                 <Button variant="quiet" icon={ArrowLeft} onClick={() => go(phase === 0 ? 'welcome' : phase - 1)} disabled={saving}>
                                     Back
                                 </Button>
                             ) : <span />}
                             <span className="lc-setup__footright">
-                                {!isDesktop && (
-                                    <span className="lc-setup__footstrength" aria-hidden="true">
-                                        <Ring value={strength.value} size={28} stroke={3} label="" />
-                                    </span>
-                                )}
                                 <Button type="submit" loading={saving} iconRight={phase === 3 ? undefined : ArrowRight}>
                                     {phase === 3 ? 'Go live' : 'Continue'}
                                 </Button>

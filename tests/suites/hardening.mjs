@@ -78,7 +78,7 @@ export default async ({ browser, url, check }) => {
     check(pan.devices.includes('Safari 17 on iPhone, iOS 17.5') && pan.devices.includes('LocAppoint app on Android 14, SM-A546B'), `devices in words: ${pan.devices.join(' | ')}`)
     check(pan.ours === 2 && pan.lib === 2 && /Agenda-B7x\.js, line 40/.test(pan.stackText) && !pan.scrolls, `the stack reads by frame, ours picked out, no scrollbar of its own: ${pan.stackText}`)
     check(pan.releases === 'index-A2c,index-B7x', `every release it came in: ${pan.releases}`)
-    await p.evaluate(() => [...document.querySelectorAll('.al-panel__foot .al-btn')].find((b) => /Resolve/.test(b.textContent))?.click())
+    await p.evaluate(() => [...document.querySelectorAll('.al-panel__foot .ui-btn--dense')].find((b) => /Resolve/.test(b.textContent))?.click())
     await wait(700)
     const after = await p.evaluate(() => ({ head: document.querySelector('.al-head')?.textContent || '', rows: document.querySelectorAll('.al-table--err tbody tr').length, panel: document.querySelector('.al-panel h2')?.textContent || '' }))
     check((await p.evaluate(() => window.__calls.filter((c) => c[0] === 'rpc' && c[1] === 'admin_error_resolve').map((c) => c[2])))[0]?.p_key === 'g1', 'Resolve marks the whole error resolved')

@@ -95,7 +95,7 @@ const ClientProfile = () => {
                                 <input className="ui-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" />
                             </Field>
                             <div onBlur={() => setPhoneTouched(true)}>
-                                <Field label="Phone" error={phoneTouched ? phoneProblem : undefined} hint="Filled in for you when you book, so a business can reach you">
+                                <Field label="Phone" error={phoneTouched ? phoneProblem : undefined} hint="Filled in for you when you book. A business sees it only if you share it.">
                                     <PhoneField
                                         value={phone.e164}
                                         country={phone.country}

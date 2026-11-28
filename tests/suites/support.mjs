@@ -128,22 +128,22 @@ export default async ({ browser, url, check }) => {
     check(/\u20ac18\.49, card/.test(await text(p, '.ad-props')) && /ana@x\.pt/.test(await text(p, '.ad-props')), 'the details show money to the cent and the client contact')
     check(!(await rpcs(p, 'admin_ticket_chat')).length && (await rpcs(p, 'admin_ticket_chat_state')).some((a) => a.p_ticket === 'st1'), 'opening a ticket asks only whether the chat was shared, never reads it')
     // Refund from the details.
-    await click(p, '.ad-actions .ad-btn', 'Refund'); await wait()
+    await click(p, '.ad-actions .ui-btn--dense', 'Refund'); await wait()
     check(await p.evaluate(() => document.querySelector('.ad-form input[type=number]')?.value) === '18.49', 'refund starts from what is left')
     await p.evaluate(() => { const i = document.querySelector('.ad-form input[type=number]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, '5'); i.dispatchEvent(new Event('input', { bubbles: true })) })
     await click(p, '.ad-form button', 'Send refund'); await wait()
     check((await rpcs(p, 'admin_refund')).some((a) => a.p_ticket === 'st1' && a.p_amount === 5), 'refund asks the server for that amount')
     // A note keeps the status; a reply with Ctrl Enter sets it.
-    await click(p, '.ad-reply .ad-btn', 'Note instead'); await p.type('.ad-reply textarea', 'Refunded 5 as goodwill'); await click(p, '.ad-reply .ad-btn', 'Save note'); await wait()
+    await click(p, '.ad-reply .ui-btn--dense', 'Note instead'); await p.type('.ad-reply textarea', 'Refunded 5 as goodwill'); await click(p, '.ad-reply .ui-btn--dense', 'Save note'); await wait()
     check((await rpcs(p, 'admin_reply')).some((a) => a.p_note === true && a.p_status === null), 'a note keeps the status')
-    await click(p, '.ad-reply .ad-btn', 'Reply instead'); await p.type('.ad-reply textarea', 'We refunded 5 euros.')
+    await click(p, '.ad-reply .ui-btn--dense', 'Reply instead'); await p.type('.ad-reply textarea', 'We refunded 5 euros.')
     await p.keyboard.down('Control'); await p.keyboard.press('Enter'); await p.keyboard.up('Control'); await wait()
     check((await rpcs(p, 'admin_reply')).some((a) => a.p_note === false && a.p_status === 'waiting' && /refunded 5/.test(a.p_body)), 'Ctrl Enter sends the reply and waits on them')
     // The chat: whether it was shared and who read it, then one tap to read, which the server logs.
     await click(p, '.ad-tabs button', 'Booking chat'); await wait()
     const gate = await text(p, '.ad-pane--chat')
     check(/Shared by the reporter/.test(gate) && /Opening it is logged with your name/.test(gate) && /Earlier: Vincent/.test(gate) && !(await rpcs(p, 'admin_ticket_chat')).length, `before reading: shared, logged, who read it, and nothing read yet: ${gate.slice(0, 140)}`)
-    await click(p, '.ad-pane--chat .ad-btn', 'Read the chat'); await wait()
+    await click(p, '.ad-pane--chat .ui-btn--dense', 'Read the chat'); await wait()
     const chat = await text(p, '.ad-pane--chat')
     check((await rpcs(p, 'admin_ticket_chat')).some((a) => a.p_ticket === 'st1') && /He never turned up/.test(chat) && /You opened it at \d\d:\d\d, and that is logged/.test(chat), 'reading asks the server, which logs it, and says so')
     check(/Held back before sending, from the business: a number\./.test(chat), 'the chat shows the send the contact check held back, without words')
@@ -161,7 +161,7 @@ export default async ({ browser, url, check }) => {
     // A chat the reporter kept private stays closed, and says so.
     p = await desk(1440, 900, '&chatshared=0')
     await click(p, '.ad-tabs button', 'Booking chat'); await wait()
-    check(/Private\. The reporter did not share this chat/.test(await text(p, '.ad-pane')) && !(await p.evaluate(() => [...document.querySelectorAll('.ad-pane .ad-btn')].some((b) => /Read the chat/.test(b.textContent)))), 'a private chat has no way in')
+    check(/Private\. The reporter did not share this chat/.test(await text(p, '.ad-pane')) && !(await p.evaluate(() => [...document.querySelectorAll('.ad-pane .ui-btn--dense')].some((b) => /Read the chat/.test(b.textContent)))), 'a private chat has no way in')
     await p.close()
 
     // Between 1024 and 1199 the details are a tab.
@@ -178,7 +178,7 @@ export default async ({ browser, url, check }) => {
         const r = await p.evaluate(() => ({
             queue: Boolean(document.querySelector('.ad-queue')?.offsetParent),
             wide: document.documentElement.scrollWidth > window.innerWidth,
-            small: [...document.querySelectorAll('.ad-back, .ad-tabs button, .ad-btn, .ad-select select')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 42).map((b) => b.textContent || b.getAttribute('aria-label')),
+            small: [...document.querySelectorAll('.ad-back, .ad-tabs button, .ui-btn--dense, .ad-select select')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 42).map((b) => b.textContent || b.getAttribute('aria-label')),
             tiny: [...document.querySelectorAll('.ad *')].filter((e) => e.offsetParent && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.textContent.slice(0, 20)),
             fields: [...document.querySelectorAll('.ad select, .ad textarea, .ad input')].filter((e) => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 16).length,
         }))

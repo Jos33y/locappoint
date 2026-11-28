@@ -82,7 +82,7 @@ export default async ({ browser, url, check }) => {
         ok: document.querySelectorAll('.rl-checks li.is-ok svg').length,
         items: [...document.querySelectorAll('.rl-items:not(.is-excused) li')].map((l) => l.textContent),
         excused: document.querySelector('.rl-items.is-excused')?.textContent || '',
-        remove: [...document.querySelectorAll('.rl-badge .al-btn')].map((b) => b.textContent),
+        remove: [...document.querySelectorAll('.rl-badge .ui-btn--dense')].map((b) => b.textContent),
     }))
     check(/Femtos Barbearia/.test(pan.head) && /Reliable/.test(pan.head), 'the panel names the business and where it stands')
     check(/starts with all 100/.test(pan.start), 'the panel explains the starting allowance')
@@ -90,22 +90,22 @@ export default async ({ browser, url, check }) => {
     check(/Cancelled by the business/.test(pan.items[0]) && /\u22123\.3/.test(pan.items[0]), `what counted, said about the business: ${pan.items[0]}`)
     check(/Hospital stay/.test(pan.excused), 'excused cancellations show with the reason')
     check(pan.remove.join() === 'Remove the badge', 'a held badge can be removed')
-    await p.evaluate(() => [...document.querySelectorAll('.rl-items .al-btn')].find((b) => /Excuse it/.test(b.textContent))?.click()); await wait()
+    await p.evaluate(() => [...document.querySelectorAll('.rl-items .ui-btn--dense')].find((b) => /Excuse it/.test(b.textContent))?.click()); await wait()
     await p.type('.rl-items textarea', 'Hospital stay, letter seen in ticket 1042')
-    await p.evaluate(() => [...document.querySelectorAll('.rl-items .al-btn.is-primary')].find((b) => /Excuse it/.test(b.textContent))?.click()); await wait(500)
+    await p.evaluate(() => [...document.querySelectorAll('.rl-items .ui-btn--dense.ui-btn--primary')].find((b) => /Excuse it/.test(b.textContent))?.click()); await wait(500)
     check((await rpcs(p, 'admin_excuse_cancellation')).some((a) => a.p_appointment === 'p1' && /Hospital/.test(a.p_note)), 'staff excuse a cancellation with a reason')
-    await p.evaluate(() => [...document.querySelectorAll('.rl-badge .al-btn')].find((b) => /Remove the badge/.test(b.textContent))?.click()); await wait()
-    check(await p.evaluate(() => document.querySelector('.rl-badge .al-btn.is-danger:disabled') !== null), 'removing needs a reason first')
+    await p.evaluate(() => [...document.querySelectorAll('.rl-badge .ui-btn--dense')].find((b) => /Remove the badge/.test(b.textContent))?.click()); await wait()
+    check(await p.evaluate(() => document.querySelector('.rl-badge .ui-btn--dense.ui-btn--destructive:disabled') !== null), 'removing needs a reason first')
     await p.type('.rl-badge textarea', 'Charging clients outside LocAppoint')
-    await p.evaluate(() => [...document.querySelectorAll('.rl-badge .al-btn.is-danger')].find((b) => /Remove the badge/.test(b.textContent))?.click()); await wait(500)
+    await p.evaluate(() => [...document.querySelectorAll('.rl-badge .ui-btn--dense.ui-btn--destructive')].find((b) => /Remove the badge/.test(b.textContent))?.click()); await wait(500)
     check((await rpcs(p, 'admin_badge')).some((a) => a.p_action === 'remove' && a.p_business === 'b1' && /Charging/.test(a.p_note)), 'staff remove the badge with a note the owner reads')
     // A business with no badge has nothing to remove; a removed one can be restored.
     await p.keyboard.press('Escape'); await wait(300)
     await p.evaluate(() => [...document.querySelectorAll('.al-table--rel tbody tr')][3].click()); await wait(600)
-    const nw = await p.evaluate(() => ({ btns: document.querySelectorAll('.rl-badge .al-btn').length, text: document.querySelector('.rl-badge')?.textContent || '', score: document.querySelector('.rl-score')?.textContent || '', no: document.querySelectorAll('.rl-checks li.is-no').length }))
+    const nw = await p.evaluate(() => ({ btns: document.querySelectorAll('.rl-badge .ui-btn--dense').length, text: document.querySelector('.rl-badge')?.textContent || '', score: document.querySelector('.rl-score')?.textContent || '', no: document.querySelectorAll('.rl-checks li.is-no').length }))
     check(nw.btns === 0 && /comes on its own/.test(nw.text) && /Under 10 bookings/.test(nw.score) && nw.no === 2, `a business without the badge has nothing to remove: ${nw.text}`)
     await p.evaluate(() => [...document.querySelectorAll('.al-table--rel tbody tr')][1].click()); await wait(600)
-    check(await p.evaluate(() => [...document.querySelectorAll('.rl-badge .al-btn')].map((b) => b.textContent).join() === 'Restore the badge' && /Charging clients/.test(document.querySelector('.rl-badge')?.textContent || '')), 'a removed badge shows why and can be restored')
+    check(await p.evaluate(() => [...document.querySelectorAll('.rl-badge .ui-btn--dense')].map((b) => b.textContent).join() === 'Restore the badge' && /Charging clients/.test(document.querySelector('.rl-badge')?.textContent || '')), 'a removed badge shows why and can be restored')
     check(p.errors.length === 0, `admin errors ${p.errors}`)
     await p.close()
 

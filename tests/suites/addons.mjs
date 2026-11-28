@@ -49,7 +49,7 @@ export default async ({ browser, url, check }) => {
 
     // Book again offers the extras too
     p = await open('/client', 390, 844, '&extras=1')
-    await p.evaluate(() => [...document.querySelectorAll('.lc-again .ui-btn, .lc-again .btn')].find((b) => /Book again/.test(b.textContent))?.click())
+    await p.evaluate(() => [...document.querySelectorAll('.lc-again .ui-btn')].find((b) => /Book again/.test(b.textContent))?.click())
     await wait(1200)
     check(await p.evaluate(() => Boolean(document.querySelector('.lc-bk-again')) && [...document.querySelectorAll('.lc-bk-extras .ui-chip')].some((c) => /\+ Beard trim/.test(c.textContent))), 'Book again offers the extras')
     await p.close()

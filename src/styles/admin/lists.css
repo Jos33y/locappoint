@@ -130,37 +130,11 @@
     font-size: 13px;
 }
 
-.al-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 32px;
-    padding: 0 12px;
-    border: 1px solid var(--lc-line-strong);
-    border-radius: 6px;
-    background: var(--lc-panel);
-    color: var(--lc-ink-1);
-    font: inherit;
-    font-size: 13px;
-    font-weight: var(--font-weight-medium);
-    white-space: nowrap;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.al-btn:hover:not(:disabled) { border-color: rgba(244, 246, 251, 0.2); color: var(--lc-ink-1); }
-.al-btn:disabled { opacity: 0.55; cursor: default; }
-.al-btn.is-quiet { background: none; border-color: transparent; color: var(--lc-ink-2); }
-.al-btn.is-primary { background: var(--azure); border-color: var(--azure); color: var(--lc-on-accent); }
-.al-btn.is-primary:hover:not(:disabled) { border-color: var(--azure); color: var(--lc-on-accent); }
-.al-btn.is-danger { border-color: color-mix(in srgb, var(--lc-danger) 45%, transparent); color: var(--lc-danger); }
-.al-btn.is-danger:hover:not(:disabled) { border-color: var(--lc-danger); color: var(--lc-danger); }
+/* clean3: the list buttons are `ui-btn--dense` (ui.css). */
 
 .al-pills button:focus-visible,
 .al-chip__btn:focus-visible,
 .al-chip__x:focus-visible,
-.al-btn:focus-visible,
 .al-sort select:focus-visible,
 .al-link:focus-visible,
 .al-plain:focus-visible,
@@ -168,7 +142,7 @@
 .al-panel__back:focus-visible { outline: 2px solid var(--azure); outline-offset: 1px; }
 
 .al-error { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 12px; border-radius: 6px; background: var(--lc-danger-tint); color: var(--lc-ink-1); font-size: 13px; }
-.al-error .al-btn { margin-left: auto; }
+.al-error .ui-btn { margin-left: auto; }
 
 /* ----- Table ----- */
 .al-card { border: 1px solid var(--lc-line); border-radius: var(--lc-r-md); background: var(--lc-panel); overflow: clip; transition: opacity var(--lc-base) var(--lc-ease); }
@@ -435,8 +409,7 @@
     .al-ctl .al-ib[aria-label^="Close"],
     .al-ctl__line { display: none; }
     .al-ib { width: 44px; min-height: 44px; }
-    .al-head__tools .al-btn,
-    .al-btn { min-height: 44px; }
+    .ui-btn--dense { min-height: 44px; }
 
     .al-pills button { min-height: 36px; }
     .al-chip__btn,

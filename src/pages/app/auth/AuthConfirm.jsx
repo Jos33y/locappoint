@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AlertCircle, ArrowRight, CheckCircle } from 'lucide-react'
 import { supabase } from '../../../config/supabase'
 import AuthShell from './AuthShell'
+import { Button } from '../../../components/ui'
 import '../../../styles/auth/auth.css'
 
 const TYPES = ['email', 'signup', 'magiclink', 'recovery', 'email_change', 'invite']
@@ -51,10 +52,9 @@ const AuthConfirm = () => {
                     </div>
                     <h1 className="auth-head__title">Your email is updated.</h1>
                     <p className="auth-head__sub">Use your new email the next time you sign in.</p>
-                    <Link to="/me" className="auth-submit">
+                    <Button size="lg" full className="auth-go" to="/me" iconRight={ArrowRight}>
                         Continue
-                        <ArrowRight size={16} strokeWidth={2} />
-                    </Link>
+                    </Button>
                 </div>
             </AuthShell>
         )
@@ -71,10 +71,9 @@ const AuthConfirm = () => {
                     <p className="auth-head__sub">
                         If you already confirmed your email, just sign in. If not, sign in and we will send you a fresh link.
                     </p>
-                    <Link to="/auth" className="auth-submit">
+                    <Button size="lg" full className="auth-go" to="/auth" iconRight={ArrowRight}>
                         Go to sign in
-                        <ArrowRight size={16} strokeWidth={2} />
-                    </Link>
+                    </Button>
                     <p className="auth-switch">
                         Resetting your password?{' '}
                         <Link to="/forgot-password" className="auth-switch__link">Request a new link</Link>

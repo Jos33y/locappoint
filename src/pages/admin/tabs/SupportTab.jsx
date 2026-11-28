@@ -110,8 +110,8 @@ const ActionForm = ({ title, fields, submit, danger = false, onRun, onCancel }) 
             ))}
             {error && <p className="ad-error" role="alert">{error}</p>}
             <div className="ad-form__actions">
-                <button type="button" className="ad-btn" onClick={onCancel} disabled={busy}>Cancel</button>
-                <button type="submit" className={`ad-btn ${danger ? 'is-danger' : 'is-primary'}`} disabled={busy}>{busy ? 'Working' : submit}</button>
+                <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" onClick={onCancel} disabled={busy}>Cancel</button>
+                <button type="submit" className={`ui-btn ui-btn--dense ${danger ? 'ui-btn--destructive' : 'ui-btn--primary'}`} disabled={busy}>{busy ? 'Working' : submit}</button>
             </div>
         </form>
     )
@@ -183,7 +183,7 @@ const ChatPane = ({ id, other }) => {
                 <div className="ad-gate ad-gate--read">
                     <MessagesSquare size={18} aria-hidden="true" />
                     <span>{state.messages} {state.messages === 1 ? 'message' : 'messages'} between {other} and the business.</span>
-                    <button type="button" className="ad-btn is-primary" onClick={read} disabled={chat.status === 'loading'}>{chat.status === 'loading' ? 'Opening' : 'Read the chat'}</button>
+                    <button type="button" className="ui-btn ui-btn--dense ui-btn--primary" onClick={read} disabled={chat.status === 'loading'}>{chat.status === 'loading' ? 'Opening' : 'Read the chat'}</button>
                     {chat.status === 'error' && <p className="ad-error" role="alert">{chat.error}</p>}
                 </div>
             ) : (
@@ -268,7 +268,7 @@ const Ticket = ({ id, onBack, onChanged, wide }) => {
         }
     }
 
-    if (error) return <div className="ad-ticket"><div className="ad-pane"><button type="button" className="ad-back" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" />Queue</button><p className="ad-error" role="alert">{error}</p><button type="button" className="ad-btn" onClick={load}>Try again</button></div></div>
+    if (error) return <div className="ad-ticket"><div className="ad-pane"><button type="button" className="ad-back" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" />Queue</button><p className="ad-error" role="alert">{error}</p><button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" onClick={load}>Try again</button></div></div>
     if (!data) return <div className="ad-ticket" aria-busy="true"><div className="ad-pane"><div className="ad-skel ad-skel--head" /><div className="ad-skel ad-skel--msg" /><div className="ad-skel ad-skel--msg is-right" /><div className="ad-skel ad-skel--msg" /></div></div>
 
     const t = data.ticket
@@ -325,14 +325,14 @@ const Ticket = ({ id, onBack, onChanged, wide }) => {
     }
     const open = ACTIONS[action]
     const buttons = [
-        payout?.status === 'pending' && ['payout_ok', Landmark, 'Approve payout account', 'is-primary'],
+        payout?.status === 'pending' && ['payout_ok', Landmark, 'Approve payout account', 'ui-btn--primary'],
         payout?.status === 'pending' && ['payout_no', Ban, 'Decline payout account'],
         (b || (t.side === 'client' && biz)) && ['ask', MessageSquareReply, `Ask the ${t.side === 'client' ? 'business' : 'client'}`],
         (b || biz || t.side === 'client') && ['warn', TriangleAlert, 'Warn'],
         pay && left > 0 && !supportRefunded && ['refund', CreditCard, 'Refund'],
         b?.started && ['confirmed', 'completed'].includes(b.status) && ['no_show', Ban, 'Mark no-show'],
         b?.started && b.status === 'no_show' && ['attended', CircleCheck, 'Mark attended'],
-        biz && !biz.suspended_at && ['suspend', ShieldAlert, 'Pause the business', 'is-danger'],
+        biz && !biz.suspended_at && ['suspend', ShieldAlert, 'Pause the business', 'ui-btn--destructive'],
         biz?.suspended_at && ['unsuspend', Store, 'Resume the business'],
     ].filter(Boolean)
 
@@ -359,7 +359,7 @@ const Ticket = ({ id, onBack, onChanged, wide }) => {
                 ) : (
                     <div className="ad-actions">
                         {buttons.map(([key, Icon, label, tone]) => (
-                            <button key={key} type="button" className={`ad-btn ad-btn--row ${tone || ''}`} onClick={() => setAction(key)}><Icon size={14} aria-hidden="true" /><span>{label}</span></button>
+                            <button key={key} type="button" className={`ui-btn ui-btn--dense ${tone || 'ui-btn--secondary'} ad-actrow`} onClick={() => setAction(key)}><Icon size={14} aria-hidden="true" /><span>{label}</span></button>
                         ))}
                         {buttons.length === 0 && <p className="ad-quiet">Nothing to do here beyond replying.</p>}
                         {supportRefunded && <p className="ad-quiet">A support refund was already made on this payment.</p>}
@@ -489,13 +489,13 @@ const Ticket = ({ id, onBack, onChanged, wide }) => {
                             />
                             {sendError && <p className="ad-error" role="alert">{sendError}</p>}
                             <div className="ad-reply__bar">
-                                <button type="button" className="ad-btn is-quiet" aria-pressed={note} onClick={() => setNote((v) => !v)}>{note ? 'Reply instead' : 'Note instead'}</button>
+                                <button type="button" className="ui-btn ui-btn--dense ui-btn--quiet" aria-pressed={note} onClick={() => setNote((v) => !v)}>{note ? 'Reply instead' : 'Note instead'}</button>
                                 {!note && (
                                     <label className="ad-reply__then"><span>then</span>
                                         <span className="ad-select"><select value={after} onChange={(e) => setAfter(e.target.value)}><option value="waiting">Waiting on them</option><option value="resolved">Resolved</option><option value="open">Keep open</option></select><ChevronDown size={14} aria-hidden="true" /></span>
                                     </label>
                                 )}
-                                <button type="submit" className="ad-btn is-primary" disabled={sending || !body.trim()}>
+                                <button type="submit" className="ui-btn ui-btn--dense ui-btn--primary" disabled={sending || !body.trim()}>
                                     <span>{sending ? 'Sending' : note ? 'Save note' : 'Send'}</span><kbd className="admin-kbd ad-kbd">Ctrl Enter</kbd>
                                 </button>
                             </div>
@@ -612,9 +612,9 @@ const SupportTab = ({ onCount }) => {
                 <footer className="ad-queue__foot">
                     {pages > 1 && (
                         <span className="ad-pager">
-                            <button type="button" className="ad-btn" disabled={page === 0} onClick={() => setPage(page - 1)}>Newer</button>
+                            <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Newer</button>
                             <span>{page + 1} of {pages}</span>
-                            <button type="button" className="ad-btn" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>Older</button>
+                            <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>Older</button>
                         </span>
                     )}
                     <span className="ad-queue__keys">Money and safety first, then the longest wait. <kbd className="admin-kbd">J</kbd> <kbd className="admin-kbd">K</kbd> to move.</span>
