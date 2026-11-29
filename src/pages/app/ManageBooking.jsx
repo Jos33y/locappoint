@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { RotateCcw, RotateCw, UserRound } from 'lucide-react'
 import AppHeader from '../../components/common/AppHeader'
 import AppFooter from '../../components/common/Appfooter'
-import { Button, EmptyState, Skeleton } from '../../components/ui'
+import { Button, EmptyState, PopAbove, Skeleton } from '../../components/ui'
 import { useAuth } from '../../hooks/useAuth'
 import { UpcomingBooking } from '../../components/client/bookings/UpcomingBooking'
 import { PastBooking } from '../../components/client/bookings/PastBooking'
@@ -191,19 +191,19 @@ const ManageBooking = () => {
                                     <>
                                         <p className="lc-again-stop__title">Stop follow-up emails?</p>
                                         <p>You will not get emails after a visit asking you to book again, from any business on LocAppoint. Confirmations and changes to your bookings still arrive.</p>
-                                        {stop.error && <p className="lc-mb__error" role="alert">{stop.error}</p>}
+                                        <PopAbove alert={stop.error ? { tone: 'danger', title: stop.error } : null} onClose={() => setStop((x) => ({ ...x, error: '' }))}>
                                         <div className="lc-again-stop__actions">
                                             <Button variant="secondary" onClick={() => setStop({ status: 'idle', error: '' })}>Keep them</Button>
                                             <Button loading={stop.status === 'busy'} onClick={stopEmails}>Stop them</Button>
                                         </div>
+                                        </PopAbove>
                                     </>
                                 )}
                             </section>
                         )}
 
-                        {moveError && <p className="lc-mb__error" role="alert">{moveError}</p>}
                         {upcoming ? (
-                            <UpcomingBooking booking={b} token={token} lead onCancel={() => { setCancelError(''); setCancelling(true) }} onMove={askMove} />
+                            <UpcomingBooking booking={b} token={token} lead onCancel={() => { setCancelError(''); setCancelling(true) }} onMove={askMove} alert={moveError ? { tone: 'danger', title: moveError, action: { label: 'Try again', onClick: () => askMove(b) } } : null} onAlertClose={() => setMoveError('')} />
                         ) : (
                             <ul className="lc-cl-pastlist">
                                 <PastBooking booking={b} />

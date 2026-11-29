@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Field, Input, Sheet } from '../ui'
+import { Button, Field, Input, Sheet, showFirstProblem } from '../ui'
 import { supabase } from '../../config/supabase'
 import { appOrigin } from '../../services/native'
 import '../../styles/business/settings-page.css'
@@ -51,6 +51,8 @@ export const EmailSheet = ({ open, current, onClose, onSent }) => {
             open={open}
             onClose={onClose}
             title="Change your email"
+            alert={error ? { tone: 'danger', title: error } : tried && problem ? { tone: 'warning', title: problem, action: { label: 'Show me', onClick: () => showFirstProblem('.ui-sheet') } } : null}
+            onAlertClose={() => { setError(''); setTried(false) }}
             footer={(
                 <div className="biz-st__sheetactions">
                     <Button variant="quiet" onClick={onClose}>Cancel</Button>
@@ -63,7 +65,6 @@ export const EmailSheet = ({ open, current, onClose, onSent }) => {
                     <Input type="email" inputMode="email" autoComplete="email" value={next} onChange={(e) => setNext(e.target.value)} />
                 </Field>
                 <p className="lc-cl-emailnote">Your bookings stay with your account. Until you confirm, you keep signing in with {current}.</p>
-                {error && <p className="biz-st__error" role="alert">{error}</p>}
             </form>
         </Sheet>
     )

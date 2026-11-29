@@ -35,6 +35,8 @@ const NewBookingSheet = ({ open, prefill, onClose }) => {
     const [otherDate, setOtherDate] = useState(false)
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')
+    // clean3b F7: our own checks, not the browser's bubble. missing: the box that needs filling.
+    const [missing, setMissing] = useState('')
     const [dayNote, setDayNote] = useState('')
     const autoJumped = useRef(false)
 
@@ -100,7 +102,11 @@ const NewBookingSheet = ({ open, prefill, onClose }) => {
 
     if (!form) return null
 
-    const set = (field, value) => setForm((current) => ({ ...current, [field]: value }))
+    const set = (field, value) => {
+        setForm((current) => ({ ...current, [field]: value }))
+        // Filling the box the pop-up asked for puts the pop-up away.
+        if (field === missing) { setError(''); setMissing('') }
+    }
 
     const jumpToNextFree = async () => {
         const next = await findNextFree(form.date, form.serviceId, form.staffId)
@@ -113,14 +119,22 @@ const NewBookingSheet = ({ open, prefill, onClose }) => {
         setDayNote(`Next free day: ${formatDay(next, { weekday: 'long', day: 'numeric', month: 'long' })}.`)
     }
     const update = (field) => (event) => set(field, event.target.value)
+    const showMissing = () => {
+        const spot = document.querySelector({ time: '.ui-sheet .biz-slotrow, .ui-sheet input[type="time"]', name: '.ui-sheet input[aria-label="Client name"]', date: '.ui-sheet .biz-days, .ui-sheet input[type="date"]' }[missing])
+        spot?.scrollIntoView({ block: 'center', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+        ;(spot?.matches('input') ? spot : spot?.querySelector('button, input'))?.focus({ preventScroll: true })
+    }
     const service = activeServices.find((s) => s.id === form.serviceId)
 
     const submit = async (event) => {
         event.preventDefault()
-        if (!form.time) {
-            setError('Pick a time.')
+        const need = !form.time ? ['time', 'Pick a time.'] : !form.name.trim() ? ['name', 'Add the client\'s name.'] : !form.date ? ['date', 'Pick a day.'] : null
+        if (need) {
+            setMissing(need[0])
+            setError(need[1])
             return
         }
+        setMissing('')
         setSaving(true)
         setError('')
         try {
@@ -164,13 +178,15 @@ const NewBookingSheet = ({ open, prefill, onClose }) => {
             open={open}
             onClose={onClose}
             title="New booking"
+            alert={error ? { tone: missing ? 'warning' : 'danger', title: error, action: missing ? { label: 'Show me', onClick: showMissing } : null } : null}
+            onAlertClose={() => setError('')}
             footer={
                 <Button type="submit" form="biz-new-booking" size="lg" full disabled={saving}>
                     {saving ? 'Adding' : form.time && service ? `Add booking at ${shortTime(form.time)}` : 'Add booking'}
                 </Button>
             }
         >
-            <form id="biz-new-booking" className="biz-form" onSubmit={submit}>
+            <form id="biz-new-booking" className="biz-form" onSubmit={submit} noValidate>
                 <fieldset className="biz-field">
                     <legend className="biz-field__label">Service</legend>
                     {activeServices.length <= 6 ? (
@@ -293,7 +309,7 @@ const NewBookingSheet = ({ open, prefill, onClose }) => {
 
                 <fieldset className="biz-field biz-client">
                     <legend className="biz-field__label">Client</legend>
-                    <input className="biz-input" aria-label="Client name" placeholder="Name" value={form.name} onChange={update('name')} autoComplete="off" required maxLength={120} />
+                    <input className="biz-input" aria-label="Client name" placeholder="Name" value={form.name} onChange={update('name')} autoComplete="off" required maxLength={120} aria-invalid={(error && missing === 'name') || undefined} />
                     <div className="biz-field-row">
                         <input className="biz-input" aria-label="Phone, optional" placeholder="Phone (optional)" type="tel" inputMode="tel" value={form.phone} onChange={update('phone')} autoComplete="client-phone" />
                         <input className="biz-input" aria-label="Email, optional" placeholder="Email (optional)" type="email" value={form.email} onChange={update('email')} autoComplete="client-email" />
@@ -301,7 +317,6 @@ const NewBookingSheet = ({ open, prefill, onClose }) => {
                     <textarea className="biz-input biz-input--area" aria-label="Notes, optional" placeholder="Notes (optional)" value={form.notes} onChange={update('notes')} maxLength={1000} rows={2} />
                 </fieldset>
 
-                {error && <p className="biz-error" role="alert">{error}</p>}
             </form>
         </Sheet>
     )

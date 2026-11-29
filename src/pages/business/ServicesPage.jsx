@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, EyeOff, House, Search, Trash2, TriangleAlert, Video, X } from 'lucide-react'
-import { AffixInput, Button, Chip, ChipGroup, Field, Input, Picker, Sheet, Skeleton, Switch } from '../../components/ui'
+import { AffixInput, Button, Chip, ChipGroup, Field, Input, Picker, Sheet, Skeleton, Switch, usePageAlert } from '../../components/ui'
 import { useWorkspace } from '../../components/business/WorkspaceContext'
 import { ServiceEditor, menuPrice, usesOwnLink, serviceFromRow, serviceProblems, visitsClients } from '../../components/business/ServiceEditor'
 import SaveState from '../../components/business/SaveState'
@@ -102,6 +102,8 @@ const MEETING = /^https:\/\/\S+$/
 const MeetingLink = ({ businessId, value, onSaved }) => {
     const [url, setUrl] = useState(value || '')
     const [error, setError] = useState('')
+    // clean3b: a save that failed rises at the bottom centre; a value to fix says so there and under the field.
+    usePageAlert('svc-meeting', error ? { tone: error.startsWith('Not saved') ? 'danger' : 'warning', title: error } : null)
     const [saved, setSaved] = useState(false)
     const clean = url.trim()
     const save = async () => {
@@ -127,7 +129,7 @@ const MeetingLink = ({ businessId, value, onSaved }) => {
             <Field
                 label="Your meeting link"
                 hint={saved ? 'Saved. Clients get it once you confirm their booking.' : 'Zoom, Google Meet, Teams or Whereby. Clients get it once you confirm their booking.'}
-                error={error}
+                error={error.startsWith('Not saved') ? '' : error}
             >
                 <Input
                     value={url}
@@ -191,6 +193,8 @@ const TravelPrice = ({ businessId, currency, value, onSaved }) => {
     const on = value.travel_per_km !== null && value.travel_per_km !== undefined
     const [draft, setDraft] = useState(() => Object.fromEntries(PRICE_FIELDS.map(([k]) => [k, value[k] ?? ''])))
     const [error, setError] = useState('')
+    // clean3b: a save that failed rises at the bottom centre; a value to fix says so there and under the field.
+    usePageAlert('svc-travel-price', error ? { tone: error.startsWith('Not saved') ? 'danger' : 'warning', title: error } : null)
     const timer = useRef(null)
     const save = async (patch) => {
         setError('')
@@ -241,7 +245,7 @@ const TravelPrice = ({ businessId, currency, value, onSaved }) => {
                     {`A 10 km drive costs ${currencySign(currency)}${Math.min(Math.max((asNumber(draft.travel_base) || 0) + (asNumber(draft.travel_per_km) || 0) * 10, asNumber(draft.travel_min) || 0), asNumber(draft.travel_max) ?? Infinity).toLocaleString('en-GB', { maximumFractionDigits: 2 })}. Without Google, or with an area picked instead of an address, each service's own travel fee applies.`}
                 </p>
             )}
-            {error && <p className="biz-sh__meetwarn" role="alert"><TriangleAlert size={16} aria-hidden="true" />{error}</p>}
+            {error && !error.startsWith('Not saved') && <p className="biz-sh__meetwarn" role="alert"><TriangleAlert size={16} aria-hidden="true" />{error}</p>}
         </div>
     )
 }
@@ -250,6 +254,8 @@ const TravelPrice = ({ businessId, currency, value, onSaved }) => {
 // with Google (ShopPin, geo2), so this works anywhere, with or without address search.
 const Distance = ({ businessId, address, shop, radius, onShop, onRadius, currency, price, onPrice }) => {
     const [error, setError] = useState('')
+    // clean3b: a save that failed rises at the bottom centre; a value to fix says so there and under the field.
+    usePageAlert('svc-distance', error ? { tone: error.startsWith('Not saved') ? 'danger' : 'warning', title: error } : null)
     const placed = shop.lat !== null && shop.lat !== undefined
     const pick = async (km) => {
         const before = radius
@@ -283,7 +289,7 @@ const Distance = ({ businessId, address, shop, radius, onShop, onRadius, currenc
                     <TravelPrice businessId={businessId} currency={currency} value={price} onSaved={onPrice} />
                 </>
             )}
-            {error && <p className="biz-sh__meetwarn" role="alert"><TriangleAlert size={16} aria-hidden="true" />{error}</p>}
+            {error && !error.startsWith('Not saved') && <p className="biz-sh__meetwarn" role="alert"><TriangleAlert size={16} aria-hidden="true" />{error}</p>}
         </div>
     )
 }
@@ -299,6 +305,8 @@ const nearFirst = (zones, region) => {
 // Where the visits start from: free times leave room to get from here to each visit and back.
 const StartFrom = ({ businessId, zones, value, onSaved }) => {
     const [error, setError] = useState('')
+    // clean3b: a save that failed rises at the bottom centre; a value to fix says so there and under the field.
+    usePageAlert('svc-start', error ? { tone: error.startsWith('Not saved') ? 'danger' : 'warning', title: error } : null)
     const pick = async (zone) => {
         const before = value
         onSaved(zone)
@@ -324,7 +332,7 @@ const StartFrom = ({ businessId, zones, value, onSaved }) => {
                     searchPlaceholder="Search your area"
                 />
             </Field>
-            {error && <p className="biz-sh__meetwarn" role="alert"><TriangleAlert size={16} aria-hidden="true" />{error}</p>}
+            {error && !error.startsWith('Not saved') && <p className="biz-sh__meetwarn" role="alert"><TriangleAlert size={16} aria-hidden="true" />{error}</p>}
         </div>
     )
 }
@@ -377,6 +385,8 @@ const WhereYouGo = ({ businessId, market, region, value, onSaved, address, shop,
     const [zones, setZones] = useState(null)
     const [picked, setPicked] = useState(value || [])
     const [error, setError] = useState('')
+    // clean3b: a save that failed rises at the bottom centre; a value to fix says so there and under the field.
+    usePageAlert('svc-areas', error ? { tone: error.startsWith('Not saved') ? 'danger' : 'warning', title: error } : null)
     const [travels, setTravels] = useState(false)
     useEffect(() => {
         let cancelled = false
@@ -415,7 +425,7 @@ const WhereYouGo = ({ businessId, market, region, value, onSaved, address, shop,
             ) : (
                 <AreaPicker zones={zones} picked={picked} onToggle={toggle} />
             )}
-            {error && <p className="biz-sh__meetwarn" role="alert"><TriangleAlert size={16} aria-hidden="true" />{error}</p>}
+            {error && !error.startsWith('Not saved') && <p className="biz-sh__meetwarn" role="alert"><TriangleAlert size={16} aria-hidden="true" />{error}</p>}
             {travels && zones?.length > 0 && <StartFrom businessId={businessId} zones={zones} value={base} onSaved={onBase} />}
             <Distance businessId={businessId} address={address} shop={shop} radius={radius} onShop={onShop} onRadius={onRadius} currency={currency} price={price} onPrice={onPrice} />
             {zones !== null && picked.length === 0 && !byDistance && !error && <p className="biz-sh__meetwarn"><TriangleAlert size={16} aria-hidden="true" />Pick at least one area, or clients cannot book a visit at their place.</p>}

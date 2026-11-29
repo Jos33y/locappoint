@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CalendarClock, CalendarPlus, Check, CircleX, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Button } from '../ui'
+import { Button, PopAbove } from '../ui'
 import { bookingDays, canChange, cancelMyBooking, hasTimeLeft, loadSlots, loadWeek, rescheduleMyBooking } from '../../services/booking'
 import { cancelRefund, cutoffLabel, shareLabel } from '../../services/payments'
 import { formatMoney, shownPrice, zonedNow } from '../../services/business'
@@ -108,11 +108,13 @@ export const MoveCard = ({ info, booking, mover = rescheduleMyBooking, onClose }
             {slots?.length > 8 && !all && (
                 <button type="button" className="lc-card__link" onClick={() => setAll(true)}>Show all {slots.length} times</button>
             )}
-            {error && <p className="lc-card__error" role="alert">{error}</p>}
+            {/* clean3b: a move or cancel that failed rises above the card's buttons. */}
+            <PopAbove alert={error ? { tone: 'danger', title: error } : null} onClose={() => setError('')}>
             <div className="lc-card__do">
                 <button type="button" className="lc-card__quiet" onClick={onClose}>Keep it</button>
                 <Button size="sm" disabled={pick === null} loading={busy} onClick={move}>{pick === null ? 'Pick a time' : `Move to ${clock(pick)}`}</Button>
             </div>
+            </PopAbove>
             <p className="lc-card__note">Only you see this card.</p>
         </article>
     )
@@ -167,11 +169,12 @@ export const CancelCard = ({ info, booking, canceller = cancelMyBooking, onClose
                     <dt>Back to you</dt><dd className="lc-card__num is-strong">{formatMoney(refund.amount, refund.currency)}</dd>
                 </dl>
             )}
-            {error && <p className="lc-card__error" role="alert">{error}</p>}
+            <PopAbove alert={error ? { tone: 'danger', title: error } : null} onClose={() => setError('')}>
             <div className="lc-card__do is-pair">
                 <button type="button" className="lc-card__keep" onClick={onClose}>Keep it</button>
                 <button type="button" className="lc-card__danger" disabled={busy} onClick={cancel}>{busy ? 'Cancelling' : 'Cancel booking'}</button>
             </div>
+            </PopAbove>
             <p className="lc-card__note">Only you see this card. {who} sees your message.</p>
         </article>
     )

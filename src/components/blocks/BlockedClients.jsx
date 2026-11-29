@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Ban, ChevronRight } from 'lucide-react'
-import { Button, Sheet, Status } from '../ui'
+import { Button, PopAbove, Sheet, Status } from '../ui'
 import { REASON_LABEL, REVIEW_LABEL, loadBlocks, unblockClient } from '../../services/clientBlocks'
 import '../../styles/client-blocks.css'
 
@@ -10,6 +10,8 @@ export const BlockedClients = ({ businessId }) => {
     const [open, setOpen] = useState(false)
     const [busy, setBusy] = useState('')
     const [error, setError] = useState('')
+    // clean3b: an Unblock that failed says so above that row's button.
+    const [failedId, setFailedId] = useState(null)
 
     const load = useCallback(() => {
         loadBlocks(businessId).then((data) => setRows(data || [])).catch(() => setRows([]))
@@ -23,6 +25,7 @@ export const BlockedClients = ({ businessId }) => {
     const lift = async (id) => {
         setBusy(id)
         setError('')
+        setFailedId(id)
         try {
             setRows(await unblockClient(id))
         } catch {
@@ -42,7 +45,6 @@ export const BlockedClients = ({ businessId }) => {
             <Sheet open={open} onClose={() => setOpen(false)} title="Blocked clients">
                 <div className="lc-cbk-list">
                     <p className="lc-cbk-list__lead">Blocked clients cannot book you online. LocAppoint reviews every block. Block someone from one of their bookings.</p>
-                    {error && <p className="lc-cbk-error" role="alert">{error}</p>}
                     <ul>
                         {rows.map((r) => (
                             <li key={r.id} className={`lc-cbk-item is-${r.status}`}>
@@ -56,7 +58,11 @@ export const BlockedClients = ({ businessId }) => {
                                     {r.status === 'active'
                                         ? <Status tone={r.review === 'kept' ? 'neutral' : 'warning'} size="sm">{REVIEW_LABEL[r.review]}</Status>
                                         : <Status tone="neutral" size="sm">{r.lifted_by === 'locappoint' ? 'Lifted by LocAppoint' : 'Lifted by you'}</Status>}
-                                    {r.status === 'active' && <Button size="sm" variant="secondary" loading={busy === r.id} onClick={() => lift(r.id)}>Unblock</Button>}
+                                    {r.status === 'active' && (
+                                        <PopAbove end alert={error && failedId === r.id ? { tone: 'danger', title: error } : null} onClose={() => setError('')}>
+                                            <Button size="sm" variant="secondary" loading={busy === r.id} onClick={() => lift(r.id)}>Unblock</Button>
+                                        </PopAbove>
+                                    )}
                                 </div>
                             </li>
                         ))}

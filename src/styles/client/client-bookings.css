@@ -330,14 +330,6 @@
     font-size: var(--lc-t-label);
 }
 
-.lc-cl-cancel__error {
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--lc-r-md);
-    background: var(--lc-danger-tint);
-    color: var(--lc-ink-1);
-    font-size: var(--lc-t-label);
-}
-
 .lc-cl-cancel__foot {
     display: flex;
     gap: var(--space-2);

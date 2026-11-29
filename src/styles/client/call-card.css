@@ -225,7 +225,6 @@
 .lc-guests__field .ui-btn { min-height: 44px; }
 
 .lc-guests__note { margin: 0; color: var(--lc-ink-3); font-size: var(--lc-t-label); }
-.lc-guests__error { margin: 0; color: var(--lc-danger); font-size: var(--lc-t-label); }
 
 .lc-guests__remove:focus-visible,
 .lc-guests__add:focus-visible,

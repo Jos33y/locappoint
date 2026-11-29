@@ -315,15 +315,6 @@
     .lc-call__private { justify-content: flex-start; }
 }
 
-.lc-call__error {
-    margin: 0;
-    padding: var(--space-3);
-    border-radius: var(--lc-r-md);
-    background: var(--lc-danger-tint);
-    color: var(--lc-ink-1);
-    font-size: var(--lc-t-label);
-}
-
 .lc-call__private {
     display: flex;
     align-items: center;

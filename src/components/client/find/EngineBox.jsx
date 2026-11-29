@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Globe, LocateFixed, MapPin, MessageCircle, Search, SlidersHorizontal, X } from 'lucide-react'
-import { Button, Chip, ChipGroup, Field, Picker } from '../../ui'
+import { Button, Chip, ChipGroup, Field, Picker, PopAbove } from '../../ui'
 import { PlaceSearch } from '../../common/PlaceSearch'
 import { COUNTRIES, MARKETS, LABELS, TIMES, WHERE, bookingLink, countryOf, dayLabel, findMatches, keepEnginePlace, loadCountryZones, loadPopular, reasons, timeLabel, whenOptions, whenWords } from '../../../services/engine'
 import { understand, without } from '../../../services/understand'
@@ -397,13 +397,15 @@ export const EngineBox = ({ title = 'What do you need?', browseTo = '/client/sea
                     />
                     <Button type="submit" size="sm" loading={result.status === 'loading'}>Find a time</Button>
                 </span>
+                {/* clean3b: Near me that could not find the person says so above the chips. */}
+                <PopAbove alert={spotError ? { tone: 'warning', title: spotError } : null} onClose={() => setSpotError('')}>
                 <ChipGroup label="Popular">
                     <Chip selected={Boolean(spot)} onClick={nearMe}>
                         <span className="lc-eng__near"><LocateFixed size={14} aria-hidden="true" />{locating ? 'Finding you' : 'Near me'}</span>
                     </Chip>
                     {popular.map((c) => <Chip key={c.value} onClick={() => { setText(c.words); run({ text: c.words }) }}>{c.label}</Chip>)}
                 </ChipGroup>
-                {spotError && <p className="lc-eng__note" role="alert">{spotError}</p>}
+                </PopAbove>
                 {compact && (
                     <button type="button" className={`lc-eng__more${more ? ' is-open' : ''}`} aria-expanded={more} aria-controls="lc-eng-options" onClick={() => setMore((m) => !m)}>
                         <SlidersHorizontal size={16} aria-hidden="true" />

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, Clock, Headphones, Lock, Mic, MicOff, Video, VideoOff } from 'lucide-react'
-import { Button } from '../ui'
+import { Button, PopAbove } from '../ui'
 import { minutesSince, minutesUntil, peopleInRoom } from '../../services/calls'
 
 const initials = (name) => String(name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase()
@@ -188,8 +188,9 @@ export const CallLobby = ({ entry, live, back, joining, error, onJoin }) => {
                     </p>
 
                     <div className="lc-call__go">
-                        {error && <p className="lc-call__error" role="alert">{error}</p>}
-                        <Button size="lg" full loading={joining} onClick={join}>{entry.kind === 'visit' && live === 0 ? `Call ${String(who).split(' ')[0]}` : 'Join now'}</Button>
+                        <PopAbove alert={error ? { tone: 'danger', title: error, action: { label: 'Try again', onClick: join } } : null}>
+                            <Button size="lg" full loading={joining} onClick={join}>{entry.kind === 'visit' && live === 0 ? `Call ${String(who).split(' ')[0]}` : 'Join now'}</Button>
+                        </PopAbove>
                         <p className="lc-call__private"><Lock size={13} aria-hidden="true" />{entry.kind === 'visit' ? 'No numbers shared. Never recorded or transcribed' : 'Never recorded or transcribed'}</p>
                     </div>
                 </div>

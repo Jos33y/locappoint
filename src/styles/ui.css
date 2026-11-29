@@ -1215,3 +1215,27 @@ select optgroup {
         margin-block: -5px;
     }
 }
+
+/* clean3b: a pop-up above a button that is not in a sheet's footer (PopAbove). */
+.ui-popabove { position: relative; }
+.ui-popabove > .ui-popalert { left: 0; right: 0; }
+.ui-popabove--end > .ui-popalert { left: auto; width: min(360px, calc(100vw - 32px)); }
+
+/* clean3b D1: the bottom-centre host for pages that save as you go (PageAlertHost). */
+.ui-pagealert {
+    position: fixed;
+    z-index: 60;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: center;
+    padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    pointer-events: none;
+}
+.ui-pagealert__slot { position: relative; width: min(480px, calc(100% - var(--space-8))); height: 0; pointer-events: auto; }
+.ui-pagealert__slot > .ui-popalert { left: 0; right: 0; bottom: 0; }
+/* A sheet speaks for itself (D4); the page's pop-up waits until it closes. */
+body:has(> .ui-sheet) .ui-pagealert { display: none; }
+/* Room at the end of the page, so the last field can scroll clear of the pop-up. */
+html:has(.ui-pagealert) body { padding-bottom: var(--pop-room, 0px); }

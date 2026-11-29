@@ -483,7 +483,6 @@
     font-weight: var(--font-weight-semibold);
 }
 
-.lc-sup-form__error { margin: 0; color: var(--lc-danger); font-size: var(--lc-t-label); }
 
 .lc-sup-sheet__actions {
     display: flex;

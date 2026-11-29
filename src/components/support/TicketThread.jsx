@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CalendarDays, CircleCheck, Send } from 'lucide-react'
-import { Button, Status, Textarea } from '../ui'
+import { Button, PopAbove, Status, Textarea } from '../ui'
 import { CATEGORY_LABEL, TICKET_STATUS } from '../../constants/support'
 import { supportError, ticketRef, whenSent } from '../../services/support'
 import { shortDay } from '../../services/inbox'
@@ -88,13 +88,15 @@ export const TicketThread = ({ ticket, onReply, onClose, compact = false }) => {
                 <form className="lc-sup-reply" onSubmit={send} noValidate>
                     <label className="ui-field__label" htmlFor={`reply-${ticket.id}`}>{ticket.status === 'resolved' ? 'Something else? A reply opens it again' : 'Your reply'}</label>
                     <Textarea id={`reply-${ticket.id}`} value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} rows={3} />
-                    {error && <p className="lc-sup-form__error" role="alert">{error}</p>}
+                    {/* clean3b: an empty reply is amber, a send that failed red, above Send. */}
+                    <PopAbove alert={error ? { tone: body.trim() ? 'danger' : 'warning', title: error } : null} onClose={() => setError('')}>
                     <div className="lc-sup-reply__actions">
                         {onClose && ticket.status !== 'resolved' && (
                             <Button variant="quiet" icon={CircleCheck} loading={busy === 'close'} onClick={close}>This is sorted</Button>
                         )}
                         <Button type="submit" icon={Send} loading={busy === 'reply'}>Send</Button>
                     </div>
+                    </PopAbove>
                 </form>
             ) : (
                 <p className="lc-sup-thread__closed">Closed over 30 days ago. Open a new ticket if you still need us.</p>

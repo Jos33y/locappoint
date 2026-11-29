@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, Flag, X } from 'lucide-react'
 import { durationLabel, shownPrice } from '../../../services/business'
 import { reportPhoto } from '../../../services/gallery'
+import { PopAbove } from '../../ui/PopAlert'
 import '../../../styles/public-gallery.css'
 
 const FIRST = 6
@@ -84,10 +85,12 @@ const Viewer = ({ photos, start, servicesById, currency, onBook, onClose, previe
             {reporting && (
                 <div className="lc-view__sheet" role="group" aria-label="What is wrong with this photo?">
                     <p className="lc-view__ask">What is wrong with this photo?</p>
-                    {REPORTS.map(([key, label]) => (
-                        <button key={key} type="button" className="lc-view__reason" onClick={() => report(key)}>{label}</button>
-                    ))}
-                    {error && <p className="lc-view__error" role="alert">{error}</p>}
+                    {/* clean3b: a report that did not send says so above the reasons. */}
+                    <PopAbove alert={error ? { tone: 'danger', title: error } : null}>
+                        {REPORTS.map(([key, label]) => (
+                            <button key={key} type="button" className="lc-view__reason" onClick={() => report(key)}>{label}</button>
+                        ))}
+                    </PopAbove>
                 </div>
             )}
 

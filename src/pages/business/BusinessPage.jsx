@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowUpRight, Camera, Check, ChevronRight, Copy, ImagePlus, Lock, Plus, Trash2, TriangleAlert } from 'lucide-react'
 import {
-    AffixInput, Button, Card, Field, Input, PhoneField, Picker, Ring, Sheet, Skeleton, Status, Switch, useCountUp,
+    AffixInput, Button, Card, Field, Input, PhoneField, Picker, Ring, Sheet, Skeleton, Status, Switch, useCountUp, usePageAlert, showFirstProblem,
 } from '../../components/ui'
 import { useAuth } from '../../hooks/useAuth'
 import { useWorkspace } from '../../components/business/WorkspaceContext'
@@ -21,6 +21,7 @@ import { loadSetup, setupError, updateBusiness } from '../../services/setup'
 import { MEDIA_SHAPES, prepareImage, removeBusinessImage, uploadBusinessImage } from '../../services/media'
 import { pageSteps } from '../../services/business'
 import { pageUrl, publicHost } from '../../services/links'
+import { areaName } from '../../components/business/public/area'
 import '../../styles/business/business-page.css'
 
 const CUTOFFS = [
@@ -203,9 +204,11 @@ const Hero = ({ business, form, problems, media, set, nameRef, aboutRef, logoInp
     const [coverOver, coverDrop] = useDrop((file) => onPick('cover', file), media.cover.busy)
     const [logoOver, logoDrop] = useDrop((file) => onPick('logo', file), media.logo.busy)
     const city = cityOf(form)
-    const where = [categoryLabel(form.category, form.categoryDetail.trim()), [form.neighbourhood.trim(), city].filter(Boolean).join(', ')].filter(Boolean).join(' in ')
+    const where = [categoryLabel(form.category, form.categoryDetail.trim()), [areaName(form.neighbourhood), city].filter(Boolean).join(', ')].filter(Boolean).join(' in ')
     const left = ABOUT_MAX - form.description.length
     const photoError = media.logo.error || media.cover.error
+    // clean3b: these save the moment they change, so what failed rises at the bottom centre.
+    usePageAlert('bp-photo', photoError ? { tone: 'danger', title: photoError } : null)
 
     const logoFace = <BusinessMark business={{ ...business, business_name: form.business_name }} />
 
@@ -284,11 +287,10 @@ const Hero = ({ business, form, problems, media, set, nameRef, aboutRef, logoInp
                         aria-describedby="biz-bp-about-hint"
                     />
                     <p id="biz-bp-about-hint" className={`biz-bp__abouthint${form.description.trim() && left >= ABOUT_MAX * 0.2 ? ' ui-visually-hidden' : ''}`}>
-                        {left < ABOUT_MAX * 0.2 ? `${left} characters left` : `Like: ${aboutExample(form.category, form.neighbourhood.trim() || city)}`}
+                        {left < ABOUT_MAX * 0.2 ? `${left} characters left` : `Like: ${aboutExample(form.category, areaName(form.neighbourhood) || city)}`}
                     </p>
                 </div>
             </div>
-            {photoError && <p className="biz-bp__error biz-bp__photoerror" role="alert">{photoError}</p>}
         </section>
     )
 }
@@ -398,6 +400,7 @@ const ChangeAddress = ({ open, business, onClose, onSaved }) => {
             open={open}
             onClose={onClose}
             title="Change your web address"
+            alert={error ? (/address/i.test(error) ? { tone: 'warning', title: error, action: { label: 'Show me', onClick: () => showFirstProblem('.ui-sheet') } } : { tone: 'danger', title: error }) : null}
             footer={(
                 <div className="biz-bp__sheetactions">
                     <Button variant="quiet" onClick={onClose}>Cancel</Button>
@@ -467,6 +470,8 @@ const BusinessPage = () => {
     const [bookingError, setBookingError] = useState('')
     const [rulesBusy, setRulesBusy] = useState(false)
     const [rulesError, setRulesError] = useState('')
+    usePageAlert('bp-booking', bookingError ? { tone: 'danger', title: bookingError } : null)
+    usePageAlert('bp-rules', rulesError ? { tone: 'danger', title: rulesError } : null)
     const [slugOpen, setSlugOpen] = useState(false)
     const [copied, setCopied] = useState(false)
     const nameRef = useRef(null)
@@ -691,7 +696,6 @@ const BusinessPage = () => {
                             label="Taking bookings"
                             description={live ? 'Clients can book you online.' : 'Paused. Clients cannot book online until you turn this back on.'}
                         />
-                        {bookingError && <p className="biz-bp__error" role="alert">{bookingError}</p>}
                     </Card>
                 </aside>
 
@@ -771,7 +775,6 @@ const BusinessPage = () => {
                                     title="Clients can cancel or change"
                                 />
                             </Field>
-                            {rulesError && <p className="biz-bp__error" role="alert">{rulesError}</p>}
                         </div>
                     </Section>
                 </div>

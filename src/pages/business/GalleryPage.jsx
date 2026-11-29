@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Check, GripVertical, ImagePlus, Info, Loader, RotateCw, ShieldAlert, Trash2 } from 'lucide-react'
 import { useWorkspace } from '../../components/business/WorkspaceContext'
-import { Button, Sheet } from '../../components/ui'
+import { Button, PopAbove, Sheet } from '../../components/ui'
 import {
     GALLERY_MAX,
     STOP_REASON,
@@ -53,7 +53,7 @@ const ServicePick = ({ services, value, onPick, busy }) => (
 )
 
 // Photos picked on the phone, made smaller, waiting for a service each before they upload.
-const AddSheet = ({ open, picked, services, onClose, onAdd, adding, error }) => {
+const AddSheet = ({ open, picked, services, onClose, onAdd, adding, error, onError }) => {
     const [current, setCurrent] = useState(0)
     const [choice, setChoice] = useState({})
     useEffect(() => { setCurrent(0); setChoice({}) }, [picked])
@@ -65,6 +65,8 @@ const AddSheet = ({ open, picked, services, onClose, onAdd, adding, error }) => 
             open={open}
             onClose={adding ? () => {} : onClose}
             title={count === 1 ? 'Add 1 photo' : `Add ${count} photos`}
+            alert={error ? { tone: 'danger', title: error } : null}
+            onAlertClose={onError}
             footer={(
                 <div className="lc-gal-foot">
                     <Button variant="quiet" onClick={onClose} disabled={adding}>Cancel</Button>
@@ -90,7 +92,6 @@ const AddSheet = ({ open, picked, services, onClose, onAdd, adding, error }) => 
                     <p className="lc-gal-note">Getting the photo ready</p>
                 )}
                 <p className="lc-gal-note">Made smaller on your phone before upload. Each photo is checked for unsafe content and for phone numbers, emails or handles written in it.</p>
-                {error && <p className="lc-gal-note is-bad" role="alert">{error}</p>}
             </div>
         </Sheet>
     )
@@ -100,12 +101,15 @@ const AddSheet = ({ open, picked, services, onClose, onAdd, adding, error }) => 
 const PhotoSheet = ({ photo, index, total, services, onClose, onChanged, onMove, onReplace, notify }) => {
     const [busy, setBusy] = useState('')
     const [error, setError] = useState('')
+    // clean3b: which button failed decides where it says so: the footer (delete, replace) or the moves.
+    const [failedAt, setFailedAt] = useState('')
     const [sure, setSure] = useState(false)
     useEffect(() => { setSure(false); setError('') }, [photo?.id])
     if (!photo) return <Sheet open={false} onClose={onClose} title="Photo" />
 
     const run = async (key, fn, done) => {
         setBusy(key)
+        setFailedAt(key)
         setError('')
         try {
             await fn()
@@ -124,6 +128,8 @@ const PhotoSheet = ({ photo, index, total, services, onClose, onChanged, onMove,
             onClose={onClose}
             title={photo.service_name || 'Photo'}
             subtitle={`${index + 1} of ${total}`}
+            alert={error && ['delete', 'replace'].includes(failedAt) ? { tone: 'danger', title: error } : null}
+            onAlertClose={() => setError('')}
             footer={(
                 <div className="lc-gal-foot">
                     {sure ? (
@@ -164,11 +170,12 @@ const PhotoSheet = ({ photo, index, total, services, onClose, onChanged, onMove,
 
                 {services.length > 0 && <ServicePick services={services} value={photo.service_id} busy={busy === 'service'} onPick={(id) => run('service', () => setPhotoService(photo.id, id), onChanged)} />}
 
+                <PopAbove alert={error && !['delete', 'replace'].includes(failedAt) ? { tone: 'danger', title: error } : null} onClose={() => setError('')}>
                 <div className="lc-gal-move" role="group" aria-label="Place on your page">
                     <Button variant="secondary" size="sm" icon={ArrowUp} disabled={index === 0 || Boolean(busy)} onClick={() => run('move', () => onMove(photo.id, -1))}>Move earlier</Button>
                     <Button variant="secondary" size="sm" icon={ArrowDown} disabled={index === total - 1 || Boolean(busy)} onClick={() => run('move', () => onMove(photo.id, 1))}>Move later</Button>
                 </div>
-                {error && <p className="lc-gal-note is-bad" role="alert">{error}</p>}
+                </PopAbove>
             </div>
         </Sheet>
     )
@@ -531,7 +538,7 @@ const GalleryPage = () => {
                 </div>
             )}
 
-            <AddSheet open={picked.length > 0} picked={picked} services={services} onClose={closeAdd} onAdd={add} adding={adding} error={addError} />
+            <AddSheet open={picked.length > 0} picked={picked} services={services} onClose={closeAdd} onAdd={add} adding={adding} error={addError} onError={() => setAddError('')} />
             <PhotoSheet
                 photo={openIndex >= 0 ? photos[openIndex] : null}
                 index={openIndex}

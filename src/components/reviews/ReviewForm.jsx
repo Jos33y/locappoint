@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Field, Textarea } from '../ui'
+import { Button, Field, PopAbove, Textarea } from '../ui'
 import { StarPicker } from './Stars'
 import { RATING_WORDS } from '../../services/reviews'
 import { USER_ERRORS } from '../../services/booking'
@@ -37,11 +37,13 @@ export const ReviewForm = ({ initial, businessName, onSubmit, submitLabel = 'Pos
             <Field label={`What should others know about ${businessName}?`} optional hint={`${body.length} of 500`}>
                 <Textarea value={body} rows={3} maxLength={500} onChange={(e) => setBody(e.target.value)} />
             </Field>
-            {error && <p className="lc-rvform__error" role="alert">{error}</p>}
-            <div className="lc-rvform__actions">
-                {onCancel && <Button variant="secondary" onClick={onCancel}>Cancel</Button>}
-                <Button loading={sending} onClick={send}>{submitLabel}</Button>
-            </div>
+            {/* clean3b: no stars picked is amber, a post that failed red, both above the buttons. */}
+            <PopAbove alert={error ? { tone: rating ? 'danger' : 'warning', title: error } : null} onClose={() => setError('')}>
+                <div className="lc-rvform__actions">
+                    {onCancel && <Button variant="secondary" onClick={onCancel}>Cancel</Button>}
+                    <Button loading={sending} onClick={send}>{submitLabel}</Button>
+                </div>
+            </PopAbove>
             <p className="lc-rvform__note">Shown on the business page with your first name and initial.</p>
         </div>
     )

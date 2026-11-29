@@ -182,4 +182,104 @@ export default async ({ browser, url, check }) => {
     p = await open('/portal/services', 390)
     check(await p.evaluate(() => [...document.querySelectorAll('.biz-save, .biz-save *')].every((e) => getComputedStyle(e).animationIterationCount !== 'infinite' && getComputedStyle(e, '::before').animationIterationCount !== 'infinite')), 'the saving dot is steady')
     await p.close()
+
+    // clean3b: every message rises above the button pressed, one at a time; pages that save as you go
+    // use the bottom-centre host; a sheet speaks from its footer and hides the page's pop-up.
+    const pops = (p) => p.evaluate(() => [...document.querySelectorAll('.ui-popalert')].filter((e) => e.getClientRects().length).map((e) => {
+        const r = e.getBoundingClientRect()
+        return { text: e.innerText, tone: ['danger', 'warning', 'info'].find((t) => e.classList.contains(`is-${t}`)), top: r.top, bottom: r.bottom, left: r.left, right: r.right, host: Boolean(e.closest('.ui-pagealert')), foot: Boolean(e.closest('.ui-sheet__foot')) }
+    }))
+    const above = (p, pop, sel) => p.evaluate((b, sel) => {
+        const el = [...document.querySelectorAll(sel)].find((x) => x.getClientRects().length)
+        if (!el) return false
+        const r = el.getBoundingClientRect()
+        return b <= r.top + 1 && r.top - b < 24
+    }, pop.bottom, sel)
+
+    // F5: sign in with nothing typed; sign up with passwords that differ; forgot with no email.
+    for (const vw of [390, 1280]) {
+        p = await open('/auth', vw, 844, '&guest=1')
+        await p.click('.auth-go'); await wait(400)
+        list = await pops(p)
+        check(list.length === 1 && list[0].tone === 'warning' && /Enter your email/.test(list[0].text) && await above(p, list[0], '.auth-go'), `sign in ${vw}: one amber pop-up above Sign in: ${JSON.stringify(list.map((x) => x.text))}`)
+        check(await p.evaluate(() => !document.querySelector('.auth-alert--error')), `sign in ${vw}: nothing at the top of the form`)
+        await clickText(p, '.ui-popalert__act', /Show me/); await wait(300)
+        check(await p.evaluate(() => document.activeElement?.id === 'email' && document.activeElement.getAttribute('aria-invalid') === 'true'), `sign in ${vw}: Show me goes to the email box, marked`)
+        await p.close()
+    }
+    p = await open('/auth?tab=signup', 390, 844, '&guest=1')
+    for (const [name, value] of [['full_name', 'Tolu Bello'], ['phone', '+234 803 000 0000'], ['email', 'tolu@example.com'], ['password', 'abcdefgh'], ['confirmPassword', 'abcdefgx']]) await p.type(`.auth-form input[name="${name}"]`, value)
+    await p.click('.auth-go'); await wait(400)
+    list = await pops(p)
+    check(list.length === 1 && /do not match/.test(list[0].text) && await above(p, list[0], '.auth-go'), `sign up: mismatch above Create account: ${list.map((x) => x.text)}`)
+    check(await p.evaluate(() => document.querySelector('#confirmPassword')?.getAttribute('aria-invalid') === 'true'), 'sign up: the second password box is marked')
+    await p.close()
+    p = await open('/forgot-password', 320, 640, '&guest=1')
+    await p.click('.auth-go'); await wait(400)
+    list = await pops(p)
+    check(list.length === 1 && list[0].tone === 'warning' && await above(p, list[0], '.auth-go'), `forgot at 320: amber above Send reset link: ${list.map((x) => x.text)}`)
+    await p.close()
+
+    // F6: Setup step 1 with nothing filled in sums it up above Continue.
+    p = await open('/portal/setup', 390, 844, '&newowner=1')
+    await clickText(p, 'button', /Let's start/); await wait(400)
+    await p.evaluate(() => document.querySelector('.lc-setup__foot button[type=submit]')?.click()); await wait(400)
+    list = await pops(p)
+    check(list.length === 1 && /things to fix: business name/.test(list[0].text) && await above(p, list[0], '.lc-setup__foot button[type=submit]'), `Setup step 1: the problems summed up above Continue: ${list.map((x) => x.text)}`)
+    await clickText(p, '.ui-popalert__act', /Show me/); await wait(500)
+    check(await p.evaluate(() => document.activeElement?.getAttribute('aria-invalid') === 'true'), 'Setup: Show me focuses the first marked box')
+    await p.close()
+
+    // Contact: the summary above Send message.
+    p = await open('/contact', 390, 844, '&guest=1')
+    await p.evaluate(() => document.querySelector('form button[type=submit]')?.click()); await wait(400)
+    list = await pops(p)
+    check(list.length === 1 && /3 things to fix: name, email and message/.test(list[0].text) && await above(p, list[0], 'form button[type=submit]'), `contact: summary above Send: ${list.map((x) => x.text)}`)
+    await p.close()
+
+    // F7: New booking with no time: our pop-up from the footer, never the browser's bubble.
+    p = await open('/portal/calendar', 390)
+    await p.evaluate(() => document.querySelector('.biz-fab')?.click()); await wait(700)
+    check(await p.evaluate(() => document.querySelector('#biz-new-booking')?.noValidate === true), 'new booking: the browser does not check the form')
+    await p.evaluate(() => document.querySelector('.ui-sheet__foot button[type=submit]')?.click()); await wait(400)
+    list = await pops(p)
+    check(list.length === 1 && list[0].foot && /Pick a time/.test(list[0].text), `new booking: Pick a time rises from the footer: ${JSON.stringify(list)}`)
+    await p.close()
+
+    // F9 and D1: an autosave that failed rises at the bottom centre, above the tab bar on a phone.
+    p = await open('/portal/settings', 390)
+    const name = await p.$('.biz-st__namefield input')
+    await p.evaluate((el) => el.select(), name); await name.type('Femi Bello')
+    // The connection stays down: every save fails until it comes back.
+    await p.evaluate(() => Object.defineProperty(window, '__failNext', { get: () => true, set: () => {}, configurable: true })); await wait(2400)
+    list = await pops(p)
+    const bar = await p.evaluate(() => document.querySelector('.biz-tabbar')?.getBoundingClientRect().top || 0)
+    check(list.length === 1 && list[0].host && list[0].tone === 'danger' && /Not saved/.test(list[0].text) && list[0].bottom <= bar + 1, `settings 390: Not saved at the bottom, above the tab bar: ${JSON.stringify(list)} bar ${bar}`)
+    check(list[0] && list[0].right - list[0].left <= 480, 'the bottom pop-up is 480 at most')
+    await wait(1500)
+    check((await pops(p)).length === 1, 'it stays up while autosave keeps trying, no flicker')
+    await p.evaluate(() => { delete window.__failNext })
+    await clickText(p, '.ui-popalert__act', /Try again/); await wait(1600)
+    check((await pops(p)).length === 0, 'Try again saves and the pop-up goes')
+    await p.close()
+    p = await open('/portal/page', 1280, 800)
+    const field = await p.$('.biz-bp__name')
+    await p.evaluate((el) => { el.focus(); el.select() }, field); await p.keyboard.press('Backspace'); await wait(1200)
+    list = await pops(p)
+    const column = await p.evaluate(() => { const r = document.querySelector('.biz-content').getBoundingClientRect(); return [r.left, r.right] })
+    const mid = list[0] ? (list[0].left + list[0].right) / 2 : 0
+    check(list.length === 1 && list[0].host && list[0].tone === 'warning' && Math.abs(mid - (column[0] + column[1]) / 2) < 4, `business page 1280: amber at the bottom, centred on the content column: ${JSON.stringify(list)} ${column}`)
+    // D4: a sheet over the page speaks for itself; the page's pop-up waits.
+    await clickText(p, 'button.biz-bp__quietbtn', /Change address/); await wait(600)
+    const hidden = await p.evaluate(() => Boolean(document.querySelector('.ui-sheet')) && getComputedStyle(document.querySelector('.ui-pagealert')).display === 'none')
+    check(hidden, 'a sheet open over the page hides the page pop-up')
+    await p.close()
+
+    // One at a time, everywhere checked.
+    p = await open('/portal/settings', 390)
+    await clickText(p, 'button', /Change password/); await wait(500)
+    await clickText(p, '.ui-sheet button', /^Change password$/); await wait(400)
+    list = await pops(p)
+    check(list.length === 1 && list[0].foot && /things to fix/.test(list[0].text), `password sheet: one summed pop-up from the footer: ${list.map((x) => x.text)}`)
+    await p.close()
 }

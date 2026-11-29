@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, Check, ChevronRight, Copy, KeyRound, Mail, MessageCircle, RotateCw, UserPlus } from 'lucide-react'
 import { useWorkspace } from '../../components/business/WorkspaceContext'
 import { HoursEditor } from '../../components/business/HoursEditor'
-import { Avatar, Button, Chip, ChipGroup, Field, Input, Segmented, Sheet, Skeleton, Switch } from '../../components/ui'
+import { Avatar, Button, Chip, ChipGroup, Field, Input, PopAbove, Segmented, Sheet, Skeleton, Switch } from '../../components/ui'
 import { USER_ERRORS } from '../../services/booking'
 import { hasOpenDay, weekFromRows, weekProblems } from '../../services/hours'
 import { saveHours } from '../../services/setup'
@@ -83,11 +83,14 @@ const AddSheet = ({ open, onClose, onAdded }) => {
     return (
         <Sheet open={open} onClose={onClose} title="Add a person">
             <form className="lc-team-form" onSubmit={add}>
-                <Field label="Their name" hint="As clients will see it when they pick who to book." error={error}>
+                <Field label="Their name" hint="As clients will see it when they pick who to book.">
                     <Input value={name} maxLength={80} autoFocus onChange={(e) => setName(e.target.value)} placeholder="Ana Costa" />
                 </Field>
                 <p className="lc-team-note">They take bookings straight away, on your opening hours and every service. You can change that next, and give them their own login if they want one.</p>
-                <Button type="submit" size="lg" icon={UserPlus} loading={busy} disabled={!name.trim()}>Add to the team</Button>
+                {/* clean3b: a failed add, save or link rises above the button that was pressed. */}
+                <PopAbove alert={error ? { tone: 'danger', title: error } : null} onClose={() => setError('')}>
+                    <Button type="submit" size="lg" icon={UserPlus} loading={busy} disabled={!name.trim()}>Add to the team</Button>
+                </PopAbove>
             </form>
         </Sheet>
     )
@@ -134,6 +137,7 @@ const LoginBlock = ({ member, businessName, onChanged }) => {
             <p className="lc-team-note">
                 {`With a login, ${firstName(member.display_name)} sees their own bookings and clients on their phone. Without one, you run their calendar for them.`}
             </p>
+            <PopAbove alert={error ? { tone: 'danger', title: error } : null} onClose={() => setError('')}>
             {link ? (
                 <>
                     <p className="lc-team-login__url biz-num" title={link}>{link.replace(/^https?:\/\//, '')}</p>
@@ -147,7 +151,7 @@ const LoginBlock = ({ member, businessName, onChanged }) => {
             ) : (
                 <Button variant="secondary" icon={KeyRound} loading={busy} onClick={() => make(false)}>{`Create a login link for ${firstName(member.display_name)}`}</Button>
             )}
-            {error && <p className="lc-team-err" role="alert">{error}</p>}
+            </PopAbove>
         </div>
     )
 }
@@ -215,8 +219,9 @@ const MemberSheet = ({ member, team, onClose, onChanged }) => {
                         description={bookable ? 'Clients can pick them, or get them when they choose anyone.' : 'Off the booking page. Bookings already made stay.'}
                         disabled={bookable && others === 0}
                     />
-                    {detailsDirty && <Button variant="secondary" loading={busy === 'details'} disabled={!name.trim()} onClick={saveDetails}>Save</Button>}
-                    {error.details && <p className="lc-team-err" role="alert">{error.details}</p>}
+                    <PopAbove alert={error.details ? { tone: 'danger', title: error.details } : null} onClose={() => setError((e) => ({ ...e, details: '' }))}>
+                        {detailsDirty && <Button variant="secondary" loading={busy === 'details'} disabled={!name.trim()} onClick={saveDetails}>Save</Button>}
+                    </PopAbove>
                 </section>
 
                 <section className="lc-team-block" aria-labelledby="lc-team-svc">
@@ -228,8 +233,9 @@ const MemberSheet = ({ member, team, onClose, onChanged }) => {
                         </ChipGroup>
                     )}
                     {!every && picked.length === 0 && <p className="lc-team-err">Pick at least one, or they cannot be booked for anything.</p>}
-                    {servicesDirty && <Button variant="secondary" loading={busy === 'services'} disabled={!every && picked.length === 0} onClick={saveServices}>Save services</Button>}
-                    {error.services && <p className="lc-team-err" role="alert">{error.services}</p>}
+                    <PopAbove alert={error.services ? { tone: 'danger', title: error.services } : null} onClose={() => setError((e) => ({ ...e, services: '' }))}>
+                        {servicesDirty && <Button variant="secondary" loading={busy === 'services'} disabled={!every && picked.length === 0} onClick={saveServices}>Save services</Button>}
+                    </PopAbove>
                 </section>
 
                 <section className="lc-team-block" aria-labelledby="lc-team-hrs">
@@ -243,9 +249,10 @@ const MemberSheet = ({ member, team, onClose, onChanged }) => {
                     {ownHours
                         ? <HoursEditor week={week} onChange={setWeek} templates={false} timeZone={business.timezone} weekAt="none" />
                         : <p className="lc-team-note">They work whenever you are open. Change your opening hours and theirs follow.</p>}
-                    {hoursDirty && <Button variant="secondary" loading={busy === 'hours'} disabled={!hoursValid} onClick={saveMemberHours}>Save hours</Button>}
+                    <PopAbove alert={error.hours ? { tone: 'danger', title: error.hours } : null} onClose={() => setError((e) => ({ ...e, hours: '' }))}>
+                        {hoursDirty && <Button variant="secondary" loading={busy === 'hours'} disabled={!hoursValid} onClick={saveMemberHours}>Save hours</Button>}
+                    </PopAbove>
                     {ownHours && !hoursValid && <p className="lc-team-err">Give them at least one working day, and fix any highlighted times.</p>}
-                    {error.hours && <p className="lc-team-err" role="alert">{error.hours}</p>}
                 </section>
 
                 {member.role !== 'owner' && (
@@ -260,15 +267,16 @@ const MemberSheet = ({ member, team, onClose, onChanged }) => {
                         {confirmRemove ? (
                             <>
                                 <p className="lc-team-note">{`Take ${member.display_name} off the team? Past visits keep their name. Any bookings ahead must move to someone else first.`}</p>
+                                <PopAbove alert={error.remove ? { tone: 'danger', title: error.remove } : null} onClose={() => setError((e) => ({ ...e, remove: '' }))}>
                                 <div className="lc-team-login__acts">
                                     <Button variant="destructive" loading={busy === 'remove'} onClick={remove}>Remove</Button>
                                     <Button variant="secondary" onClick={() => { setConfirmRemove(false); setError((e) => ({ ...e, remove: '' })) }}>Keep</Button>
                                 </div>
+                                </PopAbove>
                             </>
                         ) : (
                             <button type="button" className="lc-team-link is-danger" onClick={() => setConfirmRemove(true)}>{`Remove ${firstName(member.display_name)} from the team`}</button>
                         )}
-                        {error.remove && <p className="lc-team-err" role="alert">{error.remove}</p>}
                     </section>
                 )}
             </div>

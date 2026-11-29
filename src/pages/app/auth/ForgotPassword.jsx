@@ -4,15 +4,17 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../../hooks/useAuth'
-import { ArrowLeft, MailCheck, AlertCircle, ArrowRight } from 'lucide-react'
+import { ArrowLeft, MailCheck, ArrowRight } from 'lucide-react'
 import AuthShell from './AuthShell'
-import { Button } from '../../../components/ui'
+import { Button, PopAbove, showFirstProblem } from '../../../components/ui'
 import '../../../styles/auth/auth.css'
 
 
 const ForgotPassword = () => {
     const [email, setEmail] = useState('')
     const [error, setError] = useState('')
+    // clean3b F5: what the email box needs is amber with Show me; a failed send is red. Both above the button.
+    const [field, setField] = useState(false)
     const [success, setSuccess] = useState(false)
     const [loading, setLoading] = useState(false)
 
@@ -21,14 +23,17 @@ const ForgotPassword = () => {
     const handleSubmit = async (e) => {
         e.preventDefault()
         setError('')
+        setField(false)
         setSuccess(false)
 
         if (!email.trim()) {
-            setError('Email is required.')
+            setField(true)
+            setError('Enter your email.')
             return
         }
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
         if (!emailRegex.test(email)) {
+            setField(true)
             setError('Enter a valid email address.')
             return
         }
@@ -92,13 +97,6 @@ const ForgotPassword = () => {
                         </p>
                     </div>
 
-                    {error && (
-                        <div className="auth-alert auth-alert--error" role="alert">
-                            <AlertCircle size={14} strokeWidth={2.2} />
-                            <span>{error}</span>
-                        </div>
-                    )}
-
                     <form onSubmit={handleSubmit} className="auth-form" noValidate>
                         <div className="auth-field">
                             <label htmlFor="email">Email</label>
@@ -106,6 +104,7 @@ const ForgotPassword = () => {
                                 type="email"
                                 id="email"
                                 name="email"
+                                aria-invalid={(field && Boolean(error)) || undefined}
                                 value={email}
                                 onChange={(e) => {
                                     setEmail(e.target.value)
@@ -118,9 +117,13 @@ const ForgotPassword = () => {
                             />
                         </div>
 
-                        <Button type="submit" size="lg" full className="auth-go" loading={loading} iconRight={ArrowRight}>
-                            Send reset link
-                        </Button>
+                        <PopAbove
+                            alert={error ? { tone: field ? 'warning' : 'danger', title: error, action: field ? { label: 'Show me', onClick: () => showFirstProblem('.auth-form') } : null } : null}
+                            onClose={() => setError('')}>
+                            <Button type="submit" size="lg" full className="auth-go" loading={loading} iconRight={ArrowRight}>
+                                Send reset link
+                            </Button>
+                        </PopAbove>
                     </form>
 
                     <p className="auth-switch">

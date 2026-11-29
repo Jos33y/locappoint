@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { usePageAlert } from '../../ui/PageAlert'
 import { loadMyRebook, loadWeek, rebookFrom } from '../../../services/booking'
 
 export const useRebook = (enabled) => {
@@ -17,7 +18,11 @@ export const useRebook = (enabled) => {
 
     useEffect(() => { if (enabled) load() }, [enabled, load])
 
+    // clean3b: Book again can open from a link with nothing pressed, so a failure to load its times
+    // rises at the bottom centre with Try again, wherever the person is on the page.
+    const last = useRef(null)
     const open = useCallback(async (business, rebook) => {
+        last.current = [business, rebook]
         setAgainError('')
         try {
             setAgain({ business, rebook, week: await loadWeek(business.id) })
@@ -55,6 +60,7 @@ export const useRebook = (enabled) => {
     }, [places.items, open])
 
     const close = useCallback(() => setAgain(null), [])
+    usePageAlert('rebook', againError ? { tone: 'danger', title: againError, action: { label: 'Try again', onClick: () => last.current && open(...last.current) } } : null)
 
     return { places, again, againError, openPlace, openRow, close, reload: load }
 }

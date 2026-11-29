@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CircleCheck, Navigation, TriangleAlert } from 'lucide-react'
-import { Button, Chip, ChipGroup } from '../ui'
+import { Button, Chip, ChipGroup, PopAbove } from '../ui'
 import { toMinutes } from '../../services/dates'
 import { arriveTrip, clockOf, currentSpot, loadTrip, minutesLeft, startTrip, stopTrip, tripWindow, updateTrip, watchSpot } from '../../services/trips'
 import '../../styles/business/trip.css'
@@ -92,17 +92,19 @@ export const TripControl = ({ booking, timeZone }) => {
                 <p className="biz-trip__now">The client sees <b>about {minutesLeft(trip)} min</b>, arriving around {trip.eta_time}.</p>
                 {late >= 3 && <p className="biz-trip__late"><TriangleAlert size={14} aria-hidden="true" />About {late} min late. The client sees this too.</p>}
                 <p className="biz-trip__hint">{near ? 'You are close. Tap Arrived at the door.' : 'Keep this open on the way and the minutes follow the road. Only minutes are shared.'}</p>
-                <div className="biz-trip__actions">
-                    <Button size="sm" icon={CircleCheck} loading={busy === 'arrive'} onClick={arrive}>Arrived</Button>
-                    <Button size="sm" variant="quiet" loading={busy === 'stop'} onClick={stop}>Stop sharing</Button>
-                </div>
-                {error && <p className="biz-trip__error" role="alert">{error}</p>}
+                {/* clean3b: a failed Arrived or Stop sharing says so above the two buttons. */}
+                <PopAbove alert={error ? { tone: 'danger', title: error } : null} onClose={() => setError('')}>
+                    <div className="biz-trip__actions">
+                        <Button size="sm" icon={CircleCheck} loading={busy === 'arrive'} onClick={arrive}>Arrived</Button>
+                        <Button size="sm" variant="quiet" loading={busy === 'stop'} onClick={stop}>Stop sharing</Button>
+                    </div>
+                </PopAbove>
             </div>
         )
     }
 
     return (
-        <div className="biz-trip">
+        <PopAbove className="biz-trip" alert={error ? { tone: 'danger', title: error } : null} onClose={() => setError('')}>
             {ask ? (
                 <>
                     <p className="biz-trip__now">Location is off, so pick how long until you are there.</p>
@@ -117,7 +119,6 @@ export const TripControl = ({ booking, timeZone }) => {
                     <p className="biz-trip__hint">The client sees the minutes until you arrive, never where you are. Sharing stops when you tap Arrived.</p>
                 </>
             )}
-            {error && <p className="biz-trip__error" role="alert">{error}</p>}
-        </div>
+        </PopAbove>
     )
 }

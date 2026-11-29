@@ -104,7 +104,7 @@ const HoursPage = () => {
                     <p className="biz-page__sub">When clients can book you.</p>
                 </div>
                 <div className="biz-sh__headside">
-                    <SaveState state={autosave.state} onRetry={autosave.retry} blockedText={week && hasOpenDay(week) ? 'Fix the highlighted hours to save them' : 'Open at least one day to save your hours'} />
+                    <SaveState state={autosave.state} onRetry={autosave.retry} blockedText={week && hasOpenDay(week) ? 'Fix the highlighted hours to save them' : 'Open at least one day to save your hours'} showMe=".biz-sched" />
                     <Button variant="secondary" size="sm" iconRight={ArrowUpRight} href={pageUrl(shellBusiness.slug)} target="_blank" rel="noopener noreferrer">View live page</Button>
                 </div>
             </header>

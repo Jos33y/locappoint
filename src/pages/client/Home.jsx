@@ -123,7 +123,6 @@ const ClientHome = () => {
             {places.length > 0 && (
                 <section className="lc-cl-home__places" aria-labelledby="lc-cl-home-places">
                     <h2 id="lc-cl-home-places" className="lc-cl-home__h2">Book again</h2>
-                    {rebook.againError && <p className="lc-again-error" role="alert">{rebook.againError}</p>}
                     <ul className="lc-again-list">
                         {places.map((item) => <AgainCard key={item.business.id} item={item} onBook={rebook.openPlace} />)}
                     </ul>

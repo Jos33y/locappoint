@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { Mark, Wordmark } from '../../components/business/Brand'
-import { Button } from '../../components/ui'
+import { Button, PopAbove } from '../../components/ui'
 import { USER_ERRORS } from '../../services/booking'
 import { acceptTeamInvite, teamInviteInfo } from '../../services/team'
 import '../../styles/team-join.css'
@@ -74,12 +74,16 @@ const TeamJoin = () => {
                         <p className="lc-tj__sub">
                             {`${d.owner_name ? `${d.owner_name} added you` : 'You were added'} as ${d.display_name}${d.city ? `, in ${d.city}` : ''}. Sign in to see your bookings and your clients on your phone.`}
                         </p>
-                        {user && business && !business.staff && (
-                            <p className="lc-tj__err" role="alert">This account runs its own business. Sign out and use another account to join a team.</p>
-                        )}
                         {user ? (
                             <div className="lc-tj__acts">
-                                <Button size="lg" full loading={joining} disabled={Boolean(business)} onClick={join}>{`Join as ${d.display_name}`}</Button>
+                                {/* clean3b: why Join cannot go ahead, or why it failed, sits on the button itself. */}
+                                <PopAbove
+                                    alert={error
+                                        ? { tone: 'danger', title: error }
+                                        : business && !business.staff ? { tone: 'danger', title: 'This account runs its own business. Sign out and use another account to join a team.', onClose: null } : null}
+                                    onClose={() => setError('')}>
+                                    <Button size="lg" full loading={joining} disabled={Boolean(business)} onClick={join}>{`Join as ${d.display_name}`}</Button>
+                                </PopAbove>
                                 <p className="lc-tj__small">{`Signed in as ${user.email}`}</p>
                             </div>
                         ) : (
@@ -88,7 +92,6 @@ const TeamJoin = () => {
                                 <Button variant="secondary" size="lg" full onClick={() => navigate('/auth', { state: { tab: 'signin', returnTo: back } })}>I already have an account</Button>
                             </div>
                         )}
-                        {error && <p className="lc-tj__err" role="alert">{error}</p>}
                     </>
                 )}
             </div>

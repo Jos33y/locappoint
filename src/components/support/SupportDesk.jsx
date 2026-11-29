@@ -4,7 +4,7 @@ import {
     ArrowLeft, ArrowRight, CalendarDays, CalendarX, CreditCard, KeyRound, MessageCircle, Plus, Receipt, RotateCw, Scissors, Send,
     Moon, ShieldAlert, Store, UserRound,
 } from 'lucide-react'
-import { Button, Chip, ChipGroup, Field, Input, Sheet, Skeleton, Status, Textarea } from '../ui'
+import { Button, Chip, ChipGroup, Field, Input, Sheet, Skeleton, Status, Textarea, fixSummary } from '../ui'
 import { CATEGORIES, SUPPORT, TICKET_STATUS } from '../../constants/support'
 import { closeTicket, deskStatus, listTickets, loadTicket, openTicket, replyTicket, supportError, ticketRef, whenSent } from '../../services/support'
 import { TicketThread } from './TicketThread'
@@ -44,6 +44,8 @@ const NewQuestion = ({ side, businessId, preset = '', onSent, onClose }) => {
             open
             onClose={onClose}
             title="Write to LocAppoint"
+            alert={errors.form ? { tone: 'danger', title: errors.form } : fixSummary({ category: errors.category, subject: errors.subject, message: errors.message }, { category: 'what it is about', subject: 'title', message: 'what happened' }, '.ui-sheet')}
+            onAlertClose={() => setErrors({})}
             footer={(
                 <div className="lc-sup-sheet__actions">
                     <Button variant="quiet" onClick={onClose}>Cancel</Button>
@@ -68,7 +70,6 @@ const NewQuestion = ({ side, businessId, preset = '', onSent, onClose }) => {
                 <Field label="What happened" error={errors.message}>
                     <Textarea value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))} maxLength={4000} rows={5} />
                 </Field>
-                {errors.form && <p className="lc-sup-form__error" role="alert">{errors.form}</p>}
             </form>
         </Sheet>
     )

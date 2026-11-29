@@ -271,7 +271,6 @@
     cursor: pointer;
 }
 
-.lc-view__error { margin: 0; color: var(--lc-danger); font-size: var(--lc-t-label); }
 
 .lc-view button:focus-visible {
     outline: 2px solid var(--azure);

@@ -6,10 +6,10 @@
 
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, AlertCircle, CheckCircle } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle } from 'lucide-react'
 import { supabase } from '../../../config/supabase'
 import AuthShell from './AuthShell'
-import { Button } from '../../../components/ui'
+import { Button, PopAbove, showFirstProblem } from '../../../components/ui'
 import PasswordInput from './PasswordInput'
 import '../../../styles/auth/auth.css'
 
@@ -25,6 +25,7 @@ const ResetPassword = () => {
     const [password, setPassword] = useState('')
     const [confirmPassword, setConfirmPassword] = useState('')
     const [error, setError] = useState('')
+    const [field, setField] = useState('')
     const [loading, setLoading] = useState(false)
     const [success, setSuccess] = useState(false)
 
@@ -65,19 +66,13 @@ const ResetPassword = () => {
     const handleSubmit = async (e) => {
         e.preventDefault()
         setError('')
+        setField('')
 
-        if (!password) {
-            setError('Password is required.')
-            return
-        }
-        if (password.length < 8) {
-            setError('Password must be at least 8 characters.')
-            return
-        }
-        if (password !== confirmPassword) {
-            setError('Passwords do not match.')
-            return
-        }
+        // clean3b F5: which box is wrong is marked and shown; a failed update is red.
+        const fix = (text, box) => { setField(box); setError(text) }
+        if (!password) return fix('Enter a new password.', 'password')
+        if (password.length < 8) return fix('Password must be at least 8 characters.', 'password')
+        if (password !== confirmPassword) return fix('Passwords do not match.', 'confirmPassword')
 
         setLoading(true)
         try {
@@ -185,19 +180,13 @@ const ResetPassword = () => {
                 </p>
             </div>
 
-            {error && (
-                <div className="auth-alert auth-alert--error" role="alert">
-                    <AlertCircle size={14} strokeWidth={2.2} />
-                    <span>{error}</span>
-                </div>
-            )}
-
             <form onSubmit={handleSubmit} className="auth-form" noValidate>
                 <div className="auth-field">
                     <label htmlFor="password">New password</label>
                     <PasswordInput
                         id="password"
                         name="password"
+                        aria-invalid={(error && field === 'password') || undefined}
                         value={password}
                         onChange={(e) => {
                             setPassword(e.target.value)
@@ -215,6 +204,7 @@ const ResetPassword = () => {
                     <PasswordInput
                         id="confirmPassword"
                         name="confirmPassword"
+                        aria-invalid={(error && field === 'confirmPassword') || undefined}
                         value={confirmPassword}
                         onChange={(e) => {
                             setConfirmPassword(e.target.value)
@@ -226,9 +216,13 @@ const ResetPassword = () => {
                     />
                 </div>
 
-                <Button type="submit" size="lg" full className="auth-go" loading={loading} disabled={!recoveryReady} iconRight={ArrowRight}>
-                    Update password
-                </Button>
+                <PopAbove
+                    alert={error ? { tone: field ? 'warning' : 'danger', title: error, action: field ? { label: 'Show me', onClick: () => showFirstProblem('.auth-form') } : null } : null}
+                    onClose={() => setError('')}>
+                    <Button type="submit" size="lg" full className="auth-go" loading={loading} disabled={!recoveryReady} iconRight={ArrowRight}>
+                        Update password
+                    </Button>
+                </PopAbove>
             </form>
 
             <p className="auth-switch">

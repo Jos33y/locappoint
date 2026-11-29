@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Camera, Check, Circle, IdCard, LifeBuoy, Phone, RotateCw, Upload, Video } from 'lucide-react'
-import { Button, Skeleton } from '../../components/ui'
+import { Button, PopAbove, Skeleton } from '../../components/ui'
 import { useWorkspace } from '../../components/business/WorkspaceContext'
 import { VerifiedBadge } from '../../components/trust/Trust'
 import { onAppReturn, openPayoutLink } from '../../services/payouts'
@@ -123,6 +123,10 @@ const Verified = () => {
     const [state, setState] = useState({ status: 'loading', v: null })
     const [busy, setBusy] = useState('')
     const [error, setError] = useState('')
+    // clean3b: a failure shows above the step's buttons it came from (ID, or the video or call).
+    const [failedAt, setFailedAt] = useState('')
+    const fail = (key, text) => { setFailedAt(key); setError(text) }
+    const at = (...keys) => (error && keys.includes(failedAt) ? { tone: 'danger', title: error } : null)
     const [recording, setRecording] = useState(false)
     const pick = useRef(null)
     const polls = useRef(0)
@@ -143,7 +147,7 @@ const Verified = () => {
             setState({ status: 'ready', v })
             return v
         } catch (err) {
-            setError(err.message)
+            fail('id', err.message)
             return null
         }
     }, [])
@@ -172,7 +176,7 @@ const Verified = () => {
             const { url } = await startIdentity()
             await openPayoutLink(url)
         } catch (err) {
-            setError(err.message)
+            fail('id', err.message)
         } finally {
             setBusy('')
         }
@@ -185,7 +189,7 @@ const Verified = () => {
         try {
             setState({ status: 'ready', v: await sendVideo(business.id, blob) })
         } catch (err) {
-            setError(err.message || 'That did not send. Try again.')
+            fail('place', err.message || 'That did not send. Try again.')
         } finally {
             setBusy('')
         }
@@ -197,7 +201,7 @@ const Verified = () => {
         try {
             setState({ status: 'ready', v: await askForCall(business.id) })
         } catch (err) {
-            setError(err.message || 'That did not send. Try again.')
+            fail('place', err.message || 'That did not send. Try again.')
         } finally {
             setBusy('')
         }
@@ -238,7 +242,6 @@ const Verified = () => {
             {v && (
                 <>
                     <Hero v={v} />
-                    {error && <p className="lc-ver-error" role="alert">{error}</p>}
 
                     {!locked && (
                         <ol className="lc-ver-steps">
@@ -248,20 +251,24 @@ const Verified = () => {
                                 ) : id.status === 'pending' ? (
                                     <>
                                         <p className="lc-ver-note">Stripe is checking it. This page updates by itself, usually within a few minutes.</p>
+                                        <PopAbove alert={at('id')} onClose={() => setError('')}>
                                         <div className="lc-ver-act">
                                             <Button variant="secondary" size="sm" icon={RotateCw} onClick={check}>Check again</Button>
                                             <Button variant="quiet" size="sm" iconRight={ArrowUpRight} loading={busy === 'id'} onClick={startId}>Carry on with Stripe</Button>
                                         </div>
+                                        </PopAbove>
                                     </>
                                 ) : (
                                     <>
                                         {id.status === 'failed' && <p className="lc-ver-error">{id.error || 'Stripe could not verify it.'} {id.left > 0 ? `${id.left} ${id.left === 1 ? 'try' : 'tries'} left.` : ''}</p>}
                                         <p className="lc-ver-note">About two minutes on Stripe&apos;s page: a photo of your ID card or passport, then a selfie. Stripe keeps the photos; LocAppoint never sees them.</p>
+                                        <PopAbove alert={at('id')} onClose={() => setError('')}>
                                         <div className="lc-ver-act">
                                             {id.left > 0
                                                 ? <Button icon={IdCard} iconRight={ArrowUpRight} loading={busy === 'id'} onClick={startId}>{id.status === 'failed' ? 'Try again with Stripe' : 'Check my ID with Stripe'}</Button>
                                                 : <Button variant="secondary" icon={LifeBuoy} to="/portal/support">Three tries used. Talk to us</Button>}
                                         </div>
+                                        </PopAbove>
                                     </>
                                 )}
                             </Step>
@@ -274,11 +281,13 @@ const Verified = () => {
                                         {recording ? (
                                             <Recorder onDone={send} onCancel={() => setRecording(false)} />
                                         ) : (
+                                            <PopAbove alert={at('place')} onClose={() => setError('')}>
                                             <div className="lc-ver-act">
                                                 {canRecord() && <Button icon={Camera} variant={placeDone ? 'secondary' : 'primary'} disabled={Boolean(busy)} onClick={() => setRecording(true)}>{placeDone ? 'Record again' : 'Record now'}</Button>}
                                                 <Button variant="secondary" icon={Video} loading={busy === 'video'} onClick={() => pick.current?.click()}>{busy === 'video' ? 'Uploading' : 'Upload a video'}</Button>
                                                 <input ref={pick} type="file" accept="video/mp4,video/quicktime,video/webm" capture="environment" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) send(f) }} />
                                             </div>
+                                            </PopAbove>
                                         )}
                                         <p className="lc-ver-small">Up to {VIDEO_MAX_MB} MB. Recording here keeps it small.</p>
                                     </>
@@ -287,7 +296,7 @@ const Verified = () => {
                                         <p className="lc-ver-note">No shop to film? A 10 minute video call with our team instead. We message you to pick a time.</p>
                                         {placeDone
                                             ? <p className="lc-ver-ok"><Check size={14} aria-hidden="true" /> Asked on {day(place.call_at)}. We will be in touch.</p>
-                                            : <div className="lc-ver-act"><Button icon={Phone} loading={busy === 'call'} onClick={call}>Ask for a call</Button></div>}
+                                            : <PopAbove alert={at('place')} onClose={() => setError('')}><div className="lc-ver-act"><Button icon={Phone} loading={busy === 'call'} onClick={call}>Ask for a call</Button></div></PopAbove>}
                                     </>
                                 )}
                             </Step>

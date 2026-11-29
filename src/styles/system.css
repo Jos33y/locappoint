@@ -178,9 +178,6 @@
     white-space: nowrap;
 }
 
-.lc-sys-push__error {
-    color: var(--lc-danger);
-}
 
 .lc-sys-push__acts {
     display: flex;

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Check, Clock, CreditCard, IdCard, Landmark, LifeBuoy, Lock, RotateCw, ShieldCheck } from 'lucide-react'
-import { Button, Card, Field, Picker, Skeleton, Status } from '../../components/ui'
+import { Button, Card, Field, Picker, PopAbove, Skeleton, Status } from '../../components/ui'
 import { useWorkspace } from '../../components/business/WorkspaceContext'
 import { callPayouts, onAppReturn, openPayoutLink, payoutTarget } from '../../services/payouts'
 import { PayoutMoney } from '../../components/business/PayoutMoney'
@@ -311,14 +311,16 @@ const BankForm = ({ onSaved, onCancel }) => {
                     </span>
                 )}
             </div>
-            {error && <p className="biz-pay__alert" role="alert">{error}</p>}
-            {/* One button that says why it waits; none at all when the account cannot be used. */}
+            {/* One button that says why it waits; none at all when the account cannot be used.
+                clean3b: a save that failed rises above it. */}
             {whose?.matches !== false && (
+                <PopAbove alert={error ? { tone: 'danger', title: error } : null} onClose={() => setError('')}>
                 <div className="biz-pay__act">
                     <Button onClick={save} disabled={!name || checking} loading={saving}>{name ? 'Yes, pay me here' : 'Pay me here'}</Button>
                     {!name && <span className="biz-pay__wait">{checking ? 'Checking the account with your bank' : 'Pick your bank and type the 10-digit number first.'}</span>}
                     {onCancel && <Button variant="quiet" onClick={onCancel}>Cancel</Button>}
                 </div>
+                </PopAbove>
             )}
             {whose?.matches === false && onCancel && (
                 <div className="biz-pay__act">
@@ -331,7 +333,7 @@ const BankForm = ({ onSaved, onCancel }) => {
 
 // Once payouts are on, setup is over: one card for where the money goes, then the money itself.
 // The route, the badge and the headline all said "ready"; this says it once.
-const ReadyView = ({ payout, partner, paystack, busy, notice, onManage, onChangeBank }) => (
+const ReadyView = ({ payout, partner, paystack, busy, notice, onNotice, onManage, onChangeBank }) => (
     <div className="biz-pay__column">
         <Card padding="lg" className="biz-pay__card biz-pay__home" aria-labelledby="payments-title">
             <div className="biz-pay__paidto biz-pay__homerow">
@@ -343,6 +345,7 @@ const ReadyView = ({ payout, partner, paystack, busy, notice, onManage, onChange
                 </span>
                 <span className="biz-pay__live"><i aria-hidden="true" />Payouts on</span>
             </div>
+            <PopAbove alert={notice ? { tone: 'danger', title: notice } : null} onClose={onNotice}>
             <div className="biz-pay__homefoot">
                 <span className="biz-pay__via">
                     Paid out by {partner.logo
@@ -353,7 +356,7 @@ const ReadyView = ({ payout, partner, paystack, busy, notice, onManage, onChange
                     ? <Button variant="secondary" size="sm" icon={Landmark} onClick={onChangeBank}>Change bank</Button>
                     : <Button variant="secondary" size="sm" loading={busy} iconRight={ArrowUpRight} onClick={onManage}>Manage on Stripe</Button>}
             </div>
-            {notice && <p className="biz-pay__alert" role="alert">{notice}</p>}
+            </PopAbove>
         </Card>
 
         <PayoutMoney partner={partner} paystack={paystack} last4={payout.account_last4} />
@@ -483,6 +486,7 @@ const PaymentsPage = () => {
                     paystack={paystack}
                     busy={busy}
                     notice={notice}
+                    onNotice={() => setNotice('')}
                     onManage={() => go('manage')}
                     onChangeBank={() => setEditing(true)}
                 />
@@ -571,8 +575,7 @@ const PaymentsPage = () => {
                     <p className="biz-pay__lede">{lede}</p>
                     {at === 'ready' && !formOpen && <PaidTo payout={p} />}
                     <MoneyRoute payout={p} partner={partner} />
-                    {action}
-                    {notice && <p className="biz-pay__alert" role="alert">{notice}</p>}
+                    <PopAbove alert={notice ? { tone: 'danger', title: notice } : null} onClose={() => setNotice('')}>{action}</PopAbove>
                 </Card>
 
                 <Card padding="lg" className="biz-pay__card biz-pay__facts" aria-label="When you get paid">

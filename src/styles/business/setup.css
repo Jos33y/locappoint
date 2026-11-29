@@ -158,15 +158,6 @@
     font-weight: var(--font-weight-semibold);
 }
 
-.lc-setup__error {
-    margin: 0;
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--lc-r-md);
-    background: var(--lc-danger-tint);
-    color: var(--lc-danger);
-    font-size: var(--lc-t-label);
-    font-weight: var(--font-weight-medium);
-}
 
 .lc-setup__foot {
     position: sticky;

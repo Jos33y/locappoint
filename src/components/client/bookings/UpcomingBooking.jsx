@@ -1,5 +1,5 @@
 import { CalendarClock, Flag, Globe2, House, MessagesSquare, Navigation, Phone, Video, X } from 'lucide-react'
-import { Button } from '../../ui'
+import { Button, PopAbove } from '../../ui'
 import { BookingTicket } from '../../booking/sheet/BookingTicket'
 import { AddToCalendar } from '../../booking/AddToCalendar'
 import { parseDateKey, toMinutes } from '../../../services/dates'
@@ -25,7 +25,9 @@ const movedLabel = (value) => {
     return `${date.toLocaleDateString('en-GB', { weekday: 'short' })} ${date.getDate()} ${monthShort(date)} at ${(time || '').slice(0, 5)}`
 }
 
-export const UpcomingBooking = ({ booking, token = null, lead = false, focused = false, onCancel, onMove, onReport }) => {
+// alert: what a press on this booking's buttons came back with (Change time could not load times),
+// shown above them (clean3b).
+export const UpcomingBooking = ({ booking, token = null, lead = false, focused = false, onCancel, onMove, onReport, alert = null, onAlertClose = null }) => {
     const business = booking.businesses || {}
     const service = { ...booking.services, service_name: withPeople(booking.services?.service_name || 'Booking', booking.people), duration_minutes: booking.duration_minutes || booking.services?.duration_minutes, price: bookingPrice(booking) }
     const minutes = toMinutes(booking.appointment_time)
@@ -93,6 +95,7 @@ export const UpcomingBooking = ({ booking, token = null, lead = false, focused =
             <ReceiptLinks booking={booking} />
             {moved && <p className="lc-cl-bk__moved">Moved from {moved}</p>}
             {booking.notes?.trim() && <p className="lc-cl-bk__note"><b>Your note:</b> {booking.notes.trim()}</p>}
+            <PopAbove alert={alert} onClose={onAlertClose}>
             <div className="lc-cl-bk__actions">
                 {visitCallOpen(booking, business.timezone || 'Europe/Lisbon') && (
                     <Button variant="secondary" icon={Phone} to={callPath({ token, appointmentId: booking.id })}>Call</Button>
@@ -120,6 +123,7 @@ export const UpcomingBooking = ({ booking, token = null, lead = false, focused =
                     <Button variant="quiet" icon={Flag} className="lc-cl-bk__report" onClick={() => onReport(booking)}>Report a problem</Button>
                 )}
             </div>
+            </PopAbove>
             {confirmed && (
                 <AddToCalendar
                     compact

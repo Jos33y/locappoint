@@ -53,12 +53,6 @@
     gap: var(--space-2);
 }
 
-.biz-trip__error {
-    margin: 0;
-    color: var(--lc-danger);
-    font-size: var(--lc-t-label);
-}
-
 .biz-facts .biz-trip .ui-chips {
     display: flex;
     flex-wrap: wrap;

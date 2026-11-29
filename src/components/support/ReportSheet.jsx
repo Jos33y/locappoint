@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CircleCheck, Send } from 'lucide-react'
-import { Button, Chip, ChipGroup, Field, Sheet, Switch, Textarea } from '../ui'
+import { Button, Chip, ChipGroup, Field, Sheet, Switch, Textarea, fixSummary } from '../ui'
 import { CATEGORIES, SUPPORT } from '../../constants/support'
 import { openTicket, reportByLink, supportError, ticketRef } from '../../services/support'
 import '../../styles/support.css'
@@ -57,6 +57,8 @@ export const ReportSheet = ({ booking, side = 'client', token = null, businessId
             open
             onClose={onClose}
             title={sent ? 'Report sent' : 'Report a problem'}
+            alert={sent ? null : errors.form ? { tone: 'danger', title: errors.form } : fixSummary({ category: errors.category, message: errors.message }, { category: 'what it is about', message: 'what happened' }, '.ui-sheet')}
+            onAlertClose={() => setErrors({})}
             footer={sent ? (
                 <div className="lc-sup-sheet__actions">
                     {!token && <Button variant="secondary" to={`${side === 'business' ? '/portal' : '/client'}/support?t=${sent.id}`}>Open in Support</Button>}
@@ -107,7 +109,6 @@ export const ReportSheet = ({ booking, side = 'client', token = null, businessId
                     <p className="lc-sup-form__rule">
                         Reports can be made up to {SUPPORT.reportHours} hours after the visit. Both sides can report, and we look at the booking, the payment and both accounts before deciding. <a href="/legal/policies" target="_blank" rel="noopener noreferrer">Booking policies</a>
                     </p>
-                    {errors.form && <p className="lc-sup-form__error" role="alert">{errors.form}</p>}
                 </form>
             )}
         </Sheet>

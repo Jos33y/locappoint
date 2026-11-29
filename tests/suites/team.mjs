@@ -38,7 +38,7 @@ export default async ({ browser, url, check }) => {
     await wait(200)
     await clickText(p, '.lc-team-sheet .ui-btn', '^Remove$')
     await wait(500)
-    check(await p.evaluate(() => /2 bookings ahead/.test(document.querySelector('.lc-team-danger .lc-team-err')?.textContent || '')), 'removal waits until their bookings move')
+    check(await p.evaluate(() => /2 bookings ahead/.test(document.querySelector('.lc-team-danger .ui-popalert')?.textContent || '')), 'removal waits until their bookings move')
     check(p.errors.length === 0, `no page errors on Team: ${p.errors.join(' | ')}`)
     await p.close()
 
@@ -69,7 +69,7 @@ export default async ({ browser, url, check }) => {
     check(await p.evaluate(() => window.__path.startsWith('/portal') && window.__refreshed >= 1), 'joining reloads the account and goes to the portal')
     await p.close()
     p = await open('/team/' + 'a'.repeat(40), 390, 844)
-    check(await p.evaluate(() => /runs its own business/.test(document.querySelector('.lc-tj__err')?.textContent || '')), 'an owner account is told to use another one')
+    check(await p.evaluate(() => /runs its own business/.test(document.querySelector('.lc-tj__acts .ui-popalert')?.textContent || '')), 'an owner account is told to use another one')
     await p.close()
 
     p = await open('/portal/page', 1272, 900, '&staff=1')

@@ -7,7 +7,7 @@ import { supabase } from '../../config/supabase'
 import AppHeader from '../../components/common/AppHeader'
 import AppFooter from '../../components/common/Appfooter'
 import CityPattern from '../../components/brand/CityPattern'
-import { Button, Field, Input, Textarea } from '../../components/ui'
+import { Button, Field, Input, PopAbove, Textarea, fixSummary } from '../../components/ui'
 import { useCity } from '../../hooks/useCity'
 import '../../styles/app/talk.css'
 
@@ -136,8 +136,12 @@ const Contact = () => {
                                 <Field label="Message" error={errors.message}>
                                     <Textarea value={form.message} onChange={set('message')} rows={6} maxLength={5000} placeholder="Tell us how we can help." />
                                 </Field>
-                                {failed && <p className="lc-talk__failed" role="alert">{failed}</p>}
-                                <Button type="submit" full icon={Send} loading={sending}>Send message</Button>
+                                {/* clean3b: what to fix, or a send that failed, rises above Send. */}
+                                <PopAbove
+                                    alert={failed ? { tone: 'danger', title: failed, action: { label: 'Email us instead', href: 'mailto:hello@locappoint.com' } } : fixSummary(errors, { name: 'name', email: 'email', message: 'message' }, formRef.current)}
+                                    onClose={() => { setFailed(''); setErrors({}) }}>
+                                    <Button type="submit" full icon={Send} loading={sending}>Send message</Button>
+                                </PopAbove>
                             </form>
                         )}
                     </div>

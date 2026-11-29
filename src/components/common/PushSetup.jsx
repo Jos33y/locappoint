@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { BellRing } from 'lucide-react'
-import { Button, Sheet } from '../ui'
+import { Button, PopAbove, Sheet } from '../ui'
 import { useAuth } from '../../hooks/useAuth'
 import { isNative } from '../../services/native'
 import { askPush, markAsked, onPushOpen, pushAvailable, pushPermission, setPushEnabled, startPush, wasAsked } from '../../services/push'
@@ -141,7 +141,9 @@ export const PushRow = ({ Row }) => {
         : 'Bookings and changes on this phone, the moment they happen.'
 
     return (
-        <Row title="Phone notifications" detail={error ? <span className="lc-sys-push__error" role="alert">{error}</span> : detail}>
+        <Row title="Phone notifications" detail={detail}>
+            {/* clean3b: a switch that did not save says so above itself. */}
+            <PopAbove end alert={error ? { tone: 'danger', title: error } : null} onClose={() => setError('')}>
             <button
                 type="button"
                 role="switch"
@@ -153,6 +155,7 @@ export const PushRow = ({ Row }) => {
             >
                 <span className="ui-switch__thumb" />
             </button>
+            </PopAbove>
         </Row>
     )
 }

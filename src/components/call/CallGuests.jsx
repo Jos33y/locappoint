@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { UserPlus, X } from 'lucide-react'
-import { Button } from '../ui'
+import { Button, PopAbove } from '../ui'
 import { callGuests, inviteGuest, removeGuest } from '../../services/calls'
 
 const MAX = 2
@@ -94,13 +94,14 @@ export const CallGuests = ({ who, canInvite = true }) => {
                             onChange={(e) => { setEmail(e.target.value); setError('') }}
                             autoFocus
                         />
-                        <Button type="submit" size="sm" loading={busy}>Invite</Button>
+                        <PopAbove end alert={error ? { tone: 'danger', title: error } : null} onClose={() => setError('')}>
+                            <Button type="submit" size="sm" loading={busy}>Invite</Button>
+                        </PopAbove>
                     </div>
                     <button type="button" className="lc-guests__cancel" onClick={() => { setAdding(false); setEmail(''); setError('') }}>Cancel</button>
                 </form>
             )}
             {full && canInvite && <p className="lc-guests__note">The call is full: 4 people at most.</p>}
-            {error && <p className="lc-guests__error" role="alert">{error}</p>}
         </div>
     )
 }

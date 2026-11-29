@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Ban, CalendarClock, Check, ChevronRight, Flag, History, House, Lock, Mail, MessageCircle, MessagesSquare, Navigation, Phone, Video } from 'lucide-react'
-import { Button, Sheet } from '../ui'
+import { Button, PopAbove, Sheet } from '../ui'
 import { useWorkspace } from './WorkspaceContext'
 import {
     STATUS_LABEL,
@@ -366,6 +366,7 @@ const BookingDetailSheet = ({ booking, onClose }) => {
             )}
 
             {!moving && actions.length > 0 && !inCall && (
+                <PopAbove alert={error ? { tone: 'danger', title: error } : null} onClose={() => setError('')}>
                 <div className="biz-bks__do">
                     {started && booking.status === 'confirmed' && (
                         <p className="biz-bks__ask">It started at <span className="biz-num">{shortTime(booking.appointment_time)}</span>. How did it go?</p>
@@ -390,6 +391,7 @@ const BookingDetailSheet = ({ booking, onClose }) => {
                         </p>
                     )}
                 </div>
+                </PopAbove>
             )}
 
             {moving && move && (
@@ -464,14 +466,16 @@ const BookingDetailSheet = ({ booking, onClose }) => {
                         )}
                     </fieldset>
 
+                    {/* clean3b: no time picked is amber, a move that failed red, above Move booking. */}
+                    <PopAbove alert={error ? { tone: move.time ? 'danger' : 'warning', title: error } : null} onClose={() => setError('')}>
                     <div className="biz-bks__do">
                         <Button type="submit" size="lg" full loading={busy}>Move booking</Button>
                         <button type="button" className="biz-bks__link biz-bks__link--center" disabled={busy} onClick={() => setMoving(false)}>Keep as is</button>
                     </div>
+                    </PopAbove>
                 </form>
             )}
 
-            {error && <p className="biz-error" role="alert">{error}</p>}
             {!moving && blocked && (
                 <p className="lc-cbk-note"><Ban size={14} aria-hidden="true" />Blocked from booking you online. Manage it in Clients.</p>
             )}

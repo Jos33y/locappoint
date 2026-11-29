@@ -339,10 +339,6 @@
 .biz-bp__abouthint { color: var(--lc-ink-3); }
 .biz-bp__fielderror { color: var(--lc-danger); }
 
-.biz-bp__photoerror {
-    margin: 0 var(--space-5) var(--space-5);
-}
-
 
 .biz-bp__body {
     display: flex;
@@ -657,8 +653,7 @@
     gap: var(--space-4);
 }
 
-.biz-bp__note,
-.biz-bp__error {
+.biz-bp__note {
     margin: 0;
     padding: var(--space-3) var(--space-4);
     border-radius: var(--lc-r-md);
@@ -668,7 +663,6 @@
 }
 
 .biz-bp__note { background: var(--lc-info-tint); }
-.biz-bp__error { background: var(--lc-danger-tint); color: var(--lc-ink-1); }
 
 
 .biz-bp__sheetactions {

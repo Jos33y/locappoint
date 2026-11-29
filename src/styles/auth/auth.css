@@ -458,38 +458,6 @@
     color: var(--lc-success);
 }
 
-.auth-alert--error {
-    border-color: var(--lc-danger-tint);
-    background: var(--lc-danger-tint);
-    color: var(--lc-danger);
-}
-
-.auth-resend {
-    align-self: flex-start;
-    min-height: 44px;
-    padding: 0 var(--space-4);
-    border: 1px solid var(--lc-line-strong);
-    border-radius: var(--radius-full);
-    background: none;
-    color: var(--lc-ink-1);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.auth-resend:disabled {
-    opacity: 0.6;
-    cursor: default;
-}
-
-@media (hover: hover) {
-    .auth-resend:hover:not(:disabled) {
-        background: var(--lc-raised);
-    }
-}
-
-
 /* Google and Apple: first on the page, the fastest way in. */
 
 .auth-oauth-stack {

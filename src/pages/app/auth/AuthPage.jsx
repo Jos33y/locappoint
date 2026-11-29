@@ -1,10 +1,10 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useAuth } from '../../../hooks/useAuth'
-import { AlertCircle, CheckCircle2, ArrowRight, MailCheck, CalendarCheck } from 'lucide-react'
+import { ArrowRight, MailCheck, CalendarCheck } from 'lucide-react'
 import AuthShell from './AuthShell'
 import PasswordInput from './PasswordInput'
-import { Button } from '../../../components/ui'
+import { Button, PopAbove } from '../../../components/ui'
 import { isNative, platform } from '../../../services/native'
 import { rememberNext } from '../../../services/nextPath'
 import { useCity } from '../../../hooks/useCity'
@@ -71,10 +71,15 @@ const AuthPage = () => {
         confirmPassword: '',
     })
     const [error, setError] = useState('')
+    // clean3b F5: a message rises above the button that was pressed (Sign in, Create account, or the
+    // Google and Apple buttons), never at the top of the form. field: the box to mark and show.
+    const [from, setFrom] = useState('form')
+    const [field, setField] = useState('')
+    const [tone, setTone] = useState('danger')
+    const fail = (text, { at = 'form', box = '', kind = 'danger' } = {}) => { setError(text); setFrom(at); setField(box); setTone(kind) }
     const [message, setMessage] = useState(isVerified ? 'Email verified. Sign in to continue.' : '')
     const [loading, setLoading] = useState(false)
     const [unconfirmed, setUnconfirmed] = useState('')
-    const alertsRef = useRef(null)
     const [resending, setResending] = useState(false)
 
     const { user, signIn, signUp, signInWithGoogle, signInWithApple, resendConfirmation } = useAuth()
@@ -94,12 +99,6 @@ const AuthPage = () => {
         }
     }, [location.state, location.key, isVerified, navState.tab])
 
-    useEffect(() => {
-        if (!error && !message) return
-        const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-        alertsRef.current?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })
-    }, [error, message])
-
     const switchTab = (tab) => {
         setActiveTab(tab)
         setError('')
@@ -112,7 +111,7 @@ const AuthPage = () => {
         const { error: resendErr } = await resendConfirmation(unconfirmed)
         setResending(false)
         if (resendErr) {
-            setError(resendErr.message || 'We could not send a new link. Try again in a minute.')
+            fail(resendErr.message || 'We could not send a new link. Try again in a minute.')
             return
         }
         setError('')
@@ -126,31 +125,17 @@ const AuthPage = () => {
     }
 
     const validateForm = () => {
-        if (!formData.email.trim()) {
-            setError('Email is required.')
-            return false
-        }
-        if (!formData.password) {
-            setError('Password is required.')
-            return false
-        }
+        // Checked in the order the boxes appear, so Show me goes to the first one on screen.
+        const fix = (text, box) => { fail(text, { box, kind: 'warning' }); return false }
         if (activeTab === 'signup') {
-            if (!formData.full_name.trim()) {
-                setError('Full name is required.')
-                return false
-            }
-            if (!formData.phone.trim()) {
-                setError('Enter your phone number.')
-                return false
-            }
-            if (formData.password.length < 8) {
-                setError('Password must be at least 8 characters.')
-                return false
-            }
-            if (formData.password !== formData.confirmPassword) {
-                setError('Passwords do not match.')
-                return false
-            }
+            if (!formData.full_name.trim()) return fix('Enter your full name.', 'full_name')
+            if (!formData.phone.trim()) return fix('Enter your phone number.', 'phone')
+        }
+        if (!formData.email.trim()) return fix('Enter your email.', 'email')
+        if (!formData.password) return fix('Enter your password.', 'password')
+        if (activeTab === 'signup') {
+            if (formData.password.length < 8) return fix('Password must be at least 8 characters.', 'password')
+            if (formData.password !== formData.confirmPassword) return fix('Passwords do not match.', 'confirmPassword')
         }
         return true
     }
@@ -171,10 +156,10 @@ const AuthPage = () => {
                 if (signinErr) {
                     if (signinErr.code === 'email_not_confirmed' || /not confirmed/i.test(signinErr.message || '')) {
                         setUnconfirmed(formData.email.trim())
-                        setError('Confirm your email first. Open the link we sent you, or get a new one below.')
+                        fail('Confirm your email first. Open the link we sent you, or get a new one.', { kind: 'warning' })
                         return
                     }
-                    setError(authError(signinErr, 'Sign in failed. Check your email and password.'))
+                    fail(authError(signinErr, 'Sign in failed. Check your email and password.'))
                     return
                 }
                 navigate(returnTo || '/me', { replace: true })
@@ -186,7 +171,7 @@ const AuthPage = () => {
                     next: returnTo,
                 })
                 if (signupErr) {
-                    setError(authError(signupErr, 'Sign up failed. Try again.'))
+                    fail(authError(signupErr, 'Sign up failed. Try again.'))
                     return
                 }
                 const sentTo = formData.email.trim()
@@ -195,7 +180,7 @@ const AuthPage = () => {
                 setMessage(`Account created. We sent a link to ${sentTo}. Open it to confirm your email${booking ? ' and it brings you back to your booking' : ''}. Nothing there after a minute? Check spam, or sign in below and we send a new one.`)
             }
         } catch (err) {
-            setError(err.message || 'Something went wrong. Try again.')
+            fail(err.message || 'Something went wrong. Try again.')
         } finally {
             setLoading(false)
         }
@@ -211,10 +196,10 @@ const AuthPage = () => {
         try {
             const { error: googleErr } = await signInWithGoogle()
             if (googleErr) {
-                setError(googleErr.message || 'Google sign in failed.')
+                fail(googleErr.message || 'Google sign in failed.', { at: 'oauth' })
             }
         } catch (err) {
-            setError(err.message || 'Something went wrong. Try again.')
+            fail(err.message || 'Something went wrong. Try again.', { at: 'oauth' })
         } finally {
             setLoading(false)
         }
@@ -227,16 +212,27 @@ const AuthPage = () => {
         try {
             const { error: appleErr } = await signInWithApple()
             if (appleErr) {
-                setError(appleErr.message || 'Apple sign in failed.')
+                fail(appleErr.message || 'Apple sign in failed.', { at: 'oauth' })
             }
         } catch (err) {
-            setError(err.message || 'Something went wrong. Try again.')
+            fail(err.message || 'Something went wrong. Try again.', { at: 'oauth' })
         } finally {
             setLoading(false)
         }
     }
 
     // Apple devices see Apple first. macOS Safari and all iOS variants.
+    const bad = (name) => (error && from === 'form' && field === name) || undefined
+    const showBox = () => {
+        const box = document.getElementById(field)
+        box?.scrollIntoView({ block: 'center', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+        box?.focus({ preventScroll: true })
+    }
+    const arrival = isVerified && message.startsWith('Email verified')
+    const formAlert = error && from === 'form'
+        ? { tone, title: error, action: unconfirmed ? { label: resending ? 'Sending…' : `Send a new link to ${unconfirmed}`, onClick: resend } : field ? { label: 'Show me', onClick: showBox } : null }
+        : message && !arrival ? { tone: 'info', title: message } : null
+
     const isApplePlatform = typeof navigator !== 'undefined' &&
         /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)
     // Apple requires Sign in with Apple in any iPhone app that offers Google, so the iPhone app shows Google only alongside Apple.
@@ -304,31 +300,20 @@ const AuthPage = () => {
                 <div className={`auth-tabs__indicator ${activeTab === 'signup' ? 'auth-tabs__indicator--right' : ''}`} aria-hidden="true"></div>
             </div>
 
-            <div ref={alertsRef} className="auth-alerts">
-            {error && (
-                <div className="auth-alert auth-alert--error" role="alert">
-                    <AlertCircle size={14} strokeWidth={2.2} />
-                    <span>{error}</span>
+            {/* Arriving from the confirmation link is news before anything is pressed, so it leads. */}
+            {message && arrival && (
+                <div className="auth-alerts">
+                    <div className="auth-alert auth-alert--success" role="status">
+                        <MailCheck size={14} strokeWidth={2.2} />
+                        <span>{message}</span>
+                    </div>
                 </div>
             )}
-
-            {error && unconfirmed && (
-                <button type="button" className="auth-resend" onClick={resend} disabled={resending}>
-                    {resending ? 'Sending…' : `Send a new link to ${unconfirmed}`}
-                </button>
-            )}
-
-            {message && (
-                <div className="auth-alert auth-alert--success" role="status">
-                    {isVerified ? <MailCheck size={14} strokeWidth={2.2} /> : <CheckCircle2 size={14} strokeWidth={2.2} />}
-                    <span>{message}</span>
-                </div>
-            )}
-            </div>
 
             {/* Google first: one tap, no password, the fastest way to a live page. Email below. */}
             {(showGoogle || APPLE_READY) && (
                 <>
+                    <PopAbove alert={error && from === 'oauth' ? { tone, title: error } : null} onClose={() => setError('')}>
                     <div className={`auth-oauth-stack${isApplePlatform ? '' : ' is-google-first'}`}>
                         {APPLE_READY && (
                             <button type="button" onClick={handleAppleSignIn} className="auth-oauth auth-oauth--apple" disabled={loading}>
@@ -343,6 +328,7 @@ const AuthPage = () => {
                             </button>
                         )}
                     </div>
+                    </PopAbove>
 
                     <div className="auth-divider">
                         <span>or with email</span>
@@ -359,6 +345,7 @@ const AuthPage = () => {
                             <input
                                 type="text"
                                 id="full_name"
+                                aria-invalid={bad('full_name')}
                                 name="full_name"
                                 value={formData.full_name}
                                 onChange={handleInputChange}
@@ -372,6 +359,7 @@ const AuthPage = () => {
                             <input
                                 type="tel"
                                 id="phone"
+                                aria-invalid={bad('phone')}
                                 name="phone"
                                 value={formData.phone}
                                 onChange={handleInputChange}
@@ -391,6 +379,7 @@ const AuthPage = () => {
                     <input
                         type="email"
                         id="email"
+                        aria-invalid={bad('email')}
                         name="email"
                         value={formData.email}
                         onChange={handleInputChange}
@@ -409,6 +398,7 @@ const AuthPage = () => {
                     </label>
                     <PasswordInput
                         id="password"
+                        aria-invalid={bad('password')}
                         name="password"
                         value={formData.password}
                         onChange={handleInputChange}
@@ -423,6 +413,7 @@ const AuthPage = () => {
                         <label htmlFor="confirmPassword">Confirm password</label>
                         <PasswordInput
                             id="confirmPassword"
+                            aria-invalid={bad('confirmPassword')}
                             name="confirmPassword"
                             value={formData.confirmPassword}
                             onChange={handleInputChange}
@@ -433,9 +424,11 @@ const AuthPage = () => {
                     </div>
                 )}
 
-                <Button type="submit" size="lg" full className="auth-go" loading={loading} iconRight={ArrowRight}>
-                    {activeTab === 'signin' ? 'Sign in' : 'Create account'}
-                </Button>
+                <PopAbove alert={formAlert} onClose={() => { setError(''); setMessage(arrival ? message : '') }}>
+                    <Button type="submit" size="lg" full className="auth-go" loading={loading} iconRight={ArrowRight}>
+                        {activeTab === 'signin' ? 'Sign in' : 'Create account'}
+                    </Button>
+                </PopAbove>
             </form>
 
             <p className="auth-switch">

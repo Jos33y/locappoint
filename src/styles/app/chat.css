@@ -181,6 +181,7 @@
 .lc-chat__time { padding: 0 var(--space-1); color: var(--lc-ink-3); font-size: var(--lc-t-micro); }
 
 .lc-chat__compose {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 44px;
     column-gap: var(--space-2);
@@ -190,7 +191,6 @@
     background: var(--lc-canvas);
 }
 
-.lc-chat__error { grid-column: 1 / -1; margin: 0 0 var(--space-2); color: var(--lc-danger); font-size: var(--lc-t-label); }
 
 .lc-chat__input {
     min-height: 44px;

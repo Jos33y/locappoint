@@ -163,15 +163,6 @@
     outline-offset: 2px;
 }
 
-.lc-again-error {
-    margin: 0;
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--lc-r-lg);
-    background: var(--lc-danger-tint);
-    color: var(--lc-ink-1);
-    font-size: var(--lc-t-label);
-}
-
 .lc-bk-again {
     display: flex;
     flex-direction: column;

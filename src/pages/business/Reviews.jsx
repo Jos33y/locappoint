@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Flag, MessageSquareReply, RotateCw, Share2 } from 'lucide-react'
 import { useWorkspace } from '../../components/business/WorkspaceContext'
-import { Button, Field, Segmented, Sheet, Skeleton, Textarea } from '../../components/ui'
+import { Button, Field, PopAbove, Segmented, Sheet, Skeleton, Textarea } from '../../components/ui'
 import { Stars, StarBars } from '../../components/reviews/Stars'
 import { loadOwnerReviews, replyToReview, reportReview, reviewCount } from '../../services/reviews'
 import { USER_ERRORS, shortDate } from '../../services/booking'
@@ -65,13 +65,15 @@ const ReplyBox = ({ review, onSaved }) => {
     }
     return (
         <div className="lc-bizrv__compose">
-            <Field label="Your reply" hint={`Shown under the review on your page. ${text.length} of 500`} error={error}>
+            <Field label="Your reply" hint={`Shown under the review on your page. ${text.length} of 500`}>
                 <Textarea value={text} rows={3} maxLength={500} onChange={(e) => setText(e.target.value)} autoFocus />
             </Field>
-            <div className="lc-bizrv__composeactions">
-                <Button variant="secondary" size="sm" onClick={() => { setOpen(false); setText(review.reply || ''); setError('') }}>Cancel</Button>
-                <Button size="sm" loading={sending} disabled={!text.trim()} onClick={save}>{review.reply ? 'Save reply' : 'Post reply'}</Button>
-            </div>
+            <PopAbove alert={error ? { tone: 'danger', title: error } : null} onClose={() => setError('')}>
+                <div className="lc-bizrv__composeactions">
+                    <Button variant="secondary" size="sm" onClick={() => { setOpen(false); setText(review.reply || ''); setError('') }}>Cancel</Button>
+                    <Button size="sm" loading={sending} disabled={!text.trim()} onClick={save}>{review.reply ? 'Save reply' : 'Post reply'}</Button>
+                </div>
+            </PopAbove>
         </div>
     )
 }
@@ -98,13 +100,15 @@ const ReportSheet = ({ review, onClose, onReported }) => {
             open
             onClose={onClose}
             title="Report this review"
+            alert={error ? { tone: 'danger', title: error } : null}
+            onAlertClose={() => setError('')}
             footer={<Button full loading={sending} disabled={reason.trim().length < 10} onClick={send}>Send report</Button>}
         >
             <p className="lc-bizrv__sheetnote">
                 Reviews stay up while we look. We remove ones that are false, abusive or not about a real visit, and reply to you by email.
                 You cannot remove a review yourself, so clients can trust what they read.
             </p>
-            <Field label="What is wrong with it?" error={error} hint="At least a sentence">
+            <Field label="What is wrong with it?" hint="At least a sentence">
                 <Textarea value={reason} rows={4} maxLength={1000} onChange={(e) => setReason(e.target.value)} />
             </Field>
         </Sheet>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Ban, Trash2 } from 'lucide-react'
-import { Button, Field, Input, Select, Sheet } from '../ui'
+import { Button, Field, Input, PopAbove, Select, Sheet } from '../ui'
 import { TimePicker } from '../ui/TimePicker'
 import { useWorkspace } from './WorkspaceContext'
 import { addBlock, bookingsInside, removeBlock } from '../../services/blocks'
@@ -77,8 +77,10 @@ const BlockSheet = ({ open, dateKey, startMinutes, block, onClose, onChanged }) 
                     <p className="lc-blk__when biz-num">{`${formatDay(dateKey)}, ${minutesToLabel(a)} to ${b >= 24 * 60 ? '24:00' : minutesToLabel(b)}`}</p>
                     <p className="lc-blk__note">{[who, block.reason].filter(Boolean).join(', ')}</p>
                     <p className="lc-blk__note">Clients cannot book this time online.</p>
-                    {error && <p className="lc-blk__err" role="alert">{error}</p>}
-                    {canRemove && <Button variant="secondary" icon={Trash2} loading={busy} onClick={remove}>Open this time again</Button>}
+                    {/* clean3b: a failure rises above the button that was pressed. */}
+                    <PopAbove alert={error ? { tone: 'danger', title: error } : null} onClose={() => setError('')}>
+                        {canRemove && <Button variant="secondary" icon={Trash2} loading={busy} onClick={remove}>Open this time again</Button>}
+                    </PopAbove>
                 </div>
             </Sheet>
         )
@@ -113,8 +115,9 @@ const BlockSheet = ({ open, dateKey, startMinutes, block, onClose, onChanged }) 
                         {`${inside} ${inside === 1 ? 'booking is' : 'bookings are'} already in this time. ${inside === 1 ? 'It stays' : 'They stay'} booked; move or cancel from the calendar.`}
                     </p>
                 )}
-                {error && <p className="lc-blk__err" role="alert">{error}</p>}
-                <Button size="lg" icon={Ban} loading={busy} disabled={!valid} onClick={save}>Block this time</Button>
+                <PopAbove alert={error ? { tone: 'danger', title: error } : null} onClose={() => setError('')}>
+                    <Button size="lg" icon={Ban} loading={busy} disabled={!valid} onClick={save}>Block this time</Button>
+                </PopAbove>
             </div>
         </Sheet>
     )

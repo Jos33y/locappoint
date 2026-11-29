@@ -10,6 +10,7 @@ export const CancelSheet = ({ booking, busy, error, onKeep, onConfirm }) => {
             open={Boolean(booking)}
             onClose={onKeep}
             title="Cancel this booking?"
+            alert={error ? { tone: 'danger', title: error, onClose: null } : null}
             footer={(
                 <div className="lc-cl-cancel__foot">
                     <Button variant="secondary" onClick={onKeep} disabled={busy}>Keep it</Button>
@@ -27,7 +28,6 @@ export const CancelSheet = ({ booking, busy, error, onKeep, onConfirm }) => {
                     </p>
                     <CancelMoney booking={booking} />
                     <p className="lc-cl-cancel__fine">The time goes back on the shop's calendar so someone else can book it.</p>
-                    {error && <p className="lc-cl-cancel__error" role="alert">{error}</p>}
                 </div>
             )}
         </Sheet>

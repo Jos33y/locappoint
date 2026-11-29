@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Ban, CircleCheck } from 'lucide-react'
-import { Button, Chip, ChipGroup, Field, Sheet, Textarea } from '../ui'
+import { Button, Chip, ChipGroup, Field, Sheet, Textarea, fixSummary } from '../ui'
 import { BLOCK_REASONS, blockClient } from '../../services/clientBlocks'
 import { supportError } from '../../services/support'
 import '../../styles/client-blocks.css'
@@ -40,6 +40,8 @@ export const ClientBlockSheet = ({ booking, onDone, onClose }) => {
             open
             onClose={onClose}
             title={done ? 'Client blocked' : `Block ${name}?`}
+            alert={done ? null : errors.form ? { tone: 'danger', title: errors.form } : fixSummary({ reason: errors.reason, note: errors.note }, { reason: 'why', note: 'what happened' }, '.ui-sheet')}
+            onAlertClose={() => setErrors({})}
             footer={done ? <Button onClick={onClose}>Done</Button> : (
                 <div className="lc-cbk-sheet__actions">
                     <Button variant="quiet" onClick={onClose}>Cancel</Button>
@@ -71,7 +73,6 @@ export const ClientBlockSheet = ({ booking, onDone, onClose }) => {
                     <Field label="What happened" optional={reason !== 'other'} error={errors.note} hint="Dates and what was said help us review it quickly. The client never sees this.">
                         <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={3} />
                     </Field>
-                    {errors.form && <p className="lc-cbk-error" role="alert">{errors.form}</p>}
                 </form>
             )}
         </Sheet>

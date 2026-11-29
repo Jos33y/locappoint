@@ -79,7 +79,7 @@ export default async ({ browser, url, check, server, root }) => {
         await wait(400)
     }
     await typeGuest('not-an-email')
-    check(/Check the email address/.test(await text(p, '#booking-on2 .lc-guests__error')), 'a bad address is caught before anything is sent')
+    check(/Check the email address/.test(await text(p, '#booking-on2 .ui-popalert')), 'a bad address is caught before anything is sent')
     await typeGuest('Mum@Example.com')
     check(JSON.stringify(await guestRow()) === '["mum@example.com"]', `the invited guest is listed: ${JSON.stringify(await guestRow())}`)
     const invites = await p.evaluate(() => window.__calls.filter((c) => c[0] === 'fn' && c[1] === 'call' && c[2].action === 'invite').map((c) => c[2]))

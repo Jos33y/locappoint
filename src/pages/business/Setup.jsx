@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Download, Eye, ImageP
 import { useAuth } from '../../hooks/useAuth'
 import {
     AffixInput, Button, Field, ImagePicker, Input, PhoneField, PhoneFrame, Picker, PopAlert, QrCode, Ring, Sheet, Status, Stepper, Textarea,
+    fixSummary, showFirstProblem,
     downloadQr, useCountUp,
 } from '../../components/ui'
 import { Mark, Wordmark, AppLoader } from '../../components/business/Brand'
@@ -31,6 +32,9 @@ import { CityWall, ExamplePage, GoLiveCard, patternOf, worldOf } from './SetupSc
 import { isNative, shareLink } from '../../services/native'
 import { areaName } from '../../components/business/public/area'
 import '../../styles/business/setup.css'
+
+// What each step 1 box is called in a summed-up pop-up ("2 things to fix: business name and phone").
+const SETUP_WORDS = { business_name: 'business name', slug: 'web address', category: 'type of business', categoryDetail: 'what kind of business', region: 'state or district', city: 'town', phone: 'phone' }
 
 const STEPS = ['Your business', 'Services', 'Hours', 'Make it yours']
 
@@ -409,7 +413,29 @@ const Setup = () => {
     if (phase === 'loading') return <AppLoader />
 
     const submit = [submitDetails, submitServices, submitHours, submitLaunch][phase]
+    const showIn = () => showFirstProblem('.lc-setup__form')
     const problems = showErrors && phase === 0 ? detailProblems(details, slugState) : {}
+    const footAlert = (() => {
+        if (formError) {
+            const slug = /address|link/i.test(formError) && phase === 0
+            return { tone: slug ? 'warning' : 'danger', title: formError, action: slug ? { label: 'Show me', onClick: showIn } : { label: 'Try again', onClick: submit } }
+        }
+        if (!showErrors) return null
+        if (phase === 0) {
+            const order = ['business_name', 'slug', 'category', 'categoryDetail', 'region', 'city', 'phone']
+            const inOrder = Object.fromEntries(order.filter((k) => problems[k]).map((k) => [k, problems[k]]).concat(Object.entries(problems).filter(([k]) => !order.includes(k))))
+            return fixSummary(inOrder, SETUP_WORDS, '.lc-setup__form')
+        }
+        if (phase === 1) {
+            if (services.length === 0) return { tone: 'warning', title: 'Add at least one service.', action: { label: 'Add a service', onClick: () => document.querySelector('.lc-setup__form .biz-svc__addrow')?.click() } }
+            return { tone: 'warning', title: 'Finish the highlighted service.', action: { label: 'Show me', onClick: showIn } }
+        }
+        if (phase === 2) {
+            if (!hasOpenDay(week)) return { tone: 'warning', title: 'Open at least one day so clients can book.', action: { label: 'Show me', onClick: () => document.querySelector('.lc-setup__form .biz-sched')?.scrollIntoView({ block: 'center' }) } }
+            return { tone: 'warning', title: 'Fix the highlighted hours.', action: { label: 'Show me', onClick: showIn } }
+        }
+        return null
+    })()
     const slugInfo = SLUG_STATUS[slugState]
     const preview = <PublicPageView business={draftBusiness} services={services} week={week} preview />
     const inSteps = typeof phase === 'number'
@@ -566,7 +592,6 @@ const Setup = () => {
                         {phase === 2 && (
                             <>
                                 <HoursEditor week={week} onChange={setWeek} weekAt="bottom" />
-                                {showErrors && !hasOpenDay(week) && <p className="lc-setup__error" role="alert">Open at least one day so clients can book.</p>}
                             </>
                         )}
 
@@ -610,7 +635,7 @@ const Setup = () => {
                                         value={extras.description}
                                         onChange={(e) => setExtras((x) => ({ ...x, description: e.target.value }))}
                                         maxLength={ABOUT_MAX}
-                                        placeholder={aboutExample(details.category, details.neighbourhood?.trim() || cityOf(details))}
+                                        placeholder={aboutExample(details.category, areaName(details.neighbourhood) || cityOf(details))}
                                     />
                                 </Field>
                                 <Field
@@ -642,18 +667,10 @@ const Setup = () => {
                             </div>
                         )}
 
-                        {formError && <p className="lc-setup__error" role="alert">{formError}</p>}
-
                         <footer className="lc-setup__foot">
-                            {/* clean3 F1: Continue with no service said nothing; it now says what is missing, above the button. */}
-                            {phase === 1 && showErrors && services.length === 0 && (
-                                <PopAlert
-                                    tone="warning"
-                                    title="Add at least one service."
-                                    action={{ label: 'Add a service', onClick: () => document.querySelector('.lc-setup__form .biz-svc__addrow')?.click() }}
-                                    onClose={() => setShowErrors(false)}
-                                />
-                            )}
+                            {/* clean3 F1 and F6: every problem with this step rises above Continue, one at a time;
+                                field problems summed up with Show me, a failed save in red with Try again. */}
+                            {footAlert && <PopAlert {...footAlert} onClose={() => { setShowErrors(false); setFormError('') }} />}
                             {phase > 0 || !business ? (
                                 <Button variant="quiet" icon={ArrowLeft} onClick={() => go(phase === 0 ? 'welcome' : phase - 1)} disabled={saving}>
                                     Back

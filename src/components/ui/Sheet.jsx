@@ -1,11 +1,14 @@
 import { useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
+import { PopAlert } from './PopAlert'
 import '../../styles/ui-kit.css'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
 
-export const Sheet = ({ open, onClose, title, subtitle, lead, children, footer, wide = false }) => {
+// alert: { tone, title, text, action } for what the footer's button came back with (clean3b); it rises
+// from the footer, one at a time. onAlertClose puts it away.
+export const Sheet = ({ open, onClose, title, subtitle, lead, children, footer, wide = false, alert = null, onAlertClose = null }) => {
     const titleId = useId()
     const panelRef = useRef(null)
     const closeRef = useRef(onClose)
@@ -69,7 +72,12 @@ export const Sheet = ({ open, onClose, title, subtitle, lead, children, footer, 
                     </button>
                 </header>
                 <div className="ui-sheet__body">{children}</div>
-                {footer && <footer className="ui-sheet__foot">{footer}</footer>}
+                {footer && (
+                    <footer className="ui-sheet__foot">
+                        {alert?.title && <PopAlert {...alert} onClose={alert.onClose === undefined ? onAlertClose : alert.onClose} />}
+                        {footer}
+                    </footer>
+                )}
             </section>
         </div>,
         document.body

@@ -31,6 +31,9 @@ const ClientAppointments = () => {
     const [rating, setRating] = useState(null)
     const [reporting, setReporting] = useState(null)
     const rebook = useRebook(Boolean(email))
+    // clean3b: Change time that could not load times says so above that booking's buttons.
+    const [moveAt, setMoveAt] = useState(null)
+    const ask = (b) => { setMoveAt(b.id); askMove(b) }
     const { openRow, places: rebookPlaces } = rebook
 
     // Links from emails and notifications carry ?booking=<id>: show its tab and bring it into view.
@@ -102,12 +105,6 @@ const ClientAppointments = () => {
                 )}
             </header>
 
-            {(moveError || rebook.againError) && (
-                <div className="lc-cl-bookings__error" role="alert">
-                    <p>{moveError || rebook.againError}</p>
-                </div>
-            )}
-
             {state.status === 'loading' && (
                 <div className="lc-cl-bk is-lead" aria-hidden="true">
                     <span className="lc-skel" style={{ width: 140, height: 18 }} />
@@ -126,7 +123,7 @@ const ClientAppointments = () => {
                 groups.upcoming.length === 0 ? <EmptyTicket /> : (
                     <div className="lc-cl-bookings__list">
                         {groups.upcoming.map((b, i) => (
-                            <UpcomingBooking key={b.id} booking={b} lead={i === 0} focused={b.id === focused} onCancel={askCancel} onMove={askMove} onReport={setReporting} />
+                            <UpcomingBooking key={b.id} booking={b} lead={i === 0} focused={b.id === focused} onCancel={askCancel} onMove={ask} onReport={setReporting} alert={moveError && moveAt === b.id ? { tone: 'danger', title: moveError, action: { label: 'Try again', onClick: () => ask(b) } } : null} onAlertClose={() => setMoveAt(null)} />
                         ))}
                     </div>
                 )

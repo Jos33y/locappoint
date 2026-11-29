@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CalendarOff, Plus, Trash2 } from 'lucide-react'
-import { Button, Field, IconButton, Input, Segmented, Sheet } from '../ui'
+import { Button, Field, IconButton, Input, PopAbove, Segmented, Sheet } from '../ui'
 import { addClosedDates, bookingsInside, closedRange, loadClosedDates, removeBlock } from '../../services/blocks'
 import { formatDay, friendlyError } from '../../services/business'
 import { updateBusiness } from '../../services/setup'
@@ -95,8 +95,9 @@ const AddClosed = ({ open, todayKey, businessId, onClose, onAdded }) => {
                         {`${inside} ${inside === 1 ? 'booking is' : 'bookings are'} already on these days. ${inside === 1 ? 'It stays' : 'They stay'} booked; move or cancel from the calendar.`}
                     </p>
                 )}
-                {error && <p className="lc-blk__err" role="alert">{error}</p>}
-                <Button size="lg" icon={CalendarOff} loading={busy} disabled={!valid} onClick={save}>Close these days</Button>
+                <PopAbove alert={error ? { tone: 'danger', title: error } : null} onClose={() => setError('')}>
+                    <Button size="lg" icon={CalendarOff} loading={busy} disabled={!valid} onClick={save}>Close these days</Button>
+                </PopAbove>
             </div>
         </Sheet>
     )

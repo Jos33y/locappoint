@@ -8,6 +8,7 @@ import SiteCount from './components/common/SiteCount'
 import HomeRedirect from './components/common/HomeRedirect'
 import { RouteBoundary } from './components/common/ErrorBoundary'
 import { isNative } from './services/native'
+import { PageAlertHost } from './components/ui/PageAlert'
 
 // Every screen loads on demand, so a client opening a business link from WhatsApp
 // only downloads the public page, never the portal or the client area.
@@ -93,6 +94,7 @@ const BookingApp = () => (
             <ScrollToTop />
             <CanonicalSync />
             <SiteCount />
+            <PageAlertHost />
             <RouteBoundary full>
             <Suspense fallback={<Waiting />}>
                 <Routes>

@@ -178,16 +178,6 @@ a.lc-talk__wayvalue:focus-visible {
     gap: var(--space-4);
 }
 
-.lc-talk__failed {
-    margin: 0;
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--lc-r-md);
-    background: var(--lc-danger-tint);
-    color: var(--lc-ink-1);
-    font-size: var(--lc-t-label);
-    line-height: var(--lc-lh-snug);
-}
-
 .lc-talk__foot {
     margin: 0;
     color: var(--lc-ink-3);

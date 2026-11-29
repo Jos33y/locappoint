@@ -36,6 +36,7 @@ import Setup from '@src/pages/business/Setup'
 import ServicesPage from '@src/pages/business/ServicesPage'
 import HoursPage from '@src/pages/business/HoursPage'
 import SettingsPage from '@src/pages/business/SettingsPage'
+import { PageAlertHost } from '@src/components/ui/PageAlert'
 import InboxPage from '@src/components/inbox/InboxPage'
 import Insights from '@src/pages/business/Insights'
 import Reviews from '@src/pages/business/Reviews'
@@ -255,6 +256,7 @@ const App = () => (
       </Routes>
       <OfflineNotice />
       <UpdateNotice />
+      <PageAlertHost />
     </MemoryRouter>
   </Auth>
 )

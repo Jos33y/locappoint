@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Eye, EyeOff, LogOut, Trash2 } from 'lucide-react'
-import { Button, Card, Field, Sheet } from '../ui'
+import { Button, Card, Field, Sheet, fixSummary } from '../ui'
 import { supabase } from '../../config/supabase'
 import { checkDeletion, deleteAccount } from '../../services/account'
 import { forgetPush } from '../../services/push'
@@ -97,6 +97,9 @@ export const PasswordSheet = ({ open, email, onClose, onDone }) => {
             open={open}
             onClose={onClose}
             title="Change your password"
+            // clean3b: what to fix, summed up, or why it failed, rises from the footer.
+            alert={error ? { tone: error.startsWith('That is not') ? 'warning' : 'danger', title: error } : fixSummary(shown, { current: 'current password', next: 'new password', again: 'new password again' }, '.ui-sheet')}
+            onAlertClose={() => { setError(''); setTried(false) }}
             footer={(
                 <div className="biz-st__sheetactions">
                     <Button variant="quiet" onClick={onClose}>Cancel</Button>
@@ -114,7 +117,6 @@ export const PasswordSheet = ({ open, email, onClose, onDone }) => {
                 <Field label="New password again" error={shown.again}>
                     <PasswordInput value={form.again} onChange={set('again')} autoComplete="new-password" />
                 </Field>
-                {error && <p className="biz-st__error" role="alert">{error}</p>}
             </form>
         </Sheet>
     )
@@ -145,6 +147,8 @@ export const SignOutSheet = ({ open, onClose }) => {
             open={open}
             onClose={onClose}
             title="Sign out everywhere?"
+            alert={error ? { tone: 'danger', title: error } : null}
+            onAlertClose={() => setError('')}
             footer={(
                 <div className="biz-st__sheetactions">
                     <Button variant="quiet" onClick={onClose}>Cancel</Button>
@@ -156,7 +160,6 @@ export const SignOutSheet = ({ open, onClose }) => {
                 <p className="biz-st__sheetbody">
                     You will be signed out on every phone, tablet and computer, including this one. Use it if you lost a device or shared your password.
                 </p>
-                {error && <p className="biz-st__error" role="alert">{error}</p>}
             </div>
         </Sheet>
     )
@@ -210,6 +213,8 @@ export const DeleteAccountSheet = ({ open, onClose }) => {
             open={open}
             onClose={onClose}
             title="Delete your account?"
+            alert={ready && error ? { tone: 'danger', title: error } : null}
+            onAlertClose={() => setError('')}
             footer={ready ? (
                 <div className="biz-st__sheetactions">
                     <Button variant="quiet" onClick={onClose}>Keep my account</Button>
@@ -242,7 +247,8 @@ export const DeleteAccountSheet = ({ open, onClose }) => {
                         <p className="biz-st__sheetbody">This cannot be undone.</p>
                     </>
                 )}
-                {error && <p className="biz-st__error" role="alert">{error}</p>}
+                {/* Before the check comes back there is no button yet, so a failed check says so here. */}
+                {error && !ready && <p className="biz-st__error" role="alert">{error}</p>}
             </div>
         </Sheet>
     )

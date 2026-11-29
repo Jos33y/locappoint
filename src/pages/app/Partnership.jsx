@@ -7,7 +7,7 @@ import { supabase } from '../../config/supabase'
 import AppHeader from '../../components/common/AppHeader'
 import AppFooter from '../../components/common/Appfooter'
 import CityPattern from '../../components/brand/CityPattern'
-import { Button, Field, Input, Picker, Textarea } from '../../components/ui'
+import { Button, Field, Input, Picker, PopAbove, Textarea, fixSummary } from '../../components/ui'
 import { useCity } from '../../hooks/useCity'
 import '../../styles/app/talk.css'
 
@@ -146,8 +146,11 @@ const Partnership = () => {
                                 </Field>
                             </fieldset>
 
-                            {failed && <p className="lc-talk__failed" role="alert">{failed}</p>}
-                            <Button type="submit" full icon={Send} loading={sending}>Send application</Button>
+                            <PopAbove
+                                alert={failed ? { tone: 'danger', title: failed, action: { label: 'Email us instead', href: 'mailto:hello@locappoint.com' } } : fixSummary(errors, { firstName: 'first name', lastName: 'last name', email: 'email', phone: 'phone', organizationType: 'kind of business' }, formRef.current)}
+                                onClose={() => { setFailed(''); setErrors({}) }}>
+                                <Button type="submit" full icon={Send} loading={sending}>Send application</Button>
+                            </PopAbove>
                             <p className="lc-talk__foot">A person reads every application and replies within 48 hours.</p>
                         </form>
                     )}

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Link, useParams } from 'react-router-dom'
 import { ArrowUp, Ban, CalendarClock, ChevronLeft, CircleX, Flag, Lock, MessageCircle, MoreHorizontal, Phone, ShieldCheck, Sparkles, Video } from 'lucide-react'
 import { chatSource, shareChat, shareChatLink, shareNumber, shareNumberLink } from '../../services/chat'
-import { Button, Sheet } from '../../components/ui'
+import { Button, PopAlert, Sheet } from '../../components/ui'
 import { showNumber } from '../../services/whatsapp'
 import { ReportSheet } from '../../components/support/ReportSheet'
 import { ClientBlockSheet } from '../../components/blocks/ClientBlockSheet'
@@ -355,7 +355,8 @@ const ChatRoom = ({ guest = false }) => {
 
             {info.open ? (
                 <form className="lc-chat__compose" onSubmit={send}>
-                    {sendError && <p className="lc-chat__error" role="alert">{sendError}</p>}
+                    {/* clean3b: a message that did not send rises above the box and Send. */}
+                    {sendError && <PopAlert tone="danger" title={sendError} onClose={() => setSendError('')} />}
                     {!sendError && findContact(draft) && (
                         <p className="lc-chat__guard" role="status"><ShieldCheck size={14} aria-hidden="true" />{CONTACT_NOTE}{canShare ? ' To give your number, use Share my number in the menu.' : ''}</p>
                     )}
@@ -383,6 +384,8 @@ const ChatRoom = ({ guest = false }) => {
                     open
                     onClose={() => setSheet(null)}
                     title={`Share your number with ${String(other).split(' ')[0]}?`}
+                    alert={shareError ? { tone: 'danger', title: shareError } : null}
+                    onAlertClose={() => setShareError('')}
                     footer={(
                         <div className="lc-chat__sheetacts">
                             <Button variant="quiet" onClick={() => setSheet(null)}>Cancel</Button>
@@ -412,7 +415,6 @@ const ChatRoom = ({ guest = false }) => {
                     <div className="lc-chat__sharebody">
                         <p><b className="lc-chat__num">{showNumber(info.my_number)}</b> goes into this chat, for this booking only. {String(other).split(' ')[0]} can then call or message you on it.</p>
                         <p>It can&apos;t be taken back. You don&apos;t need to share it: the chat and the booking work without it.</p>
-                        {shareError && <p className="lc-chat__error" role="alert">{shareError}</p>}
                     </div>
                 </Sheet>
             )}
