@@ -117,7 +117,8 @@ export default async ({ browser, url, check }) => {
     p = await open('/portal', 390, 844, '', true)
     await p.click('[data-tour="more"]'); await wait(500)
     const sheet = await p.evaluate(() => [...document.querySelectorAll('.biz-more .biz-navgroup__label')].map((e) => e.textContent))
-    check(sheet.join('|') === 'Your business|Grow|Help|Account', `more sheet groups ${sheet}`)
+    // craft1: Bookings has no tab, so More opens with it under Run the day.
+    check(sheet.join('|') === 'Run the day|Your business|Grow|Help|Account', `more sheet groups ${sheet}`)
     check(await clickText(p, '.biz-more .biz-navlink', 'Services'), 'more sheet services')
     check(await path(p) === '/portal/services', 'more sheet navigates')
     check(await p.evaluate(() => document.querySelector('.biz-hubnav__tab.active')?.textContent) === 'Services', 'phone hub tab active')

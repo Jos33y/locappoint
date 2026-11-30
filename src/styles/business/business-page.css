@@ -480,6 +480,12 @@
     gap: var(--space-3);
 }
 
+/* craft1 C3: in the desktop rail the card is narrow and the button fills it; anywhere wider it fits
+   its words. */
+@media (max-width: 1023px) {
+    .biz-bp__link .ui-btn--full { width: auto; align-self: flex-start; }
+}
+
 .biz-bp__linkhead {
     display: flex;
     align-items: center;

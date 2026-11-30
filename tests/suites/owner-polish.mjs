@@ -31,7 +31,10 @@ export default async ({ browser, url, check, root }) => {
         const hit = (x, y) => { const t = document.elementFromPoint(x, y); return Boolean(t && (t === el || el.contains(t))) }
         return (b.height >= 43.5 || (hit(cx, cy - 21.5) && hit(cx, cy + 21.5))) && (b.width >= 43.5 || (hit(cx - 21.5, cy) && hit(cx + 21.5, cy)))
     }), sel)
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date())
+    // craft1: the fake shop is closed on Sundays, and these checks need an open day; on a Sunday they
+    // run on Monday (a day-of-week false failure, fixed in the test, not the product).
+    const sunday = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', weekday: 'short' }).format(new Date()) === 'Sun'
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date(Date.now() + (sunday ? 86400000 : 0)))
 
     // Shell on a phone: tab labels 12px, the bell and share buttons 44px under a finger.
     let p = await open('/portal', 390, 844, '', `${today}T11:00:00Z`)

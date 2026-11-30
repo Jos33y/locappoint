@@ -5,6 +5,15 @@
     gap: var(--space-5);
 }
 
+/* craft1 C5: the placeholder while the day's bookings load: two panels' worth, nothing that moves. */
+.biz-ov__wait { display: grid; gap: var(--space-5); }
+
+.biz-ov__wait .lc-skel { height: 320px; border-radius: var(--lc-r-xl); }
+
+@media (min-width: 1024px) {
+    .biz-ov__wait { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
 .biz-ov__day { grid-area: day; }
 .biz-ov__week { grid-area: week; }
 .biz-ov__timeline { grid-area: timeline; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
@@ -455,7 +464,11 @@
 
     .biz-ov__week .biz-weekrings { margin-block: auto; }
 
-    .biz-ov__day { flex-direction: row; align-items: center; }
+    /* craft1 C5: the ring stands over its side at every load, so a waiting card that lands after the
+       bookings fills the space under it instead of turning the panel from a row into a column. */
+    .biz-ov__day { flex-direction: column; align-items: stretch; }
+
+    .biz-ov__day .biz-ring { align-self: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -552,6 +565,14 @@
 
 .biz-ahead__aside { min-width: 0; }
 
+/* craft1: on one column, what waits for the owner comes first: above the ring on a closed day,
+   above the ring on an open one. */
+@media (max-width: 559px) {
+    .biz-ahead__aside { order: -1; }
+
+    .biz-ov__day:has(.biz-ov__needs) .biz-ov__dayside { order: -1; }
+}
+
 .biz-ring.is-ahead .biz-ring__pct { font-size: var(--lc-t-title); }
 
 .biz-ring.is-ahead .biz-ring__money { margin-top: var(--space-1); }
@@ -633,21 +654,21 @@
     margin-top: var(--space-1);
 }
 
-/* Buttons share the panel's width and wrap to a new row, never past its edge or cut short. */
+/* craft1 C3: buttons fit their words and wrap to a new row, never past the panel's edge. */
 .biz-tomorrow__actions .ui-btn {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     min-width: 0;
     max-width: 100%;
 }
 
 @media (min-width: 560px) {
     .biz-ahead { flex-direction: row; align-items: center; gap: var(--space-6); }
-
-    .biz-tomorrow__actions .ui-btn { flex: 0 0 auto; }
 }
 
 /* The closed view's order on one column: the day in full (evening only), the next day, then the rest. */
-.biz-ov__grid.is-closed { grid-template-areas: "ahead" "timeline" "week" "side"; }
+/* craft1 C5: on one column a closed day reads ahead, week, then today's leftovers, so bookings that
+   land late add to the bottom instead of pushing the week down. */
+.biz-ov__grid.is-closed { grid-template-areas: "ahead" "week" "timeline" "side"; }
 
 .biz-ov__grid.is-closed.is-evening { grid-template-areas: "day" "ahead" "timeline" "week" "side"; }
 
@@ -699,7 +720,4 @@
 /* clean2 V3: beside the ring the waiting card sits in the middle of the panel. In the two-column grid
    the panel is too narrow for it, so the card goes under the ring at full width, title on one line. */
 .biz-ov__dayside:has(> .biz-ov__needs) { justify-content: center; }
-@media (min-width: 1180px) {
-    .biz-ov__day:has(.biz-ov__needs) { flex-direction: column; align-items: stretch; }
-    .biz-ov__day:has(.biz-ov__needs) .biz-ring { align-self: center; }
-}
+/* craft1: from 1180 the day panel is always a column (see the two equal columns above). */

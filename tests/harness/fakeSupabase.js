@@ -138,7 +138,9 @@ const guestBooking0 = () => ({
   cancelled_by: null, rescheduled_from: null, service_id: 's1', has_account: false, services: haircut, businesses: femtos(),
 })
 // chat2b: ?guestchat=1 moves the guest's booking to tomorrow, so its chat is open.
-const guestBooking = () => ({ ...guestBooking0(), ...guestPaid(), ...(new URLSearchParams(window.location.search).get('guestchat') === '1' ? { appointment_date: dk(1) } : {}) })
+// craft1: like the real service, cancelling or moving by link changes what the link loads next.
+const GUEST_CHANGES = {}
+const guestBooking = () => ({ ...guestBooking0(), ...guestPaid(), ...(new URLSearchParams(window.location.search).get('guestchat') === '1' ? { appointment_date: dk(1) } : {}), ...GUEST_CHANGES })
 const slots = (staff) => {
   const from = staff === 'm2' ? 14 * 60 : 9 * 60
   const out = []
@@ -355,6 +357,7 @@ const clientRpc = {
   // picked goes, so the travel does not fit. Today that is the next hour in Lisbon, at any time of day.
   get_available_slots: (args) => (args.p_zone && quiet('travel') ? withoutFirstPickable(slots(args.p_staff_id), args.p_date) : slots(args.p_staff_id)),
   booking_by_link: () => guestBooking(),
+  cancel_by_link: () => { Object.assign(GUEST_CHANGES, { status: 'cancelled', cancelled_by: 'client' }); return null },
   rebook_by_link: () => ({ business: femtos(), booking: { service: { ...haircut, active: true }, staff_id: 'm2', staff_name: 'Rita', staff_count: 2, addon_ids: new URLSearchParams(window.location.search).get('extras') === '1' ? ['s2'] : null }, rhythm: rhythm(), client: { name: 'Ana Guest', email: 'ana@guest.pt', phone: '+351911111111' }, emails_stopped: false }),
   stop_emails_by_link: () => true,
   book_appointment: () => 'new-booking',
@@ -431,12 +434,14 @@ const builder = (table) => {
   let op = 'select'
   let change = null
   let inserted = null
+  // craft1: order() sorts like the database does, so screens that reverse or group see real order.
+  const orders = []
   const api = {
     select(cols) { if (table === 'appointments' && /cancel_cutoff_minutes/.test(cols || '')) rows = new URLSearchParams(window.location.search).get('nobookings') === '1' ? [] : [...DATA.my_appointments]; return api },
     eq(k, v) { rows = rows.filter((r) => !(k in r) || r[k] === v); return api },
     in(k, vals) { rows = rows.filter((r) => vals.includes(r[k])); return api },
     neq() { return api }, gte() { return api }, lte() { return api }, lt() { return api }, gt() { return api },
-    is() { return api }, not() { return api }, or() { return api }, order() { return api }, limit() { return api }, range() { return api },
+    is() { return api }, not() { return api }, or() { return api }, order(k, o) { orders.push([k, o?.ascending !== false]); return api }, limit() { return api }, range() { return api },
     ilike() { return api }, contains() { return api }, filter() { return api }, match() { return api },
     insert(v) { op = 'insert'; inserted = (Array.isArray(v) ? v : [v]).map((r) => ({ id: `${table}-${++seq}`, ...r })); calls.push(['insert', table, v]); return api },
     update(v) { op = 'update'; calls.push(['update', table, v]); change = v; return api },
@@ -457,6 +462,16 @@ const builder = (table) => {
         DATA[table] = DATA[table].filter((r) => !gone.has(r.id))
       }
       const out = rows.map((r) => ({ ...r }))
+      if (op === 'select' && orders.length) {
+        out.sort((x, y) => {
+          for (const [k, up] of orders) {
+            const a = x[k], b = y[k]
+            if (a === b || a === undefined || b === undefined) continue
+            return (a < b ? -1 : 1) * (up ? 1 : -1)
+          }
+          return 0
+        })
+      }
       const data = mode === 'many' ? out : out[0] || null
       return Promise.resolve({ data, error: null, count: out.length }).then(resolve, reject)
     },

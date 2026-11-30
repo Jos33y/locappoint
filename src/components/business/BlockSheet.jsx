@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Ban, Trash2 } from 'lucide-react'
-import { Button, Field, Input, PopAbove, Select, Sheet } from '../ui'
+import { Button, Field, Input, PopAbove, Select, Sheet, Switch } from '../ui'
 import { TimePicker } from '../ui/TimePicker'
 import { useWorkspace } from './WorkspaceContext'
 import { addBlock, bookingsInside, removeBlock } from '../../services/blocks'
@@ -13,6 +14,8 @@ const BlockSheet = ({ open, dateKey, startMinutes, block, onClose, onChanged }) 
     const [from, setFrom] = useState(600)
     const [to, setTo] = useState(660)
     const [staffId, setStaffId] = useState('')
+    // craft1: the whole day in one switch, for a day off from the calendar.
+    const [whole, setWhole] = useState(false)
     const [reason, setReason] = useState('')
     const [inside, setInside] = useState(0)
     const [busy, setBusy] = useState(false)
@@ -24,25 +27,29 @@ const BlockSheet = ({ open, dateKey, startMinutes, block, onClose, onChanged }) 
         setFrom(start)
         setTo(Math.min(start + 60, 24 * 60 - 1))
         setStaffId(isOwner ? '' : me?.id || '')
+        setWhole(false)
         setReason('')
         setError('')
     }, [open, block, startMinutes, isOwner, me])
 
+    const start = whole ? 0 : from
+    const end = whole ? 24 * 60 : to
+
     useEffect(() => {
-        if (!open || block || to <= from) return undefined
+        if (!open || block || end <= start) return undefined
         let cancelled = false
-        bookingsInside({ businessId: business.id, fromKey: dateKey, toKey: dateKey, staffId: staffId || null, from, to })
+        bookingsInside({ businessId: business.id, fromKey: dateKey, toKey: dateKey, staffId: staffId || null, from: start, to: end })
             .then((rows) => { if (!cancelled) setInside(rows.length) })
             .catch(() => { if (!cancelled) setInside(0) })
         return () => { cancelled = true }
-    }, [open, block, business.id, dateKey, staffId, from, to])
+    }, [open, block, business.id, dateKey, staffId, start, end])
 
     const save = async () => {
         setBusy(true)
         setError('')
         try {
-            await addBlock({ businessId: business.id, staffId: staffId || null, dateKey, from, to, reason })
-            notify(`Blocked ${minutesToLabel(from)} to ${minutesToLabel(to)}`)
+            await addBlock({ businessId: business.id, staffId: staffId || null, dateKey, from: start, to: end, reason })
+            notify(whole ? `Blocked ${formatDay(dateKey)}` : `Blocked ${minutesToLabel(from)} to ${minutesToLabel(to)}`)
             onChanged()
             onClose()
         } catch (err) {
@@ -86,19 +93,27 @@ const BlockSheet = ({ open, dateKey, startMinutes, block, onClose, onChanged }) 
         )
     }
 
-    const valid = to > from
+    const valid = whole || to > from
     return (
         <Sheet open={open} onClose={onClose} title="Block time">
             <div className="lc-blk">
                 <p className="lc-blk__when">{formatDay(dateKey)}</p>
-                <div className="lc-blk__times">
-                    <Field label="From">
-                        <TimePicker value={from} label="Block from" onChange={setFrom} />
-                    </Field>
-                    <Field label="To" error={valid ? '' : 'The end has to be after the start'}>
-                        <TimePicker value={to} label="Block until" min={15} onChange={setTo} invalid={!valid} />
-                    </Field>
-                </div>
+                <Switch checked={whole} onChange={setWhole} label="Whole day" />
+                {!whole && (
+                    <div className="lc-blk__times">
+                        <Field label="From">
+                            <TimePicker value={from} label="Block from" onChange={setFrom} />
+                        </Field>
+                        <Field label="To" error={valid ? '' : 'The end has to be after the start'}>
+                            <TimePicker value={to} label="Block until" min={15} onChange={setTo} invalid={!valid} />
+                        </Field>
+                    </div>
+                )}
+                {isOwner && (
+                    <p className="lc-blk__more">
+                        Closed for longer? <Link to="/portal/hours#closed-dates" onClick={onClose}>Add closed dates in Opening hours.</Link>
+                    </p>
+                )}
                 {isOwner && bookableMembers.length > 1 && (
                     <Field label="Who">
                         <Select value={staffId} onChange={(e) => setStaffId(e.target.value)}>

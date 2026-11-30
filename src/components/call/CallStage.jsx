@@ -10,6 +10,7 @@ import { Connecting } from './CallLoading'
 import { Button } from '../ui/Button'
 import { useRoom } from './useRoom'
 import '../../styles/app/call-room.css'
+import { CallBrand, CallBrandBar } from './CallBrand'
 
 // callfix1: the call, drawn by us on RealtimeKit's engine. The person you came to see fills the stage
 // and you sit small in the corner; one line on top says what this is and how long is left. Colour
@@ -181,6 +182,7 @@ const Devices = ({ meeting, audioOnly }) => {
 // After leaving by hand: back in with one tap, or back to the booking.
 const Left = ({ entry, onRejoin, onBack }) => (
     <div className="lc-room lc-room--left">
+        <CallBrandBar />
         <main className="lc-room__left">
             <span className="lc-room__face is-large" aria-hidden="true">{initials(entry.other_name)}</span>
             <h1 className="lc-room__left-title">You left the call</h1>
@@ -197,6 +199,7 @@ const Left = ({ entry, onRejoin, onBack }) => (
 // the booking without a word.
 const Ended = ({ entry, closedAt, onBack }) => (
     <div className="lc-room lc-room--left">
+        <CallBrandBar />
         <main className="lc-room__left" role="alert">
             <span className="lc-room__face is-large" aria-hidden="true">{initials(entry.other_name)}</span>
             <h1 className="lc-room__left-title">The call has ended</h1>
@@ -422,6 +425,7 @@ const CallStage = ({ entry: first, authToken, way, media, onLeft, onSwitch, onRe
     return (
         <div className="lc-room" ref={box}>
             <header className="lc-room__head">
+                <CallBrand />
                 <div className="lc-room__what">
                     <h1 className="lc-room__title">{entry.service_name}</h1>
                     <p className="lc-room__with">with {entry.other_name}</p>

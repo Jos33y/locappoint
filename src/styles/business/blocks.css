@@ -4,6 +4,17 @@
 
 .lc-blk__note { margin: 0; color: var(--lc-ink-3); font-size: var(--lc-t-label); }
 
+/* craft1: the way to closed dates, for more than a day. */
+.lc-blk__more { margin: 0; color: var(--lc-ink-3); font-size: var(--lc-t-label); }
+
+.lc-blk__more a { position: relative; color: var(--azure-soft); text-underline-offset: 3px; }
+
+.lc-blk__more a:focus-visible { outline: 2px solid var(--azure); outline-offset: 2px; border-radius: 4px; }
+
+@media (pointer: coarse) {
+    .lc-blk__more a::after { content: ''; position: absolute; inset: -12px -2px; }
+}
+
 .lc-blk__times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 
 .lc-blk__times .ui-picker-wrap,
@@ -58,3 +69,6 @@
 .lc-hx .ui-seg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
 .lc-hx .ui-seg__btn { min-width: 0; padding: 0 var(--space-2); }
+
+/* craft1: arriving at #closed-dates, the title clears the sticky top bar. */
+#closed-dates { scroll-margin-top: 76px; }

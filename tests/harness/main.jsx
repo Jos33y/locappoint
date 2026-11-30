@@ -77,6 +77,8 @@ import '@src/styles/admin/admin.css'
 
 const params = new URLSearchParams(window.location.search)
 const start = params.get('path') || '/portal'
+// shell=1 renders the client pages inside the real client shell (its top bar and phone tab bar).
+const clientShell = params.get('shell') === '1'
 if (params.get('logo') === '1') DATA.businesses[0].logo_url = '/brand/loca-app-icon.svg'
 if (params.get('setup') === '1') DATA.businesses[0].launched_at = null
 // A new owner on setup: signed in, no business anywhere yet.
@@ -177,6 +179,7 @@ const AppHome = lazy(() => import('@src/pages/app/AppHome'))
 const ForBusiness = lazy(() => import('@src/pages/app/ForBusiness'))
 const PricingPage = lazy(() => import('@src/pages/app/PricingPage'))
 const ToExplore = () => { const { search } = useLocation(); return <Navigate to={`/explore${search}`} replace /> }
+const ClientLayout = lazy(() => import('@src/pages/client/ClientLayout'))
 const Businesses = lazy(() => import('@src/pages/app/Businesses'))
 const Contact = lazy(() => import('@src/pages/app/Contact'))
 const Partnership = lazy(() => import('@src/pages/app/Partnership'))
@@ -219,10 +222,21 @@ const App = () => (
           <Route path="setup" element={<Setup />} />
           <Route path="crash" element={<RouteBoundary><Crash /></RouteBoundary>} />
         </Route>
-        <Route path="/client" element={<><ClientHome /><PushSetup audience="client" /></>} />
-        <Route path="/client/appointments" element={<ClientAppointments />} />
-        <Route path="/client/search" element={<ClientSearch />} />
-        <Route path="/client/profile" element={<ClientProfile />} />
+        {clientShell ? (
+          <Route path="/client" element={<Suspense fallback={null}><ClientLayout /></Suspense>}>
+            <Route index element={<ClientHome />} />
+            <Route path="appointments" element={<ClientAppointments />} />
+            <Route path="search" element={<ClientSearch />} />
+            <Route path="profile" element={<ClientProfile />} />
+          </Route>
+        ) : (
+          <>
+            <Route path="/client" element={<><ClientHome /><PushSetup audience="client" /></>} />
+            <Route path="/client/appointments" element={<ClientAppointments />} />
+            <Route path="/client/search" element={<ClientSearch />} />
+            <Route path="/client/profile" element={<ClientProfile />} />
+          </>
+        )}
         <Route path="/client/support" element={<ClientSupport />} />
         <Route path="/client/notifications" element={<InboxProvider audience="client"><InboxPage audience="client" /></InboxProvider>} />
         <Route path="/b/:token" element={<ManageBooking />} />

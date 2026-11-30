@@ -260,7 +260,7 @@ a.lc-rating:focus-visible {
 .lc-pubrv__score b {
     color: var(--lc-ink-1);
     font-family: var(--lc-font-display);
-    font-size: var(--lc-t-display);
+    font-size: var(--lc-t-figure);
     font-weight: var(--font-weight-semibold);
     letter-spacing: var(--lc-track-display);
     line-height: 1;

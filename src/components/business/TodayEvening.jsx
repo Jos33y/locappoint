@@ -97,7 +97,7 @@ export const Tomorrow = ({ business, dateKey, rows, windows, free, title = 'Tomo
                 <div className="biz-tomorrow__actions">
                     {open && shown.length > 0 && (
                         <Button icon={MessageCircle} href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
-                            Share free times
+                            Send free times
                         </Button>
                     )}
                     <Button variant="secondary" icon={CalendarDays} to={`/portal/calendar?date=${dateKey}`}>

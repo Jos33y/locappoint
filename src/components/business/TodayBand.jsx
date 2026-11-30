@@ -32,7 +32,8 @@ export const TodayBand = ({ business, daylight, hello, date, status, line, sign,
             <div className="biz-band__words">
                 <p className="biz-dayhead__hello">{hello}{date && <span className="biz-dayhead__date">{date}</span>}</p>
                 <h1 className="biz-dayhead__status">{status}</h1>
-                {line && <p className="biz-dayhead__line">{line}</p>}
+                {/* craft1 C5: the line keeps its room while the day loads, so the band does not grow. */}
+                <p className="biz-dayhead__line">{line || '\u00a0'}</p>
                 {action && (
                     <div className="biz-band__actions">
                         <Button to={action.to}>{action.label}</Button>

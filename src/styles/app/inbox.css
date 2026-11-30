@@ -18,7 +18,7 @@
     box-shadow: 0 0 0 2px var(--lc-canvas);
     color: var(--lc-on-accent);
     font-size: 12px;
-    font-weight: var(--font-weight-bold);
+    font-weight: var(--font-weight-semibold);
     line-height: 1;
 }
 

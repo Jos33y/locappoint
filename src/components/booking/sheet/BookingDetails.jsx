@@ -18,7 +18,7 @@ export const BookingDetails = ({ value, errors, email, onSignIn, onChange, whats
                 <Input type="email" inputMode="email" autoComplete="email" value={value.email} onChange={(e) => onChange({ email: e.target.value })} />
             </Field>
         )}
-        <Field label="Phone" hint="Only for this booking, if the business needs to reach you" error={errors.phone}>
+        <Field label="Phone" hint="So the business can reach you about this booking. Only they see it." error={errors.phone}>
             <PhoneField
                 value={value.phone}
                 country={value.country}

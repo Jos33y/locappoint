@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { CalendarOff, Plus, Trash2 } from 'lucide-react'
 import { Button, Field, IconButton, Input, PopAbove, Segmented, Sheet } from '../ui'
 import { addClosedDates, bookingsInside, closedRange, loadClosedDates, removeBlock } from '../../services/blocks'
@@ -119,6 +120,14 @@ export const ClosedDates = ({ businessId, todayKey, notify }) => {
 
     useEffect(() => { load() }, [load])
 
+    // craft1: Block time links here (#closed-dates); once the list has its height, bring it into view.
+    const { hash } = useLocation()
+    const box = useRef(null)
+    useEffect(() => {
+        if (hash !== '#closed-dates' || rows === null) return
+        box.current?.scrollIntoView({ block: 'start', behavior: 'auto' })
+    }, [hash, rows])
+
     const remove = async (block) => {
         try {
             await removeBlock(businessId, block.id)
@@ -130,7 +139,7 @@ export const ClosedDates = ({ businessId, todayKey, notify }) => {
     }
 
     return (
-        <section className="lc-hx" aria-labelledby="lc-hx-closed">
+        <section ref={box} id="closed-dates" className="lc-hx" aria-labelledby="lc-hx-closed">
             <div className="lc-hx__head">
                 <div>
                     <h2 id="lc-hx-closed" className="lc-hx__title">Closed dates</h2>

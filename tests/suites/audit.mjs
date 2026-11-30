@@ -52,9 +52,11 @@ export default async ({ browser, url, check }) => {
     check(/2 of 4/.test(wa.live), `two channels live: ${wa.live}`)
     await p.close()
 
-    for (const [path, fab] of [['/portal', true], ['/portal/calendar', true], ['/portal/page', false], ['/portal/hours', false], ['/portal/settings', false]]) {
+    // craft1: New booking is a tile in the middle of the tab bar on every page; nothing floats.
+    for (const path of ['/portal', '/portal/calendar', '/portal/page', '/portal/hours', '/portal/settings']) {
         p = await open(path)
-        check((await p.evaluate(() => Boolean(document.querySelector('.biz-fab')))) === fab, `${path} ${fab ? 'has' : 'has no'} floating + button`)
+        const bar = await p.evaluate(() => ({ fab: Boolean(document.querySelector('.biz-fab')), middle: [...document.querySelectorAll('.biz-tabbar > *')].findIndex((e) => e.classList.contains('biz-tab--new')) }))
+        check(!bar.fab && bar.middle === 2, `${path}: New booking sits in the middle of the tab bar, nothing floats (${JSON.stringify(bar)})`)
         await p.close()
     }
 

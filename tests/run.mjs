@@ -37,6 +37,7 @@ import payouts from './suites/payouts.mjs'
 import pay from './suites/pay.mjs'
 import gallery from './suites/gallery.mjs'
 import forms from './suites/forms.mjs'
+import craft from './suites/craft.mjs'
 import formats from './suites/formats.mjs'
 import chat from './suites/chat.mjs'
 import engine from './suites/engine.mjs'
@@ -58,7 +59,7 @@ import worlds from './suites/worlds.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const [target = 'quick', filter] = process.argv.slice(2)
-const SUITES = { layout: [['layout', layout]], flows: [['shell', shell], ['business page', businessPage], ['services and hours', servicesHours], ['settings', settings], ['notifications', notifications], ['insights', insights], ['rebooking', rebook], ['reviews', reviews], ['business audit', audit], ['overview', overview], ['owner polish', ownerPolish], ['client home', clientHome], ['referrals', referrals], ['clients', clients], ['team', team], ['time', time], ['addons', addons], ['money', money], ['hardening', hardening], ['apps', apps], ['account', account], ['push', push], ['seo', seo], ['admin', admin], ['brand', brand], ['cities', cities], ['pricing', pricing], ['payouts', payouts], ['pay at booking', pay], ['formats', formats], ['chat', chat], ['travel', travel], ['engine', engine], ['support', support], ['blocks', blocks], ['reliability', reliability], ['verified', verified], ['whatsapp', whatsapp], ['status', status], ['home', home], ['auth', auth], ['setup', setup], ['legal', legal], ['pickers', pickers], ['browse', browse], ['contact', talk], ['worlds', worlds], ['gallery', gallery], ['forms', forms]] }
+const SUITES = { layout: [['layout', layout]], flows: [['shell', shell], ['business page', businessPage], ['services and hours', servicesHours], ['settings', settings], ['notifications', notifications], ['insights', insights], ['rebooking', rebook], ['reviews', reviews], ['business audit', audit], ['overview', overview], ['owner polish', ownerPolish], ['client home', clientHome], ['referrals', referrals], ['clients', clients], ['team', team], ['time', time], ['addons', addons], ['money', money], ['hardening', hardening], ['apps', apps], ['account', account], ['push', push], ['seo', seo], ['admin', admin], ['brand', brand], ['cities', cities], ['pricing', pricing], ['payouts', payouts], ['pay at booking', pay], ['formats', formats], ['chat', chat], ['travel', travel], ['engine', engine], ['support', support], ['blocks', blocks], ['reliability', reliability], ['verified', verified], ['whatsapp', whatsapp], ['status', status], ['home', home], ['auth', auth], ['setup', setup], ['legal', legal], ['pickers', pickers], ['browse', browse], ['contact', talk], ['worlds', worlds], ['gallery', gallery], ['forms', forms], ['craft', craft]] }
 SUITES.emails = [['emails', emails]]
 SUITES.all = [...SUITES.flows, ...SUITES.emails, ...SUITES.layout]
 SUITES.quick = [...SUITES.flows, ...SUITES.emails, ['layout, 4 key screens', layout]]
@@ -104,20 +105,46 @@ const warm = await browser.newPage()
 await warm.goto(`${url}/?path=/portal`, { waitUntil: 'networkidle0', timeout: 120000 })
 await warm.close()
 
+// speed1: suites run side by side, JOBS at a time (default: one per spare core, 2 to 6), each in its own
+// browser context so storage and cookies never leak from one suite into another. Each suite's lines are
+// printed together when it ends. JOBS=1 gives the old one-after-another run.
+const jobs = Math.max(1, Number(process.env.JOBS) || Math.min(6, Math.max(2, os.cpus().length - 1)))
 let failed = 0
 const started = Date.now()
-try {
-    for (const [name, suite] of SUITES[target]) {
-        let pass = 0
-        let fail = 0
-        const check = (ok, message) => {
-            if (ok) pass += 1
-            else { fail += 1; console.log(`  FAIL ${message}`) }
-        }
-        await suite({ browser, url, check, only, server, root: path.resolve(here, '..'), cover: path.join(here, 'fixtures', 'cover.jpg') })
-        failed += fail
-        console.log(`${name}: ${pass} passed, ${fail} failed`)
+const runOne = async ([name, suite]) => {
+    let pass = 0
+    let fail = 0
+    const lines = []
+    const check = (ok, message) => {
+        if (ok) pass += 1
+        else { fail += 1; lines.push(`  FAIL ${message}`) }
     }
+    const context = await browser.createBrowserContext()
+    // A fresh context has a cold cache: load the app once so a suite's own reloads are as quick as before.
+    const warmUp = await context.newPage()
+    await warmUp.goto(`${url}/?path=/portal`, { waitUntil: 'networkidle0', timeout: 120000 }).catch(() => {})
+    await warmUp.close()
+    const own = { newPage: () => context.newPage() }
+    const t0 = Date.now()
+    try {
+        await suite({ browser: own, url, check, only, server, root: path.resolve(here, '..'), cover: path.join(here, 'fixtures', 'cover.jpg') })
+    } catch (error) {
+        fail += 1
+        lines.push(`  FAIL ${name} stopped: ${error.message}`)
+    } finally {
+        await context.close().catch(() => {})
+    }
+    failed += fail
+    console.log([...lines, `${name}: ${pass} passed, ${fail} failed (${Math.round((Date.now() - t0) / 1000)}s)`].join('\n'))
+}
+try {
+    // The longest suites start first, so the last few minutes are not one long suite running alone.
+    const LONG = ['layout', 'admin', 'formats', 'overview', 'engine', 'chat', 'business page', 'pay at booking', 'push', 'craft', 'support', 'money', 'payouts', 'apps', 'reviews']
+    const rank = ([name]) => (LONG.includes(name) ? LONG.indexOf(name) : LONG.length)
+    const queue = [...SUITES[target]].sort((a, b) => rank(a) - rank(b))
+    await Promise.all(Array.from({ length: Math.min(jobs, queue.length) }, async () => {
+        while (queue.length) await runOne(queue.shift())
+    }))
 } finally {
     await browser.close()
     await server.close()

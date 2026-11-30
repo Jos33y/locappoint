@@ -1,0 +1,155 @@
+// craft1: we walk the product before anyone else does. Everyday jobs on a phone, done the way a
+// first-time user would (tap the words on screen), each with a most-taps budget; then the craft rules:
+// two navs that look like their side, buttons that fit their words, titles that stop at 28, no 700
+// weight, nothing that moves while a screen loads, and the LocAppoint mark on every call screen.
+
+import { settle } from './settle.mjs'
+
+export default async ({ browser, url, check }) => {
+    const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms))
+    const open = async (path, vw = 390, vh = 844, extra = '') => {
+        const page = await browser.newPage()
+        page.errors = []
+        page.on('pageerror', (e) => page.errors.push(e.message))
+        await page.evaluateOnNewDocument(() => {
+            window.__shift = 0
+            new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) window.__shift += e.value }).observe({ type: 'layout-shift', buffered: true })
+        })
+        await page.setViewport({ width: vw, height: vh, isMobile: vw < 1024, hasTouch: vw < 1024 })
+        await page.goto(`${url}/?path=${encodeURIComponent(path)}${extra}`, { waitUntil: 'networkidle0' })
+        // speed1: done when the screen stops changing, not after a fixed 1.2 s. The quiet spell is long
+        // enough for a late layout shift to land before it is measured.
+        await settle(page, 400)
+        return page
+    }
+
+    // A first-time user: find what is on screen by its words or its label (inside an open sheet first),
+    // scroll to it if needed, tap it. Returns false when nothing on screen says it.
+    const tap = async (p, words) => {
+        const found = await p.evaluate((words) => {
+            const vis = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' }
+            const name = (e) => [e.getAttribute('aria-label'), e.innerText, e.getAttribute('title')].filter(Boolean).join(' | ').replace(/\s+/g, ' ').trim().toLowerCase()
+            const sheet = document.querySelector('.ui-sheet')
+            const pool = [...(sheet || document).querySelectorAll('button, a[href], [role=button], [role=tab], [role=option], label')].filter((e) => vis(e) && !e.disabled)
+            for (const w of words) {
+                const lc = w.toLowerCase()
+                const hit = pool.filter((e) => name(e).split(' | ').includes(lc))[0] || pool.filter((e) => name(e).includes(lc)).sort((a, b) => name(a).length - name(b).length)[0]
+                if (hit) { document.querySelectorAll('[data-craft]').forEach((e) => e.removeAttribute('data-craft')); hit.setAttribute('data-craft', '1'); return true }
+            }
+            return false
+        }, [].concat(words))
+        if (!found) return false
+        const el = await p.$('[data-craft="1"]')
+        await el.evaluate((e) => e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }))
+        const box = await el.boundingBox()
+        await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+        await settle(p)
+        return true
+    }
+    const type = (p, label, text) => p.evaluate((label, text) => {
+        const f = [...document.querySelectorAll('input, textarea')].filter((e) => e.getClientRects().length)
+            .find((e) => [e.getAttribute('aria-label'), e.placeholder, e.labels && [...e.labels].map((l) => l.innerText).join(' ')].filter(Boolean).join(' ').toLowerCase().includes(label.toLowerCase()))
+        if (!f) return false
+        const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(f), 'value').set
+        set.call(f, text)
+        f.dispatchEvent(new Event('input', { bubbles: true }))
+        return true
+    }, label, text)
+    const sees = (p, re) => p.evaluate((src) => new RegExp(src, 'i').test(document.body.innerText), re.source)
+
+    // The jobs, each a run of taps with a budget. A step that finds nothing fails the job there.
+    const JOBS = [
+        { job: 'owner confirms the booking that waits', path: '/portal', steps: [['Confirm']], end: /confirmed/, most: 1 },
+        { job: 'owner adds a walk-in now', path: '/portal', steps: [['New booking'], { type: ['Client name', 'Walk-in Joao'] }, ['Now'], ['Add booking']], end: /Booking added/, most: 3 },
+        { job: 'owner changes a price', path: '/portal', steps: [['More'], ['Services'], ['Haircut']], end: /Price|€/, most: 3 },
+        { job: 'owner closes a whole day from the calendar', path: '/portal/calendar', steps: [['Next day'], ['Block time'], ['Whole day'], ['Block this time']], end: /Blocked/, most: 4 },
+        { job: 'owner finds closed dates from Block time', path: '/portal/calendar', steps: [['Block time'], ['Add closed dates in Opening hours']], end: /Closed dates/, most: 2 },
+        { job: 'owner opens the bookings list on a phone', path: '/portal', steps: [['More'], ['Bookings']], end: /Bookings/, most: 2 },
+        { job: 'owner messages a regular who is due back', path: '/portal', steps: [['Clients'], ['Message']], end: /./, most: 2 },
+        { job: 'owner shares the booking link', path: '/portal', steps: [['Share your booking link']], end: /Your booking link/, most: 1 },
+        { job: 'client books another service at a place they went to', path: '/client/appointments', extra: '&shell=1', steps: [['Past'], ["Open Femtos Barbearia's page"]], end: /Book a service/, most: 2 },
+        { job: 'client rates the last visit', path: '/client', extra: '&shell=1', steps: [['Rate'], ['5 stars'], ['Post review']], end: /./, most: 3 },
+        { job: 'client switches country', path: '/client', extra: '&shell=1', steps: [['Country: Portugal'], ['Nigeria']], end: /./, most: 2 },
+        { job: 'client moves a booking from the email link', path: '/b/tok-1234567890abcdef1234567890abcdef', extra: '&guest=1&guestchat=1', steps: [['Change time'], ['11:00'], ['Continue'], ['Move booking']], end: /moved/, most: 4 },
+        { job: 'client cancels from the email link and the page says so', path: '/b/tok-1234567890abcdef1234567890abcdef', extra: '&guest=1&guestchat=1', steps: [['Cancel booking'], ['Cancel booking']], end: /You cancelled/, most: 2 },
+    ]
+    for (const j of JOBS) {
+        const p = await open(j.path, 390, 844, j.extra || '')
+        let taps = 0
+        let stuck = ''
+        for (const step of j.steps) {
+            if (step.type) { if (!(await type(p, ...step.type))) { stuck = `no box ${step.type[0]}`; break } continue }
+            if (!(await tap(p, step))) { stuck = `nothing says ${step.join(' or ')}`; break }
+            taps += 1
+        }
+        const done = !stuck && (await sees(p, j.end))
+        check(done && taps <= j.most && p.errors.length === 0, `walk: ${j.job} in ${taps} taps (budget ${j.most})${stuck ? `, stuck: ${stuck}` : ''}${p.errors.length ? `, errors: ${p.errors[0]}` : ''}`)
+        await p.close()
+    }
+
+    // The two navs: the owner's is solid and square with New booking in the middle; the client's floats.
+    let p = await open('/portal')
+    const owner = await p.evaluate(() => { const b = document.querySelector('.biz-tabbar'); const s = getComputedStyle(b); return { radius: s.borderTopLeftRadius, blur: s.backdropFilter, left: Math.round(b.getBoundingClientRect().left), middle: [...b.children].findIndex((e) => e.classList.contains('biz-tab--new')) } })
+    check(owner.radius === '0px' && owner.left === 0 && owner.middle === 2 && (owner.blur === 'none' || !owner.blur), `owner phone bar is solid, edge to edge, New booking in the middle: ${JSON.stringify(owner)}`)
+    await p.close()
+    p = await open('/client', 390, 844, '&shell=1')
+    const client = await p.evaluate(() => { const b = document.querySelector('.biz-tabbar'); const s = getComputedStyle(b); const c = document.querySelector('.lc-country .ui-picker-trigger'); const r = c.getBoundingClientRect(); return { radius: parseFloat(s.borderTopLeftRadius), left: Math.round(b.getBoundingClientRect().left), bottom: Math.round(innerHeight - b.getBoundingClientRect().bottom), country: { w: Math.round(r.width), h: Math.round(r.height), label: c.getAttribute('aria-label'), words: c.innerText.trim() } } })
+    check(client.radius >= 16 && client.left >= 8 && client.bottom >= 6, `client phone bar floats, rounded, off the edges: ${JSON.stringify(client)}`)
+    check(client.country.w === 44 && client.country.h === 44 && client.country.label === 'Country: Portugal', `client country switch is the disc alone, 44px, named for screen readers: ${JSON.stringify(client.country)}`)
+    await p.close()
+    for (const [path, extra] of [['/portal', ''], ['/client', '&shell=1']]) {
+        p = await open(path, 768, 1024, extra)
+        const rail = await p.evaluate(() => { const b = document.querySelector('.biz-tabbar').getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height), left: Math.round(b.left) } })
+        check(rail.w === 80 && rail.h > 600 && rail.left === 0, `${path} at 768: the tabs stand as a rail on the left: ${JSON.stringify(rail)}`)
+        await p.close()
+    }
+
+    // Buttons fit their words; titles stop at 28 (24 on a phone); no 700; no rise on a page change.
+    const SCREENS = [['/portal', ''], ['/portal/calendar', ''], ['/portal/settings', ''], ['/portal/page', ''], ['/client/profile', '&shell=1'], ['/femtos-barbearia', '&guest=1&nobiz=1']]
+    for (const [vw, vh] of [[390, 844], [768, 1024], [1280, 900]]) {
+        for (const [path, extra] of SCREENS) {
+            p = await open(path, vw, vh, extra)
+            const r = await p.evaluate((vw) => {
+                const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'
+                const wide = [...document.querySelectorAll('.ui-btn')].filter(vis).filter((b) => {
+                    if (b.closest('.ui-sheet, nav, .biz-sidebar, form, .auth-card')) return false
+                    const w = b.getBoundingClientRect().width
+                    const range = document.createRange(); range.selectNodeContents(b)
+                    const words = range.getBoundingClientRect().width
+                    return w > 360 || (vw < 560 && w > Math.max(words * 2.2, words + 160) && !b.closest('.lc-door__book'))
+                }).map((b) => `${b.innerText.trim()} ${Math.round(b.getBoundingClientRect().width)}`)
+                const h1 = [...document.querySelectorAll('h1')].filter(vis).map((h) => Math.round(parseFloat(getComputedStyle(h).fontSize)))
+                const heavy = [...document.querySelectorAll('body *')].filter((e) => vis(e) && getComputedStyle(e).fontWeight === '700' && e.innerText?.trim()).map((e) => e.className + '').slice(0, 3)
+                const page = document.querySelector('.biz-page')
+                return { wide, h1, heavy, rise: page ? getComputedStyle(page).animationName : 'none', shift: Math.round(window.__shift * 1000) / 1000 }
+            }, vw)
+            const cap = path.startsWith('/femtos') ? 34 : vw < 560 ? 24 : 28
+            check(r.wide.length === 0, `${path} at ${vw}: buttons fit their words (${r.wide.join(', ')})`)
+            check(r.h1.every((s) => s <= cap), `${path} at ${vw}: titles stop at ${cap} (${r.h1.join(', ')})`)
+            check(r.heavy.length === 0, `${path} at ${vw}: no 700 weight (${r.heavy.join(', ')})`)
+            check(r.rise === 'none', `${path} at ${vw}: no rise on a page change (${r.rise})`)
+            // Today holds a placeholder until its bookings land, so it is held to the same line as the rest
+            // on any day of the week (open, closed, evening).
+            check(r.shift < 0.05, `${path} at ${vw}: nothing moves while it loads (shift ${r.shift})`)
+            await p.close()
+        }
+    }
+
+    // The booking form says why it needs a phone; the calendar's Block time sits on the date row.
+    p = await open('/femtos-barbearia', 390, 844, '&guest=1&nobiz=1')
+    await tap(p, ['Beard trim']); await tap(p, ['Tomorrow']); await tap(p, ['10:00']); await tap(p, ['Continue'])
+    check(await sees(p, /So the business can reach you about this booking\. Only they see it\./), 'booking form: the phone hint says it is needed and who sees it')
+    await p.close()
+    p = await open('/portal/calendar')
+    const row = await p.evaluate(() => { const b = document.querySelector('.biz-datenav__block').getBoundingClientRect(); const s = document.querySelector('.biz-datenav__step').getBoundingClientRect(); return { sameRow: Math.abs(b.top - s.top) < 8, w: Math.round(b.width) } })
+    check(row.sameRow && row.w <= 48, `calendar at 390: Block time sits on the date row as its icon: ${JSON.stringify(row)}`)
+    await p.close()
+
+    // Every call screen carries the LocAppoint mark.
+    const callAt = '/b/' + 'a'.repeat(48) + '/call'
+    for (const [extra, what] of [['&callstate=open', 'lobby'], ['&callstate=early', 'notice'], ['&callstate=ended', 'ended notice']]) {
+        p = await open(callAt, 390, 844, extra)
+        check(await p.evaluate(() => Boolean(document.querySelector('.lc-callbrand[aria-label="LocAppoint"]'))), `call ${what}: the LocAppoint mark is there`)
+        await p.close()
+    }
+}

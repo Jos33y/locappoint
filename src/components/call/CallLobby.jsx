@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ChevronLeft, Clock, Headphones, Lock, Mic, MicOff, Video, VideoOff } from 'lucide-react'
 import { Button, PopAbove } from '../ui'
 import { minutesSince, minutesUntil, peopleInRoom } from '../../services/calls'
+import { CallBrandBar } from './CallBrand'
 
 const initials = (name) => String(name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase()
 // Device names can carry a hardware code, such as (04f2:b6ab); it is left off.
@@ -121,6 +122,7 @@ export const CallLobby = ({ entry, live, back, joining, error, onJoin }) => {
 
     return (
         <div className="lc-call">
+            <CallBrandBar />
             <header className="lc-call__top">
                 <Link to={back} className="lc-call__back" aria-label="Back to the booking"><ChevronLeft size={20} aria-hidden="true" /></Link>
                 <div className="lc-call__top-what">

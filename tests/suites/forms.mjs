@@ -91,7 +91,7 @@ export default async ({ browser, url, check }) => {
         await p.close()
     }
     p = await open('/portal/calendar', 390)
-    await p.evaluate(() => document.querySelector('.biz-fab')?.click()); await wait(700)
+    await p.evaluate(() => document.querySelector('.biz-tab--new')?.click()); await wait(700)
     let list = await taps(p, '.ui-sheet .biz-textbtn')
     check(list.length > 0 && small(list).length === 0, `new booking text buttons take 44 on touch (${small(list).join(', ')})`)
     // F15: a strip with more than it shows fades at that edge.
@@ -239,7 +239,7 @@ export default async ({ browser, url, check }) => {
 
     // F7: New booking with no time: our pop-up from the footer, never the browser's bubble.
     p = await open('/portal/calendar', 390)
-    await p.evaluate(() => document.querySelector('.biz-fab')?.click()); await wait(700)
+    await p.evaluate(() => document.querySelector('.biz-tab--new')?.click()); await wait(700)
     check(await p.evaluate(() => document.querySelector('#biz-new-booking')?.noValidate === true), 'new booking: the browser does not check the form')
     await p.evaluate(() => document.querySelector('.ui-sheet__foot button[type=submit]')?.click()); await wait(400)
     list = await pops(p)

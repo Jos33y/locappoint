@@ -309,8 +309,9 @@
         display: flex;
     }
 
+    /* craft1 C3: the action under its row fits its words. */
     .biz-st__rowaction .ui-btn {
-        flex: 1;
+        flex: 0 0 auto;
     }
 }
 

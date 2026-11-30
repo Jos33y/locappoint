@@ -54,7 +54,8 @@ export default async ({ browser, url, check, server, root }) => {
     const calls = await fns(p).catch(() => [])
     const landed = await p.evaluate(() => window.location.search)
     check(landed.includes('pay%2Freturn') || landed.includes('/pay/return') || calls.some(([n]) => n === 'checkout'), `paying opens the payment page: ${landed}`)
-    await wait(1200)
+    // speed1: wait for the return page to be drawn, not a fixed 1.2 s.
+    await p.waitForSelector('.lc-paid__title', { timeout: 15000 }).catch(() => {})
     check(/You are booked/.test(await text(p, '.lc-paid__title')) && /25[.,]50/.test(await text(p, '.lc-paid__text')), `back from paying, the page confirms it and what was paid: ${await text(p, '.lc-paid__title')}`)
     check(Boolean(await p.$('.lc-paid__hero')) && Boolean(await p.$('.lc-cal')), 'one centred column, with add to calendar')
     check(/Paid online/.test(await text(p, '.lc-bk-ticket')) && /Paid/.test(await text(p, '.lc-bk-ticket__stamp')), 'the ticket comes back stamped Paid')

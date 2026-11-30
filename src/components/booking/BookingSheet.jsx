@@ -529,7 +529,7 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
         <Sheet open onClose={close} title={step === 'done' && !move && auto ? 'Booking confirmed' : titles[step]} footer={footer} wide>
             {step === 'time' && (
                 <>
-                    <SheetHead business={business} service={service} duration={duration} currency={currency} priced={hasPrice(service.price)} />
+                    <SheetHead business={business} service={service} duration={duration} currency={currency} priced={hasPrice(service.price)} linked={Boolean(rebook || move) && !owner} />
                     {maxPeople > 1 && (
                         <div className="lc-bk-extras lc-bk-people">
                             <span className="lc-bk-extras__label">How many people</span>

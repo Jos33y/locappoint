@@ -25,7 +25,6 @@ import '../../styles/business/shell.css'
 import '../../styles/support.css'
 
 // The floating + belongs where bookings are; on Page, Hours or Settings it only covers content.
-const FAB_PAGES = ['/portal', '/portal/calendar']
 
 const NavItem = ({ item, onClick, compact = false, count = 0 }) => {
     const Icon = item.icon
@@ -246,6 +245,7 @@ const BusinessShell = () => {
     const business = value?.business || ownedBusiness
     const hubs = staffOnly ? [] : HUBS
     const tabs = NAV_ITEMS.filter((item) => item.tab)
+    const offTab = NAV_ITEMS.filter((item) => !item.tab && (!staffOnly || staffCanSee(item.to)))
     const moreActive = !tabs.some((item) => (item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)))
     const strength = value?.strength
     const setupOpen = !staffOnly && Boolean(strength && strength.percent < 100)
@@ -331,15 +331,22 @@ const BusinessShell = () => {
                     </main>
                 </div>
 
-                <nav className="biz-tabbar" aria-label="Business">
-                    {tabs.map((item) => {
+                <nav className="biz-tabbar biz-tabbar--work" aria-label="Business">
+                    {tabs.flatMap((item, i) => {
                         const Icon = item.icon
-                        return (
+                        const link = (
                             <NavLink key={item.to} to={item.to} end={item.end} className="biz-tab" data-tour={item.tour}>
                                 <Icon size={22} aria-hidden="true" />
                                 <span>{item.label}</span>
                             </NavLink>
                         )
+                        // craft1 C1: New booking lives in the bar, in the middle, so nothing floats over the page.
+                        if (i !== 2) return [link]
+                        return [(
+                            <button key="new" type="button" className="biz-tab biz-tab--new" onClick={() => openNewBooking()} disabled={!value} aria-label="New booking" title="New booking" data-tour="new">
+                                <span className="biz-tab__plus"><Plus size={22} aria-hidden="true" /></span>
+                            </button>
+                        ), link]
                     })}
                     <button type="button" className={`biz-tab${moreActive ? ' active' : ''}`} onClick={() => setMoreOpen(true)} aria-haspopup="dialog" data-tour="more">
                         <Menu size={22} aria-hidden="true" />
@@ -347,15 +354,16 @@ const BusinessShell = () => {
                     </button>
                 </nav>
 
-                {value && FAB_PAGES.includes(location.pathname) && (
-                    <button type="button" className="biz-fab" onClick={() => openNewBooking()} aria-label="New booking" data-tour="new">
-                        <Plus size={26} aria-hidden="true" />
-                    </button>
-                )}
-
                 <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More">
                     <div className="biz-more">
                         {setupOpen && <StartCard strength={strength} onClick={() => setMoreOpen(false)} />}
+                        {/* craft1: what runs the day but has no tab (Bookings) is one tap away on a phone too. */}
+                        {offTab.length > 0 && (
+                            <div className="biz-navgroup">
+                                <p className="biz-navgroup__label">Run the day</p>
+                                {offTab.map((item) => <NavItem key={item.to} item={item} compact onClick={() => setMoreOpen(false)} />)}
+                            </div>
+                        )}
                         {hubs.map((group) => (
                             <div key={group.id} className="biz-navgroup">
                                 <p className="biz-navgroup__label">{group.label}</p>

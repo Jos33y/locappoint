@@ -75,8 +75,21 @@
     margin-left: auto;
 }
 
-@media (max-width: 559px) {
-    .biz-datenav__block { flex: 1 1 100%; margin-left: 0; }
+/* craft1 C3: Block time stays its own size on the date row. On a narrow phone it is the icon alone,
+   named for touch and screen readers, so it keeps the row. */
+.biz-datenav__block { flex: 0 0 auto; }
+
+@media (max-width: 419px) {
+    .biz-datenav__block { width: 44px; min-width: 44px; padding: 0; }
+
+    .biz-datenav__blocklabel {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
 }
 
 /* The week board: one list per day, headed by that day's ring. */

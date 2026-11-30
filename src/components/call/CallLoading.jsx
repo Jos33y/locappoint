@@ -1,10 +1,12 @@
 import { Skeleton } from '../ui'
+import { CallBrandBar } from './CallBrand'
 
 const initials = (name) => String(name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase()
 
 // While the room is looked up: the lobby's own shape, so nothing jumps when it arrives.
 export const LobbySkeleton = () => (
     <div className="lc-call" aria-busy="true">
+        <CallBrandBar />
         <p className="lc-call__sr" role="status">Opening the room</p>
         <header className="lc-call__top" aria-hidden="true">
             <span className="lc-call__back"><Skeleton width={20} height={20} radius={6} /></span>
@@ -33,6 +35,7 @@ export const Connecting = ({ name }) => {
     const first = String(name || '').trim().split(/\s+/)[0]
     return (
         <div className="lc-call lc-call--connecting">
+            <CallBrandBar />
             <main className="lc-call__connect" role="status">
                 <span className="lc-call__connect-face" aria-hidden="true">
                     <span className="lc-call__connect-ring" />

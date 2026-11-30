@@ -63,7 +63,9 @@ export const PageAlertHost = () => {
             const column = document.querySelector('.biz-content')
             const bar = document.querySelector('.biz-tabbar')
             const r = column?.getBoundingClientRect()
-            const barUp = bar && bar.getClientRects().length && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().height : 0
+            // craft1: the bar can float (client), lie flat at the bottom (owner) or stand as a rail (tablet).
+            const box = bar && bar.getClientRects().length && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect() : null
+            const barUp = box && box.width > box.height ? Math.max(0, innerHeight - box.top) : 0
             setPlace({ left: r ? r.left : 0, right: r ? Math.max(0, innerWidth - r.right) : 0, bottom: barUp })
         }
         measure()

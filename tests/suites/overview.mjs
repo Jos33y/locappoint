@@ -262,17 +262,17 @@ export default async ({ browser, url, check }) => {
             }
         })
         check(!r.overflow && !r.clipped && r.aheadFull && r.weekFull && r.strip && r.weekTall < 200, `closed at ${w}x${h}: the next day and the week run full width, the week is one strip (${r.weekTall}px)`)
-        check(r.shareSeen, `closed at ${w}x${h}: Share free times is in the first screen`)
+        check(r.shareSeen, `closed at ${w}x${h}: Send free times is in the first screen`)
         check(!r.timeline && r.sideRow === 'row', `closed with nothing today at ${w}x${h}: no empty schedule, reviews beside the page card`)
         check(!r.oldButton && r.tomorrows === 1, `"tomorrow" is said once, as the panel's title (${r.tomorrows})`)
         await p.close()
     }
 
-    // ownerfix2: hovering Share free times keeps its words readable (a link inside a button).
+    // ownerfix2: hovering Send free times keeps its words readable (a link inside a button).
     p = await at('2026-10-18T19:40:00+01:00', '&tomorrow=1', 1440, 900)
     await p.hover('.biz-ahead a.ui-btn--primary'); await wait(300)
     const hov = await p.evaluate(() => { const b = document.querySelector('.biz-ahead a.ui-btn--primary'); const cs = getComputedStyle(b); return { color: cs.color, bg: cs.backgroundColor, text: getComputedStyle(b.querySelector('span')).color } })
-    check(hov.text !== hov.bg && hov.color === 'rgb(255, 255, 255)', `Share free times keeps white words on hover: ${JSON.stringify(hov)}`)
+    check(hov.text !== hov.bg && hov.color === 'rgb(255, 255, 255)', `Send free times keeps white words on hover: ${JSON.stringify(hov)}`)
     await p.close()
 
     // Balanced at desktop width: the day beside the week, the same width (an open day).
@@ -358,10 +358,11 @@ export default async ({ browser, url, check }) => {
             overflow: document.documentElement.scrollWidth > window.innerWidth,
             ring: document.querySelector('.biz-ring')?.getBoundingClientRect().right <= window.innerWidth,
             clipped: [...document.querySelectorAll('.biz-ovpanel, .biz-ovcard')].some((el) => el.scrollWidth > el.clientWidth + 1),
-            tabs: [...document.querySelectorAll('.biz-tab')].map((t) => t.textContent.trim()).join('|'),
+            tabs: [...document.querySelectorAll('.biz-tab')].map((t) => t.textContent.trim() || t.getAttribute('aria-label')).join('|'),
         }))
         check(!r.overflow && r.ring && !r.clipped, `overview fits at ${w}px`)
-        if (w < 1024) check(r.tabs === 'Today|Calendar|Clients|More', `phone tabs: ${r.tabs}`)
+        // craft1: New booking sits in the middle of the bar.
+        if (w < 1024) check(r.tabs === 'Today|Calendar|New booking|Clients|More', `phone tabs: ${r.tabs}`)
         await p.close()
     }
 }

@@ -116,7 +116,7 @@ const ClientLayout = () => {
                             </Link>
                         )}
                         <div className="biz-topbar__actions lc-cl-topacts">
-                            <CountrySwitch className="lc-cl-city" />
+                            <CountrySwitch className="lc-cl-city" compact />
                             <InboxBell to="/client/notifications" />
                             <button type="button" className="biz-iconbtn lc-cl-me" aria-label="Account" onClick={() => setAccountOpen(true)}>
                                 <span className="biz-avatar">{initials(name || email)}</span>

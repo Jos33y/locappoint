@@ -161,7 +161,7 @@
     color: var(--lc-ink-1);
     font-family: var(--lc-font-display);
     font-size: var(--lc-t-title);
-    font-weight: var(--font-weight-bold);
+    font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--lc-track-title);
     line-height: 1;
@@ -293,7 +293,7 @@
     color: var(--lc-ink-1);
     font-family: var(--lc-font-display);
     font-size: var(--lc-t-title);
-    font-weight: var(--font-weight-bold);
+    font-weight: var(--font-weight-semibold);
     letter-spacing: var(--lc-track-title);
     line-height: var(--lc-lh-tight);
 }

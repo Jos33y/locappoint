@@ -86,7 +86,7 @@
     color: var(--lc-ink-1);
     font-family: var(--lc-font-display);
     font-size: var(--lc-t-title);
-    font-weight: var(--font-weight-bold);
+    font-weight: var(--font-weight-semibold);
     letter-spacing: var(--lc-track-display);
     line-height: var(--lc-lh-tight);
     overflow-wrap: anywhere;
@@ -167,7 +167,7 @@
 .biz-sign__word {
     font-family: var(--lc-font-display);
     font-size: 20px;
-    font-weight: var(--font-weight-bold);
+    font-weight: var(--font-weight-semibold);
     letter-spacing: var(--lc-track-title);
     line-height: var(--lc-lh-tight);
     white-space: nowrap;

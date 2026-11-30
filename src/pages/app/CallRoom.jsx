@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CalendarClock, ChevronLeft, PhoneOff, Video } from 'lucide-react'
 import { CallLobby } from '../../components/call/CallLobby'
 import { Connecting, LobbySkeleton } from '../../components/call/CallLoading'
+import { CallBrandBar } from '../../components/call/CallBrand'
 import { addCallTime, callStatus, clockIn, joinCall, minutesUntil } from '../../services/calls'
 import '../../styles/app/call.css'
 
@@ -10,6 +11,7 @@ const CallStage = lazy(() => import('../../components/call/CallStage'))
 
 const Notice = ({ icon: Icon = Video, title, text, back, backLabel = 'Back to the booking' }) => (
     <div className="lc-call">
+        <CallBrandBar />
         <main className="lc-call__notice">
             <span className="lc-call__notice-icon" aria-hidden="true"><Icon size={28} /></span>
             <h1 className="lc-call__notice-title">{title}</h1>

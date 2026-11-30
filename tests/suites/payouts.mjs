@@ -4,6 +4,8 @@
 
 import path from 'node:path'
 
+import { settle } from './settle.mjs'
+
 export default async ({ browser, url, check, server, root }) => {
     const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms))
     const open = async (state, vw = 390, vh = 844, extra = '', at = '/portal/payments') => {
@@ -64,7 +66,9 @@ export default async ({ browser, url, check, server, root }) => {
     check(/LocAppoint only sees your bank name and the last four digits/.test(v.text), 'it says what LocAppoint keeps')
     check(await p.evaluate(() => document.querySelector('.biz-pay__head .ui-status')?.textContent === 'Test mode'), 'test mode is marked by the title, not inside a sentence')
     await click(p, 'Continue to Stripe')
-    await wait(1400)
+    // speed1: wait for the return from Stripe to land (the page reloads), not a fixed 1.4 s.
+    await p.waitForFunction(() => !location.search.includes('payouts=') && /Payouts on/.test(document.body.innerText), { timeout: 15000 }).catch(() => {})
+    await settle(p)
     v = await view(p)
     check(!(await p.evaluate(() => window.location.search)).includes('payouts='), 'the return flag is cleared from the address')
     check(v.live === 'Payouts on' && !v.route && !v.badge, `back from Stripe, payouts show as on, said once, with no setup route: ${v.live}`)
@@ -124,7 +128,8 @@ export default async ({ browser, url, check, server, root }) => {
     await p.close()
 
     p = await open('not_started', 390, 844, '&payouts=expired')
-    await wait(1400)
+    await p.waitForFunction(() => location.search.includes('payoutstate=active') && /Payouts on/.test(document.body.innerText), { timeout: 15000 }).catch(() => {})
+    await settle(p)
     v = await view(p)
     check(v.live === 'Payouts on' && (await p.evaluate(() => window.location.search)).includes('payoutstate=active'), 'an expired Stripe link is replaced with a fresh one, no dead end')
     await p.close()

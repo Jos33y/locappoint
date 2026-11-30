@@ -110,7 +110,7 @@
 .lc-pub__name {
     margin: 0;
     font-family: var(--lc-font-display);
-    font-size: clamp(1.75rem, 8cqi, 2.625rem);
+    font-size: clamp(1.75rem, 7cqi, 2.125rem);
     font-weight: var(--font-weight-semibold);
     letter-spacing: var(--lc-track-title);
     line-height: var(--lc-lh-tight);
@@ -755,8 +755,11 @@
 .lc-pubpage__main {
     width: 100%;
     max-width: 1120px;
+    min-height: 100svh;
     margin: 0 auto;
     padding: var(--space-2) 0 var(--space-16);
+    /* craft1 C5: the main column fills the screen, so the footer starts below it and does not jump
+       when reviews and the gallery arrive. */
 }
 
 .lc-pubpage__bar {
@@ -861,7 +864,7 @@
 .lc-pub__booktime {
     color: var(--lc-ink-1);
     font-family: var(--lc-font-display);
-    font-size: 1.75rem;
+    font-size: 1.375rem;
     font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--lc-track-title);
@@ -1082,7 +1085,7 @@
 .lc-door__when b {
     color: var(--lc-ink-1);
     font-family: var(--lc-font-display);
-    font-size: 1.875rem;
+    font-size: 1.5rem;
     font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--lc-track-title);
@@ -1106,11 +1109,14 @@
 }
 
 .lc-door__sign + .lc-door__book { padding-top: var(--space-4); }
+
+/* craft1 C3: Book is full width on a phone card and stops at 360 on a wider one. */
+.lc-door__book .ui-btn--full { max-width: 360px; }
 .lc-door__strap + .lc-door__book { border-top: 0; }
 
 @container (max-width: 359px) {
     .lc-door__sign { padding: var(--space-4); }
-    .lc-door__when b { font-size: 1.625rem; }
+    .lc-door__when b { font-size: 1.375rem; }
 }
 
 .lc-pub__bookbar .lc-pub__booktext { flex: 1; min-width: 0; }
@@ -1213,7 +1219,7 @@
 .lc-pub__tickettime {
     font-family: var(--lc-font-display);
     font-size: 2rem;
-    font-weight: 700;
+    font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--lc-track-title);
     line-height: 1.05;

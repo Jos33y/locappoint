@@ -172,8 +172,8 @@ const Calendar = () => {
                     />
                 </div>
                 {view === 'day' && (
-                    <Button variant="secondary" icon={Ban} className="biz-datenav__block" onClick={() => setBlockSheet({ dateKey: anchor, start: today.dateKey === anchor ? Math.ceil(today.minutes / 15) * 15 : null })}>
-                        Block time
+                    <Button variant="secondary" icon={Ban} className="biz-datenav__block" aria-label="Block time" title="Block time" onClick={() => setBlockSheet({ dateKey: anchor, start: today.dateKey === anchor ? Math.ceil(today.minutes / 15) * 15 : null })}>
+                        <span className="biz-datenav__blocklabel">Block time</span>
                     </Button>
                 )}
             </div>

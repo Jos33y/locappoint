@@ -65,6 +65,31 @@
 
 .lc-country .ui-picker-trigger { padding-left: 38px; }
 
+/* craft1: the compact switch is the disc in a 44px round button; the name is its label. */
+.lc-country.is-compact .ui-picker-trigger {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.lc-country.is-compact .ui-picker-value,
+.lc-country.is-compact .ui-picker-trigger svg:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.lc-country.is-compact .lc-country__disc {
+    left: 50%;
+    width: 24px;
+    height: 24px;
+    transform: translate(-50%, -50%);
+}
+
 @media (max-width: 560px) {
     .lc-country .ui-picker-trigger { padding-left: 36px; }
 }

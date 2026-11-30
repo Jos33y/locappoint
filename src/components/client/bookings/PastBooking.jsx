@@ -27,7 +27,8 @@ export const PastBooking = ({ booking, focused = false, onAgain, onRate, onRepor
             </span>
             <span className="lc-cl-past__text">
                 <strong>{booking.services?.service_name || 'Booking'}</strong>
-                <span>{business.business_name} at {(booking.appointment_time || '').slice(0, 5)}{date.getFullYear() !== new Date().getFullYear() ? `, ${date.getFullYear()}` : ''}</span>
+                {/* craft1: the business opens its page, to book something else there. */}
+                <span>{business.slug ? <Link to={`/${business.slug}`} className="lc-cl-past__biz" aria-label={`Open ${business.business_name}'s page`}>{business.business_name}</Link> : business.business_name} at {(booking.appointment_time || '').slice(0, 5)}{date.getFullYear() !== new Date().getFullYear() ? `, ${date.getFullYear()}` : ''}</span>
                 <PaidLine booking={booking} />
                 {onRate && review && (
                     <button type="button" className="lc-cl-past__rated" onClick={() => onRate(booking)}>

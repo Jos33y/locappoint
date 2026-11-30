@@ -119,6 +119,15 @@ const NewBookingSheet = ({ open, prefill, onClose }) => {
         setDayNote(`Next free day: ${formatDay(next, { weekday: 'long', day: 'numeric', month: 'long' })}.`)
     }
     const update = (field) => (event) => set(field, event.target.value)
+    // Now: this minute, down to the last five, as a time of its own (it may fall between free times).
+    const nowTime = (() => {
+        const m = Math.floor(zonedNow(business.timezone).minutes / 5) * 5
+        return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+    })()
+    const bookNow = () => {
+        setOtherTime(true)
+        set('time', nowTime)
+    }
     const showMissing = () => {
         const spot = document.querySelector({ time: '.ui-sheet .biz-slotrow, .ui-sheet input[type="time"]', name: '.ui-sheet input[aria-label="Client name"]', date: '.ui-sheet .biz-days, .ui-sheet input[type="date"]' }[missing])
         spot?.scrollIntoView({ block: 'center', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
@@ -187,6 +196,17 @@ const NewBookingSheet = ({ open, prefill, onClose }) => {
             }
         >
             <form id="biz-new-booking" className="biz-form" onSubmit={submit} noValidate>
+                <fieldset className="biz-field biz-client">
+                    <legend className="biz-field__label">Client</legend>
+                    {/* craft1: who first. The owner knows the name before the time, and it is the one box every booking needs. */}
+                    <input className="biz-input" aria-label="Client name" placeholder="Name" value={form.name} onChange={update('name')} autoComplete="off" required maxLength={120} aria-invalid={(error && missing === 'name') || undefined} />
+                    <div className="biz-field-row">
+                        <input className="biz-input" aria-label="Phone, optional" placeholder="Phone (optional)" type="tel" inputMode="tel" value={form.phone} onChange={update('phone')} autoComplete="client-phone" />
+                        <input className="biz-input" aria-label="Email, optional" placeholder="Email (optional)" type="email" value={form.email} onChange={update('email')} autoComplete="client-email" />
+                    </div>
+                    <textarea className="biz-input biz-input--area" aria-label="Notes, optional" placeholder="Notes (optional)" value={form.notes} onChange={update('notes')} maxLength={1000} rows={2} />
+                </fieldset>
+
                 <fieldset className="biz-field">
                     <legend className="biz-field__label">Service</legend>
                     {activeServices.length <= 6 ? (
@@ -263,6 +283,12 @@ const NewBookingSheet = ({ open, prefill, onClose }) => {
 
                 <fieldset className="biz-field">
                     <legend className="biz-field__label">Time</legend>
+                    {/* craft1: a walk-in is booked at the minute it happens. */}
+                    {form.date === today && (
+                        <button type="button" className={`biz-slot biz-slot--now${otherTime && form.time === nowTime ? ' is-selected' : ''}`} aria-pressed={otherTime && form.time === nowTime} onClick={bookNow}>
+                            Now
+                        </button>
+                    )}
                     {otherTime ? (
                         <input className="biz-input" type="time" step="300" value={form.time.slice(0, 5)} onChange={update('time')} required />
                     ) : slotsLoading ? (
@@ -277,7 +303,7 @@ const NewBookingSheet = ({ open, prefill, onClose }) => {
                             {groupSlots(slots).map((group) => (
                                 <div key={group.label} className="biz-slotgroup">
                                     <span className="biz-slotgroup__label">{group.label}</span>
-                                    <FadeStrip className="biz-slotrow">
+                                    <div className="biz-slotrow">
                                         {group.items.map((slot) => (
                                             <button
                                                 key={slot.slot_time}
@@ -290,7 +316,7 @@ const NewBookingSheet = ({ open, prefill, onClose }) => {
                                                 {shortTime(slot.slot_time)}
                                             </button>
                                         ))}
-                                    </FadeStrip>
+                                    </div>
                                 </div>
                             ))}
                         </div>
@@ -307,15 +333,6 @@ const NewBookingSheet = ({ open, prefill, onClose }) => {
                     </button>
                 </fieldset>
 
-                <fieldset className="biz-field biz-client">
-                    <legend className="biz-field__label">Client</legend>
-                    <input className="biz-input" aria-label="Client name" placeholder="Name" value={form.name} onChange={update('name')} autoComplete="off" required maxLength={120} aria-invalid={(error && missing === 'name') || undefined} />
-                    <div className="biz-field-row">
-                        <input className="biz-input" aria-label="Phone, optional" placeholder="Phone (optional)" type="tel" inputMode="tel" value={form.phone} onChange={update('phone')} autoComplete="client-phone" />
-                        <input className="biz-input" aria-label="Email, optional" placeholder="Email (optional)" type="email" value={form.email} onChange={update('email')} autoComplete="client-email" />
-                    </div>
-                    <textarea className="biz-input biz-input--area" aria-label="Notes, optional" placeholder="Notes (optional)" value={form.notes} onChange={update('notes')} maxLength={1000} rows={2} />
-                </fieldset>
 
             </form>
         </Sheet>

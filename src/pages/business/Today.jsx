@@ -136,7 +136,9 @@ const Today = () => {
     const shortest = Math.min(...activeServices.map((x) => Number(x.duration_minutes) || 30), 120)
     const tomorrowFree = freeGaps(tomorrowWindows, tomorrowRows, shortest)
     const evening = !loading && !fresh && todayWindows.length > 0 && closedNow && counted.length > 0
-    const showTomorrow = !loading && !fresh && closedNow
+    // craft1 C5: hours are known before the bookings, so a closed day shows its own layout from the
+    // first frame instead of swapping panels when the bookings land.
+    const showTomorrow = !fresh && closedNow
     const visits = visible.filter((b) => b.status === 'completed' || b.status === 'confirmed').length
     const online = counted.filter((b) => b.source === 'online').length
     // A room call within the hour, or under way, comes to the top of the day.
@@ -326,6 +328,15 @@ const Today = () => {
 
             {quiet && <StaffFilter members={isOwner ? bookableMembers : []} value={staffFilter} onChange={setStaffFilter} />}
 
+            {/* craft1 C5: the day's panels wait for the day's bookings. Drawn before them, the waiting card
+                and the timeline land late and push everything around; a plain placeholder in their place
+                means the first real frame is the final one. */}
+            {loading ? (
+                <div className="biz-ov__wait" aria-busy="true">
+                    <span className="lc-skel" />
+                    <span className="lc-skel" />
+                </div>
+            ) : (
             <div className={`biz-ov__grid${fresh ? ' is-fresh' : ''}${closedView ? ' is-closed' : ''}${closedView && evening ? ' is-evening' : ''}${quiet ? ' is-quiet' : ''}`}>
                 {closedView ? (
                     <>
@@ -456,6 +467,7 @@ const Today = () => {
                     {(isOwner || !fresh) && <PageCard business={business} stats={isOwner ? pageStats : null} share={!fresh} />}
                 </aside>
             </div>
+            )}
 
             <PosterSheet open={poster} onClose={() => setPoster(false)} business={business} link={pageUrl(business.slug)} qrLink={pageUrl(business.slug, 'qr')} notify={notify} />
         </div>

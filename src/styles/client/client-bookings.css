@@ -230,6 +230,22 @@
     overflow-wrap: anywhere;
 }
 
+.lc-cl-past__biz {
+    position: relative;
+    color: var(--lc-ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--lc-line-strong);
+    text-underline-offset: 3px;
+}
+
+.lc-cl-past__biz:hover { color: var(--lc-ink-1); text-decoration-color: currentColor; }
+
+.lc-cl-past__biz:focus-visible { outline: 2px solid var(--azure); outline-offset: 2px; border-radius: 4px; }
+
+@media (pointer: coarse) {
+    .lc-cl-past__biz::after { content: ''; position: absolute; inset: -12px -4px; }
+}
+
 .lc-cl-past__state {
     color: var(--lc-ink-3);
     font-size: 12px;
@@ -341,7 +357,8 @@
 .lc-cl-toast {
     position: fixed;
     left: 50%;
-    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    /* craft1: at the top on phones and tablets, clear of every button. */
+    top: calc(env(safe-area-inset-top, 0px) + var(--space-2));
     z-index: var(--z-floating);
     transform: translateX(-50%);
     white-space: nowrap;
@@ -349,7 +366,7 @@
 }
 
 @media (min-width: 1024px) {
-    .lc-cl-toast { bottom: var(--space-8); left: calc(50% + 136px); }
+    .lc-cl-toast { top: auto; bottom: var(--space-8); left: calc(50% + 136px); }
 }
 
 @media (hover: none) {

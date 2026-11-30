@@ -8,6 +8,44 @@
     grid-template-columns: repeat(4, 1fr);
 }
 
+/* craft1 C1: the client bar floats, rounded, on glass, with a soft fill under the open tab.
+   The owner bar is solid and square to the edge, so each side knows where it is. */
+@media (max-width: 767px) {
+    .lc-cl-tabbar {
+        left: var(--space-3);
+        right: var(--space-3);
+        bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+        max-width: 480px;
+        margin-inline: auto;
+        gap: var(--space-1);
+        padding: 6px;
+        border: 1px solid var(--lc-line-strong);
+        border-radius: 22px;
+        background: var(--lc-glass);
+        backdrop-filter: var(--lc-glass-blur);
+        -webkit-backdrop-filter: var(--lc-glass-blur);
+        box-shadow: var(--lc-shadow-raised);
+    }
+
+    .lc-cl-tabbar .biz-tab {
+        min-height: 52px;
+        border-radius: var(--lc-r-lg);
+        transition: color var(--lc-fast) var(--lc-ease), background var(--lc-fast) var(--lc-ease);
+    }
+
+    .lc-cl-tabbar .biz-tab.active {
+        background: var(--lc-info-tint);
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .lc-cl-tabbar .biz-tab.active {
+        margin-inline: var(--space-2);
+        border-radius: var(--lc-r-md);
+        background: var(--lc-info-tint);
+    }
+}
+
 .lc-cl-me {
     width: 44px;
     height: 44px;
