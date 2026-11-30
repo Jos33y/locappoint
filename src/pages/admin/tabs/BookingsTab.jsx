@@ -8,6 +8,7 @@ import {
     CopyButton, Dot, FilterChip, IconButton, Panel, Pager, Pills, SkeletonRows, downloadCsv, since, span, stamp, useAddress, useListKeys, useMedia,
 } from '../components/ListKit'
 import '../../../styles/admin/lists.css'
+import { usePageAlert } from '../../../components/ui'
 
 const SIZE = 50
 const STATUS = [['', 'All'], ['pending', 'Waiting'], ['confirmed', 'Confirmed'], ['completed', 'Done'], ['no_show', 'No-show'], ['cancelled', 'Cancelled']]
@@ -148,6 +149,9 @@ const BookingsTab = ({ onGo }) => {
     const [error, setError] = useState('')
     const [at, setAt] = useState(view.booking || null)
     const [exporting, setExporting] = useState(false)
+    // adminalert1: a failed export answers the press at the bottom centre; it is not the list failing to load.
+    const [exportError, setExportError] = useState('')
+    usePageAlert('bookings-export', exportError ? { tone: 'danger', title: exportError, action: { label: 'Try again', onClick: () => { setExportError(''); exportAll() } } } : null)
     const beside = useMedia('(min-width: 1200px)')
 
     const args = useMemo(() => ({ search: view.bq, status: view.bstatus, source: view.bsource, country: view.bcountry, days: view.bdays ? Number(view.bdays) : null, sort: view.bsort || 'made' }), [view.bq, view.bstatus, view.bsource, view.bcountry, view.bdays, view.bsort])
@@ -178,6 +182,7 @@ const BookingsTab = ({ onGo }) => {
 
     const exportAll = async () => {
         setExporting(true)
+        setExportError('')
         try {
             const all = []
             for (let off = 0; off < 5000; off += 200) {
@@ -188,7 +193,7 @@ const BookingsTab = ({ onGo }) => {
             downloadCsv('locappoint-bookings', ['Reference', 'Visit', 'Status', 'Client', 'Phone', 'Email', 'Service', 'Business', 'City', 'Price', 'Currency', 'Came from', 'Made'],
                 all.map((b) => [b.ref, `${b.date} ${b.time}`, STATUS_WORD[b.status]?.[0] || b.status, b.client_name, b.client_phone, b.client_email, b.service, b.business, b.city, b.price, b.currency, SOURCE[b.source] || b.source, b.created_at]))
         } catch (err) {
-            setError('The export did not finish. Try again.')
+            setExportError('The export did not finish. Try again.')
         } finally {
             setExporting(false)
         }

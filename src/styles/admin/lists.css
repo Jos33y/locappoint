@@ -293,6 +293,13 @@
 .al-panel__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column; gap: 18px; scrollbar-width: none; }
 .al-panel__body::-webkit-scrollbar { display: none; }
 .al-panel__foot { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--lc-line); background: var(--lc-overlay); }
+
+/* adminalert1: a failed approve, decide or restore pops up just above the panel's buttons. */
+.al-panel__pop { flex: none; }
+
+.al-panel__pop > .ui-popalert { left: 12px; right: 12px; }
+
+.al-panel__pop.is-bare { margin-top: auto; }
 .al-panel__skel { display: flex; flex-direction: column; gap: 12px; }
 
 .al-logo { width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--lc-r-sm); object-fit: cover; border: 1px solid var(--lc-line); }

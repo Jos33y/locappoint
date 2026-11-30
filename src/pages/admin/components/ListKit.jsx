@@ -3,6 +3,7 @@
 // 1024, a page of its own below), J and K to move, Enter to open, Escape to close.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, Copy, Check, X } from 'lucide-react'
+import { PopAbove } from '../../../components/ui'
 
 // The address holds the view: ?bstatus=pending&booking=... A link opens the same thing.
 export const useAddress = (keys) => {
@@ -155,12 +156,15 @@ export const IconButton = ({ icon: Icon, label, onClick, href, tone = '', tip = 
 // The side panel. A raised header band holds who or what this is and one grouped set of controls
 // (previous, next, close) with a marker for where you are in the list; the body scrolls under it.
 // Focus goes in when it opens and back to the row when it closes.
-export const Panel = ({ label, onClose, onPrev, onNext, pos, head, children, foot, back }) => {
+// adminalert1: alert pops up just above the foot's buttons (the ones pressed), like Sheet's alert.
+export const Panel = ({ label, onClose, onPrev, onNext, pos, head, children, foot, back, alert = null, onAlertClose = null }) => {
     const ref = useRef(null)
     const from = useRef(null)
     useEffect(() => {
         from.current = document.activeElement
-        ref.current?.focus({ preventScroll: true })
+        // adminalert1: a panel that opens late (a slow load) never takes focus from an open dialog, such
+        // as the command menu someone is already typing into.
+        if (!document.activeElement?.closest?.('[role="dialog"]')) ref.current?.focus({ preventScroll: true })
         return () => { if (from.current && document.contains(from.current)) from.current.focus({ preventScroll: true }) }
     }, [])
     return (
@@ -180,7 +184,11 @@ export const Panel = ({ label, onClose, onPrev, onNext, pos, head, children, foo
                 </div>
             </header>
             <div className="al-panel__body">{children}</div>
-            {foot && <div className="al-panel__foot">{foot}</div>}
+            {foot ? (
+                <PopAbove alert={alert} onClose={onAlertClose} className="al-panel__pop">
+                    <div className="al-panel__foot">{foot}</div>
+                </PopAbove>
+            ) : alert?.title ? <PopAbove alert={alert} onClose={onAlertClose} className="al-panel__pop is-bare" /> : null}
         </aside>
     )
 }

@@ -61,7 +61,7 @@ const VerificationPanel = ({ row, onClose, onPrev, onNext, pos, onDone, onBusine
     }
 
     return (
-        <Panel label={row.business_name} onClose={onClose} onPrev={onPrev} onNext={onNext} pos={pos} back={<><ArrowLeft size={16} aria-hidden="true" />Verification</>}
+        <Panel alert={error ? { tone: 'danger', title: error } : null} onAlertClose={() => setError('')} label={row.business_name} onClose={onClose} onPrev={onPrev} onNext={onNext} pos={pos} back={<><ArrowLeft size={16} aria-hidden="true" />Verification</>}
             head={(
                 <span className="al-panel__who">
                     <span>
@@ -124,7 +124,6 @@ const VerificationPanel = ({ row, onClose, onPrev, onNext, pos, onDone, onBusine
                     <p className="al-note">The owner reads this.</p>
                 </section>
             )}
-            {error && <p className="al-error" role="alert">{error}</p>}
         </Panel>
     )
 }

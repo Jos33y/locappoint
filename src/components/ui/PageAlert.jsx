@@ -60,7 +60,7 @@ export const PageAlertHost = () => {
     useLayoutEffect(() => {
         if (!top) return undefined
         const measure = () => {
-            const column = document.querySelector('.biz-content')
+            const column = document.querySelector('.biz-content, .admin__content')
             const bar = document.querySelector('.biz-tabbar')
             const r = column?.getBoundingClientRect()
             // craft1: the bar can float (client), lie flat at the bottom (owner) or stand as a rail (tablet).

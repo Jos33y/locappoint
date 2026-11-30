@@ -8,6 +8,7 @@ import { CHECKS, PARTS, excuseCancellation, loadAdminReliability, loadAdminRelia
 import { Dot, IconButton, Panel, Pager, Pills, SkeletonRows, lastIn, since, useAddress, useListKeys, useMedia } from '../components/ListKit'
 import '../../../styles/admin/lists.css'
 import '../../../styles/admin/reliability.css'
+import { PopAbove } from '../../../components/ui'
 
 const SIZE = 50
 const VIEWS = [['', 'All'], ['badge', 'Reliable'], ['warned', 'At risk'], ['removed', 'Removed'], ['new', 'Under 10 bookings']]
@@ -96,11 +97,12 @@ const NoteAction = ({ label, hint, button, danger = false, onDo }) => {
                 <span>{label}</span>
                 <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={hint} />
             </label>
-            {error && <p className="al-error" role="alert">{error}</p>}
+            <PopAbove alert={error ? { tone: 'danger', title: error } : null} onClose={() => setError('')} end>
             <div className="rl-form__actions">
                 <button type="button" className="ui-btn ui-btn--dense ui-btn--quiet" disabled={busy} onClick={() => setOpen(false)}>Cancel</button>
                 <button type="button" className={`ui-btn ui-btn--dense ${danger ? 'ui-btn--destructive' : 'ui-btn--primary'}`} disabled={busy || !note.trim()} onClick={go}>{busy ? 'Working' : button}</button>
             </div>
+            </PopAbove>
         </div>
     )
 }
@@ -109,6 +111,7 @@ const RelPanel = ({ row, onClose, onPrev, onNext, pos, onChanged, onBusiness }) 
     const [d, setD] = useState(null)
     const [error, setError] = useState('')
     const [restoring, setRestoring] = useState(false)
+    const [restoreError, setRestoreError] = useState('')
     useEffect(() => {
         let gone = false
         setD(null)
@@ -122,7 +125,8 @@ const RelPanel = ({ row, onClose, onPrev, onNext, pos, onChanged, onBusiness }) 
     const after = (x) => { setD(x); onChanged() }
     const restore = async () => {
         setRestoring(true)
-        try { after(await setBadge({ businessId: row.business_id, action: 'restore' })) } catch (err) { setError(fail(err)) } finally { setRestoring(false) }
+        setRestoreError('')
+        try { after(await setBadge({ businessId: row.business_id, action: 'restore' })) } catch (err) { setRestoreError(fail(err)) } finally { setRestoring(false) }
     }
 
     const [word, tone] = standing({ ...row, ...(d || {}) })
@@ -238,7 +242,7 @@ const RelPanel = ({ row, onClose, onPrev, onNext, pos, onChanged, onBusiness }) 
                         {d.removed_at ? (
                             <>
                                 <section className="al-alert"><p><b>Removed by us {since(d.removed_at)} ago.</b></p><p>{d.removed_note}</p></section>
-                                <div><button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" disabled={restoring} onClick={restore}>{restoring ? 'Working' : 'Restore the badge'}</button></div>
+                                <PopAbove alert={restoreError ? { tone: 'danger', title: restoreError } : null} onClose={() => setRestoreError('')}><button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" disabled={restoring} onClick={restore}>{restoring ? 'Working' : 'Restore the badge'}</button></PopAbove>
                             </>
                         ) : d.badge ? (
                             <>

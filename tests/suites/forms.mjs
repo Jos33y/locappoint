@@ -2,6 +2,8 @@
 // has no service, landmarks never stand in for an area, the phone copy follows the contact rules, one
 // password minimum, sized images, no looping save dot, strips that fade where they hold more.
 
+import { settle } from './settle.mjs'
+
 export default async ({ browser, url, check }) => {
     const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms))
     const open = async (path, vw = 390, vh = 844, extra = '') => {
@@ -281,5 +283,37 @@ export default async ({ browser, url, check }) => {
     await clickText(p, '.ui-sheet button', /^Change password$/); await wait(400)
     list = await pops(p)
     check(list.length === 1 && list[0].foot && /things to fix/.test(list[0].text), `password sheet: one summed pop-up from the footer: ${list.map((x) => x.text)}`)
+    await p.close()
+
+    // adminalert1: an admin press that fails answers just above the button pressed (or bottom centre for
+    // a toolbar export or a ticket's status); load failures stay where the list would be.
+    const failOnce = (p, name) => p.evaluate((n) => { window.__failRpc = n; window.__failMessage = 'That did not save. Try again.' }, name)
+    const oneRed = async (p, sel, where) => {
+        const list = await pops(p)
+        const ok = list.length === 1 && list[0].tone === 'danger' && (sel ? await above(p, list[0], sel) : list[0].host)
+        check(ok, `admin ${where}: one red pop-up ${sel ? 'just above the buttons' : 'at the bottom centre'}: ${JSON.stringify(list.map((x) => [x.tone, x.text, Math.round(x.bottom)]))}`)
+        check(!(await p.evaluate(() => [...document.querySelectorAll('.al-error, .ad-error, .admin-login__error')].some((e) => e.getClientRects().length && /did not save/.test(e.textContent)))), `admin ${where}: no old error line as well`)
+    }
+    p = await open('/admin-view/verification', 1280, 900, '&guest=1&ver=b1')
+    await failOnce(p, 'admin_review_verification')
+    await clickText(p, '.al-panel__foot .ui-btn--dense', /^Not yet$/); await settle(p)
+    await oneRed(p, '.al-panel__foot', 'verification, Not yet')
+    await p.close()
+    p = await open('/admin-view/blocks', 1280, 900, '&guest=1&blk=bk1')
+    await failOnce(p, 'admin_review_block')
+    await p.evaluate(() => [...document.querySelectorAll('.al-panel__foot .ui-btn--dense')].find((b) => !b.disabled)?.click()); await settle(p)
+    await oneRed(p, '.al-panel__foot', 'blocks, a decision')
+    await p.close()
+    p = await open('/admin-shell/support', 1280, 900, '&guest=1&ticket=st1')
+    await p.evaluate(() => { const t = document.querySelector('#ad-reply-text'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(t, 'We are on it.'); t.dispatchEvent(new Event('input', { bubbles: true })) })
+    await failOnce(p, 'admin_reply')
+    await clickText(p, '.ad-reply__bar .ui-btn--primary', /Send/); await settle(p)
+    await oneRed(p, '.ad-reply__bar', 'support, Send')
+    await p.close()
+    p = await open('/admin-view/bookings', 1280, 900, '&guest=1')
+    await p.evaluate(() => { window.__failRpc = true })
+    await p.evaluate(() => document.querySelector('[aria-label="Export every match as a spreadsheet"]')?.click()); await settle(p)
+    await oneRed(p, null, 'bookings, Export')
+    check(/Try again/.test((await pops(p))[0]?.text || ''), 'a failed export offers Try again')
     await p.close()
 }

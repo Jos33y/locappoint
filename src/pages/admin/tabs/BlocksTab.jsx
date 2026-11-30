@@ -38,7 +38,7 @@ const BlockPanel = ({ row, onClose, onPrev, onNext, pos, onDone, onGo }) => {
     }
 
     return (
-        <Panel label={`${row.business_name} blocked ${who}`} onClose={onClose} onPrev={onPrev} onNext={onNext} pos={pos} back={<><ArrowLeft size={16} aria-hidden="true" />Blocks</>}
+        <Panel alert={error ? { tone: 'danger', title: error } : null} onAlertClose={() => setError('')} label={`${row.business_name} blocked ${who}`} onClose={onClose} onPrev={onPrev} onNext={onNext} pos={pos} back={<><ArrowLeft size={16} aria-hidden="true" />Blocks</>}
             head={(
                 <span className="al-panel__who">
                     <span>
@@ -92,7 +92,6 @@ const BlockPanel = ({ row, onClose, onPrev, onNext, pos, onDone, onGo }) => {
             ) : row.review_note && (
                 <section className="al-sec"><h3>Note sent</h3><p className="al-line">{row.review_note}</p></section>
             )}
-            {error && <p className="al-error" role="alert">{error}</p>}
         </Panel>
     )
 }

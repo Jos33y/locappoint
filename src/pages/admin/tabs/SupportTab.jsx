@@ -16,6 +16,7 @@ import {
 import { CATEGORY_LABEL } from '../../../constants/support'
 import { businessBlockFlag } from '../../../services/clientBlocks'
 import '../../../styles/admin/desk.css'
+import { PopAbove, usePageAlert } from '../../../components/ui'
 
 const VIEWS = [['open', 'Open'], ['waiting', 'Waiting on them'], ['resolved', 'Resolved'], ['all', 'All']]
 const ACTION_LABEL = {
@@ -108,11 +109,12 @@ const ActionForm = ({ title, fields, submit, danger = false, onRun, onCancel }) 
                     )}
                 </label>
             ))}
-            {error && <p className="ad-error" role="alert">{error}</p>}
-            <div className="ad-form__actions">
-                <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" onClick={onCancel} disabled={busy}>Cancel</button>
-                <button type="submit" className={`ui-btn ui-btn--dense ${danger ? 'ui-btn--destructive' : 'ui-btn--primary'}`} disabled={busy}>{busy ? 'Working' : submit}</button>
-            </div>
+            <PopAbove alert={error ? { tone: 'danger', title: error } : null} onClose={() => setError('')} end>
+                <div className="ad-form__actions">
+                    <button type="button" className="ui-btn ui-btn--dense ui-btn--secondary" onClick={onCancel} disabled={busy}>Cancel</button>
+                    <button type="submit" className={`ui-btn ui-btn--dense ${danger ? 'ui-btn--destructive' : 'ui-btn--primary'}`} disabled={busy}>{busy ? 'Working' : submit}</button>
+                </div>
+            </PopAbove>
         </form>
     )
 }
@@ -183,8 +185,9 @@ const ChatPane = ({ id, other }) => {
                 <div className="ad-gate ad-gate--read">
                     <MessagesSquare size={18} aria-hidden="true" />
                     <span>{state.messages} {state.messages === 1 ? 'message' : 'messages'} between {other} and the business.</span>
-                    <button type="button" className="ui-btn ui-btn--dense ui-btn--primary" onClick={read} disabled={chat.status === 'loading'}>{chat.status === 'loading' ? 'Opening' : 'Read the chat'}</button>
-                    {chat.status === 'error' && <p className="ad-error" role="alert">{chat.error}</p>}
+                    <PopAbove alert={chat.status === 'error' ? { tone: 'danger', title: chat.error } : null} onClose={() => setChat({ status: 'idle' })} end>
+                        <button type="button" className="ui-btn ui-btn--dense ui-btn--primary" onClick={read} disabled={chat.status === 'loading'}>{chat.status === 'loading' ? 'Opening' : 'Read the chat'}</button>
+                    </PopAbove>
                 </div>
             ) : (
                 <ol className="ad-thread ad-thread--chat">
@@ -216,6 +219,8 @@ const Ticket = ({ id, onBack, onChanged, wide }) => {
     const [after, setAfter] = useState('waiting')
     const [sending, setSending] = useState(false)
     const [sendError, setSendError] = useState('')
+    const [setError_, setSetError] = useState('')
+    usePageAlert('ad-ticket-set', setError_ ? { tone: 'danger', title: setError_ } : null)
     const [action, setAction] = useState('')
     const [blocks, setBlocks] = useState(null)
     const [payout, setPayout] = useState(null)
@@ -277,7 +282,8 @@ const Ticket = ({ id, onBack, onChanged, wide }) => {
     const biz = data.business
     const left = pay ? Math.max(0, Number(pay.amount) - Number(pay.refunded) - Number(pay.pending_refunds)) : 0
     const supportRefunded = pay?.refunds?.some((r) => r.reason === 'support')
-    const set = (patch) => adminUpdateTicket({ id, ...patch }).then(done).catch((err) => setSendError(errorText(err)))
+    // adminalert1: a status, owner or priority change is not the reply; its failure shows bottom centre.
+    const set = (patch) => { setSetError(''); return adminUpdateTicket({ id, ...patch }).then(done).catch((err) => setSetError(errorText(err))) }
     const who = data.reporter.name || 'Guest'
 
     const ACTIONS = {
@@ -487,7 +493,7 @@ const Ticket = ({ id, onBack, onChanged, wide }) => {
                                 onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(e) }}
                                 placeholder={note ? 'What the next person should know.' : 'Write a reply.'}
                             />
-                            {sendError && <p className="ad-error" role="alert">{sendError}</p>}
+                            <PopAbove alert={sendError ? { tone: 'danger', title: sendError } : null} onClose={() => setSendError('')} end>
                             <div className="ad-reply__bar">
                                 <button type="button" className="ui-btn ui-btn--dense ui-btn--quiet" aria-pressed={note} onClick={() => setNote((v) => !v)}>{note ? 'Reply instead' : 'Note instead'}</button>
                                 {!note && (
@@ -499,6 +505,7 @@ const Ticket = ({ id, onBack, onChanged, wide }) => {
                                     <span>{sending ? 'Sending' : note ? 'Save note' : 'Send'}</span><kbd className="admin-kbd ad-kbd">Ctrl Enter</kbd>
                                 </button>
                             </div>
+                            </PopAbove>
                         </form>
                     </div>
                 )}

@@ -11,6 +11,7 @@ import {
 } from '../components/ListKit'
 import '../../../styles/admin/lists.css'
 import '../../../styles/admin/review.css'
+import { usePageAlert } from '../../../components/ui'
 
 const SIZE = 50
 const TYPES = [['', 'Everyone'], ['business', 'Owners'], ['client', 'Clients'], ['app', 'Phone app'], ['admin', 'Staff']]
@@ -190,8 +191,12 @@ const PeopleTab = ({ onGo }) => {
     }
 
     const [exporting, setExporting] = useState(false)
+    // adminalert1: a failed export answers the press at the bottom centre; it is not the list failing to load.
+    const [exportError, setExportError] = useState('')
+    usePageAlert('people-export', exportError ? { tone: 'danger', title: exportError, action: { label: 'Try again', onClick: () => { setExportError(''); exportAll() } } } : null)
     const exportAll = async () => {
         setExporting(true)
+        setExportError('')
         try {
             const all = []
             for (let off = 0; off < 10000; off += 200) {
@@ -202,7 +207,7 @@ const PeopleTab = ({ onGo }) => {
             downloadCsv('locappoint-people', ['Name', 'Email', 'Phone', 'Type', 'Business', 'Bookings', 'Signs in with', 'Phone app', 'Joined', 'Last in'],
                 all.map((p) => [p.name, p.email, p.phone, p.is_admin ? 'Staff' : p.type === 'business' ? 'Owner' : 'Client', p.business?.name, p.bookings, signIn(p.providers), appWord(p.app) || 'Website only', p.joined_at, p.last_in]))
         } catch {
-            setError('The export did not finish. Try again.')
+            setExportError('The export did not finish. Try again.')
         } finally {
             setExporting(false)
         }

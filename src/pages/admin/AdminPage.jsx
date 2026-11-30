@@ -13,6 +13,7 @@ import AdminShell from './AdminShell'
 import AdminDash from './AdminDash'
 import { ADMIN_SECTIONS as VALID_SECTIONS } from './adminNav'
 import '../../styles/admin/admin.css'
+import { PopAbove } from '../../components/ui'
 
 const DEFAULT_SECTION = 'overview'
 
@@ -226,12 +227,6 @@ const AdminPage = () => {
                         </header>
 
                         <form onSubmit={handleLogin} className="admin-login__form" noValidate>
-                            {authError && (
-                                <div className="admin-login__error" role="alert">
-                                    {authError}
-                                </div>
-                            )}
-
                             <div className="admin-login__field">
                                 <label htmlFor="admin-email">
                                     Email
@@ -274,9 +269,12 @@ const AdminPage = () => {
                                 </div>
                             </div>
 
-                            <button type="submit" className="admin-login__submit" disabled={authLoading}>
-                                {authLoading ? 'Signing in' : 'Sign in'}
-                            </button>
+                            {/* adminalert1: the answer sits just above the button pressed, like every other sign in. */}
+                            <PopAbove alert={authError ? { tone: 'danger', title: authError } : null} onClose={() => setAuthError('')}>
+                                <button type="submit" className="admin-login__submit" disabled={authLoading}>
+                                    {authLoading ? 'Signing in' : 'Sign in'}
+                                </button>
+                            </PopAbove>
                         </form>
 
                         <a href="/" className="admin-login__back">

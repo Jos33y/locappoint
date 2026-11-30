@@ -8,6 +8,7 @@ import {
     CopyButton, Dot, FilterChip, IconButton, Panel, Pager, Pills, SkeletonRows, change, downloadCsv, lastIn, since, span, useAddress, useListKeys, useMedia,
 } from '../components/ListKit'
 import '../../../styles/admin/lists.css'
+import { usePageAlert } from '../../../components/ui'
 
 const SIZE = 50
 const STAGES = [['', 'All'], ['live', 'Live'], ['setup', 'Setting up'], ['paused', 'Paused'], ['demo', 'Demo']]
@@ -150,8 +151,12 @@ const BusinessesTab = ({ onGo }) => {
     const toBookings = (name) => { const q = new URLSearchParams(window.location.search); q.set('bq', name); q.delete('booking'); window.history.replaceState(window.history.state, '', `${window.location.pathname}?${q}${window.location.hash}`); onGo?.('bookings') }
 
     const [exporting, setExporting] = useState(false)
+    // adminalert1: a failed export answers the press at the bottom centre; it is not the list failing to load.
+    const [exportError, setExportError] = useState('')
+    usePageAlert('businesses-export', exportError ? { tone: 'danger', title: exportError, action: { label: 'Try again', onClick: () => { setExportError(''); exportAll() } } } : null)
     const exportAll = async () => {
         setExporting(true)
+        setExportError('')
         try {
             const all = []
             for (let off = 0; off < 5000; off += 200) {
@@ -162,7 +167,7 @@ const BusinessesTab = ({ onGo }) => {
             downloadCsv('locappoint-businesses', ['Business', 'City', 'Stage', 'Page steps', 'Bookings 30 days', 'Waiting', 'Median answer, minutes', 'Owner', 'Owner email', 'Owner last in'],
                 all.map((b) => [b.name, b.city, STAGE_WORD[b.stage]?.[0], `${stepsDone(b.steps)}/6`, b.bookings_30d, b.waiting, b.median_min, b.owner_name, b.owner_email, b.owner_last_in]))
         } catch {
-            setError('The export did not finish. Try again.')
+            setExportError('The export did not finish. Try again.')
         } finally {
             setExporting(false)
         }

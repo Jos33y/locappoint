@@ -593,14 +593,6 @@
 
 .admin-login__form { display: flex; flex-direction: column; gap: var(--space-4); }
 
-.admin-login__error {
-    padding: 10px 12px;
-    border-radius: var(--lc-r-sm);
-    background: var(--lc-danger-tint);
-    color: var(--lc-danger);
-    font-size: 13px;
-}
-
 .admin-login__field { display: flex; flex-direction: column; gap: 6px; }
 .admin-login__field label { font-size: 13px; font-weight: var(--font-weight-medium); color: var(--lc-ink-2); }
 

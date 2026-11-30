@@ -9,6 +9,7 @@ import {
 import { approvePhoto, inboxLinks, keepReportedPhoto, loadAdminGallery, publicPhotoUrl, removePhoto } from '../../../services/gallery'
 import { ago } from '../../../services/admin'
 import '../../../styles/admin/gallery-review.css'
+import { PopAbove, usePageAlert } from '../../../components/ui'
 
 const VIEWS = [['first', 'First photos'], ['reported', 'Reported'], ['stopped', 'Stopped'], ['removed', 'Deleted by owners']]
 const REASONS = [['contact', 'Contact details'], ['unsafe', 'Not safe'], ['not_theirs', 'Not their work'], ['quality', 'Poor quality']]
@@ -105,7 +106,7 @@ const Card = ({ p, url, onOpen, ...acts }) => {
 }
 
 // Full screen: the photo as large as it goes, zoom to its real size, arrows through the whole queue.
-const Viewer = ({ list, at, setAt, urlOf, onClose, view, busy, onApprove, onRemove, onKeep }) => {
+const Viewer = ({ list, at, setAt, urlOf, onClose, view, busy, onApprove, onRemove, onKeep, failed = '', onFailedClose = null }) => {
     const [zoom, setZoom] = useState(false)
     const ref = useRef(null)
     const item = list[at]
@@ -161,10 +162,11 @@ const Viewer = ({ list, at, setAt, urlOf, onClose, view, busy, onApprove, onRemo
                     <h3>Text in the photo</h3>
                     {p.check_text ? <p dir="auto"><Marked text={p.check_text} /></p> : <p className="gr-text is-none">No text in the photo</p>}
                 </div>
-                <div className="gr-view__foot">
+                {/* adminalert1: in the viewer a failed decision pops up just above its buttons. */}
+                <PopAbove alert={failed ? { tone: 'danger', title: failed } : null} onClose={onFailedClose} className="gr-view__foot">
                     <Actions p={p} view={view} busy={busy} onApprove={onApprove} onRemove={onRemove} onKeep={onKeep} big />
                     {g.slug && <a className="al-ib" href={`/${g.slug}`} target="_blank" rel="noopener noreferrer" aria-label="Public page" data-tip="Public page"><ExternalLink size={16} aria-hidden="true" /></a>}
-                </div>
+                </PopAbove>
             </aside>
         </div>
     )
@@ -198,14 +200,18 @@ const GalleryTab = ({ onCount }) => {
     const groups = useMemo(() => data?.groups || [], [data])
     const list = useMemo(() => groups.flatMap((g) => g.photos.map((p) => ({ p, g }))), [groups])
 
+    // adminalert1: a decision that fails is not a load failure; it answers the press, in the viewer
+    // above its buttons, on the grid at the bottom centre.
+    const [failed, setFailed] = useState('')
+    usePageAlert('gr-act', failed && open == null ? { tone: 'danger', title: failed } : null)
     const act = async (id, fn) => {
         setBusy(id)
-        setError('')
+        setFailed('')
         try {
             await fn()
             await load()
         } catch (err) {
-            setError(err.message || 'That did not work. Try again.')
+            setFailed(err.message || 'That did not work. Try again.')
         } finally {
             setBusy('')
         }
@@ -273,7 +279,7 @@ const GalleryTab = ({ onCount }) => {
             })}
             <p className="gr-foot">Remove asks for one reason the owner reads. Every decision is kept with who made it and when. Once a business&apos;s first photo is approved, its new photos go live when they pass the checks; contact details in a photo always stop it.</p>
             {open != null && list[open] && (
-                <Viewer list={list} at={open} setAt={setOpen} urlOf={urlOf} onClose={() => setOpen(null)} {...acts} />
+                <Viewer list={list} at={open} setAt={setOpen} urlOf={urlOf} onClose={() => setOpen(null)} failed={failed} onFailedClose={() => setFailed('')} {...acts} />
             )}
         </div>
     )
