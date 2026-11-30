@@ -119,6 +119,13 @@
 
 .lc-cli-search .ui-input { padding-left: calc(var(--space-3) * 2 + 18px); }
 
+/* craft3: a toolbar search like Bookings': a capsule, 36 with a mouse (13px words), 44 and 16px on touch. */
+.lc-cli-search .ui-input { min-height: 36px; border-radius: var(--radius-full); font-size: var(--lc-t-label); }
+
+@media (pointer: coarse) {
+    .lc-cli-search .ui-input { min-height: 44px; font-size: 16px; }
+}
+
 @media (min-width: 720px) {
     .lc-cli-tools { flex-direction: row; align-items: center; justify-content: space-between; }
 

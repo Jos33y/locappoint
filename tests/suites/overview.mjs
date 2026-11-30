@@ -325,7 +325,8 @@ export default async ({ browser, url, check }) => {
     await p.goto(`${url}/?path=${encodeURIComponent('/portal/calendar')}`, { waitUntil: 'networkidle0' })
     await wait(1000)
     const cal = await p.evaluate(() => ({
-        title: document.querySelector('.biz-calhead__title')?.textContent || '',
+        // craft3: the page's name is read out before the date, not shown.
+        title: [...(document.querySelector('.biz-calhead__title')?.childNodes || [])].filter((n) => !n.classList?.contains('sr-only')).map((n) => n.textContent).join(''),
         sum: document.querySelector('.biz-calhead__sum')?.textContent || '',
         picker: document.querySelector('.biz-datenav__input')?.type || '',
         shown: document.querySelector('.biz-datenav__input')?.getBoundingClientRect().width || 0,

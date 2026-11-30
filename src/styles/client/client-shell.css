@@ -47,8 +47,9 @@
 }
 
 .lc-cl-me {
-    width: 44px;
-    height: 44px;
+    /* craft3: the size of the bell beside it (40 on a phone, 44 tap). */
+    width: 40px;
+    height: 40px;
     padding: 0;
     border: 0;
     background: none;
@@ -56,8 +57,8 @@
 }
 
 .lc-cl-me .biz-avatar {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
 }
 
 .lc-cl-search:hover { color: var(--lc-ink-3); }

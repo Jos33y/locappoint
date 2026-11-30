@@ -125,8 +125,9 @@ const Calendar = () => {
         <div className="biz-page">
             <header className="biz-calhead">
                 <div className="biz-calhead__text">
-                    <p className="biz-calhead__kicker">Calendar</p>
-                    <h1 className="biz-calhead__title">{title}</h1>
+                    {/* craft3: the date is the title and starts where every page title starts; the page's
+                        name stays for screen readers. */}
+                    <h1 className="biz-calhead__title"><span className="sr-only">Calendar, </span>{title}</h1>
                     <p className="biz-calhead__sum">{loading && bookings.length === 0 ? '\u00a0' : summary}</p>
                 </div>
                 <div className="biz-seg" role="radiogroup" aria-label="View">
@@ -148,18 +149,18 @@ const Calendar = () => {
             <div className="biz-datenav">
                 <div className="biz-datenav__step">
                     <button type="button" className="biz-icon-btn" aria-label={`Previous ${unit}`} onClick={() => move(-1)}>
-                        <ChevronLeft size={20} />
+                        <ChevronLeft size={18} />
                     </button>
                     <Button variant="secondary" size="sm" className="biz-datenav__today" onClick={() => setAnchor(today.dateKey)} aria-pressed={anchor === today.dateKey}>
                         Today
                     </Button>
                     <button type="button" className="biz-icon-btn" aria-label={`Next ${unit}`} onClick={() => move(1)}>
-                        <ChevronRight size={20} />
+                        <ChevronRight size={18} />
                     </button>
                 </div>
                 <div className="biz-datenav__pick">
                     <button type="button" className="biz-icon-btn" aria-label="Go to a date" onClick={pickDate}>
-                        <CalendarDays size={20} aria-hidden="true" />
+                        <CalendarDays size={18} aria-hidden="true" />
                     </button>
                     <input
                         ref={picker}
@@ -172,7 +173,7 @@ const Calendar = () => {
                     />
                 </div>
                 {view === 'day' && (
-                    <Button variant="secondary" icon={Ban} className="biz-datenav__block" aria-label="Block time" title="Block time" onClick={() => setBlockSheet({ dateKey: anchor, start: today.dateKey === anchor ? Math.ceil(today.minutes / 15) * 15 : null })}>
+                    <Button variant="secondary" size="sm" icon={Ban} className="biz-datenav__block" aria-label="Block time" title="Block time" onClick={() => setBlockSheet({ dateKey: anchor, start: today.dateKey === anchor ? Math.ceil(today.minutes / 15) * 15 : null })}>
                         <span className="biz-datenav__blocklabel">Block time</span>
                     </Button>
                 )}

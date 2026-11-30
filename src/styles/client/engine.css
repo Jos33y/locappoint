@@ -72,6 +72,9 @@
 
 .lc-eng__what > svg { flex: none; color: var(--lc-ink-3); }
 
+/* craft3: inside the capsule the button is round and 44, so it sits 4px from the edge all round. */
+.lc-eng__what .ui-btn { flex: none; min-height: 44px; border-radius: var(--radius-full); }
+
 .lc-eng__what input {
     flex: 1 1 auto;
     min-width: 0;

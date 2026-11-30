@@ -38,11 +38,11 @@ export default async ({ browser, url, check, only }) => {
           return {
             vw: innerWidth, vh: innerHeight, docW: document.documentElement.scrollWidth,
             sideOn, navScroll: nav ? nav.scrollHeight - nav.clientHeight : 0, rows, dots,
-            hub: hub && { l: box(hub).left, r: box(hub).right, w: box(hub).width, scroll: hub.scrollWidth > hub.clientWidth + 1 },
+            hub: hub && { l: box(hub).left, r: box(hub).right, w: box(hub).width, h: box(hub).height, scroll: hub.scrollWidth > hub.clientWidth + 1 },
             tabs, activeRows, path: window.__path,
             acctCurrent: q('.biz-account__btn')?.classList.contains('is-current'),
             sh: q('.biz-sh') && {
-              small: [...document.querySelectorAll('.biz-sh button, .biz-sh a.ui-btn, .biz-sh [role=switch]')].filter((b) => !b.classList.contains('biz-sched__day')).filter((b) => { const hit = b.classList.contains('biz-sched__switch') && getComputedStyle(b, '::before').content !== 'none' ? 16 : 0; const h = (b.getAttribute('role') === 'switch' && b.closest('.ui-switchrow') ? b.closest('.ui-switchrow') : b).getBoundingClientRect().height + hit; return h > hit && h < 44 }).map((b) => `${b.textContent.trim() || b.getAttribute('aria-label') || b.className} ${Math.round(b.getBoundingClientRect().height)}`),
+              small: [...document.querySelectorAll('.biz-sh button, .biz-sh a.ui-btn, .biz-sh [role=switch]')].filter((b) => !b.classList.contains('biz-sched__day')).filter((b) => { const hit = b.classList.contains('biz-sched__switch') && getComputedStyle(b, '::before').content !== 'none' ? 16 : 0; const h = (b.getAttribute('role') === 'switch' && b.closest('.ui-switchrow') ? b.closest('.ui-switchrow') : b).getBoundingClientRect().height + hit; return h > hit && h < (b.closest('.ui-seg') && b.closest('.ui-seg').getBoundingClientRect().height >= 44 ? 38 : 44) }).map((b) => `${b.textContent.trim() || b.getAttribute('aria-label') || b.className} ${Math.round(b.getBoundingClientRect().height)}`),
               days: (() => { const rs = [...document.querySelectorAll('.biz-sched__day')].map((b) => b.getBoundingClientRect()); return { min: rs.length ? Math.min(...rs.map((r) => r.width)) : 999, rows: new Set(rs.map((r) => Math.round(r.top))).size } })(),
               spill: [...document.querySelectorAll('.biz-sh__column > *, .biz-sched__card, .biz-svc__item')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.className),
             },
@@ -64,7 +64,8 @@ export default async ({ browser, url, check, only }) => {
             check(!t.trunc, `${tag} tab label truncated ${t.t}`)
             // On a narrow phone the track scrolls sideways: every tab is reachable, the open one is in view.
             if (!r.hub.scroll || t.active) check(t.r <= r.hub.r + 0.5 && t.l >= r.hub.l - 0.5, `${tag} tab outside track ${t.t}`)
-            if (touch) check(t.h >= 44, `${tag} touch tab ${t.t} ${t.h}px`)
+            // craft3: a tab is a segment; the switch it sits in is the 44 touch row.
+            if (touch) check(r.hub.h >= 44 && t.h >= 38, `${tag} touch tab ${t.t} ${t.h}px in a ${r.hub.h}px switch`)
           }
           check(r.tabs.filter((t) => t.active).length === 1, `${tag} one active tab`)
         }

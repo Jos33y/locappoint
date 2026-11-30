@@ -698,7 +698,7 @@
     width: 100%;
     margin-top: var(--space-4);
     padding: var(--space-3);
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-md); /* craft3: actions on the 10px corner */
     background: var(--lc-azure-button);
     color: var(--lc-on-accent);
     font-size: var(--lc-t-label);

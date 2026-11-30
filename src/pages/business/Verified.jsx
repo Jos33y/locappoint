@@ -7,6 +7,7 @@ import { onAppReturn, openPayoutLink } from '../../services/payouts'
 import { VIDEO_MAX_MB, askForCall, checkIdentity, loadMyVerification, sendVideo, startIdentity } from '../../services/verification'
 import { formatDay } from '../../services/business'
 import '../../styles/business/verified.css'
+import HubTabs from '../../components/business/HubTabs'
 
 const day = (iso) => (iso ? formatDay(String(iso).slice(0, 10), { day: 'numeric', month: 'long', year: 'numeric' }) : '')
 const LIMIT = 60
@@ -211,6 +212,7 @@ const Verified = () => {
         return (
             <div className="biz-page lc-ver">
                 <h1 className="biz-page__title">Verified badge</h1>
+                <HubTabs />
                 <p className="lc-ver-note">Getting verified is for the owner of {business.business_name}.</p>
             </div>
         )
@@ -230,6 +232,7 @@ const Verified = () => {
                     <p className="biz-page__sub">The gold badge tells clients a person at LocAppoint checked who you are and saw your place. It is free.</p>
                 </div>
             </header>
+            <HubTabs />
 
             {state.status === 'loading' && <div className="lc-ver__skel" aria-hidden="true"><Skeleton height={72} /><Skeleton height={160} /></div>}
             {state.status === 'error' && (

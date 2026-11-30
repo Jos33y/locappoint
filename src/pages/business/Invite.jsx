@@ -5,6 +5,7 @@ import { Button, Skeleton, useCountUp } from '../../components/ui'
 import { inviteUrl, loadMyReferrals } from '../../services/referrals'
 import { shortDate } from '../../services/booking'
 import '../../styles/business/invite.css'
+import HubTabs from '../../components/business/HubTabs'
 
 const STEP_SHORT = { joined: 'Joins', bookings_1: '1st', bookings_10: '10', bookings_25: '25', bookings_50: '50', bookings_100: '100' }
 
@@ -64,6 +65,7 @@ const Invite = () => {
         return (
             <div className="biz-page lc-inv">
                 <h1 className="biz-page__title">Invite a business</h1>
+                <HubTabs />
                 <p className="lc-inv__lead">Only the owner can invite businesses.</p>
             </div>
         )
@@ -77,6 +79,7 @@ const Invite = () => {
                     <p className="lc-inv__lead">Know a business that should be on LocAppoint? Send them your link. You earn points as they grow.</p>
                 </div>
             </header>
+            <HubTabs />
 
             {state.status === 'loading' && (
                 <div className="lc-inv__skel" aria-hidden="true">

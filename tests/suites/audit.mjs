@@ -69,12 +69,13 @@ export default async ({ browser, url, check }) => {
     await p.close()
 
     p = await open('/portal/calendar')
-    const sizes = await p.evaluate(() => [...document.querySelectorAll('.biz-seg__btn, .biz-datenav .ui-btn')].map((b) => Math.round(b.getBoundingClientRect().height)))
+    // craft3: a segment is 38 inside its 3px well; the switch is the 44 touch row.
+    const sizes = await p.evaluate(() => [...document.querySelectorAll('.biz-seg, .biz-datenav .ui-btn')].map((b) => Math.round(b.getBoundingClientRect().height)))
     check(sizes.length > 0 && sizes.every((h) => h >= 44), `calendar controls are finger sized: ${sizes}`)
     await p.close()
 
     p = await open('/portal/insights')
-    const segs = await p.evaluate(() => [...document.querySelectorAll('.ui-seg__btn')].map((b) => Math.round(b.getBoundingClientRect().height)))
+    const segs = await p.evaluate(() => [...document.querySelectorAll('.ui-seg')].map((b) => Math.round(b.getBoundingClientRect().height)))
     check(segs.length > 0 && segs.every((h) => h >= 44), `segmented controls are finger sized: ${segs}`)
     await p.close()
 

@@ -407,7 +407,20 @@
 
 .lc-sup-msg.is-support {
     background: var(--lc-well);
-    box-shadow: inset 0 0 0 1px var(--lc-line), inset 3px 0 0 var(--azure);
+    box-shadow: inset 0 0 0 1px var(--lc-line);
+    position: relative;
+}
+
+/* craft3: the side mark as its own bar, inset with round ends, never a wedge in the round corner. */
+.lc-sup-msg.is-support::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--azure);
 }
 
 .lc-sup-msg.is-you { align-self: flex-end; background: var(--lc-card); }
@@ -477,10 +490,23 @@
     margin: 0;
     padding: var(--space-2) var(--space-3);
     border-radius: var(--lc-r-md);
-    box-shadow: inset 0 0 0 1px var(--lc-line), inset 3px 0 0 var(--lc-danger);
+    box-shadow: inset 0 0 0 1px var(--lc-line);
     color: var(--lc-ink-1);
     font-size: var(--lc-t-label);
     font-weight: var(--font-weight-semibold);
+    position: relative;
+}
+
+/* craft3: the side mark as its own bar, inset with round ends, never a wedge in the round corner. */
+.lc-sup-form__urgent::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--lc-danger);
 }
 
 
@@ -564,10 +590,23 @@
     padding: var(--space-4);
     border-radius: var(--lc-r-lg);
     background: var(--lc-card);
-    box-shadow: inset 0 0 0 1px var(--lc-line), inset 3px 0 0 var(--lc-warning);
+    box-shadow: inset 0 0 0 1px var(--lc-line);
     color: var(--lc-ink-2);
     font-size: var(--lc-t-label);
     line-height: var(--lc-lh-snug);
+    position: relative;
+}
+
+/* craft3: the side mark as its own bar, inset with round ends, never a wedge in the round corner. */
+.lc-sup-paused::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--lc-warning);
 }
 
 .lc-sup-paused svg { flex: none; color: var(--lc-warning); }

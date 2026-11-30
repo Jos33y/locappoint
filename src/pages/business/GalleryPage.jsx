@@ -16,6 +16,7 @@ import {
 } from '../../services/gallery'
 import { USER_ERRORS } from '../../services/booking'
 import '../../styles/business/work-gallery.css'
+import HubTabs from '../../components/business/HubTabs'
 
 // Dragging to reorder: a mouse drags once it moves a few pixels; a finger holds still for a moment
 // first, so a swipe still scrolls the page. The keyboard picks a photo up with its handle.
@@ -438,6 +439,7 @@ const GalleryPage = () => {
         return (
             <div className="biz-page lc-gal">
                 <h1 className="biz-page__title">Work gallery</h1>
+                <HubTabs />
                 <p className="lc-gal-note">The gallery is managed by the owner of {business.business_name}.</p>
             </div>
         )
@@ -454,6 +456,7 @@ const GalleryPage = () => {
                     <p className="biz-page__sub">Show past work under your services. Clients tap a photo to see it full screen and book that service.</p>
                 </div>
             </header>
+            <HubTabs />
 
             {state.status === 'loading' && (
                 <div className="lc-gal-grid" aria-hidden="true">

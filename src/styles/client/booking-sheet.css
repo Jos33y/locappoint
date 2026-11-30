@@ -714,7 +714,7 @@
     min-height: 44px;
     padding: 0 var(--space-4);
     border: 0;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-md); /* craft3: actions on the 10px corner */
     background: var(--lc-raised);
     box-shadow: inset 0 0 0 1px var(--lc-line-strong);
     color: var(--lc-ink-1);

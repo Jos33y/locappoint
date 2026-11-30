@@ -28,11 +28,12 @@ const ShareLink = ({ business }) => {
                 <span className="biz-share__host">{publicHost()}/</span><span className="biz-share__slug">{business.slug}</span>
             </p>
             <div className="biz-share__actions">
-                <Button variant="secondary" icon={copied ? Check : Copy} onClick={copy}>
+                <Button variant="secondary" size="sm" icon={copied ? Check : Copy} onClick={copy}>
                     {copied ? 'Copied' : 'Copy link'}
                 </Button>
                 <Button
                     variant="secondary"
+                    size="sm"
                     icon={MessageCircle}
                     href={`https://wa.me/?text=${encodeURIComponent(`Book with ${business.business_name}: ${pageUrl(business.slug, 'wa')}`)}`}
                     target="_blank"
@@ -41,7 +42,7 @@ const ShareLink = ({ business }) => {
                     WhatsApp
                 </Button>
                 {isNative() && (
-                    <Button variant="secondary" icon={Share2} onClick={() => shareLink({ title: business.business_name, text: `Book with ${business.business_name}`, url: link }).catch(() => {})}>
+                    <Button variant="secondary" size="sm" icon={Share2} onClick={() => shareLink({ title: business.business_name, text: `Book with ${business.business_name}`, url: link }).catch(() => {})}>
                         More
                     </Button>
                 )}

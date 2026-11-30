@@ -460,9 +460,16 @@
 @media (min-width: 1180px) {
     .biz-ov__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 
-    .biz-ov__week { display: flex; flex-direction: column; }
+    /* craft3: each column stacks on its own. The week keeps its natural height and reviews and the page
+       follow it on the right while the day stands on the left, so no panel stretches around empty space. */
+    .biz-ov__grid:not(.is-fresh) {
+        grid-template-areas: "day week" "day side" "timeline side";
+        grid-template-rows: auto 1fr auto;
+    }
 
-    .biz-ov__week .biz-weekrings { margin-block: auto; }
+    .biz-ov__week { display: flex; flex-direction: column; align-self: start; }
+
+    .biz-ov__week .biz-weekrings { margin-top: var(--space-5); }
 
     /* craft1 C5: the ring stands over its side at every load, so a waiting card that lands after the
        bookings fills the space under it instead of turning the panel from a row into a column. */

@@ -12,6 +12,7 @@ import { Reliability } from '../../components/insights/Reliability'
 import { SOURCE_LABEL, change, leadLabel, loadInsights, loadReminderEffect, moneyFor, moneySentence, percent } from '../../services/insights'
 import { formatDay } from '../../services/business'
 import '../../styles/business/insights.css'
+import HubTabs from '../../components/business/HubTabs'
 
 const PERIODS = [
     { value: 7, label: '7 days' },
@@ -131,6 +132,7 @@ const Insights = () => {
         return (
             <div className="biz-page lc-ins">
                 <h1 className="biz-page__title">Insights</h1>
+                <HubTabs />
                 <p className="lc-ins-none">Insights are for the owner of {business.business_name}.</p>
             </div>
         )
@@ -159,6 +161,7 @@ const Insights = () => {
                 </div>
                 <Segmented options={PERIODS} value={days} onChange={setDays} label="Period" />
             </header>
+            <HubTabs />
 
             {state.status === 'loading' && (
                 <div className="lc-ins__skel" aria-hidden="true">

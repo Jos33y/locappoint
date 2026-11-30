@@ -107,6 +107,11 @@
     color: var(--lc-ink-2);
 }
 
+/* craft3: weight leads. The primary is semibold, the one action; secondary and quiet are medium, so
+   they never read as heavy as it. */
+.ui-btn--secondary,
+.ui-btn--quiet { font-weight: var(--font-weight-medium); }
+
 @media (hover: hover) {
     .ui-btn--quiet:hover {
         background: var(--lc-card);
@@ -715,7 +720,8 @@ a.ui-btn--quiet:hover { color: var(--lc-ink-1); }
 }
 
 .ui-seg__btn {
-    min-height: 34px;
+    /* craft3: 30 inside a 3px well makes the switch 36 tall, the height of the controls beside it. */
+    min-height: 30px;
     min-width: 72px;
     padding: 0 var(--space-4);
     border: 0;
@@ -815,7 +821,7 @@ a.ui-btn--quiet:hover { color: var(--lc-ink-1); }
     min-height: 48px;
     padding: 0 var(--space-4);
     border: 0;
-    border-radius: var(--lc-r-md);
+    border-radius: var(--lc-r-field);
     background: var(--lc-well);
     box-shadow: inset 0 0 0 1px var(--lc-line-strong);
     color: var(--lc-ink-1);
@@ -996,7 +1002,7 @@ select optgroup {
 }
 
 @media (pointer: coarse) {
-    .ui-seg__btn { min-height: 44px; }
+    .ui-seg__btn { min-height: 38px; }
 
     /* page1 (clean1 #5, D3): small links keep their look on touch screens and get a 44px tap area.
        Inline links grow by padding only (it adds no line height); links that sit in a column give the

@@ -13,7 +13,19 @@
 
 .biz-nextcall.is-soon,
 .biz-nextcall.is-on,
-.biz-nextcall.is-overtime { box-shadow: inset 0 0 0 1px var(--lc-info-tint), inset 3px 0 0 var(--lc-info); }
+.biz-nextcall.is-overtime { box-shadow: inset 0 0 0 1px var(--lc-info-tint); position: relative; }
+
+/* craft3: the side mark as its own bar, inset with round ends, never a wedge in the round corner. */
+.biz-nextcall.is-overtime::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--lc-info);
+}
 
 .biz-nextcall__state {
     display: flex;

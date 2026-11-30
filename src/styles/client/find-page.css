@@ -13,8 +13,9 @@
     align-items: center;
     gap: var(--space-3);
     max-width: 640px;
-    min-height: 56px;
-    padding: 0 6px 0 var(--space-4);
+    /* craft3: the one large search: a 52 capsule, its button 44 and round, 4px inside it all round. */
+    min-height: 52px;
+    padding: 4px 4px 4px var(--space-4);
     border-radius: var(--radius-full);
     background: var(--lc-card);
     box-shadow: inset 0 0 0 1px var(--lc-line-strong);
@@ -41,7 +42,7 @@
 .lc-cl-find__field input::placeholder { color: var(--lc-ink-4); }
 .lc-cl-find__field input::-webkit-search-cancel-button { display: none; }
 
-.lc-cl-find__field .ui-btn { flex: none; min-height: 44px; }
+.lc-cl-find__field .ui-btn { flex: none; min-height: 44px; border-radius: var(--radius-full); }
 
 .lc-cl-find__clear {
     display: grid;

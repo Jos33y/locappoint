@@ -146,10 +146,14 @@
 
 .loca-app-header__menu-btn {
     display: none;
+    /* craft3: 36 square like every control in the header, an 8px corner like the small buttons. */
+    width: 36px;
+    height: 36px;
+    box-sizing: border-box;
     background: transparent;
     border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
-    padding: 8px;
+    padding: 0;
     border-radius: 8px;
     cursor: pointer;
     align-items: center;

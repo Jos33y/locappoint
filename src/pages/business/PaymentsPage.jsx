@@ -6,6 +6,7 @@ import { useWorkspace } from '../../components/business/WorkspaceContext'
 import { callPayouts, onAppReturn, openPayoutLink, payoutTarget } from '../../services/payouts'
 import { PayoutMoney } from '../../components/business/PayoutMoney'
 import '../../styles/business/payouts.css'
+import HubTabs from '../../components/business/HubTabs'
 
 // Payments: where an owner's money goes. One page, one job: show the route from the client to the
 // owner's bank, say plainly what is missing, and offer the one action that fixes it.
@@ -443,6 +444,7 @@ const PaymentsPage = () => {
     }, [at, load, p])
 
     const head = (
+        <>
         <header className="biz-page__head biz-pay__head">
             <div>
                 <h1 className="biz-page__title">Payments</h1>
@@ -450,6 +452,8 @@ const PaymentsPage = () => {
             </div>
             {p?.test && <Status tone="warning" size="sm">Test mode</Status>}
         </header>
+        <HubTabs />
+        </>
     )
 
     if (state.status === 'loading') return <div className="biz-page biz-pay">{head}<LoadingState /></div>

@@ -95,7 +95,7 @@ export default async ({ browser, url, check }) => {
     p = await open('/client', 390, 844, '&shell=1')
     const client = await p.evaluate(() => { const b = document.querySelector('.biz-tabbar'); const s = getComputedStyle(b); const c = document.querySelector('.lc-country .ui-picker-trigger'); const r = c.getBoundingClientRect(); return { radius: parseFloat(s.borderTopLeftRadius), left: Math.round(b.getBoundingClientRect().left), bottom: Math.round(innerHeight - b.getBoundingClientRect().bottom), country: { w: Math.round(r.width), h: Math.round(r.height), label: c.getAttribute('aria-label'), words: c.innerText.trim() } } })
     check(client.radius >= 16 && client.left >= 8 && client.bottom >= 6, `client phone bar floats, rounded, off the edges: ${JSON.stringify(client)}`)
-    check(client.country.w === 44 && client.country.h === 44 && client.country.label === 'Country: Portugal', `client country switch is the disc alone, 44px, named for screen readers: ${JSON.stringify(client.country)}`)
+    check(client.country.w === 40 && client.country.h === 40 && client.country.label === 'Country: Portugal', `client country switch is the disc alone, 40px like the bell and account (craft3), named for screen readers: ${JSON.stringify(client.country)}`)
     await p.close()
     for (const [path, extra] of [['/portal', ''], ['/client', '&shell=1']]) {
         p = await open(path, 768, 1024, extra)
@@ -166,6 +166,53 @@ export default async ({ browser, url, check }) => {
     const sheet = await p.evaluate(() => { const e = document.querySelector('.ui-sheet__panel'); const s = e ? getComputedStyle(e).boxShadow : 'none'; return s !== 'none' })
     const chips = await p.evaluate(() => [...document.querySelectorAll('.biz-day:not(.is-selected), .biz-slot:not(.is-selected), .biz-option')].filter((e) => e.getClientRects().length).some((e) => getComputedStyle(e).boxShadow.split(/,(?![^(]*\))/).some((part) => part.trim() !== 'none' && !/inset/.test(part))))
     check(sheet && !chips, `the sheet floats with its shadow; its days, times and services sit flat (the picked one keeps the azure glow, like the primary button) (sheet ${sheet}, chip drop ${chips})`)
+    await p.close()
+
+    // craft3: precision. One title line for every owner page, tabs under the title, one height per row,
+    // one field shape, one reading width, and side marks that never run into a round corner.
+    const titleTop = async (path) => {
+        const q = await open(path, 1280, 900)
+        const r = await q.evaluate(() => {
+            const h = document.querySelector('.biz-content h1'); const t = document.querySelector('.biz-hubnav')
+            return { top: h ? Math.round(h.getBoundingClientRect().top) : null, tabsUnder: t ? t.getBoundingClientRect().top >= h.getBoundingClientRect().bottom : null }
+        })
+        await q.close()
+        return r
+    }
+    const tops = {}
+    for (const path of ['/portal/bookings', '/portal/clients', '/portal/settings', '/portal/calendar', '/portal/services', '/portal/hours', '/portal/team']) tops[path] = await titleTop(path)
+    const firstTop = tops['/portal/bookings'].top
+    check(Object.values(tops).every((t) => t.top !== null && Math.abs(t.top - firstTop) <= 2), `every owner page title starts on the same line: ${JSON.stringify(tops)}`)
+    check(['/portal/services', '/portal/hours', '/portal/team'].every((k) => tops[k].tabsUnder === true), 'hub tabs sit under the page title')
+
+    p = await open('/portal/calendar', 1280, 900)
+    const daterow = await p.evaluate(() => [...document.querySelectorAll('.biz-datenav button, .biz-datenav a, .biz-datenav__block')].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().height)))
+    check(daterow.length >= 4 && daterow.every((h) => h === 36), `calendar date row: one height with a mouse: ${JSON.stringify(daterow)}`)
+    const nav = await p.evaluate(() => [...document.querySelectorAll('.biz-navlink')].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().height)))
+    check(nav.length >= 5 && nav.every((h) => h === 36), `sidebar items 36 at 1280 by 900: ${JSON.stringify(nav)}`)
+    await p.close()
+    p = await open('/portal/calendar', 1280, 760)
+    const navShort = await p.evaluate(() => [...document.querySelectorAll('.biz-navlink')].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().height)))
+    check(navShort.every((h) => h === 36), `sidebar items stay 36 on a short laptop: ${JSON.stringify(navShort)}`)
+    await p.close()
+
+    p = await open('/portal/settings', 1280, 900)
+    const fields = await p.evaluate(() => [...new Set([...document.querySelectorAll('.ui-input, .biz-input')].filter((e) => e.getClientRects().length).map((e) => getComputedStyle(e).borderTopLeftRadius))])
+    check(fields.length === 1 && fields[0] === '10px', `form fields share one 10px corner: ${JSON.stringify(fields)}`)
+    await p.close()
+    p = await open('/portal/help', 1280, 900)
+    const helpW = await p.evaluate(() => { const k = [...document.querySelectorAll('.lc-help > *')].filter((e) => e.getClientRects().length); return k.length ? Math.max(...k.map((e) => Math.round(e.getBoundingClientRect().width))) : null })
+    check(helpW !== null && helpW <= 760, `Help reads at the form width, 760 at most: ${helpW}`)
+    await p.close()
+    p = await open('/portal/bookings', 1280, 900)
+    const bar = await p.evaluate(() => { const r = document.querySelector('.biz-bkl-row.is-pending'); if (!r) return null; const s = getComputedStyle(r, '::before'); return { top: parseFloat(s.top), bottom: parseFloat(s.bottom), radius: s.borderTopRightRadius, shadow: getComputedStyle(r).boxShadow } })
+    check(bar && bar.top > 0 && bar.bottom > 0 && bar.radius === '3px' && !/inset 3px/.test(bar.shadow), `the waiting bar is inset with round ends, clear of the card's corner: ${JSON.stringify(bar)}`)
+    await p.close()
+    p = await open('/portal', 1280, 1400)
+    const share = await p.evaluate(() => [...document.querySelectorAll('.biz-share__link, .biz-share__actions .ui-btn')].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().height)))
+    const week = await p.evaluate(() => { const w = document.querySelector('.biz-ov__week'); const r = document.querySelector('.biz-ov__week .biz-weekrings'); return w && r ? Math.round(w.getBoundingClientRect().bottom - r.getBoundingClientRect().bottom) : null })
+    check(share.length >= 3 && share.every((h) => h === 36), `Today's share row is one 36 row with a mouse: ${JSON.stringify(share)}`)
+    check(week !== null && week <= 48, `This week holds no empty space under its rings: ${week}px`)
     await p.close()
 
     // Every call screen carries the LocAppoint mark.

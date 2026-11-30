@@ -13,13 +13,6 @@
     min-width: 0;
 }
 
-.biz-calhead__kicker {
-    margin: 0;
-    color: var(--lc-ink-3);
-    font-size: var(--lc-t-label);
-    font-weight: var(--font-weight-semibold);
-}
-
 /* The date is the title: it is what the owner came to look at. */
 .biz-calhead__title {
     margin: 0;
@@ -320,6 +313,12 @@
     font: inherit;
     font-size: var(--lc-t-label);
     cursor: pointer;
+}
+
+/* craft3: inside a chip the time is in the body face at medium weight, not bold code. */
+.biz-cal-needs__item .biz-num {
+    font-family: inherit;
+    font-weight: var(--font-weight-medium);
 }
 
 .biz-cal-needs__item:focus-visible {

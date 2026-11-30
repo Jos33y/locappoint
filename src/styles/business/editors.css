@@ -364,8 +364,9 @@
 
 .biz-svc__chipmeta {
     color: var(--lc-ink-3);
-    font-family: var(--lc-font-mono);
+    /* craft3: a chip speaks in the body face; figures stay even with tabular numbers. */
     font-size: var(--lc-t-micro);
+    font-variant-numeric: tabular-nums;
 }
 
 

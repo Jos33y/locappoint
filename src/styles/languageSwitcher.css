@@ -12,10 +12,13 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
+    /* craft3: 36 tall with an 8px corner, the header's control size. */
+    box-sizing: border-box;
+    min-height: 36px;
+    padding: 0 var(--space-3);
     background: var(--bg-secondary);
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    border-radius: var(--lc-r-sm);
     color: var(--text-primary);
     cursor: pointer;
     transition: background-color var(--transition-fast), border-color var(--transition-fast);

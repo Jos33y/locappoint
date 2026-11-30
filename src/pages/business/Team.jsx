@@ -12,6 +12,7 @@ import {
 } from '../../services/team'
 import '../../styles/business/services-hours.css'
 import '../../styles/business/team.css'
+import HubTabs from '../../components/business/HubTabs'
 
 const DAYS = [1, 2, 3, 4, 5, 6, 0]
 const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -320,6 +321,7 @@ const Team = () => {
         return (
             <div className="biz-page lc-team">
                 <h1 className="biz-page__title">Team</h1>
+                <HubTabs />
                 <p className="lc-team__lead">Only the owner can manage the team.</p>
             </div>
         )
@@ -334,6 +336,7 @@ const Team = () => {
                 </div>
                 {state.status === 'ready' && <Button icon={UserPlus} onClick={() => setAdding(true)}>Add person</Button>}
             </header>
+            <HubTabs />
 
             {state.status === 'loading' && (
                 <div className="lc-team__skel" aria-hidden="true">

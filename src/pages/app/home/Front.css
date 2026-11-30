@@ -97,12 +97,12 @@
     align-items: center;
     gap: var(--space-2);
     max-width: 34rem;
-    min-height: 60px;
-    padding: 6px 6px 6px var(--space-4);
+    /* craft3: the one large search, as in the app: a flat 52 capsule, its button 44, round, 4px in. */
+    min-height: 52px;
+    padding: 3px 3px 3px var(--space-4);
     border: 1px solid var(--lc-line-strong);
-    border-radius: var(--lc-r-lg);
+    border-radius: var(--radius-full);
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
     transition: border-color var(--lc-fast) var(--lc-ease);
 }
 
@@ -137,8 +137,9 @@
 
 .lc-front__ask .lc-home-btn {
     flex: none;
-    min-height: 48px;
+    min-height: 44px;
     padding: 0 var(--space-5);
+    border-radius: var(--radius-full);
 }
 
 /* The owner's door: a second way in, as quiet as a sign on the shop door. */
@@ -403,7 +404,11 @@
     .lc-front__ask {
         flex-wrap: wrap;
         padding: var(--space-2);
+        /* On a phone the button takes its own row: a card, not a capsule. */
+        border-radius: var(--lc-r-lg);
     }
+
+    .lc-front__ask .lc-home-btn { border-radius: var(--lc-r-field); }
 
     .lc-front__askicon {
         margin-left: var(--space-2);

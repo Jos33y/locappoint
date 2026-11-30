@@ -14,6 +14,7 @@ import { ShopPin } from '../../components/business/ShopPin'
 import { districtOf } from '../../constants/locations'
 import '../../styles/business/services-hours.css'
 import '../../styles/business/formats.css'
+import HubTabs from '../../components/business/HubTabs'
 
 const snapshot = (list) => JSON.stringify(list.map((s, i) => ({ id: s.id || null, ...serviceRow(s, i) })))
 
@@ -38,6 +39,7 @@ const LoadingState = () => (
                 <Skeleton width={280} height={14} />
             </div>
         </header>
+        <HubTabs />
         <div className="biz-sh__column">
             {[64, 64, 64].map((h, i) => <Skeleton key={i} height={h} radius={16} />)}
         </div>
@@ -550,6 +552,7 @@ const ServicesPage = () => {
     if (phase === 'failed') {
         return (
             <div className="biz-page biz-sh">
+                <HubTabs />
                 <div className="biz-state" role="alert">
                     <p>We could not load your services. Check your connection and try again.</p>
                     <Button variant="secondary" onClick={load}>Try again</Button>
@@ -570,6 +573,7 @@ const ServicesPage = () => {
                     <Button variant="secondary" size="sm" iconRight={ArrowUpRight} href={pageUrl(shellBusiness.slug)} target="_blank" rel="noopener noreferrer">View live page</Button>
                 </div>
             </header>
+            <HubTabs />
 
             <div className="biz-sh__column">
                 <ServiceEditor

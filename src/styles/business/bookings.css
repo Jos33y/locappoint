@@ -18,7 +18,8 @@
     gap: var(--space-2);
     flex: 1 1 260px;
     max-width: 420px;
-    min-height: 44px;
+    /* craft3: a toolbar search: a capsule, 36 with a mouse, 44 on touch. */
+    min-height: 36px;
     padding: 0 var(--space-3);
     border-radius: var(--radius-full);
     background: var(--lc-card);
@@ -105,7 +106,20 @@
     .biz-bkl-row:hover { background: var(--lc-raised); }
 }
 .biz-bkl-row:focus-visible { outline: 2px solid var(--azure); outline-offset: -2px; }
-.biz-bkl-row.is-pending { box-shadow: inset 3px 0 0 var(--lc-warning); }
+/* craft3: the waiting mark is its own bar, inset from the row's ends with round ends, so it never runs
+   into the card's round corner and thins to a wedge. */
+.biz-bkl-row { position: relative; }
+
+.biz-bkl-row.is-pending::before {
+    content: '';
+    position: absolute;
+    top: var(--space-3);
+    bottom: var(--space-3);
+    left: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--lc-warning);
+}
 .biz-bkl-row.is-cancelled .biz-bkl-row__client,
 .biz-bkl-row.is-cancelled .biz-bkl-row__time { color: var(--lc-ink-3); text-decoration: line-through; }
 
@@ -154,4 +168,10 @@
 @media (pointer: coarse) {
     .biz-bkl__search button { position: relative; }
     .biz-bkl__search button::after { content: ''; position: absolute; inset: -8px; border-radius: inherit; }
+}
+
+@media (pointer: coarse) {
+    .biz-bkl__search { min-height: 44px; }
+
+    .biz-bkl__search input { font-size: 16px; }
 }

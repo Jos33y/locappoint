@@ -23,8 +23,10 @@
     width: auto;
     min-height: 36px;
     padding: 0 10px 0 30px;
-    font-size: 14px;
-    font-weight: 600;
+    /* craft3: a header control, so a small button's corner, size and weight. */
+    border-radius: var(--lc-r-sm);
+    font-size: var(--lc-t-label);
+    font-weight: var(--font-weight-medium);
 }
 
 .lc-city .ui-picker-trigger svg:last-child {
@@ -67,10 +69,21 @@
 
 /* craft1: the compact switch is the disc in a 44px round button; the name is its label. */
 .lc-country.is-compact .ui-picker-trigger {
-    width: 44px;
-    min-height: 44px;
+    /* craft3: the size of the top bar buttons beside it: 40 on a phone, 36 on a desktop, 44 to tap. */
+    position: relative;
+    width: 40px;
+    min-height: 40px;
+    height: 40px;
     padding: 0;
     border-radius: 50%;
+}
+
+@media (min-width: 1024px) {
+    .lc-country.is-compact .ui-picker-trigger { width: 36px; min-height: 36px; height: 36px; }
+}
+
+@media (pointer: coarse) {
+    .lc-country.is-compact .ui-picker-trigger::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; }
 }
 
 .lc-country.is-compact .ui-picker-value,

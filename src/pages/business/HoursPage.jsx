@@ -13,6 +13,7 @@ import { loadSetup, saveHours } from '../../services/setup'
 import { pageUrl } from '../../services/links'
 import { zonedNow } from '../../services/business'
 import '../../styles/business/services-hours.css'
+import HubTabs from '../../components/business/HubTabs'
 
 const snapshot = (week) => JSON.stringify(rowsFromWeek(week))
 
@@ -24,6 +25,7 @@ const LoadingState = () => (
                 <Skeleton width={240} height={14} />
             </div>
         </header>
+        <HubTabs />
         <div className="biz-sh__column">
             <Skeleton height={88} radius={16} />
             <Skeleton height={220} radius={16} />
@@ -88,6 +90,7 @@ const HoursPage = () => {
     if (phase === 'failed') {
         return (
             <div className="biz-page biz-sh">
+                <HubTabs />
                 <div className="biz-state" role="alert">
                     <p>We could not load your hours. Check your connection and try again.</p>
                     <Button variant="secondary" onClick={load}>Try again</Button>
@@ -108,6 +111,7 @@ const HoursPage = () => {
                     <Button variant="secondary" size="sm" iconRight={ArrowUpRight} href={pageUrl(shellBusiness.slug)} target="_blank" rel="noopener noreferrer">View live page</Button>
                 </div>
             </header>
+            <HubTabs />
 
             <div className="biz-sh__column">
                 <HoursEditor week={week} onChange={setWeek} templates={startedEmpty} timeZone={timezone} status={status} weekAt={isDesktop ? 'top' : 'bottom'} />

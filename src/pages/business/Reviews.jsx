@@ -9,6 +9,7 @@ import { USER_ERRORS, shortDate } from '../../services/booking'
 import { shortDay } from '../../services/inbox'
 import '../../styles/reviews.css'
 import '../../styles/business/reviews.css'
+import HubTabs from '../../components/business/HubTabs'
 
 const failMessage = (err, fallback) => (USER_ERRORS.includes(err?.code) && err.message ? err.message : fallback)
 
@@ -185,6 +186,7 @@ const Reviews = () => {
         return (
             <div className="biz-page lc-bizrv">
                 <h1 className="biz-page__title">Reviews</h1>
+                <HubTabs />
                 <p className="lc-bizrv__lead">Only the owner can see and answer reviews.</p>
             </div>
         )
@@ -203,6 +205,7 @@ const Reviews = () => {
                     <p className="lc-bizrv__lead">From clients who booked and came in.</p>
                 </div>
             </header>
+            <HubTabs />
 
             {state.status === 'loading' && (
                 <div className="lc-bizrv__skel" aria-hidden="true">

@@ -370,7 +370,7 @@
 }
 
 @media (hover: none) {
-    .lc-cl-bookings .ui-seg__btn { min-height: 44px; }
+    .lc-cl-bookings .ui-seg__btn { min-height: 38px; }
 }
 
 @media (max-width: 479px) {

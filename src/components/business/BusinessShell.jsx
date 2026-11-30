@@ -17,7 +17,6 @@ import BookingDetailSheet from './BookingDetailSheet'
 import ShareLink from './ShareLink'
 import Tour from './Tour'
 import CommandPalette from './CommandPalette'
-import HubNav from './HubNav'
 import PushSetup from '../common/PushSetup'
 import AccountMenu from './AccountMenu'
 import { useDaylight } from './useDaylight'
@@ -322,7 +321,7 @@ const BusinessShell = () => {
                             </div>
                         ) : value ? (
                             <WorkspaceContext.Provider value={value}>
-                                {hub && <HubNav hub={hub} />}
+                                {/* craft3: each hub page draws its tabs under its own title (HubTabs). */}
                                 <Outlet />
                             </WorkspaceContext.Provider>
                         ) : (

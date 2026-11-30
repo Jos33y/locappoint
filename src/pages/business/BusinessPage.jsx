@@ -23,6 +23,7 @@ import { pageSteps } from '../../services/business'
 import { pageUrl, publicHost } from '../../services/links'
 import { areaName } from '../../components/business/public/area'
 import '../../styles/business/business-page.css'
+import HubTabs from '../../components/business/HubTabs'
 
 const CUTOFFS = [
     { value: 0, label: 'Up to the start time' },
@@ -446,6 +447,7 @@ const LoadingState = () => (
                 <Skeleton width={260} height={14} />
             </div>
         </header>
+        <HubTabs />
         <Skeleton height={320} radius={24} />
         <div className="biz-bp__main">
             {[180, 240].map((h) => <Skeleton key={h} height={h} radius={16} />)}
@@ -657,6 +659,7 @@ const BusinessPage = () => {
                     <Button variant="secondary" size="sm" iconRight={ArrowUpRight} href={link} target="_blank" rel="noopener noreferrer">View live page</Button>
                 </div>
             </header>
+            <HubTabs />
 
 
             <div className="biz-bp__body">

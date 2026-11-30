@@ -6,6 +6,7 @@ import { Button, Card, Stat, Status } from '../../components/ui'
 import '../../styles/business/support.css'
 import { pageUrl } from '../../services/links'
 import { bookOnWhatsApp, loadBookNumber, showNumber } from '../../services/whatsapp'
+import HubTabs from '../../components/business/HubTabs'
 
 const Channels = () => {
     const { business, notify } = useWorkspace()
@@ -84,6 +85,7 @@ const Channels = () => {
                 </div>
                 <Stat label="Live now" value={`${live} of ${channels.length}`} size="sm" animate={false} />
             </header>
+            <HubTabs />
 
             <div className="lc-channels__list">
                 {channels.map(({ key, icon: Icon, name, body, status, action, detail }) => (
