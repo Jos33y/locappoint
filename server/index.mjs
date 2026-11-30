@@ -164,7 +164,9 @@ const handle = async (req, res) => {
     const file = pathname !== '/' && !pathname.endsWith('/') && staticFile(pathname.replace(/^\/+/, ''))
     if (file) {
         const immutable = pathname.startsWith('/assets/')
-        return send(req, res, 200, file.type, file.body, { 'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'public, max-age=3600' })
+        // ring1 part 2: the notification script is checked on every visit, so a new one reaches browsers at once.
+        const fresh = pathname === '/push-sw.js'
+        return send(req, res, 200, file.type, file.body, { 'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : fresh ? 'no-cache' : 'public, max-age=3600' })
     }
     // A missing file (an old chunk, a typo'd image) is a real 404, not the app.
     if (path.extname(pathname)) return send(req, res, 404, 'text/plain; charset=utf-8', 'Not found', { 'Cache-Control': 'no-store' })

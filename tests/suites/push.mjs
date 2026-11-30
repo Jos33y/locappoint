@@ -97,6 +97,10 @@ export default async ({ browser, url, check, server, root }) => {
         check(msg?.to === 'https://fcm.googleapis.com/v1/projects/locappoint-test/messages:send' && msg.init.headers.Authorization === 'Bearer ya29.test', 'the push goes to this project with the token')
         check(body.token === 'phone-token-1' && body.notification.title === 'New booking' && body.data.link === '/portal/calendar?booking=appt-1', 'it carries the words and the link to open')
         check(body.android.notification.channel_id === 'bookings' && body.android.notification.icon === 'ic_stat_locappoint' && body.android.notification.tag === 'appt-1' && body.android.priority === 'HIGH', 'Android shows it on the Bookings channel with our icon, one per booking')
+        check(body.webpush?.headers?.Urgency === 'high' && body.webpush.headers.TTL === '86400' && body.data.tag === 'appt-1', 'browsers get it at once, kept for a day, one per booking')
+        await sendPush(acct, 'browser-token-1', renderPush(row('visit_call', 'business', { from_name: 'Ana Silva', service_name: 'Haircut', time: '15:00', call: 'appt-1' })), { kind: 'visit_call', tag: 'appt-1' })
+        const callMsg = JSON.parse(sent.filter((s) => s.to.includes('fcm.googleapis.com')).pop().init.body).message
+        check(callMsg.webpush.headers.TTL === '60' && callMsg.data.kind === 'visit_call', 'a call push to a browser is dropped after a minute: a late ring helps no one')
         check(first.ok === true, 'a delivered push reports success')
         await sendPush(acct, 'phone-token-2', push, { kind: 'booking_new', tag: 'appt-1' })
         check(sent.filter((s) => s.to.startsWith('https://oauth2')).length === 1, 'the Google token is reused, not fetched per push')
@@ -258,4 +262,65 @@ export default async ({ browser, url, check, server, root }) => {
         check(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && Boolean(document.querySelector('.lc-sys-push__acts'))), `the ask fits at ${w}px`)
         await p.close()
     }
+
+    // ring1 part 2: browsers. The same ask and switch, from the second day; Apple's rule said on iPhone.
+    const worker = fs.readFileSync(path.join(root, 'public', 'push-sw.js'), 'utf8')
+    check(/addEventListener\('push'/.test(worker) && /showNotification/.test(worker) && /visibilityState === 'visible'/.test(worker), 'the background script shows each push, unless LocAppoint is open and in view')
+    check(/requireInteraction: call/.test(worker) && /locappoint:open/.test(worker) && /openWindow/.test(worker), 'a call stays until acted on; a tap opens LocAppoint where it is, or a new tab')
+    check(!/addEventListener\('fetch'/.test(worker), 'it never touches how pages load')
+    const conf = fs.readFileSync(path.join(root, 'src', 'config', 'webPush.js'), 'utf8')
+    check(/projectId: 'locappoint-1e27f'/.test(conf) && !/measurementId|analytics/i.test(conf.replace(/No analytics/, '')), 'the browser config is messaging only, no analytics')
+
+    p = await open('/portal', 1280, 900, '&webpush=prompt')
+    await wait(1800)
+    check(/Turn on notifications/.test(await sheet(p)) && /even with LocAppoint closed/.test(await sheet(p)), `a browser is asked, in browser words: ${(await sheet(p)).slice(0, 160)}`)
+    check((await p.evaluate(() => window.__webCalls.length)) === 0, 'the browser prompt waits for a yes')
+    await sheetBtn(p, 'Turn on')
+    await wait(600)
+    check((await p.evaluate(() => window.__webCalls.join(','))) === 'request,token', `then the browser asks and signs up: ${await p.evaluate(() => window.__webCalls.join(','))}`)
+    const webSaved = await rpcs(p, 'register_push_token')
+    check(webSaved.length === 1 && webSaved[0].p_platform === 'web' && webSaved[0].p_token === 'fake-web-token-0123456789abcdef', `the browser is saved as web: ${JSON.stringify(webSaved)}`)
+    await p.evaluate(() => window.__webTap('/portal/calendar?booking=a1'))
+    await wait(400)
+    check(await p.evaluate(() => window.__path === '/portal/calendar'), 'a tapped browser notification opens the booking')
+    await p.close()
+
+    p = await open('/portal', 1280, 900, '&webpush=prompt&newuser=1&firstday=1')
+    await wait(1800)
+    check(!(await sheet(p)), 'someone who joined today is not asked on their first visit')
+    await p.close()
+
+    p = await open('/client', 390, 844, '&webpush=prompt&nobiz=1')
+    await wait(1800)
+    check(/a reminder the day before and two hours before/.test(await sheet(p)), 'a client in a browser is asked in their own words')
+    await p.close()
+
+    p = await open('/portal', 1280, 900, '&webpush=granted')
+    await wait(600)
+    check(!(await sheet(p)) && (await rpcs(p, 'register_push_token')).some((a) => a.p_platform === 'web'), 'a browser already allowed connects without asking')
+    await p.close()
+
+    const webRow = (pg) => pg.evaluate(() => {
+        const t = [...document.querySelectorAll('.biz-st__rowtitle')].find((e) => /Notifications on this browser/.test(e.textContent))
+        const r = t?.closest('.biz-st__row')
+        const s = r?.querySelector('[role="switch"]')
+        return r ? { text: r.textContent, on: s?.getAttribute('aria-checked'), disabled: s?.disabled, label: s?.getAttribute('aria-label') } : null
+    })
+    p = await open('/portal/settings', 1280, 900, '&webpush=prompt&asked=1')
+    r = await webRow(p)
+    check(r?.on === 'false' && /New bookings, changes and calls reach this browser, even with LocAppoint closed\./.test(r.text) && r.label === 'Notifications on this browser', `Settings has the browser's own switch: ${JSON.stringify(r)}`)
+    await p.evaluate(() => document.querySelector('[role="switch"][aria-label="Notifications on this browser"]').click())
+    await wait(600)
+    check((await webRow(p))?.on === 'true' && (await p.evaluate(() => window.__webCalls.join(','))) === 'request,token', 'switching it on asks the browser, then turns on')
+    await p.close()
+
+    p = await open('/portal/settings', 1280, 900, '&webpush=denied&asked=1')
+    r = await webRow(p)
+    check(r?.disabled === true && /Blocked in this browser\. Click the lock next to the address, then allow notifications\./.test(r.text), 'blocked in the browser says where to fix it')
+    await p.close()
+
+    p = await open('/client/profile', 390, 844, '&webpush=ios&nobiz=1')
+    r = await webRow(p)
+    check(/On iPhone, add LocAppoint to your Home Screen first: tap Share, then Add to Home Screen\. Then turn notifications on here\./.test(r?.text || '') && r.on === undefined, `an iPhone browser is told Apple's way: ${r?.text}`)
+    await p.close()
 }

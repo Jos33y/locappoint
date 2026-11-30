@@ -29,6 +29,8 @@ export const BUILT = [
             'On my way: minutes, never a position',
             'Chat with the business in every booking, with or without an account',
             'Call the business about a visit through LocAppoint, no numbers needed',
+            'A call rings in any open LocAppoint tab; unanswered, it shows as a missed call',
+            'Notifications in the browser on computers and Android, and on iPhone from the Home Screen',
             'Video or audio calls for online bookings, nothing recorded',
         ],
     },

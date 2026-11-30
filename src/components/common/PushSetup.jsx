@@ -4,12 +4,17 @@ import { BellRing } from 'lucide-react'
 import { Button, PopAbove, Sheet } from '../ui'
 import { useAuth } from '../../hooks/useAuth'
 import { isNative } from '../../services/native'
-import { askPush, markAsked, onPushOpen, pushAvailable, pushPermission, setPushEnabled, startPush, wasAsked } from '../../services/push'
+import { askPush, markAsked, needsHomeScreen, onPushOpen, pastFirstDay, pushAvailable, pushOnWeb, pushPermission, setPushEnabled, startPush, wasAsked } from '../../services/push'
 import '../../styles/system.css'
 
 const COPY = {
     business: 'New bookings, requests, moves and cancellations reach your phone the moment they happen, even with the app closed.',
     client: 'Your confirmations, any change from the business, and a reminder the day before and two hours before.',
+}
+// ring1 part 2: in a browser.
+const WEB_COPY = {
+    business: 'New bookings, requests, moves and cancellations reach you the moment they happen, even with LocAppoint closed.',
+    client: COPY.client,
 }
 
 // Mounted in the portal and client shells: connects this phone, opens tapped notifications,
@@ -33,10 +38,11 @@ const PushSetup = ({ audience, hold = false }) => {
         pushPermission().then((state) => {
             if (cancelled) return
             if (state === 'granted') startPush().catch((err) => console.warn('Notifications could not start:', err))
-            else if (String(state).startsWith('prompt') && !wasAsked() && !off && !hold && !settingUp) timer = setTimeout(() => setAsking(true), 1500)
+            else if (String(state).startsWith('prompt') && !wasAsked() && !off && !hold && !settingUp
+                && (!pushOnWeb() || pastFirstDay(userProfile?.created_at))) timer = setTimeout(() => setAsking(true), 1500)
         })
         return () => { cancelled = true; clearTimeout(timer) }
-    }, [userId, off, hold, settingUp])
+    }, [userId, off, hold, settingUp]) // eslint-disable-line react-hooks/exhaustive-deps
 
     const later = () => {
         markAsked()
@@ -68,7 +74,7 @@ const PushSetup = ({ audience, hold = false }) => {
         >
             <div className="lc-sys-push">
                 <span className="lc-sys-push__icon" aria-hidden="true"><BellRing size={26} /></span>
-                <p className="lc-sys-push__text">{COPY[audience] || COPY.client}</p>
+                <p className="lc-sys-push__text">{(pushOnWeb() ? WEB_COPY : COPY)[audience] || COPY.client}</p>
                 <p className="lc-sys-push__note">Change it any time in <Link to={audience === 'business' ? '/portal/settings' : '/client/profile'} onClick={later}>Settings</Link>.</p>
             </div>
         </Sheet>
@@ -94,6 +100,10 @@ export const PushRow = ({ Row }) => {
     // profile1: say what this phone can do. An iPhone has no LocAppoint app yet, so it is not sent to
     // the Android one; a computer is told the app is for the phone.
     if (!available) {
+        // ring1 part 2: Apple lets a website notify only from the Home Screen.
+        if (needsHomeScreen()) {
+            return <Row title="Notifications on this browser" detail="On iPhone, add LocAppoint to your Home Screen first: tap Share, then Add to Home Screen. Then turn notifications on here." />
+        }
         const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
         const android = /Android/.test(navigator.userAgent)
         if (iphone || isNative()) {
@@ -136,19 +146,28 @@ export const PushRow = ({ Row }) => {
         setBusy(false)
     }
 
-    const detail = blocked
-        ? 'Blocked on this phone. Open your phone\'s Settings, then Apps, LocAppoint, Notifications, and allow them.'
-        : 'Bookings and changes on this phone, the moment they happen.'
+    const browser = pushOnWeb()
+    const title = browser ? 'Notifications on this browser' : 'Phone notifications'
+    const detail = browser
+        ? blocked
+            ? 'Blocked in this browser. Click the lock next to the address, then allow notifications.'
+            : 'New bookings, changes and calls reach this browser, even with LocAppoint closed.'
+        : blocked
+            ? 'Blocked on this phone. Open your phone\'s Settings, then Apps, LocAppoint, Notifications, and allow them.'
+            : 'Bookings and changes on this phone, the moment they happen.'
+    // On an Android browser the app is still the better way, so it stays offered beside the switch.
+    const androidBrowser = browser && /Android/.test(navigator.userAgent)
 
     return (
-        <Row title="Phone notifications" detail={detail}>
+        <Row title={title} detail={detail}>
+            {androidBrowser && <Link to="/app" className="lc-sys-push__get">Get the app</Link>}
             {/* clean3b: a switch that did not save says so above itself. */}
             <PopAbove end alert={error ? { tone: 'danger', title: error } : null} onClose={() => setError('')}>
             <button
                 type="button"
                 role="switch"
                 aria-checked={showing}
-                aria-label="Phone notifications"
+                aria-label={title}
                 disabled={busy || blocked}
                 className={`ui-switch${showing ? ' is-on' : ''}`}
                 onClick={toggle}

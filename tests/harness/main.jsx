@@ -123,6 +123,29 @@ if (params.get('push')) {
   window.__pushTap = (link) => handlers.pushNotificationActionPerformed?.({ notification: { data: { link } } })
   try { if (params.get('asked') === '1') localStorage.setItem('locappoint_push_asked', '1'); else localStorage.removeItem('locappoint_push_asked') } catch { /* noop */ }
 }
+// ring1 part 2: the browser's notifications. Off unless asked for, so no test meets a real prompt.
+// ?webpush=prompt|granted|denied stands in for a browser that can; ?webpush=ios for an iPhone browser
+// not on the Home Screen; ?webanswer= is what the person picks; window.__webTap(link) is a tapped one.
+{
+  const asked = params.get('webpush')
+  let state = asked === 'prompt' ? 'default' : asked
+  window.__webCalls = []
+  window.__locaWebPush = asked && asked !== 'ios'
+    ? {
+        supported: true,
+        get permission() { return state },
+        request: async () => { window.__webCalls.push('request'); state = params.get('webanswer') || 'granted'; return state },
+        token: async () => { window.__webCalls.push('token'); return 'fake-web-token-0123456789abcdef' },
+        listen: (fn) => { window.__webTap = fn },
+      }
+    : { supported: false, ios: asked === 'ios' }
+  if (asked) {
+    try {
+      if (params.get('asked') === '1') localStorage.setItem('locappoint_push_asked', '1'); else localStorage.removeItem('locappoint_push_asked')
+      if (params.get('firstday') === '1') localStorage.removeItem('locappoint_first_seen')
+    } catch { /* noop */ }
+  }
+}
 if (params.has('installed')) window.__locaAppVersion = params.get('installed')
 if (params.has('release')) window.__locaRelease = params.get('release') === 'none' ? null : { version: '1.0.7', file: 'locappoint-1.0.7.apk', size: 6291456 }
 window.__QRCode = QRCode
@@ -160,7 +183,7 @@ const Auth = ({ children }) => {
   const [mode, setMode] = useState('business')
   const value = useMemo(() => ({
     user: params.has('guest') ? null : { id: 'u1', email: params.get('email') || 'milesfarra@gmail.com' },
-    userProfile: params.has('guest') ? null : { id: 'u1', email: params.get('email') || 'milesfarra@gmail.com', full_name: params.has('noname') ? '' : 'Miles Farra', created_at: '2026-03-14T10:00:00Z', ...(params.get('pushoff') === '1' ? { push_enabled: false } : {}) },
+    userProfile: params.has('guest') ? null : { id: 'u1', email: params.get('email') || 'milesfarra@gmail.com', full_name: params.has('noname') ? '' : 'Miles Farra', created_at: params.get('newuser') === '1' ? new Date().toISOString() : '2026-03-14T10:00:00Z', ...(params.get('pushoff') === '1' ? { push_enabled: false } : {}) },
     business: params.has('nobiz') ? null : params.get('staff') === '1' ? { ...DATA.businesses[0], staff: true } : DATA.businesses[0],
     loading: false,
     mode, setMode,

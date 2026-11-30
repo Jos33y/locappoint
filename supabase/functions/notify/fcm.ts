@@ -62,13 +62,16 @@ export const sendPush = async (a: Account, token: string, push: Push, extra: { k
             message: {
                 token,
                 notification: { title: push.title, body: push.body },
-                data: { link: push.link, kind: extra.kind },
+                data: { link: push.link, kind: extra.kind, tag: extra.tag },
                 android: {
                     priority: 'HIGH',
                     // One booking keeps one notification: a move replaces the earlier news about it.
                     notification: { channel_id: 'bookings', icon: 'ic_stat_locappoint', color: '#2D7FF0', tag: extra.tag },
                 },
                 apns: { payload: { aps: { sound: 'default', 'thread-id': extra.tag } } },
+                // ring1 part 2: browsers. public/push-sw.js shows it; a call is worth nothing a minute
+                // later, other news keeps for a day.
+                webpush: { headers: { Urgency: 'high', TTL: extra.kind === 'visit_call' ? '60' : '86400' } },
             },
         }),
     })

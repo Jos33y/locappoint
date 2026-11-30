@@ -1,4 +1,4 @@
-export const LEGAL_UPDATED = '26 November 2026'
+export const LEGAL_UPDATED = '30 November 2026'
 
 export const PENDING = 'Published before public launch'
 
@@ -68,7 +68,7 @@ export const SUBPROCESSORS = [
     },
     {
         name: 'Google (Firebase Cloud Messaging)',
-        purpose: 'Delivers push notifications to the app',
+        purpose: 'Delivers push notifications to the app, and to browsers where notifications are turned on',
         data: 'Device token, notification text such as a booking time or the start of a chat message',
         location: 'United States',
         status: 'Active',

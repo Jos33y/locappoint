@@ -34,6 +34,9 @@ const ESSENTIAL_APP = [
     { name: 'i18nextLng', type: 'Local storage', purpose: 'Remembers the language you chose', kept: 'Until you clear it' },
     { name: 'locappoint_mode', type: 'Local storage', purpose: 'Opens the side you used last: Booking or My business', kept: 'Until you clear it' },
     { name: 'locappoint_tour_done', type: 'Local storage', purpose: 'Remembers that you have seen the dashboard tour', kept: 'Until you clear it' },
+    { name: 'locappoint_push_asked', type: 'Local storage', purpose: 'Remembers that we asked about notifications, so we ask once', kept: 'Until you clear it' },
+    { name: 'locappoint_first_seen', type: 'Local storage', purpose: 'Remembers the day you first used LocAppoint in this browser, so we never ask about notifications on the first visit', kept: 'Until you clear it' },
+    { name: 'firebase-messaging-database, firebase-installations-database', type: 'IndexedDB', purpose: 'Only once you turn on notifications in a browser: lets Google Firebase deliver them', kept: 'Until you turn notifications off or clear site data' },
     { name: 'locappoint_reloaded_at', type: 'Session storage', purpose: 'Reloads the page once after we release an update, and never twice in a row', kept: 'Until you close the tab' },
 ]
 
