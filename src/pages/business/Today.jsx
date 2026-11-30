@@ -464,7 +464,7 @@ const Today = () => {
 
                 <aside className="biz-ov__side">
                     {isOwner && !fresh && <ReviewsCard reviews={reviews} />}
-                    {(isOwner || !fresh) && <PageCard business={business} stats={isOwner ? pageStats : null} share={!fresh} />}
+                    {(isOwner || !fresh) && <PageCard business={business} stats={isOwner ? pageStats : null} share={!fresh} onPoster={() => setPoster(true)} />}
                 </aside>
             </div>
             )}

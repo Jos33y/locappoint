@@ -333,7 +333,8 @@ export default async ({ browser, url, check }) => {
         free: [...document.querySelectorAll('.biz-rail__free')].map((b) => b.getAttribute('aria-label')),
     }))
     check(cal.title === 'Friday 16 October', `the date is the title: ${cal.title}`)
-    check(/^Open 09:00 to 19:00\. 2 bookings, 1 to confirm/.test(cal.sum), `the day in one line: ${cal.sum}`)
+    // nav1: the day says when it is in words first (Today, Tomorrow, Yesterday).
+    check(/^(Today|Tomorrow|Yesterday)?\.? ?Open 09:00 to 19:00\. 2 bookings, 1 to confirm/.test(cal.sum), `the day in one line: ${cal.sum}`)
     check(cal.picker === 'date' && cal.shown <= 1, 'the date picker sits behind its icon, no US-format field')
     check(cal.free.some((l) => /Free 15:20 to 19:00/.test(l)) && !cal.free.some((l) => /09:00/.test(l)), `free time from now on, bookable: ${cal.free.join(' | ')}`)
     await p.evaluate(() => [...document.querySelectorAll('.biz-rail__free')].pop()?.click())
@@ -359,7 +360,8 @@ export default async ({ browser, url, check }) => {
             overflow: document.documentElement.scrollWidth > window.innerWidth,
             ring: document.querySelector('.biz-ring')?.getBoundingClientRect().right <= window.innerWidth,
             clipped: [...document.querySelectorAll('.biz-ovpanel, .biz-ovcard')].some((el) => el.scrollWidth > el.clientWidth + 1),
-            tabs: [...document.querySelectorAll('.biz-tab')].map((t) => t.textContent.trim() || t.getAttribute('aria-label')).join('|'),
+            // nav1: the tablet rail's places are in the bar too, hidden on a phone; count what shows.
+            tabs: [...document.querySelectorAll('.biz-tab')].filter((t) => t.getClientRects().length).map((t) => t.textContent.trim() || t.getAttribute('aria-label')).join('|'),
         }))
         check(!r.overflow && r.ring && !r.clipped, `overview fits at ${w}px`)
         // craft1: New booking sits in the middle of the bar.

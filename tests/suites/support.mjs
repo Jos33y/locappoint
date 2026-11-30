@@ -19,7 +19,8 @@ export default async ({ browser, url, check }) => {
 
     // Support has its own row in the sidebar, under a line, with replies not yet read
     let p = await open('/portal')
-    check(await p.evaluate(() => Boolean(document.querySelector('.biz-sidebar .biz-navgroup--support a[href="/portal/support"]'))), 'Support is in the sidebar on its own')
+    // nav1: Help is in the sidebar on its own and carries Support's replies.
+    check(await p.evaluate(() => Boolean(document.querySelector('.biz-sidebar .biz-navgroup--support a[href="/portal/help"]'))), 'Help is in the sidebar on its own')
     await p.close()
 
     // Bookings: every booking as a list, tap one to open the same sheet as the calendar

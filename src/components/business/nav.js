@@ -1,4 +1,4 @@
-import { BadgeCheck, Bell, Bot, CalendarDays, ChartColumn, Clock, Gift, Images, Inbox, LifeBuoy, ListChecks, Radio, Rocket, Scissors, Settings, Sprout, Star, Store, Sun, Users, UsersRound, Wallet } from 'lucide-react'
+import { BadgeCheck, Banknote, Bell, Bot, CalendarDays, ChartColumn, Clock, Gift, Images, Inbox, LifeBuoy, ListChecks, Rocket, Scissors, Settings, Share2, Sprout, Star, Store, Sun, Users, UsersRound, Wallet } from 'lucide-react'
 
 export const NAV_GROUPS = [
     {
@@ -12,32 +12,45 @@ export const NAV_GROUPS = [
     },
 ]
 
+// nav1 (doc 45): one map on every screen. What clients see and book; the money; getting found and
+// trusted. Each hub's pages are tabs on the page and, on a laptop, rows under the open hub.
 export const HUBS = [
     {
         id: 'business',
         label: 'Your business',
+        short: 'Business',
         icon: Store,
         tour: 'business',
         pages: [
-            { to: '/portal/page', label: 'Page', name: 'Business page', icon: Store, keywords: ['profile', 'photos', 'logo', 'cover', 'address', 'description'] },
-            { to: '/portal/services', label: 'Services', name: 'Services', icon: Scissors, keywords: ['prices', 'menu', 'duration'] },
+            { to: '/portal/page', label: 'Page', name: 'Business page', icon: Store, keywords: ['profile', 'photos', 'logo', 'cover', 'address', 'description', 'pause'] },
+            { to: '/portal/services', label: 'Services', name: 'Services', icon: Scissors, keywords: ['prices', 'menu', 'duration', 'travel fee', 'areas'] },
+            { to: '/portal/hours', label: 'Hours', name: 'Opening hours', icon: Clock, keywords: ['schedule', 'open', 'closed', 'lunch', 'holiday', 'closed dates'] },
+            { to: '/portal/team', label: 'Team', name: 'Team', icon: UsersRound, keywords: ['staff', 'barbers', 'people', 'login'] },
             // gallery1: past work under the services on the public page.
             { to: '/portal/gallery', label: 'Gallery', name: 'Work gallery', icon: Images, keywords: ['photos', 'pictures', 'portfolio', 'past work', 'styles'] },
-            { to: '/portal/hours', label: 'Hours', name: 'Opening hours', icon: Clock, keywords: ['schedule', 'open', 'closed', 'lunch'] },
-            { to: '/portal/team', label: 'Team', name: 'Team', icon: UsersRound, keywords: ['staff', 'barbers', 'people', 'login'] },
-            { to: '/portal/payments', label: 'Payments', name: 'Payments', icon: Wallet, keywords: ['payouts', 'getting paid', 'bank', 'iban', 'stripe', 'paystack', 'money'] },
-            { to: '/portal/verified', label: 'Verified', name: 'Verified badge', icon: BadgeCheck, keywords: ['gold badge', 'verify', 'id check', 'trust', 'badge'] },
+        ],
+    },
+    {
+        id: 'money',
+        label: 'Money',
+        short: 'Money',
+        icon: Banknote,
+        tour: 'money',
+        pages: [
+            { to: '/portal/insights', label: 'Insights', name: 'Insights', icon: ChartColumn, keywords: ['money', 'earned', 'stats', 'reports', 'visits', 'busiest', 'statement'] },
+            { to: '/portal/payments', label: 'Payments', name: 'Payments', icon: Wallet, keywords: ['payouts', 'getting paid', 'bank', 'iban', 'stripe', 'paystack'] },
         ],
     },
     {
         id: 'grow',
         label: 'Grow',
+        short: 'Grow',
         icon: Sprout,
         tour: 'grow',
         pages: [
-            { to: '/portal/channels', label: 'Channels', name: 'Channels', icon: Radio, keywords: ['link', 'whatsapp', 'google', 'qr'] },
-            { to: '/portal/insights', label: 'Insights', name: 'Insights', icon: ChartColumn, keywords: ['money', 'stats', 'reports', 'visits', 'busiest'] },
+            { to: '/portal/channels', label: 'Share', name: 'Share', icon: Share2, keywords: ['link', 'booking link', 'whatsapp', 'google', 'qr', 'poster', 'channels'] },
             { to: '/portal/reviews', label: 'Reviews', name: 'Reviews', icon: Star, keywords: ['ratings', 'stars', 'reply'] },
+            { to: '/portal/verified', label: 'Verified', name: 'Verified badge', icon: BadgeCheck, keywords: ['gold badge', 'verify', 'id check', 'trust', 'badge'] },
             { to: '/portal/invite', label: 'Invite', name: 'Invite a business', icon: Gift, keywords: ['referral', 'points', 'invite'] },
         ],
     },
@@ -49,8 +62,8 @@ export const NAV_FOOT = [
     { to: '/portal/support', label: 'Support', icon: Inbox, keywords: ['ticket', 'report', 'problem', 'contact', 'refund'] },
 ]
 
-// Support sits in the sidebar on its own, always in view: in this business people need to reach us fast.
-export const SUPPORT_NAV = { to: '/portal/support', label: 'Support', icon: LifeBuoy, tour: 'support' }
+// nav1: Help is one place, always in view: answers, Support with its replies, and the tour.
+export const HELP_NAV = { to: '/portal/help', label: 'Help', icon: LifeBuoy, tour: 'help', also: ['/portal/support'] }
 
 export const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.items)
 
@@ -122,7 +135,8 @@ export const TOUR_STEPS = [
     { target: 'new', title: 'Add a booking in seconds', body: 'Phone call or walk-in? Tap here, pick a time, type a name. That is it.' },
     { target: 'calendar', title: 'Plan ahead', body: 'See any day or the whole week. Tap a booking to confirm, move or cancel it.' },
     { target: 'more', title: 'Everything else lives here', body: 'Your page, services, hours, channels, help and settings. Your setup progress is at the top.' },
-    { target: 'business', title: 'Your business', body: 'Your page, services, hours, team and payments, in one place. Clients book from what you set here.' },
-    { target: 'grow', title: 'Get booked in more places', body: 'Your link today; WhatsApp, Google Maps and AI assistants as they come online. Reviews and insights land here too.' },
-    { target: 'account', title: 'Help is under your name', body: 'Help, settings and switching to Booking live here. You can replay this tour from here any time.' },
+    { target: 'business', title: 'Your business', body: 'Your page, services, hours, team and gallery. Clients book from what you set here.' },
+    { target: 'money', title: 'Your money', body: 'What you earned, what is still to come, and when you get paid.' },
+    { target: 'grow', title: 'Get booked in more places', body: 'Share your link and QR poster, answer reviews, earn the Verified badge and invite other businesses.' },
+    { target: 'help', title: 'Help is always here', body: 'Answers, Support and this tour. Settings and switching to Booking are under your name.' },
 ]

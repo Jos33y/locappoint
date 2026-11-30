@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation, useSearchParams } from 'react-router-dom'
-import { ArrowLeftRight, ChevronRight, CirclePlay, Clock, LogOut, Menu, Plus, Search, Settings, Share2 } from 'lucide-react'
+import { ArrowLeftRight, ChevronRight, CirclePlay, Clock, LifeBuoy, LogOut, Menu, Plus, Search, Settings, Share2 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { loadBooking, loadWorkspace, pageStrength } from '../../services/business'
 import { describeItem } from '../../services/inbox'
 import { InboxProvider } from '../inbox/InboxContext'
 import { InboxBell } from '../inbox/InboxBell'
 import { WorkspaceContext } from './WorkspaceContext'
-import { HUBS, NAV_FOOT, NAV_ITEMS, SUPPORT_NAV, hubFor, staffCanSee } from './nav'
+import { HELP_NAV, HUBS, NAV_ITEMS, hubFor, staffCanSee } from './nav'
 import { useSupportUnread } from '../support/useSupportUnread'
 import { BrandLoader, Mark, Ring, Wordmark } from './Brand'
 import { BusinessMark } from '../brand/BusinessFace'
@@ -15,6 +15,8 @@ import { Button, Sheet } from '../ui'
 import NewBookingSheet from './NewBookingSheet'
 import BookingDetailSheet from './BookingDetailSheet'
 import ShareLink from './ShareLink'
+import PosterSheet from './PosterSheet'
+import { pageUrl } from '../../services/links'
 import Tour from './Tour'
 import CommandPalette from './CommandPalette'
 import PushSetup from '../common/PushSetup'
@@ -46,26 +48,61 @@ const ShellSkeleton = () => (
     </div>
 )
 
+// nav1: the tablet rail's order. Phone bar keeps its own (Today, Calendar, New booking, Clients, More).
+const RAIL_ORDER = { '/portal': 1, '/portal/calendar': 2, '/portal/bookings': 3, '/portal/clients': 4 }
+
 const TOUR_KEY = 'locappoint_tour_done'
 
 const tourSeen = () => {
     try { return localStorage.getItem(TOUR_KEY) === '1' } catch { return true }
 }
 
+// nav1: the open hub lists its pages under it; the others stay one row.
 const HubLink = ({ hub, active }) => {
     const Icon = hub.icon
     return (
-        <Link
-            to={hub.pages[0].to}
-            className={`biz-navlink${active ? ' active' : ''}`}
-            aria-current={active ? 'page' : undefined}
-            data-tour={hub.tour}
-        >
-            <Icon size={18} aria-hidden="true" />
-            <span className="biz-navlink__label">{hub.label}</span>
+        <>
+            <Link
+                to={hub.pages[0].to}
+                className={`biz-navlink${active ? ' active is-open' : ''}`}
+                aria-current={active ? 'true' : undefined}
+                aria-expanded={active}
+                data-tour={hub.tour}
+            >
+                <Icon size={18} aria-hidden="true" />
+                <span className="biz-navlink__label">{hub.label}</span>
+            </Link>
+            {active && (
+                <div className="biz-navsub" role="group" aria-label={hub.label}>
+                    {hub.pages.map((page) => (
+                        <NavLink key={page.to} to={page.to} className="biz-navsub__link">{page.name}</NavLink>
+                    ))}
+                </div>
+            )}
+        </>
+    )
+}
+
+// nav1: Help is lit for Help and for Support, and carries Support's unread replies.
+const HelpLink = ({ pathname, count, onClick, compact = false }) => {
+    const Icon = HELP_NAV.icon
+    const on = pathname === HELP_NAV.to || HELP_NAV.also.some((p) => pathname.startsWith(p))
+    return (
+        <Link to={HELP_NAV.to} className={`biz-navlink${on ? ' active' : ''}`} aria-current={on ? 'page' : undefined} onClick={onClick} data-tour={compact ? undefined : HELP_NAV.tour}>
+            <Icon size={compact ? 20 : 18} aria-hidden="true" />
+            <span className="biz-navlink__label">{HELP_NAV.label}</span>
+            {count > 0 && <span className="biz-navlink__count" aria-label={`${count} new ${count === 1 ? 'reply' : 'replies'}`}>{count}</span>}
         </Link>
     )
 }
+
+// nav1: More on a phone is one screen: icon tiles with short labels, full names for screen readers.
+const Tile = ({ to, label, name, icon: Icon, onClick }) => (
+    <NavLink to={to} className="biz-tile" aria-label={name || label} title={name || label} onClick={onClick}>
+        <Icon size={22} aria-hidden="true" />
+        <span className="biz-tile__label">{label}</span>
+    </NavLink>
+)
 
 const StartRow = ({ strength }) => (
     <NavLink to="/portal/start" className="biz-navlink biz-startrow" data-tour="start">
@@ -117,6 +154,7 @@ const BusinessShell = () => {
     const [openBookingRow, setOpenBookingRow] = useState(null)
     const [moreOpen, setMoreOpen] = useState(false)
     const [shareOpen, setShareOpen] = useState(false)
+    const [posterOpen, setPosterOpen] = useState(false)
     const [tourOpen, setTourOpen] = useState(false)
     const [cmdOpen, setCmdOpen] = useState(false)
     const [toast, setToast] = useState(null)
@@ -249,6 +287,10 @@ const BusinessShell = () => {
     const strength = value?.strength
     const setupOpen = !staffOnly && Boolean(strength && strength.percent < 100)
     const hub = hubFor(location.pathname)
+    const helpOpen = location.pathname.startsWith('/portal/help') || location.pathname.startsWith('/portal/support')
+    // nav1: pages the tablet rail names itself. On a phone More is lit for them (they live in More);
+    // on the rail they are lit where they are, so More is marked to stay dark there (CSS).
+    const railNamed = Boolean(hub) || helpOpen || location.pathname.startsWith('/portal/bookings')
 
     return (
         <InboxProvider audience="business" onArrive={onArrive}>
@@ -278,13 +320,13 @@ const BusinessShell = () => {
                             {hubs.map((item) => <HubLink key={item.id} hub={item} active={item === hub} />)}
                         </div>
                         <div className="biz-navgroup biz-navgroup--support">
-                            <NavItem item={SUPPORT_NAV} count={supportUnread} />
+                            <HelpLink pathname={location.pathname} count={supportUnread} />
                         </div>
                     </nav>
 
                     <div className="biz-sidebar__foot">
                         {setupOpen && <StartRow strength={strength} />}
-                        <AccountMenu name={userProfile?.full_name || ''} email={user?.email || ''} onTour={openTour} onSignOut={signOut} />
+                        <AccountMenu name={userProfile?.full_name || ''} email={user?.email || ''} onSignOut={signOut} />
                     </div>
                 </aside>
 
@@ -334,7 +376,7 @@ const BusinessShell = () => {
                     {tabs.flatMap((item, i) => {
                         const Icon = item.icon
                         const link = (
-                            <NavLink key={item.to} to={item.to} end={item.end} className="biz-tab" data-tour={item.tour}>
+                            <NavLink key={item.to} to={item.to} end={item.end} className="biz-tab" data-tour={item.tour} style={{ '--rail-order': RAIL_ORDER[item.to] }}>
                                 <Icon size={22} aria-hidden="true" />
                                 <span>{item.label}</span>
                             </NavLink>
@@ -347,7 +389,30 @@ const BusinessShell = () => {
                             </button>
                         ), link]
                     })}
-                    <button type="button" className={`biz-tab${moreActive ? ' active' : ''}`} onClick={() => setMoreOpen(true)} aria-haspopup="dialog" data-tour="more">
+                    {/* nav1: on a tablet the rail has room for every place, so there is no More there. */}
+                    {offTab.map((item) => {
+                        const Icon = item.icon
+                        return (
+                            <NavLink key={item.to} to={item.to} className="biz-tab biz-tab--rail" style={{ '--rail-order': RAIL_ORDER[item.to] }}>
+                                <Icon size={22} aria-hidden="true" />
+                                <span>{item.label}</span>
+                            </NavLink>
+                        )
+                    })}
+                    {hubs.map((item, i) => {
+                        const Icon = item.icon
+                        return (
+                            <Link key={item.id} to={item.pages[0].to} className={`biz-tab biz-tab--rail${item === hub ? ' active' : ''}`} aria-current={item === hub ? 'true' : undefined} aria-label={item.label} style={{ '--rail-order': 10 + i }}>
+                                <Icon size={22} aria-hidden="true" />
+                                <span>{item.short}</span>
+                            </Link>
+                        )
+                    })}
+                    <Link to="/portal/help" className={`biz-tab biz-tab--rail${helpOpen ? ' active' : ''}`} aria-current={helpOpen ? 'page' : undefined} style={{ '--rail-order': 20 }}>
+                        <LifeBuoy size={22} aria-hidden="true" />
+                        <span>Help</span>
+                    </Link>
+                    <button type="button" className={`biz-tab biz-tab--more${moreActive && !railNamed ? ' active' : ''}${moreActive && railNamed ? ' is-onrail' : ''}`} onClick={() => setMoreOpen(true)} aria-haspopup="dialog" data-tour="more">
                         <Menu size={22} aria-hidden="true" />
                         <span>More</span>
                     </button>
@@ -358,29 +423,23 @@ const BusinessShell = () => {
                         {setupOpen && <StartCard strength={strength} onClick={() => setMoreOpen(false)} />}
                         {/* craft1: what runs the day but has no tab (Bookings) is one tap away on a phone too. */}
                         {offTab.length > 0 && (
-                            <div className="biz-navgroup">
+                            <section className="biz-tiles" aria-label="Run the day">
                                 <p className="biz-navgroup__label">Run the day</p>
-                                {offTab.map((item) => <NavItem key={item.to} item={item} compact onClick={() => setMoreOpen(false)} />)}
-                            </div>
+                                <div className="biz-tiles__grid">
+                                    {offTab.map((item) => <Tile key={item.to} to={item.to} label={item.label} icon={item.icon} onClick={() => setMoreOpen(false)} />)}
+                                </div>
+                            </section>
                         )}
                         {hubs.map((group) => (
-                            <div key={group.id} className="biz-navgroup">
+                            <section key={group.id} className="biz-tiles" aria-label={group.label}>
                                 <p className="biz-navgroup__label">{group.label}</p>
-                                {group.pages.map((page) => (
-                                    <NavItem key={page.to} item={{ ...page, label: page.name }} compact onClick={() => setMoreOpen(false)} />
-                                ))}
-                            </div>
+                                <div className="biz-tiles__grid">
+                                    {group.pages.map((page) => <Tile key={page.to} to={page.to} label={page.label} name={page.name} icon={page.icon} onClick={() => setMoreOpen(false)} />)}
+                                </div>
+                            </section>
                         ))}
-                        <div className="biz-navgroup">
-                            <p className="biz-navgroup__label">Help</p>
-                            {NAV_FOOT.map((item) => <NavItem key={item.to} item={item} compact onClick={() => setMoreOpen(false)} />)}
-                            <button type="button" className="biz-navlink" onClick={openTour}>
-                                <CirclePlay size={20} aria-hidden="true" />
-                                <span className="biz-navlink__label">Replay the tour</span>
-                            </button>
-                        </div>
-                        <div className="biz-navgroup">
-                            <p className="biz-navgroup__label">Account</p>
+                        <div className="biz-navgroup biz-more__rows">
+                            <HelpLink pathname={location.pathname} count={supportUnread} compact onClick={() => setMoreOpen(false)} />
                             <NavLink to="/portal/settings" className="biz-navlink" onClick={() => setMoreOpen(false)}>
                                 <Settings size={20} aria-hidden="true" />
                                 <span className="biz-navlink__label">Settings</span>
@@ -400,8 +459,9 @@ const BusinessShell = () => {
                 {value && (
                     <WorkspaceContext.Provider value={value}>
                         <Sheet open={shareOpen} onClose={() => setShareOpen(false)} title="Your booking link">
-                            <ShareLink business={value.business} />
+                            <ShareLink business={value.business} onPoster={() => { setShareOpen(false); setPosterOpen(true) }} />
                         </Sheet>
+                        <PosterSheet open={posterOpen} onClose={() => setPosterOpen(false)} business={value.business} link={pageUrl(value.business.slug)} qrLink={pageUrl(value.business.slug, 'qr')} notify={value.notify} />
                         <NewBookingSheet open={Boolean(newBooking)} prefill={newBooking} onClose={closeNewBooking} />
                         <BookingDetailSheet booking={openBookingRow} onClose={closeBooking} />
                         <Tour open={tourOpen} onClose={closeTour} />

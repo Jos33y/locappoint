@@ -57,8 +57,11 @@ export default async ({ browser, url, check, only }) => {
         })
         check(r.docW <= r.vw, `${tag} horizontal overflow ${r.docW} > ${r.vw}`)
         const inHub = ['/portal/page', '/portal/services', '/portal/hours', '/portal/team', '/portal/gallery', '/portal/channels', '/portal/insights', '/portal/reviews', '/portal/invite'].includes(path)
-        check(Boolean(r.hub) === inHub, `${tag} hub nav presence ${Boolean(r.hub)}`)
-        if (r.hub) {
+        // nav1: tabs show under 1024, and on laptops too short to list a hub's pages in the sidebar (under 720).
+        const tabsWanted = inHub && (w < 1024 || r.vh < 720)
+        const tabsShown = Boolean(r.hub) && r.hub.w > 0
+        check(tabsShown === tabsWanted, `${tag} hub tabs shown ${tabsShown}, wanted ${tabsWanted}`)
+        if (tabsShown) {
           check(r.hub.l >= 0 && r.hub.r <= r.vw, `${tag} hub track off screen ${r.hub.l}-${r.hub.r}`)
           for (const t of r.tabs) {
             check(!t.trunc, `${tag} tab label truncated ${t.t}`)
@@ -90,11 +93,11 @@ export default async ({ browser, url, check, only }) => {
           check(r.dots.length === 0, `${tag} sidebar text cut with dots: ${r.dots.join(', ')}`)
           for (const row of r.rows) check(row.b <= r.vh && row.top >= 0, `${tag} row off screen ${row.t} ${row.b}`)
           const labels = r.rows.map((x) => x.t)
-          for (const need of ['Today', 'Calendar', 'Your business', 'Grow']) check(labels.some((x) => x.startsWith(need)), `${tag} missing ${need}`)
-          const expectHub = path in { '/portal/page': 1, '/portal/services': 1, '/portal/hours': 1, '/portal/team': 1, '/portal/gallery': 1 } ? 'Your business' : ['/portal/channels', '/portal/insights', '/portal/reviews', '/portal/invite'].includes(path) ? 'Grow' : null
+          for (const need of ['Today', 'Calendar', 'Your business', 'Money', 'Grow', 'Help']) check(labels.some((x) => x.startsWith(need)), `${tag} missing ${need}`)
+          const expectHub = path in { '/portal/page': 1, '/portal/services': 1, '/portal/hours': 1, '/portal/team': 1, '/portal/gallery': 1 } ? 'Your business' : ['/portal/insights', '/portal/payments'].includes(path) ? 'Money' : ['/portal/channels', '/portal/reviews', '/portal/invite', '/portal/verified'].includes(path) ? 'Grow' : ['/portal/help', '/portal/support'].includes(path) ? 'Help' : null
           if (expectHub) check(r.activeRows.includes(expectHub) && r.activeRows.length === 1, `${tag} active rows ${r.activeRows}`)
           if (path === '/portal') check(r.activeRows.join() === 'Today', `${tag} active rows ${r.activeRows}`)
-          check(r.acctCurrent === ['/portal/settings', '/portal/help', '/portal/support'].includes(path), `${tag} account current ${r.acctCurrent}`)
+          check(r.acctCurrent === (path === '/portal/settings'), `${tag} account current ${r.acctCurrent}`)
         } else {
           check(!r.sideOn, `${tag} sidebar hidden`)
         }
@@ -110,7 +113,7 @@ export default async ({ browser, url, check, only }) => {
           return { top: menu.top, bottom: menu.bottom, left: menu.left, right: menu.right, btnTop: btn.top, items, focus: document.activeElement.textContent.trim(), vh: innerHeight }
         })
         check(m.top >= 0 && m.bottom <= m.btnTop, `${name} menu placement ${JSON.stringify(m)}`)
-        check(m.items.join('|') === 'Settings|Help|Support|Replay the tour|Switch to Booking|Sign out', `${name} menu items ${m.items}`)
+        check(m.items.join('|') === 'Settings|Switch to Booking|Sign out', `${name} menu items ${m.items}`)
         check(m.focus === 'Settings', `${name} menu first focus ${m.focus}`)
       }
       check(errors.length === 0, `${name} page errors ${errors}`)

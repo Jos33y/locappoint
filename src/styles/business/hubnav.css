@@ -111,3 +111,9 @@
         padding: 0 var(--space-3);
     }
 }
+
+/* nav1: on a laptop the sidebar lists the hub's pages under it, so the page does not repeat them. A
+   laptop too short for that list (under 720) keeps the tabs on the page instead. */
+@media (min-width: 1024px) and (min-height: 720px) {
+    .biz-hubnav { display: none; }
+}

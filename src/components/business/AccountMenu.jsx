@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowLeftRight, ChevronsUpDown, CirclePlay, Inbox, LifeBuoy, LogOut, Settings } from 'lucide-react'
+import { ArrowLeftRight, ChevronsUpDown, LogOut, Settings } from 'lucide-react'
 import { initials } from './Brand'
 import '../../styles/business/account-menu.css'
 
@@ -10,9 +10,9 @@ const breakable = (email) => {
     return at < 1 ? email : <>{email.slice(0, at)}<wbr />{email.slice(at)}</>
 }
 
-const OWN_PAGES = ['/portal/settings', '/portal/help', '/portal/support']
+const OWN_PAGES = ['/portal/settings']
 
-const AccountMenu = ({ name, email, onTour, onSignOut, links = null, ownPages = OWN_PAGES }) => {
+const AccountMenu = ({ name, email, onSignOut, links = null, ownPages = OWN_PAGES }) => {
     const [open, setOpen] = useState(false)
     const rootRef = useRef(null)
     const buttonRef = useRef(null)
@@ -84,18 +84,7 @@ const AccountMenu = ({ name, email, onTour, onSignOut, links = null, ownPages = 
                                 <Settings size={17} aria-hidden="true" />
                                 <span>Settings</span>
                             </Link>
-                            <Link to="/portal/help" role="menuitem" tabIndex={-1} className="biz-acctmenu__item" onClick={() => close()}>
-                                <LifeBuoy size={17} aria-hidden="true" />
-                                <span>Help</span>
-                            </Link>
-                            <Link to="/portal/support" role="menuitem" tabIndex={-1} className="biz-acctmenu__item" onClick={() => close()}>
-                                <Inbox size={17} aria-hidden="true" />
-                                <span>Support</span>
-                            </Link>
-                            <button type="button" role="menuitem" tabIndex={-1} className="biz-acctmenu__item" onClick={run(onTour)}>
-                                <CirclePlay size={17} aria-hidden="true" />
-                                <span>Replay the tour</span>
-                            </button>
+                            {/* nav1: Help, Support and the tour live in Help, in the sidebar. */}
                             <Link to="/client" role="menuitem" tabIndex={-1} className="biz-acctmenu__item" onClick={() => close()}>
                                 <ArrowLeftRight size={17} aria-hidden="true" />
                                 <span>Switch to Booking</span>

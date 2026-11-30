@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { ArrowRight, CalendarCheck, CirclePause, Clock, Euro, Flag, Inbox, Mail, MessageCircle, PhoneCall, Share2 } from 'lucide-react'
+import { ArrowRight, CalendarCheck, CirclePause, CirclePlay, Clock, Euro, Flag, Inbox, Mail, MessageCircle, PhoneCall, Share2 } from 'lucide-react'
 import { useWorkspace } from '../../components/business/WorkspaceContext'
 import { Button } from '../../components/ui'
 import { ShopClock, useNow } from '../../components/business/ShopClock'
@@ -13,7 +13,7 @@ import '../../styles/support.css'
 const ANSWERS = [
     { id: 'phone-booking', icon: PhoneCall, q: 'How do I add a booking from a phone call?', a: 'Tap New booking (the + button on your phone). Pick the service, the day and a free time, type the client’s name, and add it. Phone and email are optional. If they want a time outside your hours, choose “A time outside opening hours”.' },
     { id: 'confirm', icon: CalendarCheck, q: 'How do I confirm, move or cancel a booking?', a: 'Open Today or Calendar and tap the booking. Confirm, Completed, No-show and Cancel are right there. Move lets you pick a new free time. Bookings waiting for you also have a Confirm button on the row itself.' },
-    { id: 'share', icon: Share2, q: 'How do clients find and book me?', a: 'Share your link from the share button at the top, or from Channels. Clients open it, choose a service and a time, and the booking lands on your Today screen.' },
+    { id: 'share', icon: Share2, q: 'How do clients find and book me?', a: 'Share your link from the share button at the top, or from Grow, Share, which also has your QR poster. Clients open it, choose a service and a time, and the booking lands on your Today screen.' },
     { id: 'hours', icon: Clock, q: 'How do I change my hours or take a day off?', a: 'Open Opening hours to change your weekly times. For holidays and days off, use Closed dates on the same page. Nobody can book those days.' },
     { id: 'pause', icon: CirclePause, q: 'Can I stop taking bookings for a while?', a: 'Yes. Open Business page and turn off taking bookings. Your page stays, but clients cannot book until you turn it back on.' },
     { id: 'price', icon: Euro, q: 'What does LocAppoint cost?', a: 'Nothing during the beta. When online payments arrive, a small fee applies only to bookings clients pay for on LocAppoint, and your first month of it is free. Walk-ins and bookings you add yourself are always free. We tell you at least 30 days before any fee applies, and your weekly statement in Insights shows what it would be.' },
@@ -27,7 +27,7 @@ const supportWeek = () => {
 }
 
 const Help = () => {
-    const { business } = useWorkspace()
+    const { business, openTour } = useWorkspace()
     const location = useLocation()
     const [openId, setOpenId] = useState(location.hash.replace('#', '') || null)
     const [tickets, setTickets] = useState(null)
@@ -118,6 +118,13 @@ const Help = () => {
                 </div>
                 <Button to="/portal/support" iconRight={ArrowRight}>Open Support</Button>
             </section>
+
+            {/* nav1: the tour lives with Help now, not in the account menu. */}
+            {openTour && (
+                <div className="lc-help__tour">
+                    <Button variant="quiet" size="sm" icon={CirclePlay} onClick={openTour}>Replay the tour</Button>
+                </div>
+            )}
         </div>
     )
 }

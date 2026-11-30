@@ -168,13 +168,19 @@ export default async ({ browser, url, check }) => {
     check(sheet && !chips, `the sheet floats with its shadow; its days, times and services sit flat (the picked one keeps the azure glow, like the primary button) (sheet ${sheet}, chip drop ${chips})`)
     await p.close()
 
+    // nav1: on a tablet the rail names every place, with More at its foot for the account.
+    p = await open('/portal/insights', 820, 1180)
+    const rail = await p.evaluate(() => [...document.querySelectorAll('.biz-tabbar .biz-tab')].filter((t) => t.getClientRects().length).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((t) => (t.textContent.trim() || t.getAttribute('aria-label')) + (t.classList.contains('active') ? '*' : '')))
+    check(rail.join('|') === 'New booking|Today|Calendar|Bookings|Clients|Business|Money*|Grow|Help|More', `tablet rail: ${rail.join('|')}`)
+    await p.close()
+
     // craft3: precision. One title line for every owner page, tabs under the title, one height per row,
     // one field shape, one reading width, and side marks that never run into a round corner.
     const titleTop = async (path) => {
         const q = await open(path, 1280, 900)
         const r = await q.evaluate(() => {
             const h = document.querySelector('.biz-content h1'); const t = document.querySelector('.biz-hubnav')
-            return { top: h ? Math.round(h.getBoundingClientRect().top) : null, tabsUnder: t ? t.getBoundingClientRect().top >= h.getBoundingClientRect().bottom : null }
+            return { top: h ? Math.round(h.getBoundingClientRect().top) : null, tabsShown: Boolean(t) && getComputedStyle(t).display !== 'none', listed: document.querySelectorAll('.biz-sidebar .biz-navsub__link').length }
         })
         await q.close()
         return r
@@ -183,7 +189,11 @@ export default async ({ browser, url, check }) => {
     for (const path of ['/portal/bookings', '/portal/clients', '/portal/settings', '/portal/calendar', '/portal/services', '/portal/hours', '/portal/team']) tops[path] = await titleTop(path)
     const firstTop = tops['/portal/bookings'].top
     check(Object.values(tops).every((t) => t.top !== null && Math.abs(t.top - firstTop) <= 2), `every owner page title starts on the same line: ${JSON.stringify(tops)}`)
-    check(['/portal/services', '/portal/hours', '/portal/team'].every((k) => tops[k].tabsUnder === true), 'hub tabs sit under the page title')
+    // nav1: on a laptop the sidebar lists a hub's pages and the page shows no tabs; on a phone the tabs sit under the title.
+    check(['/portal/services', '/portal/hours', '/portal/team'].every((k) => !tops[k].tabsShown && tops[k].listed === 5), `laptop: hub pages listed in the sidebar, not repeated as tabs: ${JSON.stringify(tops['/portal/services'])}`)
+    p = await open('/portal/services', 390, 844)
+    check(await p.evaluate(() => { const h = document.querySelector('.biz-content h1'); const t = document.querySelector('.biz-hubnav'); const tabs = [...document.querySelectorAll('.biz-hubnav__tab')]; return Boolean(h && t) && t.getBoundingClientRect().top >= h.getBoundingClientRect().bottom && tabs.every((x) => x.getBoundingClientRect().right <= innerWidth) }), 'phone: the tabs sit under the title, all five in view')
+    await p.close()
 
     p = await open('/portal/calendar', 1280, 900)
     const daterow = await p.evaluate(() => [...document.querySelectorAll('.biz-datenav button, .biz-datenav a, .biz-datenav__block')].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().height)))

@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { Check, Copy, MessageCircle, Share2 } from 'lucide-react'
+import { Check, Copy, MessageCircle, QrCode, Share2 } from 'lucide-react'
 import { pageUrl, publicHost } from '../../services/links'
 import { isNative, shareLink } from '../../services/native'
 import { Button } from '../ui'
 
 // The booking link on one line, never broken in two, with copy and share beside it. On a narrow card
 // the buttons drop under the link and share the width, so none runs out of its card.
-const ShareLink = ({ business }) => {
+// nav1: every place that shares the link offers the QR poster too, so it is never only in one page.
+const ShareLink = ({ business, onPoster = null }) => {
     const [copied, setCopied] = useState(false)
     const link = pageUrl(business.slug)
 
@@ -41,6 +42,11 @@ const ShareLink = ({ business }) => {
                 >
                     WhatsApp
                 </Button>
+                {onPoster && (
+                    <Button variant="secondary" size="sm" icon={QrCode} onClick={onPoster} className="biz-share__poster">
+                        QR poster
+                    </Button>
+                )}
                 {isNative() && (
                     <Button variant="secondary" size="sm" icon={Share2} onClick={() => shareLink({ title: business.business_name, text: `Book with ${business.business_name}`, url: link }).catch(() => {})}>
                         More

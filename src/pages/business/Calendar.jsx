@@ -111,6 +111,9 @@ const Calendar = () => {
         summary = windows.length === 0
             ? `Closed.${inRange.length ? ` ${booked}${confirmLine}.` : ''}`
             : `Open ${minutesToLabel(windows[0][0])} to ${minutesToLabel(windows[windows.length - 1][1])}. ${booked}${confirmLine}${inRange.length ? `, ${fill}% of the day` : ''}.`
+        // nav1: the day says when it is in words, as Today does: owners plan by "tomorrow", not by date.
+        const near = anchor === today.dateKey ? 'Today. ' : anchor === addDays(today.dateKey, 1) ? 'Tomorrow. ' : anchor === addDays(today.dateKey, -1) ? 'Yesterday. ' : ''
+        summary = `${near}${summary}`
     } else if (view === 'week' && week && inRange.length) {
         summary = `${booked}${confirmLine}, ${Math.round(week.fill * 100)}% of the week.`
     }

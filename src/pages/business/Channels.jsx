@@ -80,8 +80,9 @@ const Channels = () => {
         <div className="biz-page lc-channels">
             <header className="biz-page__head">
                 <div>
-                    <h1 className="biz-page__title">Channels</h1>
-                    <p className="biz-page__sub">Everywhere clients can book you. More open as LocAppoint grows.</p>
+                    {/* nav1: Channels is Share: the link, the poster, and every place clients can book you. */}
+                    <h1 className="biz-page__title">Share</h1>
+                    <p className="biz-page__sub">Your link, your QR poster, and everywhere clients can book you.</p>
                 </div>
                 <Stat label="Live now" value={`${live} of ${channels.length}`} size="sm" animate={false} />
             </header>

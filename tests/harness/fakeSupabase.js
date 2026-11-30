@@ -320,6 +320,8 @@ const TEAM = [
   { id: 'm2', display_name: 'Ana Costa', role: 'staff', is_bookable: true, sort_order: 1, login_email: null, invite_token: null, services: ['s1'], upcoming: 2, served_30: 12 },
   { id: 'm3', display_name: 'Rui Lopes', role: 'staff', is_bookable: false, sort_order: 2, login_email: 'rui@example.pt', invite_token: null, services: [], upcoming: 0, served_30: 0 },
 ]
+// nav1: ?team=1 makes Ana Costa a working member too, so Today and Calendar show the team filter.
+if (quiet('team')) DATA.business_members.push({ id: 'm2', user_id: 'u2', business_id: 'b1', role: 'staff', display_name: 'Ana Costa', status: 'active', is_bookable: true, sort_order: 1 })
 const TOKEN = 'a'.repeat(40)
 const teamRpc = {
   team_members: () => (quiet('solo') ? TEAM.slice(0, 1) : TEAM),

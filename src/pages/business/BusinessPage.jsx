@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowUpRight, Camera, Check, ChevronRight, Copy, ImagePlus, Lock, Plus, Trash2, TriangleAlert } from 'lucide-react'
 import {
@@ -21,6 +21,7 @@ import { loadSetup, setupError, updateBusiness } from '../../services/setup'
 import { MEDIA_SHAPES, prepareImage, removeBusinessImage, uploadBusinessImage } from '../../services/media'
 import { pageSteps } from '../../services/business'
 import { pageUrl, publicHost } from '../../services/links'
+import PosterSheet from '../../components/business/PosterSheet'
 import { areaName } from '../../components/business/public/area'
 import '../../styles/business/business-page.css'
 import HubTabs from '../../components/business/HubTabs'
@@ -105,8 +106,12 @@ const changes = (form, business, problems) => {
 const useWidth = () => {
     const [el, setEl] = useState(null)
     const [width, setWidth] = useState(0)
-    useEffect(() => {
-        if (!el || typeof ResizeObserver === 'undefined') return undefined
+    // nav1: measured before the first paint, so the two-column layout is there from the start and the
+    // details column does not jump up into view once the observer reports.
+    useLayoutEffect(() => {
+        if (!el) return undefined
+        setWidth(el.getBoundingClientRect().width)
+        if (typeof ResizeObserver === 'undefined') return undefined
         const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width))
         observer.observe(el)
         return () => observer.disconnect()
@@ -475,6 +480,7 @@ const BusinessPage = () => {
     usePageAlert('bp-booking', bookingError ? { tone: 'danger', title: bookingError } : null)
     usePageAlert('bp-rules', rulesError ? { tone: 'danger', title: rulesError } : null)
     const [slugOpen, setSlugOpen] = useState(false)
+    const [poster, setPoster] = useState(false)
     const [copied, setCopied] = useState(false)
     const nameRef = useRef(null)
     const aboutRef = useRef(null)
@@ -691,6 +697,9 @@ const BusinessPage = () => {
                         </a>
                         <Button variant="secondary" size="sm" icon={copied ? Check : Copy} onClick={copy} full>{copied ? 'Copied' : 'Copy link'}</Button>
                         <button type="button" className="biz-bp__quietbtn" onClick={() => setSlugOpen(true)}>Change address</button>
+                        {/* nav1: the counter poster is wherever the link is. */}
+                        <button type="button" className="biz-bp__quietbtn" onClick={() => setPoster(true)}>QR poster for your counter</button>
+                        <Link to="/portal/verified" className="biz-bp__quietbtn">Verified badge</Link>
                         <div className="biz-bp__rule" />
                         <Switch
                             checked={live}
@@ -784,6 +793,7 @@ const BusinessPage = () => {
             </div>
 
             <ChangeAddress open={slugOpen} business={business} onClose={() => setSlugOpen(false)} onSaved={changeSlug} />
+            <PosterSheet open={poster} onClose={() => setPoster(false)} business={business} link={pageUrl(business.slug)} qrLink={pageUrl(business.slug, 'qr')} notify={notify} />
         </div>
     )
 }

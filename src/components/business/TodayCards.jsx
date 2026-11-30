@@ -32,7 +32,7 @@ export const ReviewsCard = ({ reviews }) => {
     )
 }
 
-export const PageCard = ({ business, stats, share = true }) => (
+export const PageCard = ({ business, stats, share = true, onPoster = null }) => (
     <section className="biz-ovcard" aria-label="Your page">
         <span className="biz-ovcard__head">
             <Eye size={16} aria-hidden="true" />
@@ -44,6 +44,6 @@ export const PageCard = ({ business, stats, share = true }) => (
                 <span><b className="biz-num">{stats.booked}</b> booked online</span>
             </span>
         )}
-        {share && <ShareLink business={business} />}
+        {share && <ShareLink business={business} onPoster={onPoster} />}
     </section>
 )

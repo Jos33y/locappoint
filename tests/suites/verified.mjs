@@ -17,7 +17,8 @@ export default async ({ browser, url, check }) => {
     const click = (p, sel, label) => p.evaluate((s, l) => { const el = [...document.querySelectorAll(s)].find((e) => e.textContent.trim().startsWith(l)); el?.click(); return Boolean(el) }, sel, label)
 
     // Launch list 1.6: Verified starts on the same left edge as the tabs, as Payments and Services do.
-    for (const [path, w] of [['/portal/verified', 1272], ['/portal/verified', 1440], ['/portal/payments', 1440]]) {
+    // nav1: tabs show below 1024 only (the sidebar lists the pages above it), so the edge is checked there.
+    for (const [path, w] of [['/portal/verified', 820], ['/portal/verified', 390], ['/portal/payments', 820]]) {
         const q = await open(path, '', w, 900)
         const edge = await q.evaluate(() => ({
             tabs: Math.round(document.querySelector('.biz-hubnav')?.getBoundingClientRect().left || 0),

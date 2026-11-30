@@ -419,3 +419,9 @@
 @media (prefers-reduced-motion: reduce) {
     .lc-faq__q::after { transition: none; }
 }
+
+/* nav1: Replay the tour, quietly at the foot of Help. */
+.lc-help__tour {
+    display: flex;
+    justify-content: flex-start;
+}

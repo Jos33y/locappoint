@@ -404,6 +404,9 @@
     max-width: 100%;
 }
 
+/* nav1: the poster button keeps to its words when it wraps onto its own line. */
+.biz-share__actions .biz-share__poster { flex: 0 0 auto; }
+
 @media (pointer: coarse) {
     .biz-share__link,
     .biz-share__actions .ui-btn { min-height: 44px; }
