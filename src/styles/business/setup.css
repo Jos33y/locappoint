@@ -332,7 +332,7 @@
     padding: var(--space-5);
     border-radius: var(--lc-r-lg);
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    box-shadow: var(--lc-edge);
 }
 
 .lc-setup__linkcard {

@@ -423,7 +423,7 @@
 
 .biz-sched__template.is-on {
     background: var(--lc-raised);
-    box-shadow: inset 0 0 0 1.5px var(--azure), var(--lc-shadow-raised);
+    box-shadow: inset 0 0 0 1.5px var(--azure);
 }
 
 .biz-sched__template:focus-visible {

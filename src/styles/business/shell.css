@@ -101,7 +101,7 @@
     padding: var(--space-3);
     border-radius: var(--lc-r-lg);
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    box-shadow: var(--lc-edge);
     color: var(--lc-ink-1);
     text-decoration: none;
     transition: background var(--lc-fast) var(--lc-ease), transform var(--lc-fast) var(--lc-ease);
@@ -194,7 +194,7 @@
 
 .biz-navlink.active {
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    box-shadow: var(--lc-edge);
     color: var(--lc-ink-1);
 }
 
@@ -654,7 +654,7 @@
 
 .biz-seg__btn.is-selected {
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    box-shadow: var(--lc-edge);
     color: var(--lc-ink-1);
 }
 
@@ -743,7 +743,7 @@
     border: 0;
     border-radius: var(--lc-r-md);
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    box-shadow: var(--lc-edge);
     color: var(--lc-ink-1);
     font-family: var(--font-body);
     text-align: left;
@@ -757,7 +757,7 @@
 
 .biz-option.is-selected {
     background: var(--lc-raised-hover);
-    box-shadow: inset 0 0 0 1.5px var(--azure), var(--lc-shadow-raised);
+    box-shadow: inset 0 0 0 1.5px var(--azure);
 }
 
 .biz-option__name {
@@ -805,7 +805,7 @@
     border: 0;
     border-radius: var(--lc-r-md);
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    box-shadow: var(--lc-edge);
     color: var(--lc-ink-1);
     font-family: var(--font-body);
     cursor: pointer;
@@ -852,7 +852,7 @@
     border: 0;
     border-radius: var(--lc-r-md);
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    box-shadow: var(--lc-edge);
     color: var(--lc-ink-1);
     font-family: var(--lc-font-display);
     font-size: var(--text-lg);
@@ -1014,7 +1014,7 @@
     min-height: 48px;
     border-radius: var(--lc-r-md);
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    box-shadow: var(--lc-edge);
     color: var(--lc-ink-1);
     font-size: var(--text-sm);
     font-weight: var(--font-weight-medium);

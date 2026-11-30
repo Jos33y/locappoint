@@ -314,7 +314,7 @@
     cursor: pointer;
 }
 
-.biz-weekrings__day.is-today { background: var(--lc-raised); box-shadow: var(--lc-shadow-raised); }
+.biz-weekrings__day.is-today { background: var(--lc-raised); box-shadow: var(--lc-edge); }
 
 .biz-weekrings__day.is-closed { color: var(--lc-ink-4); }
 
@@ -363,7 +363,7 @@
 
 .biz-ovcard--link {
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    box-shadow: var(--lc-edge);
     transition: background var(--lc-fast) var(--lc-ease);
 }
 

@@ -140,7 +140,7 @@
     border: 0;
     border-radius: var(--lc-r-lg);
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    box-shadow: var(--lc-edge);
     color: var(--lc-ink-1);
     font: inherit;
     cursor: pointer;
@@ -250,7 +250,7 @@
     border: 0;
     border-radius: var(--lc-r-md);
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    box-shadow: var(--lc-edge);
     color: var(--lc-ink-1);
     font-family: var(--lc-font-display);
     font-size: 1.0625rem;

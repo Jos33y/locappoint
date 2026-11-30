@@ -86,10 +86,13 @@ const ClientHome = () => {
                 {state.status === 'ready' && !next && <p className="lc-cl-home__hello">Book your next visit in a minute.</p>}
             </header>
 
+            {/* craft2: until the bookings land, one placeholder holds the page. Drawn early, the search box
+                below was pushed down when the next booking and the cards to rate arrived. */}
             {state.status === 'loading' && (
-                <div className="lc-cl-bk is-lead" aria-hidden="true">
+                <div className="lc-cl-bk is-lead" aria-busy="true">
                     <span className="lc-skel" style={{ width: 140, height: 18 }} />
                     <span className="lc-skel" style={{ width: '100%', height: 190, borderRadius: 16 }} />
+                    <span className="lc-skel" style={{ width: '100%', height: 120, borderRadius: 16 }} />
                 </div>
             )}
 
@@ -114,11 +117,15 @@ const ClientHome = () => {
 
             {state.status === 'ready' && <WaitingOnYou rate={toRate} waiting={unconfirmed} onRate={setRating} />}
 
-            <EngineBox />
-            <Link to="/client/search" className="lc-cl-home__more">
-                <span>Or browse every place</span>
-                <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            {state.status !== 'loading' && (
+                <>
+                    <EngineBox />
+                    <Link to="/client/search" className="lc-cl-home__more">
+                        <span>Or browse every place</span>
+                        <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                </>
+            )}
 
             {places.length > 0 && (
                 <section className="lc-cl-home__places" aria-labelledby="lc-cl-home-places">

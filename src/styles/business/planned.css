@@ -11,7 +11,7 @@
     height: 52px;
     border-radius: var(--lc-r-lg);
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    box-shadow: var(--lc-edge);
     color: var(--azure);
 }
 

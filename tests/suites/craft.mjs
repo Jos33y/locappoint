@@ -145,6 +145,29 @@ export default async ({ browser, url, check }) => {
     check(row.sameRow && row.w <= 48, `calendar at 390: Block time sits on the date row as its icon: ${JSON.stringify(row)}`)
     await p.close()
 
+    // craft2: actions on a 10px corner (8px small); on the page nothing casts a shadow, only what floats.
+    p = await open('/portal/settings')
+    const shape = await p.evaluate(() => {
+        const drop = (e) => { const s = getComputedStyle(e).boxShadow; return s !== 'none' && s.split(/,(?![^(]*\))/).some((part) => !/inset/.test(part)) }
+        const btn = [...document.querySelectorAll('.ui-btn--secondary')].find((b) => b.getClientRects().length)
+        return { radius: btn && getComputedStyle(btn).borderTopLeftRadius, small: btn?.classList.contains('ui-btn--sm'), drop: btn && drop(btn) }
+    })
+    check(shape.radius === (shape.small ? '8px' : '10px') && !shape.drop, `secondary button: ${shape.radius} corner, flat with a 1px edge, no drop shadow: ${JSON.stringify(shape)}`)
+    await p.close()
+    p = await open('/portal/calendar', 1280, 900)
+    const flat = await p.evaluate(() => {
+        const drop = (e) => { const s = getComputedStyle(e).boxShadow; return s !== 'none' && s.split(/,(?![^(]*\))/).some((part) => !/inset/.test(part)) }
+        return ['.biz-navlink.active', '.biz-bizcard', '.biz-seg__btn.is-selected'].map((sel) => [sel, document.querySelector(sel) ? drop(document.querySelector(sel)) : null])
+    })
+    check(flat.every(([, d]) => d === false), `sidebar and switches sit flat on the page: ${JSON.stringify(flat)}`)
+    await p.close()
+    p = await open('/portal')
+    await tap(p, ['New booking'])
+    const sheet = await p.evaluate(() => { const e = document.querySelector('.ui-sheet__panel'); const s = e ? getComputedStyle(e).boxShadow : 'none'; return s !== 'none' })
+    const chips = await p.evaluate(() => [...document.querySelectorAll('.biz-day:not(.is-selected), .biz-slot:not(.is-selected), .biz-option')].filter((e) => e.getClientRects().length).some((e) => getComputedStyle(e).boxShadow.split(/,(?![^(]*\))/).some((part) => part.trim() !== 'none' && !/inset/.test(part))))
+    check(sheet && !chips, `the sheet floats with its shadow; its days, times and services sit flat (the picked one keeps the azure glow, like the primary button) (sheet ${sheet}, chip drop ${chips})`)
+    await p.close()
+
     // Every call screen carries the LocAppoint mark.
     const callAt = '/b/' + 'a'.repeat(48) + '/call'
     for (const [extra, what] of [['&callstate=open', 'lobby'], ['&callstate=early', 'notice'], ['&callstate=ended', 'ended notice']]) {

@@ -200,7 +200,7 @@
 .lc-bk-again .ui-seg { align-self: flex-start; }
 
 .lc-bk-day.is-usual:not([aria-pressed='true']) {
-    box-shadow: var(--lc-shadow-raised), inset 0 0 0 1.5px var(--lc-warning);
+    box-shadow: inset 0 0 0 1.5px var(--lc-warning);
 }
 
 .lc-bk-day.is-usual .lc-bk-day__sub {

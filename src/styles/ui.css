@@ -47,7 +47,8 @@
     align-items: center;
     justify-content: center;
     border: 0;
-    border-radius: var(--radius-full);
+    /* craft2: actions on a 10px corner (8px small); round stays for chips, filters and switches. */
+    border-radius: var(--radius-md);
     font-family: var(--lc-font-body);
     font-weight: var(--font-weight-semibold);
     text-decoration: none;
@@ -63,7 +64,7 @@
     gap: var(--space-2);
 }
 
-.ui-btn--sm { min-height: 36px; padding: 0 var(--space-4); font-size: var(--lc-t-label); }
+.ui-btn--sm { min-height: 36px; padding: 0 var(--space-4); border-radius: var(--lc-r-sm); font-size: var(--lc-t-label); }
 .ui-btn--md { min-height: 44px; padding: 0 var(--space-5); font-size: var(--lc-t-body); }
 .ui-btn--lg { min-height: 52px; padding: 0 var(--space-6); font-size: 1rem; }
 .ui-btn--full { width: 100%; }
@@ -95,11 +96,11 @@
 
 .ui-btn--secondary {
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    box-shadow: var(--lc-edge-strong);
     color: var(--lc-ink-1);
 }
 
-.ui-btn--secondary:hover { background: var(--lc-raised-hover); }
+.ui-btn--secondary:hover { background: var(--lc-raised-hover); box-shadow: inset 0 0 0 1px rgba(244, 246, 251, 0.2); }
 
 .ui-btn--quiet {
     background: none;
@@ -212,7 +213,7 @@ a.ui-btn--quiet:hover { color: var(--lc-ink-1); }
 
 .ui-card--raised {
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    box-shadow: var(--lc-edge);
 }
 
 .ui-card--outline {
@@ -222,7 +223,7 @@ a.ui-btn--quiet:hover { color: var(--lc-ink-1); }
 
 .ui-card--accent {
     background: var(--lc-raised);
-    box-shadow: inset 0 0 0 1px rgba(45, 127, 240, 0.4), var(--lc-shadow-raised);
+    box-shadow: inset 0 0 0 1px rgba(45, 127, 240, 0.4);
 }
 
 .ui-card--interactive {
@@ -620,7 +621,7 @@ a.ui-btn--quiet:hover { color: var(--lc-ink-1); }
 
 .ui-row.is-selected {
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    box-shadow: var(--lc-edge);
 }
 
 .ui-row__leading { flex: none; display: flex; }
@@ -732,7 +733,7 @@ a.ui-btn--quiet:hover { color: var(--lc-ink-1); }
 
 .ui-seg__btn.is-selected {
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    box-shadow: var(--lc-edge);
     color: var(--lc-ink-1);
 }
 

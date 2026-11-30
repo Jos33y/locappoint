@@ -12,7 +12,7 @@
 
 .lc-callcard.is-open {
     background: var(--lc-raised);
-    box-shadow: var(--lc-shadow-raised);
+    box-shadow: var(--lc-edge);
 }
 
 .lc-callcard__head {
