@@ -339,7 +339,7 @@ export default async ({ browser, url, check, server, root }) => {
     await p.close()
     p = await open(callAt, '&callkind=visit')
     const vlobby = await text(p, '.lc-call')
-    check(/phone rings when you call\. The chat shows you called/.test(vlobby) && /Call Lawrence/.test(vlobby) && /No numbers shared/.test(vlobby) && /An audio call/.test(vlobby), `the lobby says it rings them, audio only, no numbers: ${vlobby.slice(0, 200)}`)
+    check(/It rings wherever Lawrence has LocAppoint open, and on their phone with the app\. The chat shows you called/.test(vlobby) && /Call Lawrence/.test(vlobby) && /No numbers shared/.test(vlobby) && /An audio call/.test(vlobby), `the lobby says it rings them, audio only, no numbers: ${vlobby.slice(0, 200)}`)
     await p.close()
     p = await open(callAt, '&callkind=visit&callstate=early')
     check(/You can call from \d\d:\d\d/.test(await text(p, '.lc-call')) && /2 hours before the visit/.test(await text(p, '.lc-call')), 'before the window, it says when calling opens')

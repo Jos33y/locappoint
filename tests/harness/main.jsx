@@ -37,6 +37,7 @@ import ServicesPage from '@src/pages/business/ServicesPage'
 import HoursPage from '@src/pages/business/HoursPage'
 import SettingsPage from '@src/pages/business/SettingsPage'
 import { PageAlertHost } from '@src/components/ui/PageAlert'
+import IncomingCall from '@src/components/call/IncomingCall'
 import InboxPage from '@src/components/inbox/InboxPage'
 import Insights from '@src/pages/business/Insights'
 import Reviews from '@src/pages/business/Reviews'
@@ -243,6 +244,7 @@ const App = () => (
         <Route path="/b/:token/chat" element={<ChatRoom guest />} />
         <Route path="/b/:token/call" element={<CallRoom />} />
         <Route path="/join/:token" element={<CallRoom guest />} />
+        <Route path="/call/:id" element={<CallRoom />} />
         <Route path="/chat/:id" element={<ChatRoom />} />
         <Route path="/pay/return" element={<PayReturn />} />
         <Route path="/r/:token" element={<ReceiptPage />} />
@@ -271,6 +273,7 @@ const App = () => (
       <OfflineNotice />
       <UpdateNotice />
       <PageAlertHost />
+      <IncomingCall />
     </MemoryRouter>
   </Auth>
 )

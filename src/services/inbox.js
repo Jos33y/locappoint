@@ -88,6 +88,7 @@ const KINDS = {
         block_review: (p) => ({ label: p.decision === 'kept' ? 'Block kept' : 'Block lifted by LocAppoint', tone: p.decision === 'kept' ? 'info' : 'warning' }),
         reliability: (p) => RELIABILITY[p.event] || { label: 'Reliability', tone: 'info' },
         verification: (p) => VERIFICATION[p.event] || { label: 'Verified badge', tone: 'info' },
+        call_missed: () => ({ label: 'Missed call', tone: 'warning' }),
     },
     client: {
         booking_confirmed: () => ({ label: 'Confirmed', tone: 'success' }),
@@ -101,6 +102,7 @@ const KINDS = {
         trip_on_way: (p) => ({ label: p.minutes ? `On the way, about ${p.minutes} min` : 'On the way', tone: 'info' }),
         support_reply: (p) => ({ label: p.status === 'resolved' ? 'Support: resolved' : 'Support replied', tone: 'info' }),
         support_warning: () => ({ label: 'Warning from LocAppoint', tone: 'danger' }),
+        call_missed: () => ({ label: 'Missed call', tone: 'warning' }),
     },
 }
 
@@ -145,6 +147,8 @@ const reviewLine = (item, p) => {
     if (item.kind === 'block_review') return p.note ? clip(p.note) : p.decision === 'kept' ? 'Reviewed. They still cannot book you online.' : 'They can book you online again.'
     if (item.kind === 'reliability') return reliabilityLine(p)
     if (item.kind === 'verification') return verificationLine(p)
+    // ring1: who called, and the booking it was about.
+    if (item.kind === 'call_missed') return `About ${p.service_name || 'your booking'}${p.date ? `, ${shortDay(p.date)}` : ''}${p.time ? ` ${String(p.time).slice(0, 5)}` : ''}. Through LocAppoint, no numbers.`
     return ''
 }
 
@@ -169,14 +173,18 @@ export const describeItem = (item) => {
     const p = item.payload || {}
     const kind = KINDS[item.audience]?.[item.kind]?.(p) || { label: 'Update', tone: 'info' }
     const forBusiness = item.audience === 'business'
+    const undated = SUPPORT_KINDS.includes(item.kind) || ['block_review', 'reliability', 'verification'].includes(item.kind)
+    // ring1: a missed call shows when they called; the booking it was about is in the line under it.
+    const called = item.kind === 'call_missed' ? new Date(p.called_at || item.created_at) : null
+    const calledKey = called && !Number.isNaN(called.getTime()) ? `${called.getFullYear()}-${String(called.getMonth() + 1).padStart(2, '0')}-${String(called.getDate()).padStart(2, '0')}` : ''
     const price = moneyLabel(p, forBusiness)
     const duration = p.duration_minutes ? durationLabel(Number(p.duration_minutes)) : ''
     const movedFrom = p.moved_from && (item.kind === 'booking_moved' || item.kind === 'booking_request') ? String(p.moved_from) : ''
     return {
         ...kind,
-        time: SUPPORT_KINDS.includes(item.kind) || item.kind === 'block_review' || item.kind === 'reliability' || item.kind === 'verification' ? '' : String(p.time || '').slice(0, 5),
-        day: SUPPORT_KINDS.includes(item.kind) || item.kind === 'block_review' || item.kind === 'reliability' || item.kind === 'verification' ? '' : p.date ? shortDay(p.date) : item.kind === 'weekly_statement' && p.from ? shortDay(p.from) : '',
-        title: item.kind === 'verification' ? 'Your Verified badge' : item.kind === 'reliability' ? 'Your reliability' : item.kind === 'block_review' ? p.client_name || 'A client' : SUPPORT_KINDS.includes(item.kind) ? `${p.number ? `#${p.number} ` : ''}${p.subject || 'LocAppoint support'}` : item.kind === 'referral_points' ? 'Points earned' : item.kind === 'weekly_statement' ? `Your week, ${shortDay(p.from)} to ${shortDay(p.to)}` : forBusiness ? p.client_name || 'A client' : p.service_name || 'Your booking',
+        time: undated ? '' : called ? (calledKey ? `${String(called.getHours()).padStart(2, '0')}:${String(called.getMinutes()).padStart(2, '0')}` : '') : String(p.time || '').slice(0, 5),
+        day: undated ? '' : called ? (calledKey ? shortDay(calledKey) : '') : p.date ? shortDay(p.date) : item.kind === 'weekly_statement' && p.from ? shortDay(p.from) : '',
+        title: item.kind === 'call_missed' ? p.from_name || (forBusiness ? p.client_name : p.business_name) || 'Someone' : item.kind === 'verification' ? 'Your Verified badge' : item.kind === 'reliability' ? 'Your reliability' : item.kind === 'block_review' ? p.client_name || 'A client' : SUPPORT_KINDS.includes(item.kind) ? `${p.number ? `#${p.number} ` : ''}${p.subject || 'LocAppoint support'}` : item.kind === 'referral_points' ? 'Points earned' : item.kind === 'weekly_statement' ? `Your week, ${shortDay(p.from)} to ${shortDay(p.to)}` : forBusiness ? p.client_name || 'A client' : p.service_name || 'Your booking',
         sub: reviewLine(item, p) || (forBusiness
             ? [p.service_name, duration, price]
             : [p.business_name, p.staff_name ? `with ${p.staff_name}` : '', price]

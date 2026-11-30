@@ -222,11 +222,27 @@ Deno.serve(async (req) => {
             // When the count cannot be read, ring anyway: a missed ring is worse than an extra one.
             const alone = entry.kind === 'visit' && entry.role !== 'guest' ? !(Number(await liveCount(entry.meeting_id)) > 0) : false
             const { token: authToken } = await join(entry, way)
+            // ring1: whoever joins answers for their side: the rings on their side stop on every tab.
+            const side = entry.role === 'client' ? 'client' : 'business'
+            if (entry.kind === 'visit' && entry.role !== 'guest') {
+                const { error: stopError } = await db.rpc('call_ring_stop', { p_appointment: entry.appointment_id, p_side: side, p_reason: 'answered' })
+                if (stopError) console.error('Ring stop failed:', stopError.message)
+            }
             if (alone) {
                 const { error: ringError } = await db.rpc('call_ring', { p_appointment: entry.appointment_id, p_from: entry.role === 'client' ? 'client' : 'business' })
                 if (ringError) console.error('Ring failed:', ringError.message)
             }
             return reply(200, { ...pick(entry), way, auth_token: authToken })
+        }
+
+        // ring1: the caller left before anyone answered: the other side stops ringing and has a missed
+        // call. Joining already ended the rings of whoever answered, so only unanswered rings stop here.
+        if (action === 'hangup') {
+            if (entry.kind !== 'visit' || entry.role === 'guest') return reply(200, { stopped: 0 })
+            const other = entry.role === 'client' ? 'business' : 'client'
+            const { data: stopped, error: stopError } = await db.rpc('call_ring_stop', { p_appointment: entry.appointment_id, p_side: other, p_reason: 'cancelled' })
+            if (stopError) throw stopError
+            return reply(200, { stopped: Number(stopped) || 0 })
         }
 
         // calltime1: the business adds 5 or 10 minutes to a paid call, 10 in all, only what fits before

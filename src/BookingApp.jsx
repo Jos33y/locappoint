@@ -9,6 +9,7 @@ import HomeRedirect from './components/common/HomeRedirect'
 import { RouteBoundary } from './components/common/ErrorBoundary'
 import { isNative } from './services/native'
 import { PageAlertHost } from './components/ui/PageAlert'
+import { useAuth } from './hooks/useAuth'
 
 // Every screen loads on demand, so a client opening a business link from WhatsApp
 // only downloads the public page, never the portal or the client area.
@@ -35,6 +36,7 @@ const ResetPassword = lazy(() => import('./pages/app/auth/ResetPassword'))
 const AuthConfirm = lazy(() => import('./pages/app/auth/AuthConfirm'))
 const ManageBooking = lazy(() => import('./pages/app/ManageBooking'))
 const CallRoom = lazy(() => import('./pages/app/CallRoom'))
+const IncomingCall = lazy(() => import('./components/call/IncomingCall'))
 const ChatRoom = lazy(() => import('./pages/app/ChatRoom'))
 const Join = lazy(() => import('./pages/app/Join'))
 const AppDownload = lazy(() => import('./pages/app/AppDownload'))
@@ -81,6 +83,12 @@ const ToExplore = () => {
     return <Navigate to={`/explore${search}${hash}`} replace />
 }
 
+// ring1: a call through LocAppoint rings on any page for a signed-in person. Loaded only then.
+const RingHost = () => {
+    const { user } = useAuth()
+    return user ? <Suspense fallback={null}><IncomingCall /></Suspense> : null
+}
+
 // Quiet placeholder while a screen downloads: holds the space, no spinner flash.
 const Waiting = () => <div className="lc-route-wait" aria-busy="true" />
 
@@ -95,6 +103,7 @@ const BookingApp = () => (
             <CanonicalSync />
             <SiteCount />
             <PageAlertHost />
+            <RingHost />
             <RouteBoundary full>
             <Suspense fallback={<Waiting />}>
                 <Routes>

@@ -35,6 +35,8 @@ export const callStatus = (who) => ask('status', who)
 export const joinCall = (who, way) => ask('join', { ...who, way })
 // calltime1: the business adds 5 or 10 minutes; the answer is the call as it now is.
 export const addCallTime = (who, minutes) => ask('add_time', { ...who, minutes })
+// ring1: the caller leaves before anyone answered; the other side stops ringing and has a missed call.
+export const hangUpCall = (who) => ask('hangup', who)
 
 // call1c: guests by email, two at most. Each answer is the list as it now stands.
 export const callGuests = (who) => ask('guests', who)

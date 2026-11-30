@@ -186,7 +186,7 @@ export const CallLobby = ({ entry, live, back, joining, error, onJoin }) => {
 
                     <p className={`lc-call__who${live > 0 ? ' is-in' : ''}`}>
                         <span className="lc-call__avatar" aria-hidden="true">{initials(entry.other_name)}</span>
-                        <span>{live > 0 ? peopleInRoom(live) : entry.kind === 'visit' ? `With the LocAppoint app, ${who}'s phone rings when you call. The chat shows you called.` : `${who} has not joined yet`}</span>
+                        <span>{live > 0 ? peopleInRoom(live) : entry.kind === 'visit' ? `It rings wherever ${who} has LocAppoint open, and on their phone with the app. The chat shows you called.` : `${who} has not joined yet`}</span>
                     </p>
 
                     <div className="lc-call__go">

@@ -1,10 +1,10 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CalendarClock, ChevronLeft, PhoneOff, Video } from 'lucide-react'
 import { CallLobby } from '../../components/call/CallLobby'
 import { Connecting, LobbySkeleton } from '../../components/call/CallLoading'
 import { CallBrandBar } from '../../components/call/CallBrand'
-import { addCallTime, callStatus, clockIn, joinCall, minutesUntil } from '../../services/calls'
+import { addCallTime, callStatus, clockIn, hangUpCall, joinCall, minutesUntil } from '../../services/calls'
 import '../../styles/app/call.css'
 
 const CallStage = lazy(() => import('../../components/call/CallStage'))
@@ -27,6 +27,10 @@ const Notice = ({ icon: Icon = Video, title, text, back, backLabel = 'Back to th
 const CallRoom = ({ guest = false }) => {
     const { token, id } = useParams()
     const navigate = useNavigate()
+    // ring1: Answer on an incoming call comes here with ?answer=1 and goes straight in, by voice.
+    const [params] = useSearchParams()
+    const answering = params.get('answer') === '1'
+    const answered = useRef(false)
     const [entry, setEntry] = useState(null)
     const [live, setLive] = useState(0)
     const [failure, setFailure] = useState(null)
@@ -74,6 +78,16 @@ const CallRoom = ({ guest = false }) => {
         }
     }
 
+    useEffect(() => {
+        if (!answering || answered.current || !entry || entry.state !== 'open' || joined || joining) return
+        answered.current = true
+        const ways = Array.isArray(entry.ways) && entry.ways.length ? entry.ways : ['audio']
+        join(ways.includes('audio') ? 'audio' : ways[0], { audio: true, video: false })
+    }, [answering, entry, joined, joining]) // eslint-disable-line react-hooks/exhaustive-deps
+
+    // ring1: leaving a visit call nobody answered stops it ringing on the other side.
+    const hangUp = useCallback(() => { hangUpCall(who).catch(() => {}) }, [token, id]) // eslint-disable-line react-hooks/exhaustive-deps
+
     if (failure && !entry) {
         if (failure.status === 401) return <Notice title="Sign in to join" text="This call is for a booking on your account." back={`/auth?next=${encodeURIComponent(`/call/${id}`)}`} backLabel="Sign in" />
         if (failure.status === 403) return <Notice title="This call is for another booking" text="Open it from your own booking or its email." back="/" backLabel="LocAppoint home" />
@@ -87,7 +101,7 @@ const CallRoom = ({ guest = false }) => {
     if (joined && !joining) {
         return (
             <Suspense fallback={<Connecting name={entry.other_name} />}>
-                <CallStage key={joined.authToken} entry={entry} authToken={joined.authToken} way={joined.way} media={joined.media} onLeft={() => navigate(back, { replace: true })} onSwitch={join} onRefresh={refresh} onAddTime={addTime} />
+                <CallStage key={joined.authToken} entry={entry} authToken={joined.authToken} way={joined.way} media={joined.media} onLeft={() => navigate(back, { replace: true })} onSwitch={join} onRefresh={refresh} onAddTime={addTime} onHangUp={hangUp} />
             </Suspense>
         )
     }

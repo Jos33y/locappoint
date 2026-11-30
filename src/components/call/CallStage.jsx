@@ -103,7 +103,7 @@ const Waiting = ({ entry }) => (
     <div className="lc-room__waiting" role="status">
         <span className="lc-room__face is-large is-waiting" aria-hidden="true">{initials(entry.other_name)}</span>
         <p className="lc-room__waiting-title">{entry.kind === 'visit' ? `Calling ${firstName(entry.other_name)}` : `Waiting for ${firstName(entry.other_name)}`}</p>
-        <p className="lc-room__waiting-text">{entry.kind === 'visit' ? 'Their phone rings if they have the LocAppoint app. Stay here; they appear as soon as they answer.' : 'Stay here. They appear the moment they join.'}</p>
+        <p className="lc-room__waiting-text">{entry.kind === 'visit' ? 'It rings wherever they have LocAppoint open, and on their phone with the app. Stay here; they appear as soon as they answer.' : 'Stay here. They appear the moment they join.'}</p>
     </div>
 )
 
@@ -267,7 +267,7 @@ const TimeLeft = ({ entry, now }) => {
     )
 }
 
-const CallStage = ({ entry: first, authToken, way, media, onLeft, onSwitch, onRefresh, onAddTime }) => {
+const CallStage = ({ entry: first, authToken, way, media, onLeft, onSwitch, onRefresh, onAddTime, onHangUp }) => {
     // calltime1: the call as it now is; added minutes move the end for both sides.
     const [entry, setEntry] = useState(first)
     const [meeting, initMeeting] = useRealtimeKitClient()
@@ -392,7 +392,7 @@ const CallStage = ({ entry: first, authToken, way, media, onLeft, onSwitch, onRe
             setBusy('')
         }
     }, [meeting, busy])
-    const leave = () => { setMenu(false); if (entered !== 'in') { closing.current = true; meeting?.leave().catch(() => {}); onLeft(); return } meeting?.leave().catch(() => setLeft(true)) }
+    const leave = () => { setMenu(false); if (entered !== 'in') { hangUp(); closing.current = true; meeting?.leave().catch(() => {}); onLeft(); return } meeting?.leave().catch(() => setLeft(true)) }
     const fullScreen = () => {
         setMenu(false)
         if (document.fullscreenElement) document.exitFullscreen?.()
@@ -411,12 +411,28 @@ const CallStage = ({ entry: first, authToken, way, media, onLeft, onSwitch, onRe
         return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc, true) }
     }, [menu])
 
+    // ring1: a visit call that ends before anyone else came in was hung up: the other side stops
+    // ringing and has a missed call. Said once, when leaving or when the page closes the call.
+    const met = useRef(false)
+    const hung = useRef(false)
+    const hangUpRef = useRef(null)
+    if (room?.others.length) met.current = true
+    hangUpRef.current = () => {
+        if (hung.current || met.current || switching.current || entry.kind !== 'visit' || !onHangUp) return
+        hung.current = true
+        onHangUp()
+    }
+    const hangUp = () => hangUpRef.current?.()
+    useEffect(() => { if (left || ended) hangUpRef.current?.() }, [left, ended])
+    useEffect(() => () => hangUpRef.current?.(), [])
+
     if (ended) return <Ended entry={entry} closedAt={ended} onBack={onLeft} />
     if (left) {
         return <Left entry={entry} onRejoin={() => onSwitch(way, { audio: room?.self.audio !== false, video: !audioOnly && room?.self.video !== false })} onBack={onLeft} />
     }
 
     const person = room?.others[0]
+
     const presenter = room?.others.find((p) => p.sharing)
     const speaking = (id) => room?.speaker === id
     const weakThem = person && person.quality === 'poor'

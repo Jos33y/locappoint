@@ -1,0 +1,76 @@
+/* ring1: an incoming call, at the top of any page. It floats over everything, sheets included, so it
+   has the overlay shadow (craft2: a shadow means it floats). */
+.lc-ring {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + var(--space-3));
+    left: 50%;
+    z-index: var(--z-floating);
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-3);
+    row-gap: var(--space-3);
+    width: min(400px, calc(100vw - 2 * var(--space-3)));
+    padding: var(--space-4);
+    border-radius: var(--lc-r-xl);
+    background: var(--lc-overlay);
+    box-shadow: var(--lc-shadow-overlay), var(--lc-edge);
+    color: var(--lc-ink-1);
+    transform: translateX(-50%);
+}
+
+.lc-ring__face {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-full);
+    background: var(--lc-info-tint);
+    color: var(--azure);
+    font-size: var(--lc-t-label);
+    font-weight: var(--font-weight-semibold);
+}
+
+.lc-ring__text { min-width: 0; }
+
+.lc-ring__title {
+    margin: 0;
+    overflow: hidden;
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-display);
+    font-size: var(--lc-t-body);
+    font-weight: var(--font-weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lc-ring__line {
+    margin: 2px 0 0;
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-label);
+    line-height: 1.4;
+    text-wrap: pretty;
+}
+
+.lc-ring__actions {
+    display: flex;
+    grid-column: 2;
+    justify-content: flex-end;
+    gap: var(--space-2);
+}
+
+@media (pointer: coarse) {
+    .lc-ring__actions .ui-btn { min-height: 44px; }
+
+    .lc-ring__actions .ui-btn::after { content: none; }
+}
+
+/* From a tablet up it comes in at the top right, where a computer shows its notifications, clear of
+   the page's title and its main column. */
+@media (min-width: 768px) {
+    .lc-ring {
+        right: var(--space-4);
+        left: auto;
+        transform: none;
+    }
+}

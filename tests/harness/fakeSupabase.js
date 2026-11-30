@@ -440,8 +440,10 @@ const builder = (table) => {
     select(cols) { if (table === 'appointments' && /cancel_cutoff_minutes/.test(cols || '')) rows = new URLSearchParams(window.location.search).get('nobookings') === '1' ? [] : [...DATA.my_appointments]; return api },
     eq(k, v) { rows = rows.filter((r) => !(k in r) || r[k] === v); return api },
     in(k, vals) { rows = rows.filter((r) => vals.includes(r[k])); return api },
-    neq() { return api }, gte() { return api }, lte() { return api }, lt() { return api }, gt() { return api },
-    is() { return api }, not() { return api }, or() { return api }, order(k, o) { orders.push([k, o?.ascending !== false]); return api }, limit() { return api }, range() { return api },
+    neq() { return api }, gte() { return api }, lte() { return api }, lt() { return api },
+    // ring1: the rings table filters like the database, so a ring that ended or ran out never loads.
+    gt(k, v) { if (table === 'call_rings') rows = rows.filter((r) => r[k] > v); return api },
+    is(k, v) { if (table === 'call_rings' && v === null) rows = rows.filter((r) => r[k] === null || r[k] === undefined); return api }, not() { return api }, or() { return api }, order(k, o) { orders.push([k, o?.ascending !== false]); return api }, limit() { return api }, range() { return api },
     ilike() { return api }, contains() { return api }, filter() { return api }, match() { return api },
     insert(v) { op = 'insert'; inserted = (Array.isArray(v) ? v : [v]).map((r) => ({ id: `${table}-${++seq}`, ...r })); calls.push(['insert', table, v]); return api },
     update(v) { op = 'update'; calls.push(['update', table, v]); change = v; return api },
@@ -1115,6 +1117,42 @@ const tripRpc = (name, args) => {
 }
 // The call function: ?callstate=open (default), early, ended, slow (never answers), joinslow (join never answers).
 // ?callways=audio or video: the service allows only that way in.
+// ring1: realtime like Supabase's: a channel hears the inserts and updates of its table that pass its
+// filter (col=eq.value). window.__rt(table, event, row) sends one, as the database would.
+const channels = new Set()
+const fakeChannel = (name) => {
+  const c = { name, listeners: [], on(type, opts, fn) { if (type === 'postgres_changes') c.listeners.push({ ...opts, fn }); return c }, subscribe() { channels.add(c); return c }, unsubscribe() { channels.delete(c) } }
+  return c
+}
+const passes = (filter, row) => { if (!filter) return true; const m = /^(\w+)=eq\.(.+)$/.exec(filter); return !m || String(row[m[1]]) === m[2] }
+const broadcast = (table, event, row) => channels.forEach((c) => c.listeners.forEach((l) => { if (l.table === table && (l.event === event || l.event === '*') && passes(l.filter, row)) l.fn({ eventType: event, new: { ...row } }) }))
+window.__rt = broadcast
+// The rings of the signed-in person (u1). ?ring=1 opens a page with one ringing; window.__ringNow()
+// rings now; window.__ringEnd(reason) ends it as another tab or the server would.
+const ringRow = (extra = {}) => {
+  const at = Date.now()
+  return { id: `ring-${++seq}`, appointment_id: 'on2', recipient_user: 'u1', side: 'business', from_side: 'client', from_name: 'Ana Silva', service_name: 'Haircut', at_time: '15:00', created_at: new Date(at).toISOString(), expires_at: new Date(at + 45000).toISOString(), ended_at: null, end_reason: null, ...extra }
+}
+DATA.call_rings = new URLSearchParams(window.location.search).get('ring') === '1' ? [ringRow()] : []
+// ?missed=1: a missed call waits in the bell, for each side.
+if (new URLSearchParams(window.location.search).get('missed') === '1') {
+  const dk0 = new Date().toISOString().slice(0, 10)
+  DATA.inbox.unshift(
+    { id: 'm1', user_id: 'u1', audience: 'business', kind: 'call_missed', appointment_id: 'on2', business_id: 'b1', read_at: null, created_at: new Date(Date.now() - 2 * 60000).toISOString(), payload: { from_name: 'Ana Silva', client_name: 'Ana Silva', business_name: 'Femtos Barbearia', service_name: 'Haircut', date: dk0, time: '15:00' } },
+    { id: 'm2', user_id: 'u1', audience: 'client', kind: 'call_missed', appointment_id: 'c1', business_id: 'b1', read_at: null, created_at: new Date(Date.now() - 2 * 60000).toISOString(), payload: { from_name: 'Rui', client_name: 'Miles Farra', business_name: 'Femtos Barbearia', service_name: 'Beard trim', date: dk0, time: '16:00' } })
+}
+window.__ringNow = (extra) => { const r = ringRow(extra); DATA.call_rings.push(r); broadcast('call_rings', 'INSERT', r); return r.id }
+const endFakeRing = (r, reason) => { Object.assign(r, { ended_at: new Date().toISOString(), end_reason: reason }); broadcast('call_rings', 'UPDATE', r); if (['cancelled', 'expired'].includes(reason)) (window.__missed = window.__missed || []).push(r.id) }
+window.__ringEnd = (reason = 'answered') => (DATA.call_rings || []).filter((r) => !r.ended_at).forEach((r) => endFakeRing(r, reason))
+const ringRpc = (name, args) => {
+  if (name !== 'call_ring_end') return null
+  const r = (DATA.call_rings || []).find((x) => x.id === args.p_ring && x.recipient_user === 'u1')
+  if (!r || r.ended_at || !['answered', 'declined'].includes(args.p_reason)) return { data: false, error: null }
+  if (args.p_reason === 'declined') endFakeRing(r, 'declined')
+  else DATA.call_rings.filter((x) => x.appointment_id === r.appointment_id && x.side === r.side && !x.ended_at).forEach((x) => endFakeRing(x, 'answered'))
+  return { data: true, error: null }
+}
+
 const callFn = (body) => {
   const state = new URLSearchParams(window.location.search).get('callstate') || 'open'
   if (state === 'slow' || (state === 'joinslow' && body.action === 'join')) return new Promise(() => {})
@@ -1175,6 +1213,12 @@ const callFn = (body) => {
     }
     if (body.action === 'uninvite') window.__guests = window.__guests.filter((g) => g.id !== body.guest_id)
     return { data: { guests: window.__guests, max: 2 }, error: null }
+  }
+  // ring1: the caller hung up before anyone answered: the other side's rings end as missed calls.
+  if (body.action === 'hangup') {
+    const live = (DATA.call_rings || []).filter((r) => r.appointment_id === entry.appointment_id && !r.ended_at)
+    live.forEach((r) => endFakeRing(r, 'cancelled'))
+    return { data: { stopped: live.length }, error: null }
   }
   // callfix1: ?room= lets the join through, into the fake RealtimeKit room; ?calllate=N puts the call N minutes from its end.
   if (body.action === 'join' && new URLSearchParams(window.location.search).get('room')) return { data: { auth_token: `fake-${body.way}-${Date.now()}` }, error: null }
@@ -1255,7 +1299,7 @@ const checkoutFn = (body) => (body.action === 'start' && body.appointment_id
 export const supabase = {
   functions: { invoke: async (name, { body } = {}) => { calls.push(['fn', name, body]); if (name === 'checkout') return checkoutFn(body || {}); if (name === 'places') return placesFn(body || {}); if (name === 'trip') return tripFn(body || {}); if (name === 'call') return callFn(body || {}); if (name === 'understand') return understandFn(body || {}); if (name === 'verify') return { data: body?.action === 'start' ? { url: '#stripe-identity' } : MY_VER(), error: null }; if (name === 'gallery') return galleryFn(body || {}); return name === 'payouts' ? payouts(body || {}) : { data: null, error: null } } },
   from: builder,
-  rpc: async (name, args) => { calls.push(['rpc', name, args]); if (window.__failRpc && (window.__failRpc === true || window.__failRpc === name)) { window.__failRpc = null; return { data: null, error: { code: 'P0001', message: window.__failMessage || 'That did not save. Try again.' } } } const galleried = galleryRpc(name, args || {}); if (galleried) return galleried; const tripping = tripRpc(name, args); if (tripping) return tripping; const relying = relRpc(name, args); if (relying) return relying; const chatting = waRpc(name, args); if (chatting) return chatting; const booked = chatRpc(name, args); if (booked) return booked; const verifying = verRpc(name); if (verifying) return verifying; const supporting = supportRpc(name, args); if (supporting) return supporting; const blocking = blockRpc(name, args); if (blocking) return blocking; const matching = engineRpc(name, args); if (matching) return matching; const paying = payRpc(name, args); if (paying) return paying; if (name === 'slug_status') return { data: args.p_slug === 'taken-one' ? 'taken' : 'available', error: null }; if (name === 'business_insights') return { data: insights(args.p_days), error: null }; if (name === 'reminder_effect') return { data: reminderEffect(), error: null }; if (name === 'week_statement') return { data: weekStatement(args.p_weeks_back), error: null }; if (name === 'account_deletion_check') return { data: deletionCheck(), error: null }; if (name === 'delete_my_account') return { data: null, error: null }; if (adminRpc[name]) return { data: adminRpc[name](args || {}), error: null }; if (clientRpc[name]) return { data: clientRpc[name](args), error: null }; if (reviewRpc[name]) return { data: reviewRpc[name](args), error: null }; if (referralRpc[name]) return { data: referralRpc[name](args), error: null }; if (clientRpc2[name]) return { data: clientRpc2[name](args), error: null }; if (teamRpc[name]) { try { return { data: teamRpc[name](args), error: null } } catch (e) { return { data: null, error: { code: 'P0001', message: e.message } } } } return { data: null, error: null } },
+  rpc: async (name, args) => { calls.push(['rpc', name, args]); if (window.__failRpc && (window.__failRpc === true || window.__failRpc === name)) { window.__failRpc = null; return { data: null, error: { code: 'P0001', message: window.__failMessage || 'That did not save. Try again.' } } } const galleried = galleryRpc(name, args || {}); if (galleried) return galleried; const ringing = ringRpc(name, args || {}); if (ringing) return ringing; const tripping = tripRpc(name, args); if (tripping) return tripping; const relying = relRpc(name, args); if (relying) return relying; const chatting = waRpc(name, args); if (chatting) return chatting; const booked = chatRpc(name, args); if (booked) return booked; const verifying = verRpc(name); if (verifying) return verifying; const supporting = supportRpc(name, args); if (supporting) return supporting; const blocking = blockRpc(name, args); if (blocking) return blocking; const matching = engineRpc(name, args); if (matching) return matching; const paying = payRpc(name, args); if (paying) return paying; if (name === 'slug_status') return { data: args.p_slug === 'taken-one' ? 'taken' : 'available', error: null }; if (name === 'business_insights') return { data: insights(args.p_days), error: null }; if (name === 'reminder_effect') return { data: reminderEffect(), error: null }; if (name === 'week_statement') return { data: weekStatement(args.p_weeks_back), error: null }; if (name === 'account_deletion_check') return { data: deletionCheck(), error: null }; if (name === 'delete_my_account') return { data: null, error: null }; if (adminRpc[name]) return { data: adminRpc[name](args || {}), error: null }; if (clientRpc[name]) return { data: clientRpc[name](args), error: null }; if (reviewRpc[name]) return { data: reviewRpc[name](args), error: null }; if (referralRpc[name]) return { data: referralRpc[name](args), error: null }; if (clientRpc2[name]) return { data: clientRpc2[name](args), error: null }; if (teamRpc[name]) { try { return { data: teamRpc[name](args), error: null } } catch (e) { return { data: null, error: { code: 'P0001', message: e.message } } } } return { data: null, error: null } },
   storage: { from: () => ({ getPublicUrl: (path) => ({ data: { publicUrl: `/brand/loca-app-icon.svg?${path}` } }), upload: async (path) => { calls.push(['upload', path]); return { data: {}, error: null } }, remove: async (paths) => { calls.push(['remove', paths]); return { error: null } }, createSignedUrl: async (path) => ({ data: { signedUrl: `/brand/loca-app-icon.svg?${path}` }, error: null }), createSignedUrls: async (paths) => ({ data: paths.map((path) => ({ path, signedUrl: `/brand/loca-app-icon.svg?${path}` })), error: null }) }) },
   auth: {
     getSession: async () => ({ data: { session: null } }),
@@ -1265,7 +1309,7 @@ export const supabase = {
     signInWithPassword: async ({ password }) => { calls.push(['signIn']); return password === 'right-password' ? { data: {}, error: null } : { data: null, error: { message: 'Invalid login credentials' } } },
     updateUser: async (v) => { calls.push(['updateUser', v]); return { data: {}, error: null } },
   },
-  channel: () => { const c = { on: () => c, subscribe: () => c, unsubscribe() {} }; return c },
-  removeChannel() {},
+  channel: (name) => fakeChannel(name),
+  removeChannel(c) { channels.delete(c) },
 }
 export default supabase
