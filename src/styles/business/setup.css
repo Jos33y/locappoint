@@ -1027,3 +1027,15 @@
 }
 
 .lc-setup__picked { margin-top: calc(var(--space-2) * -1); }
+
+/* setup2: the last letters of the address and the arrow stay together. */
+.lc-live__tail {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+/* setup2: Preview is a quiet action like Finish later, in azure so it reads as the one to try. */
+.lc-setup__top .lc-setup__preview { color: var(--azure-link); }
+
+.lc-setup__top .lc-setup__preview svg { color: inherit; }

@@ -16,7 +16,7 @@ import { HoursEditor } from '../../components/business/HoursEditor'
 import { PublicPageView } from '../../components/business/PublicPageView'
 import { useIsDesktop } from '../../components/business/useIsDesktop'
 import { CATEGORIES, POPULAR_CATEGORIES, suggestionsFor } from '../../constants/categories'
-import { POPULAR_COUNTRIES } from '../../constants/locations'
+import { POPULAR_COUNTRIES, timezoneForPlace } from '../../constants/locations'
 import { LocationFields } from '../../components/business/LocationFields'
 import { SetupPin } from '../../components/business/SetupPin'
 import { pinShopHere } from '../../services/places'
@@ -140,8 +140,8 @@ const LiveScreen = ({ business, world, strength, onDone, finishing, media, onPic
             <GoLiveCard business={business} world={world}>
                 <a className="lc-live__url" href={link} target="_blank" rel="noopener noreferrer" aria-label={`Open your page, ${link}`}>
                     <span className="lc-live__host">{publicHost()}/</span>
-                    <span className="lc-live__slug">{business.slug}</span>
-                    <ArrowUpRight className="lc-live__open" size={20} aria-hidden="true" />
+                    {/* setup2: the arrow keeps to the end of the address, never alone on a line of its own. */}
+                    <span className="lc-live__slug">{business.slug.slice(0, -3)}<span className="lc-live__tail">{business.slug.slice(-3)}<ArrowUpRight className="lc-live__open" size={20} aria-hidden="true" /></span></span>
                 </a>
             </GoLiveCard>
 
@@ -289,6 +289,8 @@ const Setup = () => {
         city: cityOf(details),
         neighbourhood: details.neighbourhood,
         country: details.country,
+        // setup2: the preview keeps the business's own clock (a Lagos owner's page reads Lagos time).
+        timezone: timezoneForPlace(details.country, cityOf(details)),
         currency: details.country === 'NG' ? 'NGN' : 'EUR',
         phone: details.phone,
         whatsapp: details.phone,
@@ -468,7 +470,8 @@ const Setup = () => {
                     {inSteps && (
                         <span className="lc-setup__topactions">
                             {!isDesktop && (
-                                <Button variant="secondary" size="sm" icon={Eye} onClick={() => setPreviewOpen(true)}>Preview</Button>
+                                // setup2: two quiet actions side by side, Preview marked by its colour, not by a box.
+                                <Button variant="quiet" size="sm" icon={Eye} className="lc-setup__preview" onClick={() => setPreviewOpen(true)}>Preview</Button>
                             )}
                             <Button variant="quiet" size="sm" to="/client">Finish later</Button>
                         </span>

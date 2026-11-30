@@ -115,6 +115,25 @@ export default async ({ browser, url, check, root }) => {
     check(await p.evaluate(() => ![...document.querySelectorAll('a')].some((a) => a.textContent.trim() === 'Directions') && !document.body.innerText.includes('Rua')), 'a business that only goes to clients keeps its street private')
     await p.close()
 
+    // setup2: the setup screens themselves. Two quiet actions at the top, the step in words, the preview
+    // never naming a city the business is not in, the live address keeping its arrow.
+    p = await open('/portal/setup', '&newowner=1&city=lisbon')
+    await start(p); await wait(700)
+    const top = await p.evaluate(() => [...document.querySelectorAll('.lc-setup__top .ui-btn')].map((b) => ({ t: b.textContent.trim(), bg: getComputedStyle(b).backgroundColor, h: Math.round(b.getBoundingClientRect().height) })))
+    check(top.length === 2 && top.every((b) => b.bg === 'rgba(0, 0, 0, 0)') && top[0].h === top[1].h, `Preview and Finish later are two quiet actions of one height: ${JSON.stringify(top)}`)
+    check(await p.evaluate(() => !/mono/i.test(getComputedStyle(document.querySelector('.ui-stepper__count')).fontFamily)), 'the step count is in the body face')
+    await p.evaluate(() => [...document.querySelectorAll('.lc-setup__top .ui-btn')].find((b) => /Preview/.test(b.textContent)).click())
+    await wait(700)
+    const preview = await p.evaluate(() => document.querySelector('.ui-sheet')?.innerText || '')
+    check(preview.length > 0 && !/Porto/.test(preview), `before a town is picked the preview names no city: ${preview.slice(0, 160)}`)
+    await p.close()
+    p = await open('/portal/setup', '&setup=1&city=lisbon')
+    await p.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Go live')?.click())
+    await wait(1300)
+    const live = await p.evaluate(() => { const t = document.querySelector('.lc-live__tail'); const a = t?.querySelector('svg'); const r = t?.getBoundingClientRect(); return t && a ? { nowrap: getComputedStyle(t).whiteSpace === 'nowrap', same: Math.abs(a.getBoundingClientRect().top + a.getBoundingClientRect().height / 2 - (r.top + r.height / 2)) < 4 } : null })
+    check(live && live.nowrap && live.same, `the live address keeps its arrow on its last line: ${JSON.stringify(live)}`)
+    await p.close()
+
     // The server: the address lookup and the page's public data.
     const address = await import(pathToFileURL(path.join(root, 'server', 'address.mjs')).href)
     const features = [

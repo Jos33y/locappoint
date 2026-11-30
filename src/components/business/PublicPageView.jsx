@@ -45,6 +45,9 @@ const mapsLink = (address, city) =>
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([address, city].filter(Boolean).join(', '))}`
 
 const CITY_NAME = { porto: 'Porto', lagos: 'Lagos', lisbon: 'Lisbon' }
+// setup2: before a town is picked, the page names the country, never a city it is not in.
+const COUNTRY_NAME = { PT: 'Portugal', NG: 'Nigeria' }
+const placeOf = (business, world) => business.city || COUNTRY_NAME[business.country] || CITY_NAME[world]
 
 // A business that only meets clients by video call: every bookable service is online only, or the
 // owner wrote Online as the address. It has no door to find and no neighbourhood to name.
@@ -63,7 +66,7 @@ const CityFoot = ({ business, name }) => {
             <span className="lc-pub__cityband" aria-hidden="true"><CityPattern world={pattern} centred /></span>
             <span className="lc-pub__citymark" aria-hidden="true"><BusinessMark business={business} /></span>
             <p className="lc-pub__citytext">
-                <b>{name} takes bookings on LocAppoint in {business.city || CITY_NAME[world]}.</b>
+                <b>{name} takes bookings on LocAppoint in {placeOf(business, world)}.</b>
                 <span>Reminders before your visit, and a link to move or cancel.</span>
             </p>
         </footer>
@@ -131,7 +134,7 @@ export const PublicPageView = ({ business, services, week, preview = false, onBo
                             week={hasHours ? week : null}
                             now={now}
                             timeZone={timeZone}
-                            city={business.city || CITY_NAME[world]}
+                            city={business.city || String(timeZone).split('/').pop().replace(/_/g, ' ')}
                             nextFree={nextFree}
                             onBookNext={onBookNext}
                             onPickService={toMenu}

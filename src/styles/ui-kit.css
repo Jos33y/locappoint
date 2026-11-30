@@ -151,7 +151,7 @@
 
 .ui-stepper__count {
     color: var(--lc-ink-3);
-    font-family: var(--lc-font-mono);
+    /* setup2: words in the body face; figures kept even. */
     font-variant-numeric: tabular-nums;
 }
 
