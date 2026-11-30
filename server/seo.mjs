@@ -79,6 +79,13 @@ const openingHours = (hours = []) => {
         .map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${h.day}`, opens: h.opens, closes: h.closes }))
 }
 
+// onboard1: a business has a door clients come to unless every service happens at the client's place
+// or online. Services without modes (older rows) count as at the business.
+export const hasDoor = (services = []) => {
+    const real = services.filter((s) => !s.is_addon)
+    return real.length === 0 || real.some((s) => !Array.isArray(s.modes) || s.modes.length === 0 || s.modes.includes('at_business'))
+}
+
 export const businessMeta = (b, { services = [], hours = [], rating = null } = {}) => {
     const url = `${ORIGIN}/${b.slug}`
     const kind = categoryLabel(b.category, b.category_detail)
@@ -97,8 +104,9 @@ export const businessMeta = (b, { services = [], hours = [], rating = null } = {
         url,
         description: clip(b.description || description, 300),
         image: [b.banner_url, b.logo_url].filter(Boolean),
-        ...(b.phone || b.whatsapp ? { telephone: b.phone || b.whatsapp } : {}),
-        ...(b.address || b.city ? { address: { '@type': 'PostalAddress', ...(b.address ? { streetAddress: b.address } : {}), ...(b.city ? { addressLocality: b.city } : {}), ...(b.country ? { addressCountry: b.country } : {}) } } : {}),
+        // onboard1: no telephone (contact goes through LocAppoint), and the street only for a business
+        // clients come to; one that only goes to clients' places keeps its street private.
+        ...(b.address || b.city ? { address: { '@type': 'PostalAddress', ...(b.address && hasDoor(services) ? { streetAddress: b.address } : {}), ...(b.city ? { addressLocality: b.city } : {}), ...(b.country ? { addressCountry: b.country } : {}) } } : {}),
         ...(openingHours(hours).length ? { openingHoursSpecification: openingHours(hours) } : {}),
         ...(rating && Number(rating.count) > 0 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(rating.average), reviewCount: Number(rating.count), bestRating: 5, worstRating: 1 } } : {}),
         ...(services.length ? {

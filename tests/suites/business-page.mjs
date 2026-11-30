@@ -143,12 +143,18 @@ export default async ({ browser, url, check, cover, root }) => {
     const countryBtn = await p.evaluateHandle(() => [...document.querySelectorAll('#location .ui-field')].find((f) => f.textContent.startsWith('Country')).querySelector('button'))
     await countryBtn.click(); await wait(300)
     await p.evaluate(() => [...document.querySelectorAll('[role="option"]')].find((o) => o.textContent.trim() === 'Nigeria').click()); await wait(1300)
-    // geo2: a country alone is not a place yet. The state comes next, and its main town with it.
+    // geo2: a country alone is not a place yet. The state comes next, then the town.
     const held = (await updates(p)).length
     const stateBtn = await p.evaluateHandle(() => [...document.querySelectorAll('#location .ui-field')].find((f) => f.textContent.startsWith('State'))?.querySelector('button'))
     check(await stateBtn.evaluate((b) => Boolean(b)), 'Nigeria asks for the state')
     await stateBtn.click(); await wait(300)
     await p.keyboard.type('Enugu'); await wait(300); await p.keyboard.press('Enter'); await wait(1300)
+    // onboard1: the town is the owner's to pick, never the state's first one; then it all saves together.
+    check((await updates(p)).length === held, 'a state alone is not saved yet: the town is still to pick')
+    const townBtn = await p.evaluateHandle(() => [...document.querySelectorAll('#location .ui-field')].find((f) => f.textContent.startsWith('Town or city'))?.querySelector('button'))
+    check(await townBtn.evaluate((b) => Boolean(b) && /Choose your town/.test(b.textContent)), 'the town waits for the owner')
+    await townBtn.click(); await wait(300)
+    await p.evaluate(() => [...document.querySelectorAll('[role="option"]')].find((o) => o.textContent.trim() === 'Enugu').click()); await wait(1300)
     u = await updates(p)
     const last = u.slice(-1)[0] || {}
     check(u.length === held + 1 && last.country === 'NG' && last.region === 'Enugu' && last.city === 'Enugu' && last.timezone === 'Africa/Lagos' && last.currency === 'NGN', `a business anywhere in Nigeria: country, state and town saved together ${JSON.stringify(last)}`)
@@ -161,8 +167,8 @@ export default async ({ browser, url, check, cover, root }) => {
     await p.browserContext().overridePermissions(new URL(p.url()).origin, ['geolocation'])
     await p.setGeolocation({ latitude: 38.72, longitude: -9.14, accuracy: 20 })
     const pin = await p.evaluate(() => [...document.querySelectorAll('.biz-pin button')].map((b) => b.textContent))
-    check(pin.includes('Use where I am now'), `the page offers a pin from where you stand: ${pin.join(', ')}`)
-    await p.evaluate(() => [...document.querySelectorAll('.biz-pin button')].find((b) => b.textContent === 'Use where I am now').click())
+    check(pin.includes("I'm at the shop now"), `the page offers a pin from where you stand: ${pin.join(', ')}`)
+    await p.evaluate(() => [...document.querySelectorAll('.biz-pin button')].find((b) => b.textContent === "I'm at the shop now").click())
     await wait(900)
     const pinned = await p.evaluate(() => window.__calls.filter((c) => c[0] === 'rpc' && c[1] === 'set_my_shop_spot').map((c) => c[2]))
     check(pinned.length === 1 && pinned[0].p_lat === 38.72 && pinned[0].p_lng === -9.14, `the shop is pinned at the phone's position ${JSON.stringify(pinned)}`)

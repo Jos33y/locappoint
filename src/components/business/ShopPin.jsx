@@ -9,7 +9,8 @@ import '../../styles/business/shop-pin.css'
 // Where the shop is on the map (geo2): clients searching near it see it first, and visits at the
 // client's place are measured from it. Two ways: stand at the shop and use the phone's position (free,
 // always there), or find the address with Google when address search is on.
-export const ShopPin = ({ business, address = '', onPinned }) => {
+// onboard1: suggested is the spot of an address just picked from the suggestions; pinning there comes first.
+export const ShopPin = ({ business, address = '', suggested = null, hereLabel = 'Use where I am now', onPinned }) => {
     const pinned = business?.lat !== null && business?.lat !== undefined
     const [moving, setMoving] = useState(false)
     const [search, setSearch] = useState('checking')
@@ -46,7 +47,20 @@ export const ShopPin = ({ business, address = '', onPinned }) => {
         }
     }
 
-    const open = !pinned || moving
+    const pinAddress = async () => {
+        setBusy(true)
+        setError('')
+        setNote('')
+        try {
+            done(await pinShopHere({ businessId: business.id, lat: suggested.lat, lng: suggested.lng }))
+        } catch (err) {
+            setError(err.message)
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    const open = !pinned || moving || Boolean(suggested)
     return (
         <Field label="Pin on the map" optional hint={open ? 'Clients near your shop see you first.' : undefined}>
             <div className="biz-pin">
@@ -59,7 +73,8 @@ export const ShopPin = ({ business, address = '', onPinned }) => {
                 )}
                 {open && (
                     <>
-                        <Button variant="secondary" size="sm" icon={LocateFixed} loading={busy} onClick={useHere}>Use where I am now</Button>
+                        {suggested && <Button variant="secondary" size="sm" icon={MapPin} loading={busy} onClick={pinAddress}>{pinned ? 'Move the pin to this address' : 'Pin at this address'}</Button>}
+                        <Button variant={suggested ? 'quiet' : 'secondary'} size="sm" icon={LocateFixed} loading={busy && !suggested} onClick={useHere}>{hereLabel}</Button>
                         {search === 'on' && (
                             <PlaceSearch
                                 businessId={business.id}

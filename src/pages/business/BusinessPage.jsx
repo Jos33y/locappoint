@@ -481,6 +481,8 @@ const BusinessPage = () => {
     usePageAlert('bp-rules', rulesError ? { tone: 'danger', title: rulesError } : null)
     const [slugOpen, setSlugOpen] = useState(false)
     const [poster, setPoster] = useState(false)
+    // onboard1: the map spot of an address picked from the suggestions, offered as the pin.
+    const [picked, setPicked] = useState(null)
     const [copied, setCopied] = useState(false)
     const nameRef = useRef(null)
     const aboutRef = useRef(null)
@@ -739,17 +741,18 @@ const BusinessPage = () => {
                         <div id="location" className="biz-bp__group">
                             <LocationFields value={form} onChange={set} problems={problems} pairClass="biz-bp__pair" />
                             <div className="biz-bp__address">
-                                <Field label="Address" optional hint={hasAddress ? undefined : 'Adds a Directions button to your page'}>
+                                <Field label="Street address" optional hint={hasAddress ? undefined : 'Adds a Directions button to your page'}>
                                     <AddressField
                                         value={form.address}
-                                        onChange={(address) => set({ address })}
+                                        onChange={(address) => { set({ address }); setPicked(null) }}
+                                        onPick={setPicked}
                                         country={form.country}
                                         city={city}
                                         placeholder={form.country === 'PT' ? 'Rua dos Anjos 42' : 'Street and number'}
                                     />
                                 </Field>
                             </div>
-                            <ShopPin business={business} address={[form.address.trim(), city].filter(Boolean).join(', ')} onPinned={(spot) => setBusiness((b) => ({ ...b, lat: spot.lat, lng: spot.lng }))} />
+                            <ShopPin business={business} address={[form.address.trim(), city].filter(Boolean).join(', ')} suggested={picked} hereLabel="I'm at the shop now" onPinned={(spot) => { setPicked(null); setBusiness((b) => ({ ...b, lat: spot.lat, lng: spot.lng })) }} />
                         </div>
                     </Section>
 

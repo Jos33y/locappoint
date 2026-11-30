@@ -119,7 +119,8 @@ export default async ({ check, root }) => {
         check(meta(r.body, 'property', 'og:image') === 'https://cdn.example/banner.jpg' && meta(r.body, 'property', 'og:url') === 'https://locappoint.com/femtos-barbearia', 'with its own photo and address')
         check(/^Barbershop in Bairro Alto, Lisbon\. See prices/.test(meta(r.body, 'name', 'description')), `without a description of its own it still reads well: ${meta(r.body, 'name', 'description')}`)
         check(r.body.split('</head>')[0].includes('<link rel="modulepreload" href="/assets/PublicBusinessPage-4.js">') && !r.body.includes('AppHome-3.js'), 'a business link fetches the business screen early, not the home screen')
-        check(b && b.name === 'Femtos <Barbearia>' && b.address.addressLocality === 'Lisbon' && b.telephone === '+351 912 345 678', 'Google gets the business name, address and phone')
+        // onboard1: never the phone (contact goes through LocAppoint); the street only for a business clients come to.
+        check(b && b.name === 'Femtos <Barbearia>' && b.address.addressLocality === 'Lisbon' && !('telephone' in b) && !r.body.includes('912 345 678'), 'Google gets the business name and town, never the phone')
         check(b?.aggregateRating?.ratingValue === 4.8 && b.aggregateRating.reviewCount === 12, 'and its star rating')
         check(b?.openingHoursSpecification?.[0]?.dayOfWeek === 'https://schema.org/Monday' && b.openingHoursSpecification[0].opens === '09:00', 'and its opening hours')
         check(b?.makesOffer?.length === 1 && b.makesOffer[0].price === 15 && b.makesOffer[0].priceCurrency === 'EUR', 'and its services with prices, extras left out')

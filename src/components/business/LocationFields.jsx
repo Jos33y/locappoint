@@ -1,5 +1,5 @@
 import { Field, Input, Picker } from '../ui'
-import { JOIN_COUNTRIES, firstTown, neighbourhoodHint, regionWord, regionsOf, townsIn } from '../../constants/locations'
+import { JOIN_COUNTRIES, neighbourhoodHint, regionWord, regionsOf, townsIn } from '../../constants/locations'
 import { OTHER_CITY } from '../../services/businessDetails'
 
 // Where the business is (geo2): country, then state or district, then the town, then the
@@ -18,7 +18,8 @@ export const LocationFields = ({ value, onChange, problems = {}, pairClass, onCo
         onChange({ country: next, region: '', city: '', cityOther: '' })
         onCountry?.(next)
     }
-    const pickRegion = (next) => onChange({ region: next, city: firstTown(country, next), cityOther: '' })
+    // onboard1: the town is the owner's to pick too, never the district's first one.
+    const pickRegion = (next) => onChange({ region: next, city: '', cityOther: '' })
 
     return (
         <>

@@ -1010,3 +1010,20 @@
     .lc-example__ticket,
     .lc-example__ticket .lc-home-ticket__stamp { animation: none; }
 }
+
+/* onboard1: the pin on step 1, under the street address. */
+.lc-setup__pin {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin-top: calc(var(--space-2) * -1);
+}
+
+.lc-setup__pinnote {
+    margin: 0;
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-label);
+}
+
+.lc-setup__picked { margin-top: calc(var(--space-2) * -1); }

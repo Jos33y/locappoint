@@ -1,12 +1,15 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { MapPin } from 'lucide-react'
+import { isNative, WEB_ORIGIN } from '../../services/native'
 import '../../styles/business/editors.css'
 
-const lineOne = (p) => (p.street ? [p.street, p.housenumber].filter(Boolean).join(' ') : p.name || '')
-const lineTwo = (p) => [p.postcode, p.city || p.town || p.village || p.locality].filter(Boolean).join(' ')
-const fullAddress = (p) => [lineOne(p), lineTwo(p)].filter(Boolean).join(', ')
+// onboard1: suggestions come from our own server (/api/address), which asks the provider and keeps
+// answers; each one carries its place on the map, so picking it can pin the business too.
+const lineOne = (p) => p.line
+const lineTwo = (p) => p.full.slice(p.line.length).replace(/^,\s*/, '')
+const fullAddress = (p) => p.full
 
-export const AddressField = ({ id, value, onChange, country, city, placeholder, 'aria-describedby': describedBy }) => {
+export const AddressField = ({ id, value, onChange, onPick, country, city, placeholder, 'aria-describedby': describedBy }) => {
     const listId = useId()
     const [results, setResults] = useState([])
     const [open, setOpen] = useState(false)
@@ -19,15 +22,11 @@ export const AddressField = ({ id, value, onChange, country, city, placeholder, 
         const controller = new AbortController()
         const timer = setTimeout(async () => {
             try {
-                const query = encodeURIComponent(city ? `${q}, ${city}` : q)
-                const res = await fetch(`https://photon.komoot.io/api/?q=${query}&limit=6&lang=en`, { signal: controller.signal })
+                const params = new URLSearchParams({ q, ...(country ? { country } : {}), ...(city ? { near: city } : {}) })
+                const res = await fetch(`${isNative() ? WEB_ORIGIN : ''}/api/address?${params}`, { signal: controller.signal })
                 if (!res.ok) return
                 const data = await res.json()
-                const found = (data.features || [])
-                    .map((f) => f.properties || {})
-                    .filter((p) => !country || (p.countrycode || '').toUpperCase() === country)
-                    .filter((p) => lineOne(p))
-                const unique = [...new Map(found.map((p) => [fullAddress(p), p])).values()].slice(0, 5)
+                const unique = (data.results || []).filter((p) => p && p.line && p.full).slice(0, 5)
                 setResults(unique)
                 setActive(-1)
                 setOpen(unique.length > 0)
@@ -41,6 +40,7 @@ export const AddressField = ({ id, value, onChange, country, city, placeholder, 
     const choose = (p) => {
         typedRef.current = false
         onChange(fullAddress(p))
+        if (onPick && Number.isFinite(p.lat) && Number.isFinite(p.lng)) onPick({ lat: p.lat, lng: p.lng, address: fullAddress(p) })
         setOpen(false)
         setResults([])
     }

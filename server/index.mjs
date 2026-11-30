@@ -10,6 +10,7 @@ import zlib from 'node:zlib'
 import { fileURLToPath } from 'node:url'
 import { businessMeta, injectHead, notFoundMeta, pageMeta, robotsTxt, sitemapXml, slugOf, visitorCountry, withLegalText } from './seo.mjs'
 import { loadManifest, preloadTags, withPreload } from './preload.mjs'
+import { lookUp } from './address.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.resolve(process.env.DIST_DIR || path.join(here, '..', 'dist'))
@@ -62,13 +63,14 @@ const rest = async (query) => {
     return res.json()
 }
 
-const FIELDS = 'id,business_name,slug,category,category_detail,city,neighbourhood,country,phone,whatsapp,description,address,logo_url,banner_url,is_demo'
+// onboard1: no phone or WhatsApp here: they are never shown to clients, and a page's data is public.
+const FIELDS = 'id,business_name,slug,category,category_detail,city,neighbourhood,country,description,address,logo_url,banner_url,is_demo'
 
 const loadBusiness = (slug) => cached(`b:${slug}`, 5 * 60_000, async () => {
     const [b] = await rest(`businesses?select=${FIELDS}&slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&limit=1`)
     if (!b) return { missing: true }
     const [services, hours, ratings] = await Promise.all([
-        rest(`services?select=service_name,price,is_addon&business_id=eq.${b.id}&is_active=eq.true&order=sort_order,service_name`).catch(() => []),
+        rest(`services?select=service_name,price,is_addon,modes&business_id=eq.${b.id}&is_active=eq.true&order=sort_order,service_name`).catch(() => []),
         rest(`availability?select=staff_id,day_of_week,start_time,end_time,is_active&business_id=eq.${b.id}&is_active=eq.true`).catch(() => []),
         rest('rpc/business_ratings').catch(() => []),
     ])
@@ -153,6 +155,17 @@ const handle = async (req, res) => {
     // The visitor's country from Cloudflare, for the search log (doc 35). Never cached: it is per visitor.
     // The app asks from its own origin, so any origin may read it; it carries nothing private.
     if (pathname === '/geo') return send(req, res, 200, 'application/json; charset=utf-8', JSON.stringify({ country: visitorCountry(req.headers) }), { 'Cache-Control': 'private, no-store', 'Access-Control-Allow-Origin': '*' })
+    // onboard1: address suggestions for the business's address, through us and kept for a day. The apps ask
+    // from their own origin, so any origin may read it; it carries only public map data.
+    if (pathname === '/api/address') {
+        try {
+            const answer = await lookUp({ q: url.searchParams.get('q'), country: url.searchParams.get('country'), near: url.searchParams.get('near') })
+            return send(req, res, 200, 'application/json; charset=utf-8', JSON.stringify(answer), { 'Cache-Control': 'public, max-age=86400', 'Access-Control-Allow-Origin': '*' })
+        } catch (err) {
+            console.error('Address lookup failed:', err.message)
+            return send(req, res, 200, 'application/json; charset=utf-8', JSON.stringify({ results: [] }), { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' })
+        }
+    }
     if (pathname === '/robots.txt') return send(req, res, 200, 'text/plain; charset=utf-8', robotsTxt(host), { 'Cache-Control': 'public, max-age=3600' })
     if (pathname === '/sitemap.xml') {
         const all = await loadAll().catch((err) => { console.error('Sitemap lookup failed:', err.message); return [] })

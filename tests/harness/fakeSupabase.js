@@ -214,6 +214,8 @@ if (new URLSearchParams(window.location.search).get('first') === '1') {
   if (quiet('homebooking')) DATA.my_appointments = [...DATA.my_appointments, past('hm1', 2, haircut, 'confirmed', { mode: 'at_client', client_zone: 'Matosinhos', client_address: 'Rua das Flores 12', client_landmark: 'Blue door', travel_fee: 5, appointment_time: '18:00:00' })]
   if (quiet('onlinebooking')) DATA.my_appointments = [...DATA.my_appointments, past('on1', 2, { ...haircut, call_via: 'link' }, 'confirmed', { mode: 'online', meeting_url: 'https://meet.example.com/femtos', appointment_time: '18:00:00' }), past('on2', 3, { ...haircut, call_via: 'room' }, 'confirmed', { mode: 'online', appointment_time: '11:00:00' })]
 }
+// onboard1: ?visitsonly=1 is a business that only goes to clients' places, with a street saved.
+if (quiet('visitsonly')) { DATA.services.forEach((s) => { s.modes = ['at_client'] }); DATA.businesses[0].address = DATA.businesses[0].address || 'Rua Morais Soares 12' }
 // ?group=1: Haircut takes groups of up to 4, priced per person, each person the full 30 minutes.
 if (quiet('group')) Object.assign(DATA.services[0], { max_people: 4, price_per: 'person', extra_person_minutes: null })
 // ?worst=1: the worst-case data from doc 29 on the public page: a long Lagos business name, a bridal

@@ -16,9 +16,10 @@ import { HoursEditor } from '../../components/business/HoursEditor'
 import { PublicPageView } from '../../components/business/PublicPageView'
 import { useIsDesktop } from '../../components/business/useIsDesktop'
 import { CATEGORIES, POPULAR_CATEGORIES, suggestionsFor } from '../../constants/categories'
-import { POPULAR_COUNTRIES, regionOfTown } from '../../constants/locations'
+import { POPULAR_COUNTRIES } from '../../constants/locations'
 import { LocationFields } from '../../components/business/LocationFields'
-import { ShopPin } from '../../components/business/ShopPin'
+import { SetupPin } from '../../components/business/SetupPin'
+import { pinShopHere } from '../../services/places'
 import { pageStrength } from '../../services/business'
 import { defaultWeek, hasOpenDay, rowsFromWeek, weekFromRows, weekProblems } from '../../services/hours'
 import { MEDIA_SHAPES, prepareImage, removeBusinessImage, uploadBusinessImage } from '../../services/media'
@@ -27,7 +28,7 @@ import {
 } from '../../services/setup'
 import { ABOUT_MAX, aboutExample, cityOf, detailProblems, detailsFromBusiness } from '../../services/businessDetails'
 import { useSlugStatus } from '../../hooks/useSlugStatus'
-import { savedCity } from '../../services/engine'
+import { countryOf, savedCountry } from '../../services/engine'
 import { CityWall, ExamplePage, GoLiveCard, patternOf, worldOf } from './SetupScenes'
 import { isNative, shareLink } from '../../services/native'
 import { areaName } from '../../components/business/public/area'
@@ -45,8 +46,8 @@ const emptyDetails = {
     category: '',
     categoryDetail: '',
     country: 'PT',
-    region: 'Porto',
-    city: 'Porto',
+    region: '',
+    city: '',
     cityOther: '',
     neighbourhood: '',
     phone: '',
@@ -55,12 +56,11 @@ const emptyDetails = {
     whatsappSame: true,
 }
 
-// A new business starts in the city picked in the header: Lagos with a Nigerian phone, Lisbon or Porto.
+// onboard1: only the country is filled in, from the header's country (or the time zone). The state or
+// district and the town are the owner's to pick: a guess here put Enugu and Lisbon owners in Lagos and Porto.
 const startDetails = () => {
-    const city = savedCity()
-    if (city === 'lagos') return { ...emptyDetails, country: 'NG', region: 'Lagos', city: 'Lagos', phoneCountry: 'NG' }
-    if (city === 'lisbon') return { ...emptyDetails, region: regionOfTown('PT', 'Lisbon'), city: 'Lisbon' }
-    return emptyDetails
+    const iso = countryOf(savedCountry()).iso
+    return { ...emptyDetails, country: iso, phoneCountry: iso }
 }
 
 const andList = (items) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : items[0] || '')
@@ -216,6 +216,7 @@ const Setup = () => {
     const [week, setWeek] = useState(defaultWeek)
     const [hourRows, setHourRows] = useState([])
     const [extras, setExtras] = useState({ description: '', address: '' })
+    const [spot, setSpot] = useState(null)
     const aboutRef = useRef(null)
     const [media, setMedia] = useState({ logo: { busy: false, error: '' }, cover: { busy: false, error: '' } })
     const [showErrors, setShowErrors] = useState(false)
@@ -254,6 +255,7 @@ const Setup = () => {
                 const loadedWeek = weekFromRows(data.hours)
                 if (hasOpenDay(loadedWeek)) setWeek(loadedWeek)
                 setExtras({ description: data.business.description || '', address: data.business.address || '' })
+                if (Number.isFinite(data.business.lat) && Number.isFinite(data.business.lng)) setSpot({ lat: data.business.lat, lng: data.business.lng, how: 'saved', address: data.business.address || '' })
                 if (data.services.length === 0) setPhase(1)
                 else if (!hasOpenDay(loadedWeek)) setPhase(2)
                 else setPhase(3)
@@ -274,6 +276,9 @@ const Setup = () => {
         if ('business_name' in patch && !d.slugEdited) next.slug = slugFrom(patch.business_name)
         return next
     })
+
+    // onboard1: a business whose services all happen at the client's place or online has no door to show.
+    const visitsOnly = services.length > 0 && services.every((sv) => Array.isArray(sv.modes) && sv.modes.length > 0 && !sv.modes.includes('at_business'))
 
     const draftBusiness = useMemo(() => ({
         ...(business || {}),
@@ -336,9 +341,19 @@ const Setup = () => {
     const submitDetails = () => {
         const problems = detailProblems(details, slugState)
         if (Object.keys(problems).length > 0) { setShowErrors(true); return }
-        const payload = { ...details, city: cityOf(details) }
+        const payload = { ...details, city: cityOf(details), address: extras.address }
         run(async () => {
             const saved = business ? await saveDetails(business.id, payload) : await createDraft(user.id, payload)
+            // onboard1: the spot picked on this step goes on the map with the details. A pin that does
+            // not save never stops setup; the Business page can set it again.
+            if (spot && spot.how !== 'saved') {
+                try {
+                    await pinShopHere({ businessId: saved.id, lat: spot.lat, lng: spot.lng })
+                    setSpot({ ...spot, how: 'saved' })
+                } catch (err) {
+                    console.warn('Pin not saved:', err.message)
+                }
+            }
             setBusiness(saved)
             if (!business) refreshProfile?.()
             go(1)
@@ -566,6 +581,23 @@ const Setup = () => {
                                     onCountry={(country) => { if (!details.phone) setDetail({ phoneCountry: country }) }}
                                 />
 
+                                {/* onboard1: where clients find you, with the place it gives on the map, right under the town. */}
+                                <Field
+                                    label="Street address"
+                                    optional
+                                    hint={visitsOnly ? 'Only for working out travel. Your page does not show it.' : 'Clients coming to you get directions to it.'}
+                                >
+                                    <AddressField
+                                        value={extras.address}
+                                        onChange={(address) => { setExtras((x) => ({ ...x, address })); if (spot?.how === 'address') setSpot(null) }}
+                                        onPick={(picked) => setSpot({ ...picked, how: 'address' })}
+                                        country={details.country}
+                                        city={cityOf(details)}
+                                        placeholder={details.country === 'PT' ? 'Rua dos Anjos 42' : details.country === 'NG' ? '12 Admiralty Way' : 'Street and number'}
+                                    />
+                                </Field>
+                                <SetupPin spot={spot} onSpot={setSpot} />
+
                                 <Field label="Business phone" error={problems.phone} hint="So we can reach you about bookings. Never shown to clients">
                                     <PhoneField
                                         value={details.phone}
@@ -638,22 +670,6 @@ const Setup = () => {
                                         placeholder={aboutExample(details.category, areaName(details.neighbourhood) || cityOf(details))}
                                     />
                                 </Field>
-                                <Field
-                                    label="Address"
-                                    optional
-                                    hint={extras.address.trim()
-                                        ? `Adds a Directions button. In ${[areaName(details.neighbourhood), cityOf(details)].filter(Boolean).join(', ')}.`
-                                        : 'Adds a Directions button to your page'}
-                                >
-                                    <AddressField
-                                        value={extras.address}
-                                        onChange={(address) => setExtras((x) => ({ ...x, address }))}
-                                        country={details.country}
-                                        city={cityOf(details)}
-                                        placeholder={details.country === 'PT' ? 'Rua dos Anjos 42' : 'Street and number'}
-                                    />
-                                </Field>
-                                {business && <ShopPin business={business} address={[extras.address.trim(), cityOf(details)].filter(Boolean).join(', ')} onPinned={(spot) => setBusiness((b) => ({ ...b, lat: spot.lat, lng: spot.lng }))} />}
                                 <div className="lc-setup__golive">
                                     <p className="lc-setup__golivelink">
                                         Your page goes live at <strong>{publicHost()}/{details.slug}</strong>

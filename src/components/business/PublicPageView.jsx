@@ -78,7 +78,9 @@ export const PublicPageView = ({ business, services, week, preview = false, onBo
     const timeZone = business.timezone || 'Europe/Lisbon'
     const now = useNow(timeZone)
     const online = onlineOnly(business, services)
-    const address = online ? null : business.address?.trim()
+    // onboard1: a business that only goes to clients (or online) keeps its street private: no address, no Directions.
+    const door = services.filter((s) => !s.is_addon && s.is_active !== false).some((s) => !(s.modes || []).length || s.modes.includes('at_business'))
+    const address = online || !door ? null : business.address?.trim()
     const maps = address ? mapsLink(address, business.city) : null
     const hasHours = Boolean(week && week.some((day) => day.length > 0))
     const trade = categoryLabel(business.category, business.category_detail)

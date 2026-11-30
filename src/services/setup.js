@@ -67,6 +67,8 @@ const detailsPayload = (details) => ({
     phone: details.phone,
     // The number LocAppoint reaches the business on. Never shown to clients.
     whatsapp: details.phone,
+    // onboard1: the street address is asked with the place, on the first step.
+    ...(details.address !== undefined ? { address: String(details.address).trim() || null } : {}),
 })
 
 export const findOwnBusiness = async (userId) => {
