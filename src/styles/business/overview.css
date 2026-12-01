@@ -81,6 +81,10 @@
     gap: var(--space-2);
 }
 
+/* review1: on the smallest phones a long action ("QR poster for your counter") takes two lines inside
+   the card instead of pushing out of it, its icon whole. */
+.biz-first__more .ui-btn { max-width: 100%; white-space: normal; text-align: left; }
+
 .biz-ov__calm {
     margin: 0;
     color: var(--lc-ink-2);

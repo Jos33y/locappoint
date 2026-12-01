@@ -22,18 +22,19 @@ export default async ({ browser, url, check }) => {
     let p = await open('/client')
     const cards = await p.evaluate(() => [...document.querySelectorAll('.lc-again')].map((el) => ({
         name: el.querySelector('.lc-again__id strong')?.textContent,
-        due: el.querySelector('.lc-again__due')?.textContent || '',
+        due: el.querySelector('.lc-again__when')?.textContent || '',
+        ring: el.querySelector('.lc-again__ring')?.getAttribute('aria-label') || '',
+        ringText: el.querySelector('.lc-again__ring')?.textContent || '',
+        ringDue: Boolean(el.querySelector('.lc-again__ring.is-due')),
         what: el.querySelector('.lc-again__what')?.textContent,
-        visits: el.querySelectorAll('.lc-again__visit').length,
-        dueDot: Boolean(el.querySelector('.lc-again__due-dot')),
-        label: el.querySelector('.lc-again__line')?.getAttribute('aria-label') || '',
         action: el.querySelector('.lc-again__foot .ui-btn:last-child')?.textContent?.trim(),
     })))
     check(cards.length === 2, `two places to book again: ${cards.length}`)
     check(cards[0]?.name === 'Femtos Barbearia' && /^Due /.test(cards[0]?.due), `soonest due first, with when: ${JSON.stringify(cards[0])}`)
     check(cards[0]?.what === 'Haircut with Rita', `same service and person as last time: ${cards[0]?.what}`)
-    check(cards[0]?.visits === 3 && cards[0]?.dueDot && /Next due/.test(cards[0]?.label), 'rhythm line shows the visits and the next due date')
-    check(cards[1]?.visits === 0 && cards[1]?.action === 'See services', `a place whose service is gone sends you to its page: ${JSON.stringify(cards[1])}`)
+    // again2: the ring says how many days are left; the line beside it says when and how often.
+    check(/^Due in 10 days, on \d+ \w+$/.test(cards[0]?.ring) && cards[0]?.ringText === '10days' && !cards[0]?.ringDue && /^Due \d+ \w+\. Every 4 weeks\.$/.test(cards[0]?.due), `the ring counts down to the due day, with how often beside it: ${JSON.stringify(cards[0])}`)
+    check(!cards[1]?.ring && cards[1]?.action === 'See services', `a place whose service is gone sends you to its page: ${JSON.stringify(cards[1])}`)
     check(p.errors.length === 0, `no page errors on Home: ${p.errors.join(' | ')}`)
 
     await clickText(p, '.lc-again .ui-btn', 'Book again')

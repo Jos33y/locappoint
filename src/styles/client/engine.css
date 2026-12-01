@@ -98,6 +98,10 @@
     .lc-eng__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+/* review1: a picker that takes a second line on a small phone keeps its neighbours its height. */
+.lc-eng__row > .ui-picker-wrap,
+.lc-eng__row > .ui-picker-wrap > .ui-picker-trigger { height: 100%; }
+
 .lc-eng__place { display: flex; flex-direction: column; gap: var(--space-2); }
 
 .lc-eng__out { display: flex; flex-direction: column; gap: var(--space-3); }

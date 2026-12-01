@@ -64,7 +64,7 @@ const rest = async (query) => {
 }
 
 // onboard1: no phone or WhatsApp here: they are never shown to clients, and a page's data is public.
-const FIELDS = 'id,business_name,slug,category,category_detail,city,neighbourhood,country,currency,description,address,logo_url,banner_url,is_demo'
+const FIELDS = 'id,business_name,slug,category,category_detail,city,neighbourhood,country,currency,description,address,logo_url,banner_url,is_demo,is_review'
 
 const loadBusiness = (slug) => cached(`b:${slug}`, 5 * 60_000, async () => {
     const [b] = await rest(`businesses?select=${FIELDS}&slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&limit=1`)
@@ -77,7 +77,7 @@ const loadBusiness = (slug) => cached(`b:${slug}`, 5 * 60_000, async () => {
     return { business: b, services, hours, rating: ratings.find((r) => r.business_id === b.id) || null }
 })
 
-const loadAll = () => cached('all', 60 * 60_000, () => rest('businesses?select=slug,is_demo&is_active=eq.true&order=created_at'))
+const loadAll = () => cached('all', 60 * 60_000, () => rest('businesses?select=slug,is_demo&is_active=eq.true&is_review=eq.false&order=created_at'))
 
 // ---------- Responses ----------
 

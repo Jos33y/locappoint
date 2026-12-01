@@ -500,10 +500,13 @@
 
 .ui-picker-trigger.is-placeholder .ui-picker-value { color: var(--lc-ink-4); }
 
+/* review1: the picked value is never cut short with dots; in a narrow field it takes a second line
+   (the field grows from 48 px) rather than hiding a word. */
 .ui-picker-value {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-width: 0;
+    padding-block: var(--space-2);
+    line-height: 1.25;
+    overflow-wrap: break-word;
 }
 
 .ui-picker-trigger:focus-visible,

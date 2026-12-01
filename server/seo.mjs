@@ -121,7 +121,7 @@ export const businessMeta = (b, { services = [], hours = [], rating = null } = {
         potentialAction: { '@type': 'ReserveAction', target: { '@type': 'EntryPoint', urlTemplate: url, actionPlatform: ['https://schema.org/DesktopWebPlatform', 'https://schema.org/MobileWebPlatform'] } },
     }
     if (!ld.image.length) delete ld.image
-    return { title, description, image, url, type: 'business.business', noindex: Boolean(b.is_demo), ld }
+    return { title, description, image, url, type: 'business.business', noindex: Boolean(b.is_demo || b.is_review), ld }
 }
 
 // The company behind the site, as registered: Meta and Google check the legal name is on the site.

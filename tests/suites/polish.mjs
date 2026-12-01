@@ -84,4 +84,42 @@ export default async ({ browser, url, check, root, server }) => {
     check(await p.evaluate(() => /Nothing booked yet/.test(document.querySelector('.lc-cl-empty')?.textContent || '')), 'Bookings, never booked: Nothing booked yet')
     await p.close()
     check(/before \? 'Nothing coming up' : 'Nothing booked yet'/.test(read('src/components/client/bookings/EmptyTicket.jsx')) && /<EmptyTicket before=\{groups\.past\.length > 0\} \/>/.test(read('src/pages/client/MyAppointments.jsx')), 'Bookings, with past visits: Nothing coming up')
+
+    // again2: the due ring's states and words.
+    const ring = await server.ssrLoadModule(`${root}/src/components/client/home/DueRing.jsx`)
+    const base = { last_date: '2026-11-30', due_date: '2026-12-11', gap_days: 21, recent: ['2026-10-19', '2026-11-09', '2026-11-30'] }
+    const soon = ring.dueState({ ...base, today: '2026-12-01' })
+    check(soon.left === 10 && !soon.due && Math.abs(soon.done - 1 / 11) < 0.01, `ten days to go, a little of the ring filled: ${JSON.stringify(soon)}`)
+    check(ring.dueLine({ ...base, today: '2026-12-01' }) === 'Due 11 Dec. Every 3 weeks.', 'the line beside it: when, and how often')
+    const today = ring.dueState({ ...base, today: '2026-12-11' })
+    const late = ring.dueState({ ...base, today: '2026-12-15' })
+    check(today.due && today.left === 0 && today.done === 1 && late.due && late.done === 1, 'due today or past it, the ring is full')
+    check(ring.dueLine({ ...base, today: '2026-12-15' }) === 'Due since 11 Dec. Every 3 weeks.' && ring.dueLine({ ...base, recent: ['2026-11-30'], today: '2026-12-01' }) === 'Due 11 Dec.', 'past due says since when; one visit gives no rhythm yet')
+    check(ring.everyLabel(28) === 'Every 4 weeks' && ring.everyLabel(7) === 'Every week' && ring.everyLabel(10) === 'Every 10 days', 'how often, in the words people use')
+
+    // review1: the reviewer's business is bookable by its link and listed nowhere; the reviewers are
+    // left out of the admin numbers. The database changes each search and admin function by one line,
+    // found in its live definition, or stops.
+    const sql = read('supabase/migrations/review1.sql')
+    check(/'review\.owner@locappoint\.com'/.test(sql) && /'review\.client@locappoint\.com'/.test(sql) && /NEW\.is_review := public\.is_review_user\(NEW\.user_id\)/.test(sql), 'a business owned by a review account is a review business from the start')
+    const patched = [...sql.matchAll(/review_patch\('(\w+)'/g)].map((m) => m[1])
+    check(['engine_match', 'engine_popular', 'front_board', 'search_ai_context', 'wa_directory', 'admin_pulse'].every((f) => patched.includes(f)) && /RAISE EXCEPTION 'review1: public\.%/.test(sql), `left out of search, the board, popular, the AI search, the WhatsApp directory and admin, or the file stops: ${patched.join(', ')}`)
+    check(/\.eq\('is_review', false\)/.test(read('src/services/booking.js')), 'not listed on Browse')
+    check(/is_review=eq\.false/.test(read('server/index.mjs')) && /noindex: Boolean\(b\.is_demo \|\| b\.is_review\)/.test(read('server/seo.mjs')), 'not in the sitemap, and its page tells search engines not to index it')
+    const seoMod = await server.ssrLoadModule(`${root}/server/seo.mjs`)
+    const meta = seoMod.businessMeta({ slug: 'review-studio', business_name: 'LocAppoint Review Studio', category: 'barbershop', city: 'Lagos', country: 'NG', currency: 'NGN', is_review: true }, { services: [] })
+    check(meta.noindex === true, 'the review page is marked noindex')
+
+    // review1: a picked value is never cut short with dots; on a small phone it takes a second line and
+    // its row keeps one height.
+    p = await open('/client', '', 320, 800)
+    await until(p, () => document.querySelectorAll('.lc-eng__row .ui-picker-trigger').length >= 2)
+    const picks = await p.evaluate(() => [...document.querySelectorAll('.lc-eng__row .ui-picker-trigger')].map((t) => {
+        const v = t.querySelector('.ui-picker-value'); const r = t.getBoundingClientRect()
+        return { text: v?.textContent, top: Math.round(r.top), h: Math.round(r.height), cut: getComputedStyle(v).textOverflow === 'ellipsis' || v.scrollWidth > v.clientWidth + 1 }
+    }))
+    const rows = new Map()
+    for (const x of picks) rows.set(x.top, [...(rows.get(x.top) || []), x.h])
+    check(picks.length >= 4 && picks.every((x) => !x.cut) && [...rows.values()].every((hs) => new Set(hs).size === 1), `at 320 every picked value is whole and each row is one height: ${JSON.stringify(picks)}`)
+    await p.close()
 }

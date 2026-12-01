@@ -65,21 +65,6 @@
     overflow-wrap: break-word;
 }
 
-.lc-again__due {
-    padding: 2px var(--space-2);
-    border-radius: var(--radius-full);
-    background: var(--lc-well);
-    color: var(--lc-ink-2);
-    font-size: 12px;
-    font-weight: var(--font-weight-semibold);
-    white-space: nowrap;
-}
-
-.lc-again__due.is-due {
-    background: var(--lc-warning-tint);
-    color: var(--lc-warning);
-}
-
 .lc-again__what {
     margin: 0;
     color: var(--lc-ink-2);
@@ -91,47 +76,6 @@
     color: var(--lc-ink-1);
     font-size: var(--lc-t-body);
     font-weight: var(--font-weight-semibold);
-}
-
-.lc-again__line {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
-}
-
-.lc-again__track {
-    stroke: var(--lc-line-strong);
-    stroke-width: 1;
-}
-
-.lc-again__done {
-    stroke: var(--lc-info);
-    stroke-width: 2;
-}
-
-.lc-again__ahead {
-    stroke: var(--lc-warning);
-    stroke-width: 2;
-    stroke-dasharray: 3 4;
-}
-
-.lc-again__today {
-    stroke: var(--lc-ink-3);
-    stroke-width: 1.5;
-    stroke-linecap: round;
-}
-
-.lc-again__visit {
-    fill: var(--lc-info);
-    stroke: var(--lc-card);
-    stroke-width: 2;
-}
-
-.lc-again__due-dot {
-    fill: var(--lc-card);
-    stroke: var(--lc-warning);
-    stroke-width: 2;
 }
 
 .lc-again__foot {
@@ -253,3 +197,19 @@
     gap: var(--space-2);
     margin-top: var(--space-2);
 }
+
+/* again2: when you are due back, as a ring beside the service. The ring fills from the last visit to
+   the due day; due or past it, it is full and amber. */
+.lc-again__body { display: flex; flex-direction: column; gap: 2px; }
+.lc-again__body.has-ring { flex-direction: row; align-items: center; gap: var(--space-3); }
+.lc-again__bodytext { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lc-again__when { margin: 0; color: var(--lc-ink-3); font-size: var(--lc-t-label); }
+
+.lc-again__ring { flex: none; display: block; }
+.lc-again__ringtrack { fill: none; stroke: var(--lc-well); stroke-width: 6; }
+.lc-again__ringfill { fill: none; stroke: var(--lc-info); stroke-width: 6; stroke-linecap: round; }
+.lc-again__ring.is-due .lc-again__ringfill { stroke: var(--lc-warning); }
+.lc-again__ringbig { fill: var(--lc-ink-1); font-family: var(--lc-font-body); font-size: 17px; font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+.lc-again__ringbig.is-word { font-size: 13px; }
+.lc-again__ring.is-due .lc-again__ringbig { fill: var(--lc-warning); }
+.lc-again__ringsmall { fill: var(--lc-ink-3); font-family: var(--lc-font-body); font-size: 11px; }

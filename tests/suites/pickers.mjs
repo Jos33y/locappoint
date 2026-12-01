@@ -27,7 +27,8 @@ export default async ({ browser, url, check }) => {
         }
     })
 
-    const p = await open('/client')
+    // p17: Home has no empty ticket above the search now, so a shorter window keeps room to scroll.
+    const p = await open('/client', 1280, 460)
     await p.evaluate(() => document.querySelector('.lc-eng__more:not(.is-open)')?.click())
     await wait(300)
     const triggers = await p.$$('#lc-eng-options .ui-picker-trigger')
@@ -48,12 +49,15 @@ export default async ({ browser, url, check }) => {
     await wait(200)
     const after = await p.evaluate(() => document.querySelector('.ui-picker-pop')?.getBoundingClientRect().top)
     check(Math.round(after - before) === 40, `the list moves with the page: ${before} to ${after}`)
-    await p.evaluate(() => window.scrollBy(0, -5000))
+    await p.evaluate(() => { document.body.style.paddingBottom = '2000px'; window.scrollBy(0, 1500) })
     await wait(250)
-    const t0 = await p.evaluate(() => document.querySelector('#lc-eng-options .ui-picker-trigger').getBoundingClientRect().top)
-    if (t0 > 800) check(!(await p.$('.ui-picker-pop')), 'the list closes when its trigger leaves the screen')
+    const t0 = await p.evaluate(() => document.querySelector('#lc-eng-options .ui-picker-trigger').getBoundingClientRect().bottom)
+    check(t0 < 0 && !(await p.$('.ui-picker-pop')), `the list closes when its trigger leaves the screen: ${t0}`)
+    await p.evaluate(() => { document.body.style.paddingBottom = ''; window.scrollTo(0, 0) })
 
-    // A click in the list chooses; a click outside closes; Escape closes.
+    // A click in the list chooses; a click outside closes; Escape closes. Start from closed: in a short
+    // window the trigger may still be on screen after the scroll above, so its list stays open.
+    if (await p.$('.ui-picker-pop')) { await p.keyboard.press('Escape'); await wait(200) }
     await p.evaluate(() => document.querySelector('#lc-eng-options .ui-picker-trigger').scrollIntoView({ block: 'center' }))
     await wait(200)
     await triggers[0].click()

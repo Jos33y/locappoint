@@ -273,15 +273,6 @@ export const gapLabel = (days) => {
     return months === 1 ? 'month' : `${months} months`
 }
 
-export const dueLabel = (rhythm) => {
-    if (!rhythm?.due_date) return rhythm?.last_date ? `Last visit ${shortDate(rhythm.last_date)}` : ''
-    const days = Math.round((parseDateKey(rhythm.due_date) - parseDateKey(rhythm.today || todayKey())) / 86400000)
-    if (days < -1) return 'Due now'
-    if (days <= 0) return 'Due today'
-    if (days === 1) return 'Due tomorrow'
-    return days < 14 ? `Due in ${days} days` : `Due ${shortDate(rhythm.due_date)}`
-}
-
 export const shortDate = (dateKey) => {
     const date = parseDateKey(String(dateKey).slice(0, 10))
     return date ? `${date.getDate()} ${monthShort(date)}` : ''
@@ -308,6 +299,8 @@ export const loadPlaces = async () => {
         supabase.from('businesses')
             .select('id, business_name, slug, description, category, category_detail, city, neighbourhood, region, locality, timezone, market, country, currency, banner_url, logo_url, is_demo, created_at')
             .eq('is_active', true)
+            // review1: the Play reviewer's business is bookable by its link, never listed.
+            .eq('is_review', false)
             .order('created_at', { ascending: false }),
         supabase.from('services').select('id, business_id, service_name, duration_minutes, sort_order, price, is_active, is_addon, modes').eq('is_active', true),
         supabase.from('availability').select('business_id, staff_id, day_of_week, start_time, end_time, is_active').eq('is_active', true),
