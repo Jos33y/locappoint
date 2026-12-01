@@ -4,6 +4,7 @@
 
 import { oneLine } from '../notify/format.ts'
 import { buttons, template, text, type Outgoing } from './wa.ts'
+import { formatMoney } from './money.ts'
 
 export type Lang = 'en' | 'pt'
 export const langOf = (value: unknown): Lang => (value === 'pt' ? 'pt' : 'en')
@@ -65,13 +66,9 @@ export const whenText = (b: Booking, lang: Lang) => {
 export const money = (amount: unknown, currency: unknown, lang: Lang) => {
     const n = Number(amount)
     if (!Number.isFinite(n)) return ''
+    // Naira as Nigerians write it (₦18,000), euros with cents as Portugal does, the rest by their own sign.
     const cur = String(currency || 'EUR').toUpperCase()
-    try {
-        // Naira as Nigerians write it (₦18,000), euros as Portugal does.
-        return new Intl.NumberFormat(cur === 'NGN' ? 'en-NG' : lang === 'pt' ? 'pt-PT' : 'en-IE', { style: 'currency', currency: cur, minimumFractionDigits: cur === 'NGN' ? 0 : 2, maximumFractionDigits: cur === 'NGN' ? 0 : 2 }).format(n)
-    } catch {
-        return `${n.toFixed(2)} ${cur}`
-    }
+    return formatMoney(n, cur, { lang, decimals: cur === 'EUR' ? 2 : cur === 'NGN' ? 0 : undefined })
 }
 
 const manage = (b: Booking) => (b.manage_token ? `${SITE}/b/${b.manage_token}` : '')

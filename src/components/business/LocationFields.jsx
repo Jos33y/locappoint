@@ -1,13 +1,14 @@
 import { Field, Input, Picker } from '../ui'
 import { JOIN_COUNTRIES, neighbourhoodHint, regionWord, regionsOf, townsIn } from '../../constants/locations'
 import { OTHER_CITY } from '../../services/businessDetails'
+import { countryAlone, countryLabel } from '../../constants/countries'
 
 // Where the business is (geo2): country, then state or district, then the town, then the
 // neighbourhood. Anywhere in Portugal or Nigeria. A business saved in another country before keeps it
 // in the list. value: { country, region, city, cityOther, neighbourhood }; onChange(patch).
 export const LocationFields = ({ value, onChange, problems = {}, pairClass, onCountry }) => {
     const { country, region } = value
-    const countries = JOIN_COUNTRIES.some((c) => c.value === country) || !country ? JOIN_COUNTRIES : [...JOIN_COUNTRIES, { value: country, label: country }]
+    const countries = JOIN_COUNTRIES.some((c) => c.value === country) || !country ? JOIN_COUNTRIES : [...JOIN_COUNTRIES, { value: country, label: countryLabel(country) }]
     const regions = regionsOf(country)
     const towns = townsIn(country, region)
     const typed = value.city === OTHER_CITY || (country === 'NG' && region && towns.length === 0) || regions.length === 0
@@ -25,7 +26,7 @@ export const LocationFields = ({ value, onChange, problems = {}, pairClass, onCo
         <>
             <div className={pairClass}>
                 <Field label="Country">
-                    <Picker value={country} onChange={pickCountry} options={countries} title="Country" />
+                    <Picker value={country} onChange={pickCountry} options={countries} title="Country" searchable searchPlaceholder="Search, like Ghana or Kenya" />
                 </Field>
                 {regions.length > 0 && (
                     <Field label={word} error={problems.region}>
@@ -41,7 +42,8 @@ export const LocationFields = ({ value, onChange, problems = {}, pairClass, onCo
                     </Field>
                 )}
             </div>
-            {(region || regions.length === 0) && (
+            {/* africa1: outside Portugal and Nigeria the country alone says where the business is. */}
+            {!countryAlone(country) && (region || regions.length === 0) && (
                 <div className={pairClass}>
                     {towns.length > 0 && (
                         <Field label={country === 'PT' ? 'Municipality' : 'Town or city'} error={value.city !== OTHER_CITY ? problems.city : undefined}>

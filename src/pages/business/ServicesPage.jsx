@@ -254,7 +254,7 @@ const TravelPrice = ({ businessId, currency, value, onSaved }) => {
 
 // How far the business travels from its shop. The shop is pinned with the phone's position or found
 // with Google (ShopPin, geo2), so this works anywhere, with or without address search.
-const Distance = ({ businessId, address, shop, radius, onShop, onRadius, currency, price, onPrice }) => {
+const Distance = ({ alone, businessId, address, shop, radius, onShop, onRadius, currency, price, onPrice }) => {
     const [error, setError] = useState('')
     // clean3b: a save that failed rises at the bottom centre; a value to fix says so there and under the field.
     usePageAlert('svc-distance', error ? { tone: error.startsWith('Not saved') ? 'danger' : 'warning', title: error } : null)
@@ -274,8 +274,8 @@ const Distance = ({ businessId, address, shop, radius, onShop, onRadius, currenc
 
     return (
         <div className="biz-reach">
-            <p className="biz-reach__title">Or by distance from your shop</p>
-            <ShopPin business={{ id: businessId, lat: shop.lat, lng: shop.lng }} address={address} onPinned={onShop} />
+            <p className="biz-reach__title">{alone ? 'Distance from your shop' : 'Or by distance from your shop'}</p>
+            <ShopPin business={{ id: businessId, lat: shop.lat, lng: shop.lng }} address={address} required={alone} onPinned={onShop} />
             {placed && (
                 <>
                     <ChipGroup label="How far you go">
@@ -394,6 +394,8 @@ const WhereYouGo = ({ businessId, market, region, value, onSaved, address, shop,
         let cancelled = false
         // A whole country's list (every municipality in Portugal, every state in Nigeria): the business's
         // own district or state first.
+        // africa1: a business without a market (the twenty African countries) has no areas, only a distance.
+        if (!market) { setZones([]); return () => { cancelled = true } }
         loadZones(market).then((list) => { if (!cancelled) setZones(nearFirst(list, region)) }).catch(() => { if (!cancelled) setZones([]) })
         travelsBetween(market).then((on) => { if (!cancelled) setTravels(on) }).catch(() => {})
         return () => { cancelled = true }
@@ -421,16 +423,16 @@ const WhereYouGo = ({ businessId, market, region, value, onSaved, address, shop,
     return (
         <section className="biz-sh__meet" aria-labelledby="zones-title">
             <h2 id="zones-title" className="biz-sh__meettitle"><House size={18} aria-hidden="true" />Where you go</h2>
-            <p className="biz-sh__tip">Clients can book a visit at their place when they are in an area you pick.</p>
-            {zones === null ? <Skeleton height={44} radius={10} /> : zones.length === 0 ? (
+            <p className="biz-sh__tip">{market ? 'Clients can book a visit at their place when they are in an area you pick.' : 'Clients can book a visit at their place when they are within the distance you set from your shop.'}</p>
+            {zones === null ? <Skeleton height={44} radius={10} /> : zones.length === 0 ? (market ? (
                 <p className="biz-sh__meetwarn"><TriangleAlert size={16} aria-hidden="true" />Areas are not set up here yet. Set a distance from your shop below, or message us and we add them.</p>
-            ) : (
+            ) : null) : (
                 <AreaPicker zones={zones} picked={picked} onToggle={toggle} />
             )}
             {error && !error.startsWith('Not saved') && <p className="biz-sh__meetwarn" role="alert"><TriangleAlert size={16} aria-hidden="true" />{error}</p>}
             {travels && zones?.length > 0 && <StartFrom businessId={businessId} zones={zones} value={base} onSaved={onBase} />}
-            <Distance businessId={businessId} address={address} shop={shop} radius={radius} onShop={onShop} onRadius={onRadius} currency={currency} price={price} onPrice={onPrice} />
-            {zones !== null && picked.length === 0 && !byDistance && !error && <p className="biz-sh__meetwarn"><TriangleAlert size={16} aria-hidden="true" />Pick at least one area, or clients cannot book a visit at their place.</p>}
+            <Distance alone={zones?.length === 0 && !market} businessId={businessId} address={address} shop={shop} radius={radius} onShop={onShop} onRadius={onRadius} currency={currency} price={price} onPrice={onPrice} />
+            {zones !== null && picked.length === 0 && !byDistance && !error && <p className="biz-sh__meetwarn"><TriangleAlert size={16} aria-hidden="true" />{zones.length > 0 ? 'Pick at least one area, or clients cannot book a visit at their place.' : 'Pin your shop and set a distance, or clients cannot book a visit at their place.'}</p>}
         </section>
     )
 }

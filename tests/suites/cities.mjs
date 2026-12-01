@@ -64,7 +64,7 @@ export default async ({ check, root, server }) => {
     check(/Africa\/Lagos/.test(engine) && /lc:country/.test(engine) && /lc\.city/.test(engine), 'geo1: the first country comes from the time zone, an old city carries over, and a change reaches every page')
     // order1: Portugal comes first wherever the two countries are named or listed.
     check(engine.indexOf("code: 'pt'") < engine.indexOf("code: 'ng'"), 'the country list starts with Portugal')
-    check(read('src/constants/locations.js').indexOf("value: 'PT'") < read('src/constants/locations.js').indexOf("value: 'NG'"), 'the join country picker starts with Portugal')
+    check(/FULL_COUNTRIES = \['PT', 'NG'\]/.test(read('src/constants/countries.js')), 'the join country picker starts with Portugal')
     const nigeriaFirst = ['src', 'server', 'supabase/functions'].flatMap((d) => walk(path.join(root, d))).filter((f) => /Nigeria (and|or) Portugal/.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(root, f))
     check(nigeriaFirst.length === 0, `no copy names Nigeria before Portugal: ${nigeriaFirst.join(', ')}`)
     check(/code: 'ng'[^\n]*cities: \['lagos'\]/.test(engine) && /code: 'pt'[^\n]*cities: \['porto', 'lisbon'\]/.test(engine), 'geo1: Portugal and Nigeria, each with its cities under it')
@@ -89,9 +89,9 @@ export default async ({ check, root, server }) => {
     if (!hadWindow) delete globalThis.window
     check(!/prefix="\u20ac"/.test(read('src/components/business/ServiceEditor.jsx')), 'the service price field shows the business currency')
     const editor = read('src/components/business/ServiceEditor.jsx')
-    check(/TRAVEL_MAX = \{ EUR: 500, NGN: 200000 \}/.test(editor) && /serviceProblems\(service, currency\)/.test(editor) && /servicesValid\(services, details\.country === 'NG' \? 'NGN' : 'EUR'\)/.test(read('src/pages/business/Setup.jsx')), 'a Lagos travel fee is checked in naira, not capped at 500')
-    check(/country: 'PT',\s*region: 'Porto',\s*city: 'Porto'/.test(read('src/pages/business/Setup.jsx')), 'a new Portuguese business starts on Porto, in the Porto district')
-    check(/useState\(startDetails\)/.test(read('src/pages/business/Setup.jsx')) && /city === 'lagos'\) return \{ \.\.\.emptyDetails, country: 'NG', region: 'Lagos', city: 'Lagos', phoneCountry: 'NG' \}/.test(read('src/pages/business/Setup.jsx')), 'a new business starts in the city picked in the header')
+    check(/EUR: 500, NGN: 200000/.test(read('src/constants/countries.js')) && /TRAVEL_MAX\[currency\]/.test(editor) && /serviceProblems\(service, currency\)/.test(editor) && /servicesValid\(services, currencyOf\(details\.country\)\)/.test(read('src/pages/business/Setup.jsx')), 'a Lagos travel fee is checked in naira, not capped at 500')
+    check(/region: '',\s*city: '',/.test(read('src/pages/business/Setup.jsx')), 'a new business starts with the country alone, the district or state left to the owner')
+    check(/useState\(startDetails\)/.test(read('src/pages/business/Setup.jsx')) && /countryOf\(savedCountry\(\)\)\.iso/.test(read('src/pages/business/Setup.jsx')), 'a new business starts in the country picked in the header')
     check(/Portugal time/.test(read('src/constants/support.js')), 'support hours are given in Portugal time')
     check(/in Portugal and Nigeria/.test(read('server/seo.mjs')) && !/Porto, Lisbon and Lagos/.test(read('server/seo.mjs')), 'search titles name the two countries')
 }

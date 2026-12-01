@@ -26,6 +26,7 @@ import { OwnerNote } from './sheet/OwnerNote'
 import { RebookNote } from './sheet/RebookNote'
 import { SheetHead } from './sheet/SheetHead'
 import '../../styles/client/booking-sheet.css'
+import { currencyOf } from '../../constants/countries'
 
 const TITLES = { time: 'Pick a time', review: 'Check and confirm', paying: 'Finish paying', done: 'Booking requested' }
 const AGAIN_TITLES = { ...TITLES, time: 'Book again' }
@@ -43,7 +44,7 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
     const navigate = useNavigate()
     const { user, userProfile } = useAuth()
     const timeZone = business.timezone || 'Europe/Lisbon'
-    const currency = business.currency || (business.country === 'NG' ? 'NGN' : 'EUR')
+    const currency = business.currency || currencyOf(business.country)
     const now = useNow(timeZone)
     const nowMinutes = now?.minutes ?? 0
     // Extras come with the page; every other way in (Book again, bookings, the manage link) loads them here.

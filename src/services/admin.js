@@ -1,4 +1,5 @@
 import { supabase } from '../config/supabase'
+import { moneyFormat } from '../constants/countries'
 
 // Read-only views for LocAppoint staff. Every function checks users.is_admin on the server (admin.sql).
 const call = async (name, args) => {
@@ -39,7 +40,7 @@ export const loadAdminPeople = ({ search = '', type = '', offset = 0, limit = 50
 export const money = (value, currency = 'EUR') => {
     const n = Number(value)
     if (!Number.isFinite(n)) return ''
-    return new Intl.NumberFormat(currency === 'NGN' ? 'en-NG' : 'en-IE', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n)
+    return moneyFormat(currency, { maximumFractionDigits: 0 }).format(n)
 }
 
 // "3 days ago", "today", or a date for anything older than a month.

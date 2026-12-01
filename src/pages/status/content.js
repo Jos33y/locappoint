@@ -22,6 +22,7 @@ export const BUILT = [
             'Move or cancel from the email, no account needed',
             '"What do you need?": three free times, each for a reason',
             'Anywhere in Portugal and Nigeria: near me, a state, a town',
+            'Twenty more African countries join by their own link, priced in their own money, paid at the visit',
             'Book, move and cancel on WhatsApp, Support from the chat',
             'Visits at your place, online sessions, group bookings',
             'Reminders the day before and two hours before',

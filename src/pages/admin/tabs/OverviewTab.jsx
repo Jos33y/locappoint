@@ -358,7 +358,7 @@ const OverviewTab = ({ onGo }) => {
                                 <dl className="ap-facts">
                                     {data.bookings.value.map((v) => (
                                         <div key={v.currency}>
-                                            <dt>{v.currency === 'NGN' ? 'Nigeria, naira' : 'Portugal, euros'}</dt>
+                                            <dt>{v.currency === 'NGN' ? 'Nigeria, naira' : v.currency === 'EUR' ? 'Portugal, euros' : v.currency}</dt>
                                             <dd><b>{money(v.cur, v.currency)}</b><Delta cur={Number(v.cur)} prev={Number(v.prev)} /></dd>
                                         </div>
                                     ))}

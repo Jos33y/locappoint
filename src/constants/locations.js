@@ -1,3 +1,4 @@
+import { JOIN_COUNTRY_OPTIONS, timeZoneOf } from './countries.js'
 export const PT_GROUPS = ["Greater Porto", "Greater Lisbon", "Aveiro", "Beja", "Braga", "Bragança", "Castelo Branco", "Coimbra", "Faro", "Guarda", "Leiria", "Lisboa", "Portalegre", "Porto", "Santarém", "Setúbal", "Viana do Castelo", "Vila Real", "Viseu", "Évora", "Madeira", "Azores"]
 
 const m = (label, group, district, keywords = '') => ({ value: label, label, group, district, keywords: `${district} ${keywords}`.trim() })
@@ -338,11 +339,12 @@ const deviceZone = () => {
 export const timezoneForPlace = (country, city) => {
     if (country === 'PT') return ZONES[PT_MUNICIPALITIES.find((c) => c.value === city)?.district] || 'Europe/Lisbon'
     if (country === 'NG') return 'Africa/Lagos'
-    return deviceZone()
+    return timeZoneOf(country) || deviceZone()
 }
 
 // geo2: a business joins anywhere in Portugal or Nigeria. Its state or district, then its town.
-export const JOIN_COUNTRIES = [{ value: 'PT', label: 'Portugal' }, { value: 'NG', label: 'Nigeria' }]
+// africa1: then twenty major African countries, joining with the country alone.
+export const JOIN_COUNTRIES = JOIN_COUNTRY_OPTIONS
 export const regionsOf = (country) => (country === 'NG' ? NG_STATES : country === 'PT' ? PT_DISTRICTS : [])
 export const regionWord = (country) => (country === 'NG' ? 'State' : country === 'PT' ? 'District' : 'Region')
 

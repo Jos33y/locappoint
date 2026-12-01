@@ -6,6 +6,7 @@ import { FREE_CALL_MINUTES } from '../../services/formats'
 import { DurationDial } from './DurationDial'
 import '../../styles/business/editors.css'
 import '../../styles/business/formats.css'
+import { PRICE_EXAMPLE, TRAVEL_MAX } from '../../constants/countries'
 
 const DURATIONS = [15, 30, 45, 60, 90, 120]
 
@@ -79,8 +80,7 @@ export const modeTag = (service) => {
 
 const parsePrice = (price) => Number(String(price).replace(',', '.').trim())
 
-// The most a visit can add for travel, in each currency: a Lagos trip runs to thousands of naira.
-const TRAVEL_MAX = { EUR: 500, NGN: 200000 }
+// The most a visit can add for travel, per currency (africa1: in constants/countries).
 
 export const serviceProblems = (service, currency = 'EUR') => {
     const problems = {}
@@ -217,7 +217,7 @@ const ServiceForm = ({ service, onChange, onDone, onRemove, showErrors, focusFie
                     inputMode="decimal"
                     value={service.price}
                     onChange={(e) => set({ price: e.target.value.replace(/[^\d.,]/g, '') })}
-                    placeholder="15"
+                    placeholder={String(PRICE_EXAMPLE[currency] ?? 15)}
                     autoComplete="off"
                 />
             </Field>

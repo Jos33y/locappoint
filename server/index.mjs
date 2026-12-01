@@ -64,7 +64,7 @@ const rest = async (query) => {
 }
 
 // onboard1: no phone or WhatsApp here: they are never shown to clients, and a page's data is public.
-const FIELDS = 'id,business_name,slug,category,category_detail,city,neighbourhood,country,description,address,logo_url,banner_url,is_demo'
+const FIELDS = 'id,business_name,slug,category,category_detail,city,neighbourhood,country,currency,description,address,logo_url,banner_url,is_demo'
 
 const loadBusiness = (slug) => cached(`b:${slug}`, 5 * 60_000, async () => {
     const [b] = await rest(`businesses?select=${FIELDS}&slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&limit=1`)

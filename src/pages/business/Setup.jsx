@@ -17,6 +17,8 @@ import { PublicPageView } from '../../components/business/PublicPageView'
 import { useIsDesktop } from '../../components/business/useIsDesktop'
 import { CATEGORIES, POPULAR_CATEGORIES, suggestionsFor } from '../../constants/categories'
 import { POPULAR_COUNTRIES, timezoneForPlace } from '../../constants/locations'
+import { countryAlone, countryLabel, currencyOf } from '../../constants/countries'
+import { visitorCountry } from '../../services/demand'
 import { LocationFields } from '../../components/business/LocationFields'
 import { SetupPin } from '../../components/business/SetupPin'
 import { pinShopHere } from '../../services/places'
@@ -227,6 +229,19 @@ const Setup = () => {
 
     const slugState = useSlugStatus(details.slug, business?.slug)
 
+    // africa1: an owner opening setup from one of the twenty African countries starts on it. Portugal
+    // and Nigeria still come from the header. Only before anything is saved or picked.
+    const countryPicked = useRef(false)
+    useEffect(() => {
+        if (owned) return undefined
+        let cancelled = false
+        visitorCountry().then((iso) => {
+            if (cancelled || countryPicked.current || !countryAlone(iso)) return
+            setDetails((d) => (d.region || d.city || d.phone ? d : { ...d, country: iso, phoneCountry: iso }))
+        })
+        return () => { cancelled = true }
+    }, [owned])
+
     const lookedUp = useRef(null)
     useEffect(() => {
         const id = user?.id
@@ -291,7 +306,7 @@ const Setup = () => {
         country: details.country,
         // setup2: the preview keeps the business's own clock (a Lagos owner's page reads Lagos time).
         timezone: timezoneForPlace(details.country, cityOf(details)),
-        currency: details.country === 'NG' ? 'NGN' : 'EUR',
+        currency: currencyOf(details.country),
         phone: details.phone,
         whatsapp: details.phone,
         description: extras.description,
@@ -363,7 +378,7 @@ const Setup = () => {
     }
 
     const submitServices = () => {
-        if (!servicesValid(services, details.country === 'NG' ? 'NGN' : 'EUR')) { setShowErrors(true); return }
+        if (!servicesValid(services, currencyOf(details.country))) { setShowErrors(true); return }
         run(async () => {
             const saved = await saveServices(business.id, services, savedServiceIds)
             setServices(saved.map((s) => ({ ...s, key: s.key })))
@@ -522,7 +537,7 @@ const Setup = () => {
                                     <Input
                                         value={details.business_name}
                                         onChange={(e) => setDetail({ business_name: e.target.value })}
-                                        placeholder="Barbearia do Rossio"
+                                        placeholder={details.country === 'PT' ? 'Barbearia do Rossio' : details.country === 'NG' ? 'Adaeze Hair Studio' : 'Your business name'}
                                         maxLength={80}
                                         autoComplete="organization"
                                     />
@@ -538,7 +553,7 @@ const Setup = () => {
                                         mono
                                         value={details.slug}
                                         onChange={(e) => setDetail({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60), slugEdited: true })}
-                                        placeholder="barbearia-do-rossio"
+                                        placeholder={details.country === 'PT' ? 'barbearia-do-rossio' : details.country === 'NG' ? 'adaeze-hair-studio' : 'your-business-name'}
                                         autoComplete="off"
                                         autoCapitalize="none"
                                         spellCheck={false}
@@ -581,7 +596,7 @@ const Setup = () => {
                                     onChange={setDetail}
                                     problems={problems}
                                     pairClass="lc-setup__pair"
-                                    onCountry={(country) => { if (!details.phone) setDetail({ phoneCountry: country }) }}
+                                    onCountry={(country) => { countryPicked.current = true; if (!details.phone) setDetail({ phoneCountry: country }) }}
                                 />
 
                                 {/* onboard1: where clients find you, with the place it gives on the map, right under the town. */}
@@ -620,7 +635,7 @@ const Setup = () => {
                                 onChange={setServices}
                                 suggestions={suggestionsFor(details.category)}
                                 showErrors={showErrors}
-                                currency={details.country === 'NG' ? 'NGN' : 'EUR'}
+                                currency={currencyOf(details.country)}
                             />
                         )}
 
@@ -670,7 +685,7 @@ const Setup = () => {
                                         value={extras.description}
                                         onChange={(e) => setExtras((x) => ({ ...x, description: e.target.value }))}
                                         maxLength={ABOUT_MAX}
-                                        placeholder={aboutExample(details.category, areaName(details.neighbourhood) || cityOf(details))}
+                                        placeholder={aboutExample(details.category, areaName(details.neighbourhood) || cityOf(details) || (countryAlone(details.country) ? countryLabel(details.country) : ''))}
                                     />
                                 </Field>
                                 <div className="lc-setup__golive">

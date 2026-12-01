@@ -1,5 +1,6 @@
 import { CATEGORIES, categoryKey } from '../constants/categories'
 import { regionOfTown, regionsOf, townsIn } from '../constants/locations'
+import { countryAlone } from '../constants/countries'
 import { regionOf } from '../components/brand/worlds'
 import { slugProblem } from '../constants/reservedSlugs'
 import { COUNTRY_OPTIONS, parsePhone } from '../components/ui/PhoneField'
@@ -66,7 +67,7 @@ export const detailProblems = (d, slugState) => {
     if (!d.category) p.category = 'Choose what kind of business you run'
     else if (d.category === 'other' && !d.categoryDetail.trim()) p.categoryDetail = 'Tell clients what you do, in a few words'
     if (regionsOf(d.country).length && !d.region) p.region = d.country === 'NG' ? 'Choose your state' : 'Choose your district'
-    else if (!cityOf(d)) p.city = d.country === 'PT' ? 'Choose your municipality' : 'Enter your town or city'
+    else if (!countryAlone(d.country) && !cityOf(d)) p.city = d.country === 'PT' ? 'Choose your municipality' : 'Enter your town or city'
     if (!d.phone) p.phone = 'Enter a number we can reach you on'
     else if (!d.phoneValid) p.phone = `That does not look like a ${countryName(d.phoneCountry)} number. Check the digits or the country code.`
     const local = slugProblem(d.slug)

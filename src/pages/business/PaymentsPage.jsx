@@ -7,6 +7,7 @@ import { callPayouts, onAppReturn, openPayoutLink, payoutTarget } from '../../se
 import { PayoutMoney } from '../../components/business/PayoutMoney'
 import '../../styles/business/payouts.css'
 import HubTabs from '../../components/business/HubTabs'
+import { countryAlone, countryLabel, moneyWords } from '../../constants/countries'
 
 // Payments: where an owner's money goes. One page, one job: show the route from the client to the
 // owner's bank, say plainly what is missing, and offer the one action that fixes it.
@@ -378,8 +379,23 @@ const clearFlag = () => {
     window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
 }
 
+// africa1: outside Portugal and Nigeria clients pay the business at the visit, in its own currency.
+// LocAppoint takes nothing online there, so there is no payout to set up.
+const AtTheVisit = ({ country }) => (
+    <div className="biz-pay__column">
+        <Card padding="lg" className="biz-pay__card">
+            <h2 className="biz-pay__title">Clients pay you at the visit</h2>
+            <p className="biz-pay__lede">
+                In {countryLabel(country)}, clients book on LocAppoint and pay you in person, in {moneyWords(country)}, the way they pay you today. LocAppoint takes nothing from these bookings.
+            </p>
+            <p className="biz-pay__lede">Paying online when they book is on its way for {countryLabel(country)}. We will tell you before it starts; nothing changes until you turn it on.</p>
+        </Card>
+    </div>
+)
+
 const PaymentsPage = () => {
-    const { notify } = useWorkspace()
+    const { notify, business } = useWorkspace()
+    const visitOnly = countryAlone(business?.country)
     const [state, setState] = useState({ status: 'loading', payout: null, error: '' })
     const [busy, setBusy] = useState(false)
     const [editing, setEditing] = useState(false)
@@ -388,6 +404,7 @@ const PaymentsPage = () => {
     const checks = useRef(0)
 
     const load = useCallback(async () => {
+        if (visitOnly) return null
         try {
             const payout = await callPayouts('status')
             setState({ status: 'ready', payout, error: '' })
@@ -396,7 +413,7 @@ const PaymentsPage = () => {
             setState((prev) => ({ status: prev.payout ? 'ready' : 'error', payout: prev.payout, error: err.message }))
             return null
         }
-    }, [])
+    }, [visitOnly])
 
     const go = useCallback(async (action) => {
         setBusy(true)
@@ -448,13 +465,15 @@ const PaymentsPage = () => {
         <header className="biz-page__head biz-pay__head">
             <div>
                 <h1 className="biz-page__title">Payments</h1>
-                <p className="biz-page__sub">Where your money goes when clients pay on LocAppoint.</p>
+                <p className="biz-page__sub">{visitOnly ? 'How clients pay you.' : 'Where your money goes when clients pay on LocAppoint.'}</p>
             </div>
             {p?.test && <Status tone="warning" size="sm">Test mode</Status>}
         </header>
         <HubTabs />
         </>
     )
+
+    if (visitOnly) return <div className="biz-page biz-pay">{head}<AtTheVisit country={business.country} /></div>
 
     if (state.status === 'loading') return <div className="biz-page biz-pay">{head}<LoadingState /></div>
 

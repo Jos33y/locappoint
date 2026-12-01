@@ -2,6 +2,7 @@ import { supabase } from '../config/supabase'
 import { durationLabel } from './business'
 import { parseDateKey } from './dates'
 import { payMoney } from './payments'
+import { currencyOf, moneyFormat } from '../constants/countries'
 
 const FIELDS = 'id, kind, audience, appointment_id, business_id, payload, read_at, created_at'
 
@@ -54,10 +55,7 @@ const priceLabel = (price, country) => {
     const n = Number(price)
     if (!Number.isFinite(n)) return ''
     if (n === 0) return 'Free'
-    const nigeria = country === 'NG'
-    return new Intl.NumberFormat(nigeria ? 'en-NG' : 'en-IE', {
-        style: 'currency',
-        currency: nigeria ? 'NGN' : 'EUR',
+    return moneyFormat(currencyOf(country), {
         minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
         maximumFractionDigits: 2,
     }).format(n)
@@ -69,7 +67,7 @@ const PAID = ['paid', 'refunded', 'partly_refunded']
 const moneyLabel = (p, forBusiness) => {
     const price = priceLabel(p.price, p.country)
     if (!PAID.includes(p.payment_status) || !(Number(p.total) > 0)) return price
-    const currency = p.currency || (p.country === 'NG' ? 'NGN' : 'EUR')
+    const currency = p.currency || currencyOf(p.country)
     if (Number(p.refund) > 0) return `${payMoney(p.refund, currency, true)} ${forBusiness ? 'refunded to the client' : 'back to you'}`
     return forBusiness ? `${price}, paid online` : `Paid ${payMoney(p.total, currency, true)}`
 }

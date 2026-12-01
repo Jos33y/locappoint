@@ -22,6 +22,7 @@ import { TrustLine } from '../trust/Trust'
 import { areaName } from './public/area'
 import { WEEK, clock } from '../../services/hours'
 import '../../styles/public-page.css'
+import { countryLabel, currencyOf } from '../../constants/countries'
 
 export const openStatus = (week, timeZone) => {
     if (!week || !week.some((day) => day.length > 0)) return null
@@ -46,8 +47,7 @@ const mapsLink = (address, city) =>
 
 const CITY_NAME = { porto: 'Porto', lagos: 'Lagos', lisbon: 'Lisbon' }
 // setup2: before a town is picked, the page names the country, never a city it is not in.
-const COUNTRY_NAME = { PT: 'Portugal', NG: 'Nigeria' }
-const placeOf = (business, world) => business.city || COUNTRY_NAME[business.country] || CITY_NAME[world]
+const placeOf = (business, world) => business.city || countryLabel(business.country) || CITY_NAME[world]
 
 // A business that only meets clients by video call: every bookable service is online only, or the
 // owner wrote Online as the address. It has no door to find and no neighbourhood to name.
@@ -93,7 +93,7 @@ export const PublicPageView = ({ business, services, week, preview = false, onBo
     const bookable = !preview && !business.is_demo && Boolean(onBook) && services.some((s) => !s.is_addon)
     const toMenu = () => document.getElementById('lc-pub-menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     const world = worldOf(business)
-    const currency = business.currency || (business.country === 'NG' ? 'NGN' : 'EUR')
+    const currency = business.currency || currencyOf(business.country)
     const firstTicket = bookable && nextFree && reviews && reviews.count === 0
     const first = firstService(services)
     // The phone bar takes over once the door sign has scrolled up out of view.

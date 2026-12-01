@@ -34,6 +34,7 @@
 
 import { text, type Outgoing } from './wa.ts'
 import { langOf, summary, type Lang, type Proposal } from './wa-client.ts'
+import { formatMoney } from './money.ts'
 
 declare const Deno: { env: { get(key: string): string | undefined } } | undefined
 const env = (key: string) => (typeof Deno !== 'undefined' ? Deno.env.get(key) : (globalThis as any).process?.env?.[key]) || ''
@@ -236,14 +237,11 @@ export const phoneCountry = (phone: string) => {
 const NG_TOWNS = /\b(lagos|abuja|port harcourt|ibadan|kano|benin|enugu|abeokuta|kaduna|zaria|jos|ilorin|owerri|uyo|calabar|warri|asaba|onitsha|awka|akure|osogbo|aba|umuahia|abakaliki|katsina|sokoto|maiduguri|bauchi|yola|ado ekiti|yenagoa|lokoja|makurdi|minna|lafia|gombe|jalingo|damaturu|gusau|dutse|birnin kebbi|nsukka|ikeja|lekki)\b/i
 export const inNigeria = (city: unknown) => NG_TOWNS.test(String(city || ''))
 
-const SYMBOL: Record<string, string> = { EUR: '€', NGN: '₦', USD: '$', GBP: '£' }
 export const priceText = (price: unknown, currency: unknown, per?: unknown) => {
     const n = Number(price)
     if (price === null || price === undefined || !Number.isFinite(n)) return null
     if (n === 0) return 'free'
-    const cur = String(currency || 'EUR').toUpperCase()
-    const amount = Number.isInteger(n) ? String(n) : n.toFixed(2)
-    return `${SYMBOL[cur] || `${cur} `}${amount}${per === 'person' ? ' per person' : ''}`
+    return `${formatMoney(n, currency)}${per === 'person' ? ' per person' : ''}`
 }
 
 // Their language from what they just wrote, when it is clear; otherwise the one we had.

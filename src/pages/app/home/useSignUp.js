@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../hooks/useAuth'
+import { moneyFormat } from '../../../constants/countries'
 
 // Owners land on business sign-up; someone already signed in goes to their own space.
 export const useSignUp = () => {
@@ -10,6 +11,4 @@ export const useSignUp = () => {
     return [signedIn, go]
 }
 
-export const money = (value, currency) => new Intl.NumberFormat(currency === 'NGN' ? 'en-NG' : 'en-IE', {
-    style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: 0,
-}).format(value)
+export const money = (value, currency) => moneyFormat(currency, { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value)

@@ -1,6 +1,7 @@
 import { supabase } from '../config/supabase'
 import { isNative } from './native'
 import { parseDateKey } from './dates'
+import { moneyFormat } from '../constants/countries'
 
 // Pay at booking: the quote the sheet shows, the payment page, and where a payment stands.
 // Amounts are always worked out by the database; this only displays them.
@@ -55,9 +56,7 @@ export const payMoney = (value, currency = 'EUR', receipt = false) => {
     const decimals = currency === 'NGN' ? (Number.isInteger(n) ? 0 : 2) : receipt || !Number.isInteger(n) ? 2 : 0
     const key = `${currency}:${decimals}`
     if (!formats.has(key)) {
-        formats.set(key, new Intl.NumberFormat(currency === 'NGN' ? 'en-NG' : 'en-IE', {
-            style: 'currency',
-            currency,
+        formats.set(key, moneyFormat(currency, {
             minimumFractionDigits: decimals,
             maximumFractionDigits: decimals,
         }))

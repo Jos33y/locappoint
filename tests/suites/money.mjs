@@ -1,6 +1,6 @@
 // Money: Insights say what no-shows cost and what reminders saved, figures count up, Book again keeps last time's extras, and the QR poster prints.
 
-export default async ({ browser, url, check }) => {
+export default async ({ browser, url, check, server, root }) => {
     const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms))
     const open = async (path, vw = 390, vh = 844, extra = '') => {
         const page = await browser.newPage()
@@ -159,4 +159,29 @@ export default async ({ browser, url, check }) => {
         check(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `insights fit at ${w}px`)
         await p.close()
     }
+
+    // africa1: every country's currency, the same in the app and in emails and WhatsApp, and each
+    // written the way price lists there write it.
+    const app = await server.ssrLoadModule(`${root}/src/constants/countries.js`)
+    const fn = await server.ssrLoadModule(`${root}/supabase/functions/_shared/money.ts`)
+    const same = Object.keys(app.COUNTRY_INFO).every((c) => app.COUNTRY_INFO[c].currency === fn.COUNTRY_CURRENCY[c]) && Object.keys(fn.COUNTRY_CURRENCY).length === Object.keys(app.COUNTRY_INFO).length
+    check(same && JSON.stringify(app.LOCAL_SIGN) === JSON.stringify(fn.LOCAL_SIGN), 'the app and the emails agree on every country\'s currency and sign')
+    const nb = (t) => t.replace(/[\u00a0\u202f]/g, ' ')
+    const shown = ['GHS', 'KES', 'ZAR', 'XOF', 'USD', 'EUR', 'NGN'].map((c) => nb(app.moneyFormat(c, { maximumFractionDigits: 0 }).format(1500)))
+    check(JSON.stringify(shown) === JSON.stringify(['GH₵1,500', 'KSh 1,500', 'R 1,500', 'F CFA 1,500', '$1,500', '€1,500', '₦1,500']), `prices read as people there write them: ${shown.join(' | ')}`)
+    const mailed = ['GHS', 'KES', 'NGN'].map((c) => nb(fn.formatMoney(1500, c)))
+    check(JSON.stringify(mailed) === JSON.stringify(['GH₵1,500', 'KSh 1,500', '₦1,500']), `emails write them the same: ${mailed.join(' | ')}`)
+    check(app.currencyOf('ZW') === 'USD' && app.currencyOf('GH') === 'GHS' && app.currencyOf('PT') === 'EUR' && app.currencyOf('NG') === 'NGN', 'Zimbabwe prices in dollars; the rest in their own money')
+    check(app.JOIN_COUNTRY_OPTIONS.slice(0, 2).map((o) => o.value).join() === 'PT,NG' && app.JOIN_COUNTRY_OPTIONS.length === 22, 'Portugal and Nigeria first, then twenty African countries')
+
+    // A Ghana business: prices in cedis on its page, and Payments says clients pay at the visit.
+    p = await open('/ama-braids', 390, 844, '&bizcountry=GH&guest=1&nobiz=1')
+    const menu = await p.evaluate(() => document.body.innerText)
+    check(/GH₵150/.test(menu) && !/€/.test(menu), 'a Ghana page prices in cedis')
+    await p.close()
+    p = await open('/portal/payments', 390, 844, '&bizcountry=GH')
+    const pay = await p.evaluate(() => document.body.innerText)
+    check(/Clients pay you at the visit/.test(pay) && /in cedis/.test(pay) && !/could not load/.test(pay), 'Payments in Ghana says pay at the visit, in cedis')
+    check(!(await p.evaluate(() => window.__calls.some((c) => c[0] === 'fn' && c[1] === 'payouts'))), 'no payout lookup for a business that is paid at the visit')
+    await p.close()
 }

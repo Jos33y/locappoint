@@ -1,4 +1,5 @@
 import { supabase } from '../config/supabase'
+import { currencyOf, moneyFormat } from '../constants/countries'
 
 export const loadInsights = async (businessId, days) => {
     const { data, error } = await supabase.rpc('business_insights', { p_business_id: businessId, p_days: days })
@@ -34,12 +35,10 @@ const formats = new Map()
 // Whole amounts without cents, cents only when there are cents. Naira for Nigeria, euro otherwise.
 export const moneyFor = (country) => (value) => {
     const amount = Number(value) || 0
-    const currency = country === 'NG' ? 'NGN' : 'EUR'
+    const currency = currencyOf(country)
     const key = `${currency}:${Number.isInteger(amount) ? 0 : 2}`
     if (!formats.has(key)) {
-        formats.set(key, new Intl.NumberFormat(country === 'NG' ? 'en-NG' : 'en-IE', {
-            style: 'currency',
-            currency,
+        formats.set(key, moneyFormat(currency, {
             minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
             maximumFractionDigits: Number.isInteger(amount) ? 0 : 2,
         }))

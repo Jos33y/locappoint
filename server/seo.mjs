@@ -2,6 +2,7 @@
 // Pure functions: the server fetches the data, this decides the words. Tests call it directly.
 
 import { categoryKey, categoryLabel } from '../src/constants/categories.js'
+import { countryAlone, countryLabel, currencyOf } from '../src/constants/countries.js'
 
 export const ORIGIN = 'https://locappoint.com'
 const DEFAULT_IMAGE = `${ORIGIN}/og-image.png`
@@ -66,7 +67,6 @@ const SCHEMA_TYPE = {
 }
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-const CURRENCY = { NG: 'NGN' }
 
 // The business's own hours, or every team member's when the business has none of its own.
 const openingHours = (hours = []) => {
@@ -89,13 +89,15 @@ export const hasDoor = (services = []) => {
 export const businessMeta = (b, { services = [], hours = [], rating = null } = {}) => {
     const url = `${ORIGIN}/${b.slug}`
     const kind = categoryLabel(b.category, b.category_detail)
-    const place = [b.neighbourhood, b.city].filter(Boolean).join(', ')
-    const title = clip(`${b.business_name}${b.city ? `, ${b.city}` : ''}: book online | ${SITE}`, 70)
+    // africa1: a business that joined with its country alone is placed by the country.
+    const town = b.city || (countryAlone(b.country) ? countryLabel(b.country) : '')
+    const place = [b.neighbourhood, town].filter(Boolean).join(', ')
+    const title = clip(`${b.business_name}${town ? `, ${town}` : ''}: book online | ${SITE}`, 70)
     const lead = [kind, place && `in ${place}`].filter(Boolean).join(' ')
     const pitch = `See prices, open times and reviews, and book ${b.business_name} online in seconds.`
     const description = clip(b.description || (lead ? `${lead}. ${pitch}` : pitch), 158)
     const image = b.banner_url || b.logo_url || DEFAULT_IMAGE
-    const currency = CURRENCY[b.country] || 'EUR'
+    const currency = b.currency || currencyOf(b.country)
     const ld = {
         '@context': 'https://schema.org',
         '@type': SCHEMA_TYPE[categoryKey(b.category)] || 'LocalBusiness',
@@ -106,7 +108,7 @@ export const businessMeta = (b, { services = [], hours = [], rating = null } = {
         image: [b.banner_url, b.logo_url].filter(Boolean),
         // onboard1: no telephone (contact goes through LocAppoint), and the street only for a business
         // clients come to; one that only goes to clients' places keeps its street private.
-        ...(b.address || b.city ? { address: { '@type': 'PostalAddress', ...(b.address && hasDoor(services) ? { streetAddress: b.address } : {}), ...(b.city ? { addressLocality: b.city } : {}), ...(b.country ? { addressCountry: b.country } : {}) } } : {}),
+        ...(b.address || b.city || b.country ? { address: { '@type': 'PostalAddress', ...(b.address && hasDoor(services) ? { streetAddress: b.address } : {}), ...(b.city ? { addressLocality: b.city } : {}), ...(b.country ? { addressCountry: b.country } : {}) } } : {}),
         ...(openingHours(hours).length ? { openingHoursSpecification: openingHours(hours) } : {}),
         ...(rating && Number(rating.count) > 0 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(rating.average), reviewCount: Number(rating.count), bestRating: 5, worstRating: 1 } } : {}),
         ...(services.length ? {

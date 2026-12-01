@@ -9,6 +9,7 @@ import { payMoney, payWith } from '../../../services/payments'
 import '../../../styles/client/booking-sheet.css'
 import '../../../styles/client/pay.css'
 import '../../../styles/client/formats.css'
+import { currencyOf } from '../../../constants/countries'
 
 const hasPrice = (price) => String(price ?? '').trim() !== '' && !Number.isNaN(Number(String(price).replace(',', '.')))
 
@@ -37,7 +38,7 @@ const OnlineTotal = ({ quote, paid }) => (
 // stamp lands once, the moment the booking is made, never again when the ticket is opened later.
 export const BookingTicket = ({ business, service, dateKey, minutes, stamp, stampTone = 'stamp', landing = false, pay = true, quote = null, paid = false, mode = 'at_business', travel = 0, zone = '' }) => {
     const date = parseDateKey(dateKey)
-    const currency = business.currency || (business.country === 'NG' ? 'NGN' : 'EUR')
+    const currency = business.currency || currencyOf(business.country)
     const duration = Number(service.duration_minutes) || 0
     const priced = hasPrice(service.price)
     const owed = !priced || Number(String(service.price).replace(',', '.')) > 0

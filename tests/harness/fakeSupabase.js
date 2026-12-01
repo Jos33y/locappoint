@@ -216,6 +216,16 @@ if (new URLSearchParams(window.location.search).get('first') === '1') {
 }
 // onboard1: ?visitsonly=1 is a business that only goes to clients' places, with a street saved.
 if (quiet('visitsonly')) { DATA.services.forEach((s) => { s.modes = ['at_client'] }); DATA.businesses[0].address = DATA.businesses[0].address || 'Rua Morais Soares 12' }
+// africa1: ?bizcountry=GH (any of the twenty) is a business that joined with its country alone: no town,
+// no market, prices in its own currency, paid at the visit.
+{
+  const iso = new URLSearchParams(window.location.search).get('bizcountry')
+  if (/^[A-Z]{2}$/.test(iso || '') && !['PT', 'NG'].includes(iso)) {
+    const money = { GH: ['GHS', 'Africa/Accra', 'Ama Braids Studio', 'ama-braids', 'Osu, Accra'], KE: ['KES', 'Africa/Nairobi', 'Wanjiku Hair Lounge', 'wanjiku-hair', 'Kilimani, Nairobi'], CV: ['CVE', 'Atlantic/Cape_Verde', 'Barbearia Morabeza', 'barbearia-morabeza', 'Plateau, Praia'], ZW: ['USD', 'Africa/Harare', 'Tendai Cuts', 'tendai-cuts', 'Avondale, Harare'] }[iso] || ['USD', 'Africa/Harare', 'Studio', 'studio', 'Main Street']
+    Object.assign(DATA.businesses[0], { country: iso, currency: money[0], timezone: money[1], business_name: money[2], slug: money[3], city: '', region: null, neighbourhood: null, market: null, address: money[4] })
+    DATA.services.forEach((s, i) => { s.price = [{ GHS: 150, KES: 1500, CVE: 1200, USD: 12 }[money[0]] || 10, { GHS: 80, KES: 800, CVE: 600, USD: 6 }[money[0]] || 5][i % 2] })
+  }
+}
 // ?group=1: Haircut takes groups of up to 4, priced per person, each person the full 30 minutes.
 if (quiet('group')) Object.assign(DATA.services[0], { max_people: 4, price_per: 'person', extra_person_minutes: null })
 // ?worst=1: the worst-case data from doc 29 on the public page: a long Lagos business name, a bridal

@@ -10,7 +10,7 @@ import '../../styles/business/shop-pin.css'
 // client's place are measured from it. Two ways: stand at the shop and use the phone's position (free,
 // always there), or find the address with Google when address search is on.
 // onboard1: suggested is the spot of an address just picked from the suggestions; pinning there comes first.
-export const ShopPin = ({ business, address = '', suggested = null, hereLabel = 'Use where I am now', onPinned }) => {
+export const ShopPin = ({ business, address = '', suggested = null, hereLabel = 'Use where I am now', required = false, onPinned }) => {
     const pinned = business?.lat !== null && business?.lat !== undefined
     const [moving, setMoving] = useState(false)
     const [search, setSearch] = useState('checking')
@@ -62,7 +62,7 @@ export const ShopPin = ({ business, address = '', suggested = null, hereLabel = 
 
     const open = !pinned || moving || Boolean(suggested)
     return (
-        <Field label="Pin on the map" optional hint={open ? 'Clients near your shop see you first.' : undefined}>
+        <Field label="Pin on the map" optional={!required} hint={open ? 'Clients near your shop see you first.' : undefined}>
             <div className="biz-pin">
                 {!open && (
                     <div className="lc-place-picked">

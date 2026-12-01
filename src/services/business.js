@@ -1,5 +1,6 @@
 import { supabase } from '../config/supabase'
 import { parseDateKey, toDateKey } from './dates'
+import { moneyFormat, moneySign } from '../constants/countries'
 
 export const ACTIVE_STATUSES = ['pending', 'confirmed']
 
@@ -60,7 +61,7 @@ const priceFormats = new Map()
 const priceFormat = (currency, decimals) => {
     const key = `${currency}:${decimals}`
     if (!priceFormats.has(key)) {
-        priceFormats.set(key, new Intl.NumberFormat(currency === 'NGN' ? 'en-NG' : 'en-IE', { style: 'currency', currency, minimumFractionDigits: decimals, maximumFractionDigits: decimals }))
+        priceFormats.set(key, moneyFormat(currency, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }))
     }
     return priceFormats.get(key)
 }
@@ -79,7 +80,7 @@ export const menuPrice = (value, currency = 'EUR') => {
 export const shownPrice = (value, currency = 'EUR') => (Number(String(value).replace(',', '.').trim()) === 0 ? 'Free' : menuPrice(value, currency))
 
 // The symbol a price field shows in front of the number.
-export const currencySign = (currency) => (currency === 'NGN' ? '\u20a6' : '\u20ac')
+export const currencySign = (currency) => moneySign(currency)
 
 export const loadWorkspace = async (businessId) => {
     const [business, members, services, hours, contact] = await Promise.all([

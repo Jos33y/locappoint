@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import NumberFlow from '@number-flow/react'
+import { LOCAL_SIGN, currencyOf, moneyFormat, moneyLocale } from '../../constants/countries'
 
 // A figure that rolls up to its value when it arrives and rolls between values when it changes.
 // NumberFlow keeps the digits still for people who ask for reduced motion.
@@ -14,24 +15,23 @@ const useArrived = (value) => {
     return shown
 }
 
-const formats = new Map()
-const formatFor = (locale, options) => {
-    const key = `${locale}:${JSON.stringify(options)}`
-    if (!formats.has(key)) formats.set(key, new Intl.NumberFormat(locale, options))
-    return formats.get(key)
-}
 
 // Money the way moneyFor writes it: naira for Nigeria, euro otherwise, cents only when there are cents.
 export const RollMoney = ({ value, country, className }) => {
     const amount = Number(value) || 0
     const shown = useArrived(amount)
     const digits = Number.isInteger(amount) ? 0 : 2
-    const locale = country === 'NG' ? 'en-NG' : 'en-IE'
-    const format = { style: 'currency', currency: country === 'NG' ? 'NGN' : 'EUR', minimumFractionDigits: digits, maximumFractionDigits: digits }
+    // africa1: the country's own currency and its usual sign.
+    const currency = currencyOf(country)
+    const locale = moneyLocale(currency)
+    const sign = LOCAL_SIGN[currency]
+    const format = sign
+        ? { minimumFractionDigits: digits, maximumFractionDigits: digits }
+        : { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: digits, maximumFractionDigits: digits }
     return (
         <>
-            <span className="ui-visually-hidden">{formatFor(locale, format).format(amount)}</span>
-            <NumberFlow className={className} value={shown} locales={locale} format={format} aria-hidden="true" />
+            <span className="ui-visually-hidden">{moneyFormat(currency, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount)}</span>
+            <NumberFlow className={className} value={shown} locales={locale} format={format} prefix={sign ? `${sign}\u00a0` : undefined} aria-hidden="true" />
         </>
     )
 }

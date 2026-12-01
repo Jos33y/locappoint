@@ -1,5 +1,7 @@
 // Shared helpers. No Deno APIs here beyond reading SITE_URL, so tests can run it under Node.
 
+import { currencyOf, formatMoney } from '../_shared/money.ts'
+
 declare const Deno: { env: { get(key: string): string | undefined } } | undefined
 
 export const SITE = ((typeof Deno !== 'undefined' && Deno.env.get('SITE_URL')) || 'https://locappoint.com').replace(/\/$/, '')
@@ -58,12 +60,8 @@ export const priceText = (price: unknown, country: unknown) => {
     const n = Number(price)
     if (!Number.isFinite(n)) return ''
     if (n === 0) return 'Free'
-    const nigeria = country === 'NG'
-    return new Intl.NumberFormat(nigeria ? 'en-NG' : 'en-IE', {
-        style: 'currency',
-        currency: nigeria ? 'NGN' : 'EUR',
-        minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
-    }).format(n)
+    // africa1: in the business's own currency.
+    return formatMoney(n, currencyOf(country))
 }
 
 export const cutoffText = (minutes: number) => {

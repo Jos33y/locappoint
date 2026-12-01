@@ -5,6 +5,7 @@ import { Button, Card, Segmented, Skeleton } from '../ui'
 import { loadMoney } from '../../services/payouts'
 import { payMoney } from '../../services/payments'
 import '../../styles/business/payout-money.css'
+import { moneyFormat } from '../../constants/countries'
 
 // Money on the Payments page, once payouts are on: what is on its way to the bank and the day it
 // lands, what this month brought in, then the bookings and payouts behind it. Every figure comes
@@ -21,7 +22,7 @@ const shortDay = (key) => { const d = fromKey(key); return `${d.toLocaleDateStri
 const wholeFormats = new Map()
 const whole = (value, currency) => {
     if (!wholeFormats.has(currency)) {
-        wholeFormats.set(currency, new Intl.NumberFormat(currency === 'NGN' ? 'en-NG' : 'en-IE', { style: 'currency', currency, maximumFractionDigits: 0, notation: 'compact' }))
+        wholeFormats.set(currency, moneyFormat(currency, { maximumFractionDigits: 0, notation: 'compact' }))
     }
     return wholeFormats.get(currency).format(value)
 }

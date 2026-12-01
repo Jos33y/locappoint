@@ -22,6 +22,7 @@ import { MEDIA_SHAPES, prepareImage, removeBusinessImage, uploadBusinessImage } 
 import { pageSteps } from '../../services/business'
 import { pageUrl, publicHost } from '../../services/links'
 import PosterSheet from '../../components/business/PosterSheet'
+import { currencyOf } from '../../constants/countries'
 import { areaName } from '../../components/business/public/area'
 import '../../styles/business/business-page.css'
 import HubTabs from '../../components/business/HubTabs'
@@ -67,7 +68,7 @@ const formProblems = (form) => {
 const GROUPS = [
     { key: 'name', fields: ['business_name'], problems: ['business_name'] },
     { key: 'category', fields: ['category', 'category_detail'], problems: ['category', 'categoryDetail'] },
-    { key: 'place', fields: ['country', 'region', 'city', 'neighbourhood'], problems: ['region', 'city'], extra: (v) => ({ timezone: timezoneForPlace(v.country, v.city), locality: (v.neighbourhood || v.city || '').slice(0, 80) || null, currency: v.country === 'NG' ? 'NGN' : v.country === 'PT' ? 'EUR' : undefined }) },
+    { key: 'place', fields: ['country', 'region', 'city', 'neighbourhood'], problems: ['region', 'city'], extra: (v) => ({ timezone: timezoneForPlace(v.country, v.city), locality: (v.neighbourhood || v.city || '').slice(0, 80) || null, currency: currencyOf(v.country) }) },
     { key: 'phone', fields: ['phone', 'whatsapp'], problems: ['phone'] },
     { key: 'description', fields: ['description'], problems: [] },
     { key: 'address', fields: ['address'], problems: [] },

@@ -3,6 +3,7 @@ import { slugProblem } from '../constants/reservedSlugs'
 import { timezoneForPlace } from '../constants/locations'
 import { rowsFromWeek } from './hours'
 import { claimStoredReferral } from './referrals'
+import { currencyOf } from '../constants/countries'
 
 export const BUSINESS_FIELDS =
     'id, business_name, slug, category, category_detail, city, neighbourhood, region, locality, country, timezone, description, address, logo_url, banner_url, is_active, launched_at, auto_confirm, cancel_cutoff_minutes, buffer_minutes, meeting_url, market, currency, service_zones, service_radius_km, lat, lng, base_zone, travel_base, travel_per_km, travel_min, travel_max'
@@ -62,7 +63,7 @@ const detailsPayload = (details) => ({
     // geo2: the state or district, and the area or town the business is in.
     region: details.region || null,
     locality: (details.neighbourhood?.trim() || details.city.trim()).slice(0, 80) || null,
-    currency: details.country === 'NG' ? 'NGN' : details.country === 'PT' ? 'EUR' : undefined,
+    currency: currencyOf(details.country),
     timezone: timezoneForPlace(details.country, details.city.trim()),
     phone: details.phone,
     // The number LocAppoint reaches the business on. Never shown to clients.

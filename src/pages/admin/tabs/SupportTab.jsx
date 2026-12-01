@@ -17,6 +17,7 @@ import { CATEGORY_LABEL } from '../../../constants/support'
 import { businessBlockFlag } from '../../../services/clientBlocks'
 import '../../../styles/admin/desk.css'
 import { PopAbove, usePageAlert } from '../../../components/ui'
+import { moneyFormat } from '../../../constants/countries'
 
 const VIEWS = [['open', 'Open'], ['waiting', 'Waiting on them'], ['resolved', 'Resolved'], ['all', 'All']]
 const ACTION_LABEL = {
@@ -43,8 +44,8 @@ const waited = (iso) => {
 const cents = (value, currency = 'EUR') => {
     const n = Number(value)
     if (!Number.isFinite(n)) return ''
-    const whole = currency === 'NGN'
-    return new Intl.NumberFormat(whole ? 'en-NG' : 'en-IE', { style: 'currency', currency, minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 }).format(n)
+    const whole = moneyFormat(currency).resolvedOptions().maximumFractionDigits === 0 || currency === 'NGN'
+    return moneyFormat(currency, { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 }).format(n)
 }
 const errorText = (err) => (err?.message && ['22023', '42501', 'P0002'].includes(err.code) ? err.message : 'That did not work. Try again.')
 const first = (name) => String(name || '').split(' ')[0] || 'them'
