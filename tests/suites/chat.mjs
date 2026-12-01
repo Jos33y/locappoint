@@ -63,7 +63,7 @@ export default async ({ browser, url, check }) => {
 
     // Closed: no way to write, and it says why.
     p = await open('/chat/p1', '&chat=1&chatclosed=1')
-    check(!(await p.$('.lc-chat__input')) && /Closed\. Messages are kept for 90 days, then deleted\./.test(await text(p, '.lc-chat__closed')), 'a closed chat cannot be written to and says what happens to it')
+    check(!(await p.$('.lc-chat__input')) && /Closed\. Messages and files are kept for 90 days, then deleted\./.test(await text(p, '.lc-chat__closed')), 'a closed chat cannot be written to and says what happens to it')
     check(/write to us from the booking/.test(await text(p, '.lc-chat__window')), 'and points to the booking for anything else')
     await p.close()
 

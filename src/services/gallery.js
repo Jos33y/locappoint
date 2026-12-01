@@ -43,7 +43,7 @@ const ask = async (action, photoId, extra = {}) => {
     return data || {}
 }
 
-const loadBitmap = async (file) => {
+export const loadBitmap = async (file) => {
     if (typeof createImageBitmap === 'function') {
         try { return await createImageBitmap(file, { imageOrientation: 'from-image' }) } catch { /* fall back */ }
     }

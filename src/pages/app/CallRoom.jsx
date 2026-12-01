@@ -101,7 +101,7 @@ const CallRoom = ({ guest = false }) => {
     if (joined && !joining) {
         return (
             <Suspense fallback={<Connecting name={entry.other_name} />}>
-                <CallStage key={joined.authToken} entry={entry} authToken={joined.authToken} way={joined.way} media={joined.media} onLeft={() => navigate(back, { replace: true })} onSwitch={join} onRefresh={refresh} onAddTime={addTime} onHangUp={hangUp} />
+                <CallStage key={joined.authToken} entry={entry} authToken={joined.authToken} way={joined.way} media={joined.media} chatWho={token ? { token } : { appointmentId: id }} onLeft={() => navigate(back, { replace: true })} onSwitch={join} onRefresh={refresh} onAddTime={addTime} onHangUp={hangUp} />
             </Suspense>
         )
     }

@@ -982,6 +982,48 @@ if (new URLSearchParams(window.location.search).get('chatoffer') === '1') {
 if (new URLSearchParams(window.location.search).get('numshared') === '1') {
   for (const id of ['p1', 'on2']) DATA.booking_messages.push({ id: `ns-${id}`, appointment_id: id, side: 'business', sender_name: 'Femtos Barbearia', kind: 'event', body: 'Femtos Barbearia shared their number: +351912345678', payload: { event: 'number', side: 'business', phone: '+351912345678' }, created_at: new Date(Date.now() - 600000).toISOString() })
 }
+// call2: ?chatfiles=1 puts a PDF from the business and a photo from the client in the chats of p1 and
+// on2. The chatfile function: a file named with "contact" is held for contact details, "unsafe" for
+// content, "slow" never answers; any other is sent. window.__files holds what was asked.
+if (new URLSearchParams(window.location.search).get('chatfiles') === '1') {
+  for (const id of ['p1', 'on2']) {
+    DATA.booking_messages.push(
+      { id: `fp-${id}`, appointment_id: id, side: 'business', sender_name: 'Lawrence Philip', kind: 'file', body: 'Shared a file: Aftercare guide.pdf', payload: { file_id: `f-pdf-${id}`, name: 'Aftercare guide.pdf', mime: 'application/pdf', size: 482000 }, created_at: new Date(Date.now() - 1200000).toISOString() },
+      { id: `fi-${id}`, appointment_id: id, side: 'client', sender_name: 'Ana Silva', kind: 'file', body: 'Shared a file: The cut I want.jpg', payload: { file_id: `f-img-${id}`, name: 'The cut I want.jpg', mime: 'image/jpeg', size: 1630000 }, created_at: new Date(Date.now() - 1100000).toISOString() },
+    )
+  }
+}
+window.__files = []
+const chatFileFn = (body) => {
+  window.__files.push(body)
+  const say = (status, msg) => ({ data: null, error: { message: msg, context: { status, json: async () => ({ error: msg }) } } })
+  const placed = window.__placed = window.__placed || {}
+  if (body.action === 'start') {
+    if (!['application/pdf', 'image/jpeg', 'image/png', 'image/webp'].includes(body.mime)) return say(400, 'Send a PDF or a photo (JPG, PNG or WebP)')
+    const id = `f${window.__files.length}x`
+    placed[id] = body
+    return { data: { file_id: id, name: body.name, path: `${body.appointment_id || 'g1'}/${id}`, upload_token: 't' }, error: null }
+  }
+  if (body.action === 'check') {
+    const f = placed[body.file_id] || {}
+    if (/slow/i.test(f.name)) return new Promise(() => {})
+    if (/contact/i.test(f.name)) return { data: { state: 'held', reason: 'contact', said: 'This file has contact details, so LocAppoint did not send it.' }, error: null }
+    if (/unsafe/i.test(f.name)) return { data: { state: 'held', reason: 'unsafe', said: "This file can't be shared in the chat, so LocAppoint did not send it." }, error: null }
+    const own = DATA.appointments.some((x) => x.id === f.appointment_id)
+    const m = { id: `fm${DATA.booking_messages.length + 1}x`, appointment_id: f.appointment_id || 'g1', side: own ? 'business' : 'client', sender_name: own ? 'Miles Farra' : 'Ana Silva', kind: 'file', body: `Shared a file: ${f.name}`, payload: { file_id: body.file_id, name: f.name, mime: f.mime, size: f.size }, created_at: new Date().toISOString() }
+    DATA.booking_messages.push(m)
+    return { data: { state: 'sent', message: m }, error: null }
+  }
+  if (body.action === 'open') {
+    if (new URLSearchParams(window.location.search).get('filesgone') === '1') return say(410, 'This file has been deleted. Files are kept for 90 days after the booking.')
+    return { data: { url: `/brand/loca-app-icon.svg?file=${body.file_id}`, name: 'file', mime: 'image/jpeg' }, error: null }
+  }
+  if (body.action === 'list') {
+    const files = DATA.booking_messages.filter((m) => m.kind === 'file' && m.appointment_id === 'on2').map((m) => ({ id: m.payload.file_id, name: m.payload.name, mime: m.payload.mime, size: m.payload.size, side: m.side, sender_name: m.sender_name, created_at: m.created_at }))
+    return { data: { files, open: true }, error: null }
+  }
+  return say(400, 'Unknown action')
+}
 const chatRpc = (name, args) => {
   // chat2a: ?unread=N gives every asked booking N unread messages.
   if (name === 'chat_unread') {
@@ -1039,7 +1081,8 @@ const chatRpc = (name, args) => {
   const id = args.p_appointment
   const a = DATA.appointments.find((x) => x.id === id) || DATA.my_appointments.find((x) => x.id === id)
   if (!a) return { data: { error: 'not_yours' }, error: null }
-  const side = DATA.appointments.some((x) => x.id === id) ? 'business' : 'client'
+  // call2: in a call as the business (?callrole=member), the call's booking is the business's.
+  const side = DATA.appointments.some((x) => x.id === id) || new URLSearchParams(window.location.search).get('callrole') === 'member' ? 'business' : 'client'
   const closed = new URLSearchParams(window.location.search).get('chatclosed') === '1'
   if (name === 'chat_read') return { data: null, error: null }
   if (name === 'chat_offer') {
@@ -1311,10 +1354,10 @@ const checkoutFn = (body) => (body.action === 'start' && body.appointment_id
   : failed('Unknown action'))
 
 export const supabase = {
-  functions: { invoke: async (name, { body } = {}) => { calls.push(['fn', name, body]); if (name === 'checkout') return checkoutFn(body || {}); if (name === 'places') return placesFn(body || {}); if (name === 'trip') return tripFn(body || {}); if (name === 'call') return callFn(body || {}); if (name === 'understand') return understandFn(body || {}); if (name === 'verify') return { data: body?.action === 'start' ? { url: '#stripe-identity' } : MY_VER(), error: null }; if (name === 'gallery') return galleryFn(body || {}); return name === 'payouts' ? payouts(body || {}) : { data: null, error: null } } },
+  functions: { invoke: async (name, { body } = {}) => { calls.push(['fn', name, body]); if (name === 'checkout') return checkoutFn(body || {}); if (name === 'places') return placesFn(body || {}); if (name === 'trip') return tripFn(body || {}); if (name === 'call') return callFn(body || {}); if (name === 'understand') return understandFn(body || {}); if (name === 'verify') return { data: body?.action === 'start' ? { url: '#stripe-identity' } : MY_VER(), error: null }; if (name === 'gallery') return galleryFn(body || {}); if (name === 'chatfile') return chatFileFn(body || {}); return name === 'payouts' ? payouts(body || {}) : { data: null, error: null } } },
   from: builder,
   rpc: async (name, args) => { calls.push(['rpc', name, args]); if (window.__failRpc && (window.__failRpc === true || window.__failRpc === name)) { window.__failRpc = null; return { data: null, error: { code: 'P0001', message: window.__failMessage || 'That did not save. Try again.' } } } const galleried = galleryRpc(name, args || {}); if (galleried) return galleried; const ringing = ringRpc(name, args || {}); if (ringing) return ringing; const tripping = tripRpc(name, args); if (tripping) return tripping; const relying = relRpc(name, args); if (relying) return relying; const chatting = waRpc(name, args); if (chatting) return chatting; const booked = chatRpc(name, args); if (booked) return booked; const verifying = verRpc(name); if (verifying) return verifying; const supporting = supportRpc(name, args); if (supporting) return supporting; const blocking = blockRpc(name, args); if (blocking) return blocking; const matching = engineRpc(name, args); if (matching) return matching; const paying = payRpc(name, args); if (paying) return paying; if (name === 'slug_status') return { data: args.p_slug === 'taken-one' ? 'taken' : 'available', error: null }; if (name === 'business_insights') return { data: insights(args.p_days), error: null }; if (name === 'reminder_effect') return { data: reminderEffect(), error: null }; if (name === 'week_statement') return { data: weekStatement(args.p_weeks_back), error: null }; if (name === 'account_deletion_check') return { data: deletionCheck(), error: null }; if (name === 'delete_my_account') return { data: null, error: null }; if (adminRpc[name]) return { data: adminRpc[name](args || {}), error: null }; if (clientRpc[name]) return { data: clientRpc[name](args), error: null }; if (reviewRpc[name]) return { data: reviewRpc[name](args), error: null }; if (referralRpc[name]) return { data: referralRpc[name](args), error: null }; if (clientRpc2[name]) return { data: clientRpc2[name](args), error: null }; if (teamRpc[name]) { try { return { data: teamRpc[name](args), error: null } } catch (e) { return { data: null, error: { code: 'P0001', message: e.message } } } } return { data: null, error: null } },
-  storage: { from: () => ({ getPublicUrl: (path) => ({ data: { publicUrl: `/brand/loca-app-icon.svg?${path}` } }), upload: async (path) => { calls.push(['upload', path]); return { data: {}, error: null } }, remove: async (paths) => { calls.push(['remove', paths]); return { error: null } }, createSignedUrl: async (path) => ({ data: { signedUrl: `/brand/loca-app-icon.svg?${path}` }, error: null }), createSignedUrls: async (paths) => ({ data: paths.map((path) => ({ path, signedUrl: `/brand/loca-app-icon.svg?${path}` })), error: null }) }) },
+  storage: { from: () => ({ uploadToSignedUrl: async (path) => { calls.push(['upload', path]); return { data: { path }, error: null } }, getPublicUrl: (path) => ({ data: { publicUrl: `/brand/loca-app-icon.svg?${path}` } }), upload: async (path) => { calls.push(['upload', path]); return { data: {}, error: null } }, remove: async (paths) => { calls.push(['remove', paths]); return { error: null } }, createSignedUrl: async (path) => ({ data: { signedUrl: `/brand/loca-app-icon.svg?${path}` }, error: null }), createSignedUrls: async (paths) => ({ data: paths.map((path) => ({ path, signedUrl: `/brand/loca-app-icon.svg?${path}` })), error: null }) }) },
   auth: {
     getSession: async () => ({ data: { session: null } }),
     getUser: async () => ({ data: { user: { id: 'u1', email: 'milesfarra@gmail.com' } } }),

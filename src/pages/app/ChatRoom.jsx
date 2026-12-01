@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowUp, Ban, CalendarClock, ChevronLeft, CircleX, Flag, Lock, MessageCircle, MoreHorizontal, Phone, ShieldCheck, Sparkles, Video } from 'lucide-react'
+import { ArrowUp, Ban, CalendarClock, ChevronLeft, CircleX, Flag, Lock, MessageCircle, MoreHorizontal, Paperclip, Phone, ShieldCheck, Sparkles, Video, X } from 'lucide-react'
 import { chatSource, shareChat, shareChatLink, shareNumber, shareNumberLink } from '../../services/chat'
 import { Button, PopAlert, Sheet } from '../../components/ui'
 import { showNumber } from '../../services/whatsapp'
@@ -10,6 +10,8 @@ import { CONTACT_NOTE, findContact, spotIntent } from '../../services/chatWords'
 import { cancelByLink, cancelMyBooking, loadByLink, loadMyBookings, rescheduleByLink, rescheduleMyBooking } from '../../services/booking'
 import { useAuth } from '../../hooks/useAuth'
 import { CancelCard, MoveCard, OfferCard, OfferPicker } from '../../components/chat/ChatCards'
+import { FileCard, FilePending } from '../../components/chat/ChatFile'
+import { FILE_ACCEPT, FILE_LIMITS, prepareFile, sendFile } from '../../services/chatFiles'
 import { callPath, callWindow, phaseOf, visitCallOpen } from '../../services/calls'
 import { shortDay } from '../../services/inbox'
 import { callWayShort } from '../../services/formats'
@@ -20,10 +22,10 @@ const clockOf = (iso, timeZone) => new Date(iso).toLocaleTimeString('en-GB', { t
 const dayOf = (iso, timeZone) => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date(iso))
 // callfix1: on a phone the chat follows the visible screen, so the composer stays on the keyboard
 // or the bottom edge however the page was scrolled; iOS Safari otherwise lets it drift up.
-const useVisibleHeight = () => {
+const useVisibleHeight = (on = true) => {
     useEffect(() => {
         const vv = window.visualViewport
-        if (!vv) return undefined
+        if (!vv || !on) return undefined
         const root = document.documentElement
         const fit = () => {
             root.style.setProperty('--lc-chat-h', `${Math.round(vv.height)}px`)
@@ -38,18 +40,18 @@ const useVisibleHeight = () => {
             root.style.removeProperty('--lc-chat-h')
             root.style.removeProperty('--lc-chat-top')
         }
-    }, [])
+    }, [on])
 }
 
 const STATUS = { confirmed: 'Confirmed', completed: 'Done', no_show: 'No-show', pending: 'Waiting', cancelled: 'Cancelled' }
 
-const Notice = ({ title, text, back }) => (
-    <div className="lc-chat lc-chat--notice">
+const Notice = ({ title, text, back, embedded = false }) => (
+    <div className={`lc-chat lc-chat--notice${embedded ? ' lc-chat--embedded' : ''}`}>
         <main className="lc-chat__notice">
             <span className="lc-chat__notice-icon" aria-hidden="true"><MessageCircle size={26} /></span>
             <h1>{title}</h1>
             {text && <p>{text}</p>}
-            <Link to={back} className="lc-chat__notice-back"><ChevronLeft size={18} aria-hidden="true" />Back</Link>
+            {!embedded && <Link to={back} className="lc-chat__notice-back"><ChevronLeft size={18} aria-hidden="true" />Back</Link>}
         </main>
     </div>
 )
@@ -57,8 +59,13 @@ const Notice = ({ title, text, back }) => (
 // The chat for one booking: the other person, the booking, how long the chat stays open, the
 // messages, and a way to write. Built around the booking, not an inbox. Signed in at /chat/:id, or a
 // guest at /b/:token/chat (chat2b), where the link is the key and new messages are asked for.
-const ChatRoom = ({ guest = false }) => {
-    const { id: routeId, token } = useParams()
+// call2: also inside a call (embedded), for the booking the call is about: no header or booking card,
+// a Close instead; onTheirs tells the call a message came in while the panel is shut.
+const ChatRoom = ({ guest: guestRoute = false, embedded = false, appointmentId = null, linkToken = null, onClose = null, onTheirs = null }) => {
+    const params = useParams()
+    const routeId = embedded ? appointmentId : params.id
+    const token = embedded ? linkToken : params.token
+    const guest = embedded ? Boolean(linkToken) : guestRoute
     const src = useMemo(() => chatSource(guest ? { token } : { id: routeId }), [guest, token, routeId])
     const lastAt = useRef(null)
     const stopAt = useRef(0)
@@ -75,10 +82,16 @@ const ChatRoom = ({ guest = false }) => {
     const [menu, setMenu] = useState(false)
     const [sheet, setSheet] = useState(null)
     const toolsRef = useRef(null)
+    // call2: files on their way (uploading and checking), and those that were not sent, for the sender only.
+    const [pending, setPending] = useState([])
+    const [fileNote, setFileNote] = useState('')
+    const pickRef = useRef(null)
+    const theirsRef = useRef(onTheirs)
+    theirsRef.current = onTheirs
     const [booking, setBooking] = useState(null)
     const { user } = useAuth()
     const listRef = useRef(null)
-    useVisibleHeight()
+    useVisibleHeight(!embedded)
     const inputRef = useRef(null)
 
     const id = routeId || info?.appointment_id
@@ -114,6 +127,7 @@ const ChatRoom = ({ guest = false }) => {
         if (!info) return undefined
         const stop = src.listen(info.appointment_id, (m) => {
             setMessages((list) => (list.some((x) => x.id === m.id) ? list : [...list, m]))
+            if (m.side !== info.side) theirsRef.current?.(m)
             src.read()
         }, () => lastAt.current)
         return stop
@@ -127,7 +141,7 @@ const ChatRoom = ({ guest = false }) => {
     useLayoutEffect(() => {
         const list = listRef.current
         if (list) list.scrollTop = list.scrollHeight
-    }, [messages.length, card])
+    }, [messages.length, card, pending.length])
 
     // chat1b: the client's own booking, with its policy and money, for the move and cancel cards.
     // A guest's comes from their link, as the manage page loads it.
@@ -182,16 +196,44 @@ const ChatRoom = ({ guest = false }) => {
         }
     }
 
+    // call2: up to 5 files at a time, each made ready, uploaded and checked on its own, so one that is
+    // not sent never holds back the rest. 20 a booking is the database's to count.
+    const pickFiles = async (event) => {
+        const chosen = [...(event.target.files || [])]
+        event.target.value = ''
+        if (!chosen.length) return
+        setFileNote(chosen.length > FILE_LIMITS.perMessage ? `You can send ${FILE_LIMITS.perMessage} files at a time, so the first ${FILE_LIMITS.perMessage} are on their way.` : '')
+        const who = guest ? { token } : { appointmentId: id }
+        await Promise.all(chosen.slice(0, FILE_LIMITS.perMessage).map(async (file, i) => {
+            const key = `${Date.now()}-${i}-${file.name}`
+            setPending((list) => [...list, { key, name: file.name, state: 'sending' }])
+            const done = (patch) => setPending((list) => list.map((x) => (x.key === key ? { ...x, ...patch } : x)))
+            try {
+                const ready = await prepareFile(file)
+                done({ name: ready.name })
+                const res = await sendFile(who, ready)
+                if (res.state === 'sent' && res.message) {
+                    setMessages((list) => (list.some((x) => x.id === res.message.id) ? list : [...list, res.message]))
+                    setPending((list) => list.filter((x) => x.key !== key))
+                } else {
+                    done({ state: 'held', said: res.said || 'LocAppoint did not send this file.' })
+                }
+            } catch (err) {
+                done({ state: 'failed', said: err.message || 'The file did not send. Try again.' })
+            }
+        }))
+    }
+
     const keyDown = (event) => {
         if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && window.matchMedia('(hover: hover)').matches) send(event)
     }
 
-    if (failure === 'not_yours') return <Notice title="This chat is for another booking" text="Open it from your own booking." back="/" />
-    if (failure === 'not_found') return <Notice title="This link has expired" text="Open the chat from your latest booking email." back="/" />
-    if (failure) return <Notice title="We could not open the chat" text="Check your connection and try again." back="/" />
+    if (failure === 'not_yours') return <Notice embedded={embedded} title="This chat is for another booking" text="Open it from your own booking." back="/" />
+    if (failure === 'not_found') return <Notice embedded={embedded} title="This link has expired" text="Open the chat from your latest booking email." back="/" />
+    if (failure) return <Notice embedded={embedded} title="We could not open the chat" text="Check your connection and try again." back="/" />
     if (!info) {
         return (
-            <div className="lc-chat" aria-busy="true">
+            <div className={`lc-chat${embedded ? ' lc-chat--embedded' : ''}`} aria-busy="true">
                 <div className="lc-chat__top"><span className="lc-chat__skel lc-chat__skel--face" /><span className="lc-chat__skel lc-chat__skel--line" /></div>
                 <div className="lc-chat__skel lc-chat__skel--card" />
             </div>
@@ -222,79 +264,89 @@ const ChatRoom = ({ guest = false }) => {
         : `Only you and ${info.business_name} can read it.`
 
     return (
-        <div className="lc-chat">
-            <header className="lc-chat__top">
-                <Link to={back} className="lc-chat__back" aria-label="Back to the booking"><ChevronLeft size={20} aria-hidden="true" /></Link>
-                <span className="lc-chat__face" aria-hidden="true">{initials(other)}</span>
-                <div className="lc-chat__who">
-                    <h1 className="lc-chat__name">{other}</h1>
-                    <p className="lc-chat__sub">{otherSub}</p>
-                </div>
-                <div className="lc-chat__tools" ref={toolsRef}>
-                    {callOpen && (
-                        <Link to={guest ? callPath({ token }) : callPath({ appointmentId: id })} className="lc-chat__call" aria-label="Join the call"><Video size={20} aria-hidden="true" /></Link>
-                    )}
-                    {visitCall && (
-                        <Link to={guest ? callPath({ token }) : callPath({ appointmentId: id })} className="lc-chat__call" aria-label={`Call ${String(other).split(' ')[0]} through LocAppoint`}><Phone size={20} aria-hidden="true" /></Link>
-                    )}
-                    <button type="button" className="lc-chat__more" aria-label="More" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
-                        <MoreHorizontal size={20} aria-hidden="true" />
-                    </button>
-                    {menu && (
-                        <ul className="lc-chat__menu" role="menu">
-                            <li role="none"><button type="button" role="menuitem" onClick={() => { setMenu(false); setSheet('report') }}><Flag size={16} aria-hidden="true" />Report a problem</button></li>
-                            {canShare && (
-                                <li role="none"><button type="button" role="menuitem" onClick={() => { setMenu(false); setShareError(''); setSheet('number') }}><Phone size={16} aria-hidden="true" />Share my number</button></li>
+        <div className={`lc-chat${embedded ? ' lc-chat--embedded' : ''}`}>
+            {embedded && (
+                <header className="lc-chat__inhead">
+                    <h2 className="lc-chat__inname">{`Chat with ${String(other).split(' ')[0]}`}</h2>
+                    <button type="button" className="lc-chat__inclose" aria-label="Close the chat" onClick={onClose}><X size={20} aria-hidden="true" /></button>
+                </header>
+            )}
+            {!embedded && (
+                <>
+                    <header className="lc-chat__top">
+                        <Link to={back} className="lc-chat__back" aria-label="Back to the booking"><ChevronLeft size={20} aria-hidden="true" /></Link>
+                        <span className="lc-chat__face" aria-hidden="true">{initials(other)}</span>
+                        <div className="lc-chat__who">
+                            <h1 className="lc-chat__name">{other}</h1>
+                            <p className="lc-chat__sub">{otherSub}</p>
+                        </div>
+                        <div className="lc-chat__tools" ref={toolsRef}>
+                            {callOpen && (
+                                <Link to={guest ? callPath({ token }) : callPath({ appointmentId: id })} className="lc-chat__call" aria-label="Join the call"><Video size={20} aria-hidden="true" /></Link>
                             )}
-                            {business && info.is_owner && !info.blocked && (
-                                <li role="none"><button type="button" role="menuitem" className="is-danger" onClick={() => { setMenu(false); setSheet('block') }}><Ban size={16} aria-hidden="true" />Block from booking online</button></li>
+                            {visitCall && (
+                                <Link to={guest ? callPath({ token }) : callPath({ appointmentId: id })} className="lc-chat__call" aria-label={`Call ${String(other).split(' ')[0]} through LocAppoint`}><Phone size={20} aria-hidden="true" /></Link>
                             )}
-                        </ul>
-                    )}
-                </div>
-            </header>
+                            <button type="button" className="lc-chat__more" aria-label="More" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
+                                <MoreHorizontal size={20} aria-hidden="true" />
+                            </button>
+                            {menu && (
+                                <ul className="lc-chat__menu" role="menu">
+                                    <li role="none"><button type="button" role="menuitem" onClick={() => { setMenu(false); setSheet('report') }}><Flag size={16} aria-hidden="true" />Report a problem</button></li>
+                                    {canShare && (
+                                        <li role="none"><button type="button" role="menuitem" onClick={() => { setMenu(false); setShareError(''); setSheet('number') }}><Phone size={16} aria-hidden="true" />Share my number</button></li>
+                                    )}
+                                    {business && info.is_owner && !info.blocked && (
+                                        <li role="none"><button type="button" role="menuitem" className="is-danger" onClick={() => { setMenu(false); setSheet('block') }}><Ban size={16} aria-hidden="true" />Block from booking online</button></li>
+                                    )}
+                                </ul>
+                            )}
+                        </div>
+                    </header>
 
-            <section className="lc-chat__booking" aria-label="This chat's booking">
-                <p className="lc-chat__what">
-                    <span className="lc-chat__svc">{info.service_name}{Number(info.people) > 1 ? `, for ${info.people} people` : ''}</span>
-                    <span className="lc-chat__when">{shortDay(info.date)}, <span className="lc-chat__num">{info.time}</span> to <span className="lc-chat__num">{endClock}</span>, {way}</span>
-                </p>
-                <span className={`lc-chat__status is-${info.status}`}><span className="lc-chat__dot" aria-hidden="true" />{STATUS[info.status] || info.status}</span>
-                <Link to={back} className="lc-chat__open">Booking</Link>
-                {info.open && (
-                    <div className="lc-chat__acts">
-                        {!business && info.status === 'confirmed' && (
-                            <>
-                                <button type="button" className="lc-chat__act" onClick={() => setCard('move')}><CalendarClock size={14} aria-hidden="true" />Move</button>
-                                <button type="button" className="lc-chat__act is-danger" onClick={() => setCard('cancel')}><CircleX size={14} aria-hidden="true" />Cancel</button>
-                            </>
+                    <section className="lc-chat__booking" aria-label="This chat's booking">
+                        <p className="lc-chat__what">
+                            <span className="lc-chat__svc">{info.service_name}{Number(info.people) > 1 ? `, for ${info.people} people` : ''}</span>
+                            <span className="lc-chat__when">{shortDay(info.date)}, <span className="lc-chat__num">{info.time}</span> to <span className="lc-chat__num">{endClock}</span>, {way}</span>
+                        </p>
+                        <span className={`lc-chat__status is-${info.status}`}><span className="lc-chat__dot" aria-hidden="true" />{STATUS[info.status] || info.status}</span>
+                        <Link to={back} className="lc-chat__open">Booking</Link>
+                        {info.open && (
+                            <div className="lc-chat__acts">
+                                {!business && info.status === 'confirmed' && (
+                                    <>
+                                        <button type="button" className="lc-chat__act" onClick={() => setCard('move')}><CalendarClock size={14} aria-hidden="true" />Move</button>
+                                        <button type="button" className="lc-chat__act is-danger" onClick={() => setCard('cancel')}><CircleX size={14} aria-hidden="true" />Cancel</button>
+                                    </>
+                                )}
+                                {business && (
+                                    <button type="button" className="lc-chat__act" onClick={() => setCard('offer')}><Sparkles size={14} aria-hidden="true" />Suggest a service</button>
+                                )}
+                            </div>
                         )}
-                        {business && (
-                            <button type="button" className="lc-chat__act" onClick={() => setCard('offer')}><Sparkles size={14} aria-hidden="true" />Suggest a service</button>
-                        )}
+                    </section>
+
+                    <div className="lc-chat__window">
+                        <span className="lc-chat__bar" aria-hidden="true"><span style={{ width: `${Math.round(share * 100)}%` }} /></span>
+                        <p>
+                            {business && info.blocked
+                                ? <>You blocked {String(info.client_name || 'this client').split(' ')[0]} from booking online, so they can no longer write here. </>
+                                : null}
+                            {info.open
+                                ? <>Open until {shortDay(dayOf(info.closes_at, info.timezone))}, <span className="lc-chat__num">{clockOf(info.closes_at, info.timezone)}</span>. {readers}</>
+                                : info.state === 'not_confirmed' ? 'The chat opens once the booking is confirmed.'
+                                    : info.state === 'cancelled' ? 'This booking was cancelled, so the chat is closed.'
+                                        : 'This chat has closed. For anything else, write to us from the booking.'}
+                        </p>
                     </div>
-                )}
-            </section>
 
-            <div className="lc-chat__window">
-                <span className="lc-chat__bar" aria-hidden="true"><span style={{ width: `${Math.round(share * 100)}%` }} /></span>
-                <p>
-                    {business && info.blocked
-                        ? <>You blocked {String(info.client_name || 'this client').split(' ')[0]} from booking online, so they can no longer write here. </>
-                        : null}
-                    {info.open
-                        ? <>Open until {shortDay(dayOf(info.closes_at, info.timezone))}, <span className="lc-chat__num">{clockOf(info.closes_at, info.timezone)}</span>. {readers}</>
-                        : info.state === 'not_confirmed' ? 'The chat opens once the booking is confirmed.'
-                            : info.state === 'cancelled' ? 'This booking was cancelled, so the chat is closed.'
-                                : 'This chat has closed. For anything else, write to us from the booking.'}
-                </p>
-            </div>
-
-            {guest && !info.has_account && info.open && (
-                <p className="lc-chat__upgrade">
-                    <span>Keep this chat and hear about replies in the app.</span>
-                    <Link to={`/auth?tab=signup${info.client_email ? `&email=${encodeURIComponent(info.client_email)}` : ''}&next=${encodeURIComponent(`/chat/${info.appointment_id}`)}`}>Create a free account</Link>
-                </p>
+                    {guest && !info.has_account && info.open && (
+                        <p className="lc-chat__upgrade">
+                            <span>Keep this chat and hear about replies in the app.</span>
+                            <Link to={`/auth?tab=signup${info.client_email ? `&email=${encodeURIComponent(info.client_email)}` : ''}&next=${encodeURIComponent(`/chat/${info.appointment_id}`)}`}>Create a free account</Link>
+                        </p>
+                    )}
+                </>
             )}
 
             <main className="lc-chat__list" ref={listRef} aria-label="Messages" aria-live="polite">
@@ -324,6 +376,8 @@ const ChatRoom = ({ guest = false }) => {
                         {item.m.payload?.event === 'cancelled' ? <CircleX size={13} aria-hidden="true" /> : <CalendarClock size={13} aria-hidden="true" />}
                         {item.m.body} <span className="lc-chat__num">{clockOf(item.m.created_at, info.timezone)}</span>
                     </p>
+                ) : item.m.kind === 'file' ? (
+                    <FileCard key={item.key} m={item.m} mine={item.m.side === mine} who={guest ? { token } : { appointmentId: id }} otherName={other} />
                 ) : item.m.kind === 'offer' ? (
                     <OfferCard key={item.key} m={item.m} info={info} mine={item.m.side === mine} />
                 ) : (
@@ -338,6 +392,7 @@ const ChatRoom = ({ guest = false }) => {
                         </div>
                     </div>
                 ))}
+                {pending.map((item) => <FilePending key={item.key} item={item} onDismiss={(key) => setPending((list) => list.filter((x) => x.key !== key))} />)}
                 {card === 'move' && info.open && <MoveCard info={info} booking={booking} mover={mover} onClose={() => setCard(null)} />}
                 {card === 'cancel' && info.open && <CancelCard info={info} booking={booking} canceller={canceller} onClose={() => setCard(null)} />}
                 {card === 'offer' && info.open && business && (
@@ -357,9 +412,17 @@ const ChatRoom = ({ guest = false }) => {
                 <form className="lc-chat__compose" onSubmit={send}>
                     {/* clean3b: a message that did not send rises above the box and Send. */}
                     {sendError && <PopAlert tone="danger" title={sendError} onClose={() => setSendError('')} />}
-                    {!sendError && findContact(draft) && (
+                    {!sendError && fileNote && (
+                        <p className="lc-chat__guard" role="status"><Paperclip size={14} aria-hidden="true" />{fileNote}<button type="button" className="lc-chat__guardx" aria-label="Dismiss" onClick={() => setFileNote('')}><X size={14} aria-hidden="true" /></button></p>
+                    )}
+                    {!sendError && !fileNote && findContact(draft) && (
                         <p className="lc-chat__guard" role="status"><ShieldCheck size={14} aria-hidden="true" />{CONTACT_NOTE}{canShare ? ' To give your number, use Share my number in the menu.' : ''}</p>
                     )}
+                    {/* call2: PDFs and photos, checked before the other side sees them. */}
+                    <input ref={pickRef} type="file" accept={FILE_ACCEPT} multiple hidden onChange={pickFiles} />
+                    <button type="button" className="lc-chat__attach" aria-label="Send a PDF or photo" onClick={() => pickRef.current?.click()}>
+                        <Paperclip size={20} aria-hidden="true" />
+                    </button>
                     <label className="sr-only" htmlFor="lc-chat-input">Message {String(other).split(' ')[0]}</label>
                     <textarea
                         id="lc-chat-input"
@@ -377,7 +440,7 @@ const ChatRoom = ({ guest = false }) => {
                     </button>
                 </form>
             ) : (
-                <p className="lc-chat__closed"><Lock size={14} aria-hidden="true" />{info.state === 'closed' ? 'Closed' : 'Not open'}. Messages are kept for 90 days, then deleted.</p>
+                <p className="lc-chat__closed"><Lock size={14} aria-hidden="true" />{info.state === 'closed' ? 'Closed' : 'Not open'}. Messages and files are kept for 90 days, then deleted.</p>
             )}
             {sheet === 'number' && (
                 <Sheet

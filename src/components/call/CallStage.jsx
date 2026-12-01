@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { RealtimeKitProvider, useRealtimeKitClient } from '@cloudflare/realtimekit-react'
 import { RtkDebugger, RtkParticipantsAudio, provideRtkDesignSystem } from '@cloudflare/realtimekit-react-ui'
 import {
-    ChevronLeft, Clock, Ellipsis, Expand, Headphones, Lock, Mic, MicOff, MonitorUp, PhoneOff, Settings, Stethoscope, Video, VideoOff, SignalLow, X,
+    ChevronLeft, Clock, Columns2, Ellipsis, Expand, FileText, Headphones, Lock, MessageSquare, Mic, MicOff, MonitorUp, PhoneOff, PictureInPicture2, Settings, Stethoscope, Video, VideoOff, SignalLow, X,
 } from 'lucide-react'
 import { clockIn, minutesUntil } from '../../services/calls'
 import { rtkTheme } from './rtkTheme'
@@ -11,6 +11,11 @@ import { Button } from '../ui/Button'
 import { useRoom } from './useRoom'
 import '../../styles/app/call-room.css'
 import { CallBrand, CallBrandBar } from './CallBrand'
+import { CallFiles } from './CallFiles'
+import '../../styles/app/chat.css'
+
+// call2: the booking chat, inside the call, loaded with the call.
+const ChatRoom = lazy(() => import('../../pages/app/ChatRoom'))
 
 // callfix1: the call, drawn by us on RealtimeKit's engine. The person you came to see fills the stage
 // and you sit small in the corner; one line on top says what this is and how long is left. Colour
@@ -61,30 +66,36 @@ const Label = ({ name, audio, line, you = false }) => (
     </span>
 )
 
-// The person you are with, filling the stage at the shape of their picture.
-const Main = ({ person, speaking, children }) => {
+// The big picture, at the shape of the picture: the person you are with, or you when you swap.
+// call2: who = the participant to draw (meeting.self for you), mirrored when it is you.
+const Main = ({ person, who, you = false, speaking, className = '', children }) => {
     const [shape, setShape] = useState(16 / 9)
     return (
-        <div className={`lc-room__tile is-main${speaking ? ' is-speaking' : ''}${person.video ? '' : ' is-face'}`} style={{ '--ar': person.video ? shape : 16 / 9 }}>
+        <div className={`lc-room__tile is-main${speaking ? ' is-speaking' : ''}${person.video ? '' : ' is-face'}${className ? ` ${className}` : ''}`} style={{ '--ar': person.video ? shape : 16 / 9 }}>
             {person.video
-                ? <Camera key={`v-${person.id}`} who={person.participant} onShape={setShape} />
-                : <span className="lc-room__face is-large" aria-hidden="true">{initials(person.name)}</span>}
-            <Label name={person.name} audio={person.audio} line={person.quality} />
+                ? <Camera key={`v-${you ? 'self' : person.id}`} who={who || person.participant} mirror={you} onShape={setShape} />
+                : <span className="lc-room__face is-large" aria-hidden="true">{initials(person.name) || 'You'}</span>}
+            <Label name={person.name} audio={person.audio} line={person.quality} you={you} />
             {children}
         </div>
     )
 }
 
-// You, small in the corner.
-const Me = ({ meeting, me, speaking }) => {
+// The small picture in the corner: you, or the other person when you swap. call2: tapping it swaps.
+const Me = ({ person, who, you = true, speaking, onSwap }) => {
     const [shape, setShape] = useState(16 / 9)
+    const Tag = onSwap ? 'button' : 'div'
     return (
-        <div className={`lc-room__me${speaking ? ' is-speaking' : ''}`} style={{ '--ar': me.video ? shape : 4 / 3 }}>
-            {me.video
-                ? <Camera key="v-self" who={meeting.self} mirror onShape={setShape} />
-                : <span className="lc-room__face" aria-hidden="true">{initials(me.name) || 'You'}</span>}
-            <Label name={me.name} audio={me.audio} line={me.quality} you />
-        </div>
+        <Tag
+            {...(onSwap ? { type: 'button', onClick: onSwap, 'aria-label': you ? 'Show yourself big' : `Show ${person.name} big` } : {})}
+            className={`lc-room__me${speaking ? ' is-speaking' : ''}${onSwap ? ' is-tap' : ''}`}
+            style={{ '--ar': person.video ? shape : 4 / 3 }}
+        >
+            {person.video
+                ? <Camera key={`c-${you ? 'self' : person.id}`} who={who} mirror={you} onShape={setShape} />
+                : <span className="lc-room__face" aria-hidden="true">{initials(person.name) || 'You'}</span>}
+            <Label name={person.name} audio={person.audio} line={person.quality} you={you} />
+        </Tag>
     )
 }
 
@@ -267,7 +278,7 @@ const TimeLeft = ({ entry, now }) => {
     )
 }
 
-const CallStage = ({ entry: first, authToken, way, media, onLeft, onSwitch, onRefresh, onAddTime, onHangUp }) => {
+const CallStage = ({ entry: first, authToken, way, media, chatWho = null, onLeft, onSwitch, onRefresh, onAddTime, onHangUp }) => {
     // calltime1: the call as it now is; added minutes move the end for both sides.
     const [entry, setEntry] = useState(first)
     const [meeting, initMeeting] = useRealtimeKitClient()
@@ -277,6 +288,15 @@ const CallStage = ({ entry: first, authToken, way, media, onLeft, onSwitch, onRe
     const [menu, setMenu] = useState(false)
     const [sheet, setSheet] = useState(null)
     const [left, setLeft] = useState(false)
+    // call2: which picture is big, one big or both side by side, and the chat (or a guest's files).
+    const [swap, setSwap] = useState(false)
+    const [sideBySide, setSideBySide] = useState(false)
+    const [panel, setPanel] = useState(false)
+    const [unread, setUnread] = useState(0)
+    const guestOfCall = first.role === 'guest'
+    const togglePanel = () => { setPanel((p) => !p); setUnread(0) }
+    const panelRef = useRef(false)
+    panelRef.current = panel
     const [busy, setBusy] = useState('')
     const closesAt = Date.parse(entry.closes_at)
     const [ended, setEnded] = useState(null)
@@ -439,7 +459,7 @@ const CallStage = ({ entry: first, authToken, way, media, onLeft, onSwitch, onRe
     const weakMe = room && room.self.quality === 'poor'
 
     return (
-        <div className="lc-room" ref={box}>
+        <div className={`lc-room${panel && entered === 'in' && chatWho ? ' has-panel' : ''}`} ref={box}>
             <header className="lc-room__head">
                 <CallBrand />
                 <div className="lc-room__what">
@@ -494,18 +514,27 @@ const CallStage = ({ entry: first, authToken, way, media, onLeft, onSwitch, onRe
                                     <Thumb person={{ ...room.self, name: room.self.name }} who={meeting.self} mirror speaking={speaking(room.self.id)} />
                                 </div>
                             </>
+                        ) : person && sideBySide ? (
+                            <div className="lc-room__duo">
+                                <div className="lc-room__fill"><Main person={person} speaking={speaking(person.id)} /></div>
+                                <div className="lc-room__fill"><Main person={room.self} who={meeting.self} you speaking={speaking(room.self.id)} /></div>
+                            </div>
                         ) : person ? (
-                            <>
-                                <div className="lc-room__fill">
-                                    <Main person={person} speaking={speaking(person.id)}>
-                                        <Me meeting={meeting} me={room.self} speaking={speaking(room.self.id)} />
+                            <div className="lc-room__fill">
+                                {swap ? (
+                                    <Main person={room.self} who={meeting.self} you speaking={speaking(room.self.id)}>
+                                        <Me person={person} who={person.participant} you={false} speaking={speaking(person.id)} onSwap={() => setSwap(false)} />
                                     </Main>
-                                </div>
-                            </>
+                                ) : (
+                                    <Main person={person} speaking={speaking(person.id)}>
+                                        <Me person={room.self} who={meeting.self} speaking={speaking(room.self.id)} onSwap={() => setSwap(true)} />
+                                    </Main>
+                                )}
+                            </div>
                         ) : (
                             <>
                                 <Waiting entry={entry} />
-                                <Me meeting={meeting} me={room.self} speaking={false} />
+                                <Me person={room.self} who={meeting.self} speaking={false} />
                             </>
                         )}
                     </main>
@@ -519,10 +548,23 @@ const CallStage = ({ entry: first, authToken, way, media, onLeft, onSwitch, onRe
                     {!audioOnly && <Control icon={room.self.video ? Video : VideoOff} label={room.self.video ? 'Turn camera off' : 'Turn camera on'} tone={room.self.video ? 'on' : 'off'} pressed={!room.self.video} onClick={() => toggle('video')} />}
                     {canShare() && <Control icon={MonitorUp} label={room.self.sharing ? 'Stop sharing your screen' : 'Share your screen'} tone={room.self.sharing ? 'active' : 'on'} pressed={room.self.sharing} onClick={() => toggle('share')} className="lc-room__ctl-share" />}
                     {both && <Control icon={Headphones} label={audioOnly ? 'Audio only is on. Switch to video' : 'Switch to audio only, uses far less data'} tone={audioOnly ? 'active' : 'on'} pressed={audioOnly} onClick={switchWay} />}
+                    {chatWho && (guestOfCall
+                        ? <Control icon={FileText} label={panel ? 'Hide the files' : 'Files in this booking'} tone={panel ? 'active' : 'on'} pressed={panel} onClick={togglePanel} />
+                        : (
+                            <span className="lc-room__ctlwrap">
+                                <Control icon={MessageSquare} label={panel ? 'Hide the chat' : unread ? `Chat, ${unread} new` : 'Chat'} tone={panel ? 'active' : 'on'} pressed={panel} onClick={togglePanel} />
+                                {unread > 0 && !panel && <span className="lc-room__badge" aria-hidden="true">{unread > 9 ? '9+' : unread}</span>}
+                            </span>
+                        ))}
                     <div className="lc-room__more" ref={menuBox}>
                         <Control icon={Ellipsis} label="More" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)} />
                         {menu && (
                             <div className="lc-room__menu" role="menu" aria-label="More">
+                                {person && !presenter && (
+                                    <button type="button" role="menuitem" className="lc-room__menu-item" onClick={() => { setMenu(false); setSideBySide((v) => !v) }}>
+                                        {sideBySide ? <PictureInPicture2 size={18} aria-hidden="true" /> : <Columns2 size={18} aria-hidden="true" />}{sideBySide ? 'One big, one small' : 'Side by side'}
+                                    </button>
+                                )}
                                 <button type="button" role="menuitem" className="lc-room__menu-item" onClick={() => { setMenu(false); setSheet('settings') }}><Settings size={18} aria-hidden="true" />Settings</button>
                                 <button type="button" role="menuitem" className="lc-room__menu-item" onClick={() => { setMenu(false); setSheet('trouble') }}><Stethoscope size={18} aria-hidden="true" />Troubleshooting</button>
                                 {document.documentElement.requestFullscreen && <button type="button" role="menuitem" className="lc-room__menu-item lc-room__menu-full" onClick={fullScreen}><Expand size={18} aria-hidden="true" />Full screen</button>}
@@ -532,6 +574,20 @@ const CallStage = ({ entry: first, authToken, way, media, onLeft, onSwitch, onRe
                     <span className="lc-room__gap" aria-hidden="true" />
                     <Control icon={PhoneOff} label="Leave the call" tone="leave" wide onClick={leave} />
                 </nav>
+            )}
+
+            {/* call2: the chat stays loaded while hidden, so new messages are counted on the Chat button. */}
+            {chatWho && !guestOfCall && entered === 'in' && (
+                <aside className="lc-room__panel" hidden={!panel} aria-label="Chat">
+                    <Suspense fallback={null}>
+                        <ChatRoom embedded appointmentId={chatWho.appointmentId} linkToken={chatWho.token} onClose={() => setPanel(false)} onTheirs={() => { if (!panelRef.current) setUnread((n) => n + 1) }} />
+                    </Suspense>
+                </aside>
+            )}
+            {chatWho && guestOfCall && entered === 'in' && panel && (
+                <aside className="lc-room__panel" aria-label="Files">
+                    <CallFiles who={chatWho} onClose={() => setPanel(false)} />
+                </aside>
             )}
 
             {sheet === 'settings' && meeting && (

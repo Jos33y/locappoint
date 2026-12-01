@@ -25,3 +25,7 @@ verify_jwt = true
 
 [functions.gallery]
 verify_jwt = true
+
+# call2: guests come by link and the daily tidy by secret; the function checks every caller itself.
+[functions.chatfile]
+verify_jwt = false

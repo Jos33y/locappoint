@@ -31,6 +31,7 @@ export const BUILT = [
             'Chat with the business in every booking, with or without an account',
             'Call the business about a visit through LocAppoint, no numbers needed',
             'A call rings in any open LocAppoint tab; unanswered, it shows as a missed call',
+            'PDFs and photos in the booking chat, checked for contact details before they are sent; the chat opens beside the call',
             'Notifications in the browser on computers and Android, and on iPhone from the Home Screen',
             'Video or audio calls for online bookings, nothing recorded',
         ],

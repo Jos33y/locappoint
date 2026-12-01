@@ -672,3 +672,94 @@
 @keyframes lc-room-alert-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (prefers-reduced-motion: reduce) { .lc-room__alert { animation: none; } }
 @media (max-width: 599px) { .lc-room__alert { top: 64px; } }
+
+/* ----- call2: swap, side by side, and the chat ----- */
+
+/* The small picture swaps with the big one when tapped. */
+button.lc-room__me { padding: 0; border: 0; color: inherit; font: inherit; cursor: pointer; }
+button.lc-room__me:focus-visible { outline: 2px solid var(--azure); outline-offset: 2px; }
+
+/* Side by side: two equal pictures, each at its own shape; one above the other on a tall screen. */
+.lc-room__duo {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.lc-room__duo .lc-room__fill { position: relative; inset: auto; min-width: 0; min-height: 0; }
+
+@media (max-aspect-ratio: 1/1) {
+    .lc-room__duo { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+}
+
+/* The Chat button carries how many messages came in while the chat was shut. */
+.lc-room__ctlwrap { position: relative; display: inline-grid; }
+
+.lc-room__badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: var(--azure);
+    box-shadow: 0 0 0 2px var(--room-bg);
+    color: var(--lc-on-accent);
+    font-size: 11px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    pointer-events: none;
+}
+
+/* The chat beside the call on a laptop: the call gives up 360 px on the right. */
+.lc-room__panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    width: 360px;
+    border-left: 1px solid var(--room-line);
+    background: var(--lc-canvas);
+}
+
+.lc-room__panel[hidden] { display: none; }
+.lc-room.has-panel { padding-right: 360px; }
+
+.lc-room__files { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.lc-room__fileslist { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: var(--space-3); overflow-y: auto; }
+.lc-room__filesnote { margin: var(--space-4) 0; color: var(--lc-ink-3); font-size: var(--lc-t-label); line-height: 1.5; text-align: center; }
+
+/* Below a laptop: the chat rises as a sheet over the call, which keeps running behind it. */
+@media (max-width: 1023px) {
+    .lc-room.has-panel { padding-right: 0; }
+    .lc-room__panel {
+        top: auto;
+        left: 0;
+        width: auto;
+        height: min(78dvh, 640px);
+        border-left: 0;
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -1px 0 var(--room-line), var(--lc-shadow-overlay);
+    }
+}
+
+/* call2: six controls fit a phone at 48 px; on the smallest phones at 44 px. */
+@media (max-width: 419px) {
+    .lc-room { --room-ctl-size: 48px; }
+    .lc-room__controls { gap: 8px; padding-left: 12px; padding-right: 12px; }
+    .lc-room__ctl.is-wide { width: calc(var(--room-ctl-size) + 16px); }
+}
+
+@media (max-width: 359px) {
+    .lc-room { --room-ctl-size: 44px; }
+    .lc-room__controls { gap: 6px; }
+    .lc-room__ctl.is-wide { width: calc(var(--room-ctl-size) + 12px); }
+}
