@@ -5,7 +5,6 @@ import { useAuth } from '../../hooks/useAuth'
 import { Button } from '../../components/ui'
 import { UpcomingBooking } from '../../components/client/bookings/UpcomingBooking'
 import { CancelSheet } from '../../components/client/bookings/CancelSheet'
-import { EmptyTicket } from '../../components/client/bookings/EmptyTicket'
 import { BookingToast } from '../../components/client/bookings/BookingToast'
 import { useMyBookings } from '../../components/client/bookings/useMyBookings'
 import { AgainCard } from '../../components/client/home/AgainCard'
@@ -113,7 +112,7 @@ const ClientHome = () => {
                         </Link>
                     )}
                 </section>
-            ) : <EmptyTicket />)}
+            ) : null)}
 
             {state.status === 'ready' && <WaitingOnYou rate={toRate} waiting={unconfirmed} onRate={setRating} />}
 

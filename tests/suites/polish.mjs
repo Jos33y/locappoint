@@ -72,4 +72,16 @@ export default async ({ browser, url, check, root, server }) => {
     const lis = loc.townsIn('PT', 'Lisboa').find((t) => t.value === 'Lisbon')
     check(lis && lis.label === 'Lisboa' && loc.firstTown('PT', 'Lisboa') === 'Lisbon', `the picker says Lisboa and saves Lisbon: ${JSON.stringify(lis)}`)
     check(/Adds a Get directions button to your page/.test(read('src/pages/business/BusinessPage.jsx')), 'the owner hint names the button as clients see it')
+
+    // P17: the empty ticket once, on Bookings. Home goes straight to the search; someone who has been
+    // before reads that nothing is coming up.
+    p = await open('/client', '&nobookings=1', 390, 844)
+    await until(p, () => /What do you need\?/.test(document.body.innerText))
+    check(await p.evaluate(() => !document.querySelector('.lc-cl-empty')), 'Home shows no empty ticket; the search is the first thing')
+    await p.close()
+    p = await open('/client/appointments', '&nobookings=1', 390, 844)
+    await until(p, () => !!document.querySelector('.lc-cl-empty'))
+    check(await p.evaluate(() => /Nothing booked yet/.test(document.querySelector('.lc-cl-empty')?.textContent || '')), 'Bookings, never booked: Nothing booked yet')
+    await p.close()
+    check(/before \? 'Nothing coming up' : 'Nothing booked yet'/.test(read('src/components/client/bookings/EmptyTicket.jsx')) && /<EmptyTicket before=\{groups\.past\.length > 0\} \/>/.test(read('src/pages/client/MyAppointments.jsx')), 'Bookings, with past visits: Nothing coming up')
 }

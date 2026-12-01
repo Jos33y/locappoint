@@ -2,7 +2,9 @@ import { Search } from 'lucide-react'
 import { Button } from '../../ui'
 import '../../../styles/client/client-bookings.css'
 
-export const EmptyTicket = () => (
+// P17: shown once, on Bookings; Home goes straight to the search instead of repeating it. Someone who
+// has been before is told nothing is coming up, not that nothing was ever booked.
+export const EmptyTicket = ({ before = false }) => (
     <div className="lc-cl-empty">
         <svg className="lc-cl-empty__art" width="220" height="120" viewBox="0 0 220 120" aria-hidden="true">
             <path className="lc-cl-empty__ticket" d="M14 10 H206 A6 6 0 0 1 212 16 V70 A8 8 0 0 0 212 86 V104 A6 6 0 0 1 206 110 H14 A6 6 0 0 1 8 104 V86 A8 8 0 0 0 8 70 V16 A6 6 0 0 1 14 10 Z" />
@@ -16,8 +18,8 @@ export const EmptyTicket = () => (
             <circle className="lc-cl-empty__dot" cx="190" cy="30" r="5" />
         </svg>
         <div className="lc-cl-empty__text">
-            <h2>Nothing booked yet</h2>
-            <p>Find a business near you, pick an open time and your ticket shows up here.</p>
+            <h2>{before ? 'Nothing coming up' : 'Nothing booked yet'}</h2>
+            <p>{before ? 'Your next booking shows here. Your earlier visits are under Past.' : 'Find a business near you, pick an open time and your ticket shows up here.'}</p>
         </div>
         <Button icon={Search} to="/client/search">Find a place</Button>
     </div>

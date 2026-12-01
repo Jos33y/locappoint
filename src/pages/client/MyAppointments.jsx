@@ -120,7 +120,7 @@ const ClientAppointments = () => {
             )}
 
             {state.status === 'ready' && view === 'upcoming' && (
-                groups.upcoming.length === 0 ? <EmptyTicket /> : (
+                groups.upcoming.length === 0 ? <EmptyTicket before={groups.past.length > 0} /> : (
                     <div className="lc-cl-bookings__list">
                         {groups.upcoming.map((b, i) => (
                             <UpcomingBooking key={b.id} booking={b} lead={i === 0} focused={b.id === focused} onCancel={askCancel} onMove={ask} onReport={setReporting} alert={moveError && moveAt === b.id ? { tone: 'danger', title: moveError, action: { label: 'Try again', onClick: () => ask(b) } } : null} onAlertClose={() => setMoveAt(null)} />
