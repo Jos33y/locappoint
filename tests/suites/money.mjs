@@ -174,6 +174,13 @@ export default async ({ browser, url, check, server, root }) => {
     check(app.currencyOf('ZW') === 'USD' && app.currencyOf('GH') === 'GHS' && app.currencyOf('PT') === 'EUR' && app.currencyOf('NG') === 'NGN', 'Zimbabwe prices in dollars; the rest in their own money')
     check(app.JOIN_COUNTRY_OPTIONS.slice(0, 2).map((o) => o.value).join() === 'PT,NG' && app.JOIN_COUNTRY_OPTIONS.length === 22, 'Portugal and Nigeria first, then twenty African countries')
 
+    // Phone numbers: an example in each country's own shape, and the number formatted and checked as typed.
+    const phone = await server.ssrLoadModule(`${root}/src/components/ui/PhoneField.jsx`)
+    const examples = ['GH', 'KE', 'ZW', 'CV', 'NG', 'PT'].map((c) => phone.phoneExample(c))
+    check(examples.every(Boolean) && examples[0] === '023 123 4567' && examples[5] === '912 345 678', `a phone example for every country: ${examples.join(' | ')}`)
+    const typed = [['0241234567', 'GH', '+233241234567'], ['0712345678', 'KE', '+254712345678'], ['0771234567', 'ZW', '+263771234567'], ['9911234', 'CV', '+2389911234']].every(([n, c, e]) => { const r = phone.parsePhone(n, c); return r.valid && r.e164 === e })
+    check(typed, 'Ghana, Kenya, Zimbabwe and Cape Verde numbers are read and saved in full')
+
     // A Ghana business: prices in cedis on its page, and Payments says clients pay at the visit.
     p = await open('/ama-braids', 390, 844, '&bizcountry=GH&guest=1&nobiz=1')
     const menu = await p.evaluate(() => document.body.innerText)

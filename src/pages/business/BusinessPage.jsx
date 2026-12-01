@@ -765,7 +765,6 @@ const BusinessPage = () => {
                                 popular={POPULAR_COUNTRIES}
                                 onCountryChange={(phoneCountry) => set({ phoneCountry })}
                                 onChange={({ e164, valid }) => set({ phone: e164, phoneValid: valid })}
-                                placeholder={form.phoneCountry === 'NG' ? '801 234 5678' : form.phoneCountry === 'PT' ? '912 345 678' : ''}
                             />
                         </Field>
                         <p className="biz-bp__private"><Lock size={14} aria-hidden="true" />Never shown to clients. They reach you through LocAppoint: they book, then write to you in the booking&apos;s chat.</p>

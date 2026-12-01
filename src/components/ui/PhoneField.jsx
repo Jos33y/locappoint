@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { AsYouType, getCountries, getCountryCallingCode, parsePhoneNumberFromString } from 'libphonenumber-js/min'
+import { AsYouType, getCountries, getCountryCallingCode, getExampleNumber, parsePhoneNumberFromString } from 'libphonenumber-js/min'
+import mobileExamples from 'libphonenumber-js/mobile/examples'
 import { Picker } from './Picker'
 import { Flag } from './Flag'
 import '../../styles/ui-kit.css'
@@ -28,6 +29,16 @@ export const parsePhone = (text, country) => {
     return parsed ? { e164: parsed.number, valid: parsed.isValid(), country: parsed.country } : { e164: '', valid: false, country: null }
 }
 
+// africa1: a mobile number as people in that country write it (Ghana 023 123 4567, Kenya 0712 123456),
+// the same shape the field formats to while typing. 4 KB of examples for every country.
+export const phoneExample = (country) => {
+    try {
+        return getExampleNumber(country, mobileExamples)?.formatNational() || ''
+    } catch {
+        return ''
+    }
+}
+
 export const nationalFormat = (e164) => {
     const parsed = parsePhoneNumberFromString(e164 || '')
     return parsed ? parsed.formatNational() : e164 || ''
@@ -39,6 +50,9 @@ export const PhoneField = ({
 }) => {
     const [text, setText] = useState(() => nationalFormat(value))
     const options = useMemo(() => COUNTRY_OPTIONS, [])
+    // The country the field opened on (the business's, for a booking or a setup) is always near the top.
+    const [home] = useState(country)
+    const near = useMemo(() => (home && popular && !popular.includes(home) ? [home, ...popular] : popular), [home, popular])
 
     const update = (raw, activeCountry) => {
         const international = raw.trim().startsWith('+')
@@ -57,7 +71,7 @@ export const PhoneField = ({
                 value={country}
                 onChange={(next) => { onCountryChange?.(next); update(text, next) }}
                 options={options}
-                popular={popular}
+                popular={near}
                 searchable
                 compact
                 title="Country code"
@@ -71,7 +85,7 @@ export const PhoneField = ({
                     inputMode="tel"
                     autoComplete="tel-national"
                     value={text}
-                    placeholder={placeholder}
+                    placeholder={placeholder ?? phoneExample(country)}
                     aria-invalid={invalid}
                     aria-describedby={describedBy}
                     onChange={(e) => update(e.target.value, country)}

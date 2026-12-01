@@ -623,7 +623,6 @@ const Setup = () => {
                                         popular={POPULAR_COUNTRIES}
                                         onCountryChange={(phoneCountry) => setDetail({ phoneCountry })}
                                         onChange={({ e164, valid }) => setDetail({ phone: e164, phoneValid: valid })}
-                                        placeholder={details.phoneCountry === 'NG' ? '801 234 5678' : details.phoneCountry === 'PT' ? '912 345 678' : ''}
                                     />
                                 </Field>
                             </div>

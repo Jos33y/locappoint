@@ -1,4 +1,4 @@
-import { Field, Input, Picker } from '../ui'
+import { Field, Flag, Input, Picker } from '../ui'
 import { JOIN_COUNTRIES, neighbourhoodHint, regionWord, regionsOf, townsIn } from '../../constants/locations'
 import { OTHER_CITY } from '../../services/businessDetails'
 import { countryAlone, countryLabel } from '../../constants/countries'
@@ -9,6 +9,8 @@ import { countryAlone, countryLabel } from '../../constants/countries'
 export const LocationFields = ({ value, onChange, problems = {}, pairClass, onCountry }) => {
     const { country, region } = value
     const countries = JOIN_COUNTRIES.some((c) => c.value === country) || !country ? JOIN_COUNTRIES : [...JOIN_COUNTRIES, { value: country, label: countryLabel(country) }]
+    // Each country with its flag, as in the phone field.
+    const flagged = countries.map((c) => ({ ...c, prefix: <Flag code={c.value} /> }))
     const regions = regionsOf(country)
     const towns = townsIn(country, region)
     const typed = value.city === OTHER_CITY || (country === 'NG' && region && towns.length === 0) || regions.length === 0
@@ -26,7 +28,7 @@ export const LocationFields = ({ value, onChange, problems = {}, pairClass, onCo
         <>
             <div className={pairClass}>
                 <Field label="Country">
-                    <Picker value={country} onChange={pickCountry} options={countries} title="Country" searchable searchPlaceholder="Search, like Ghana or Kenya" />
+                    <Picker value={country} onChange={pickCountry} options={flagged} title="Country" searchable searchPlaceholder="Search, like Ghana or Kenya" />
                 </Field>
                 {regions.length > 0 && (
                     <Field label={word} error={problems.region}>
