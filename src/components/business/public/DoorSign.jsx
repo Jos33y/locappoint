@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react'
 import { Button } from '../../ui'
 import CityPattern from '../../brand/CityPattern'
 import { ShopClock } from '../ShopClock'
-import { TodayStrip, doorState, visitorZone } from './PublicStatus'
+import { TodayStrip, doorState, freeAtOpening, visitorZone } from './PublicStatus'
 import { clock } from '../../../services/hours'
 import '../../../styles/public-page.css'
 
@@ -17,6 +17,9 @@ export const DoorSign = ({ world, week, now, timeZone, city, nextFree, onBookNex
     const zone = visitorZone()
     const today = door ? week[now.dow] : []
     const strip = Boolean(door && today.length && now.minutes < today[today.length - 1].end)
+    // polish1: when the first free time is the moment the shop opens, the sign already says when; the
+    // booking part says it is free from then instead of repeating the time.
+    const atOpening = freeAtOpening(door, nextFree)
     return (
         <section className={`lc-door is-${world}${door ? ` is-${door.tone}` : ''}`} aria-label={door ? `${door.state}. ${door.lead} ${clock(door.time)}` : 'Book'}>
             <span className="lc-door__strap" aria-hidden="true"><CityPattern world={world} centred size={18} /></span>
@@ -41,11 +44,13 @@ export const DoorSign = ({ world, week, now, timeZone, city, nextFree, onBookNex
             {bookable && (
                 <div className="lc-door__book">
                     <span className="lc-pub__booktext">
-                        <span className="lc-pub__booklabel">{nextFree ? 'Next free time' : 'Book online'}</span>
-                        {nextFree
-                            ? <b className="lc-pub__booktime">{nextFree.label}</b>
-                            : <b className="lc-pub__booktime is-quiet">Pick a service to see free times</b>}
-                        {nextFree && <span className="lc-pub__bookfor">{nextFree.service.service_name}</span>}
+                        <span className="lc-pub__booklabel">{atOpening ? 'Free as it opens' : nextFree ? 'Next free time' : 'Book online'}</span>
+                        {atOpening
+                            ? <b className="lc-pub__booktime">{nextFree.service.service_name}</b>
+                            : nextFree
+                                ? <b className="lc-pub__booktime">{nextFree.label}</b>
+                                : <b className="lc-pub__booktime is-quiet">Pick a service to see free times</b>}
+                        {nextFree && !atOpening && <span className="lc-pub__bookfor">{nextFree.service.service_name}</span>}
                     </span>
                     <Button iconRight={ArrowRight} full onClick={nextFree ? onBookNext : onPickService}>
                         {nextFree ? 'Book' : 'See services'}

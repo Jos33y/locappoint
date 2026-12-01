@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-export default async ({ browser, url, check, cover, root }) => {
+export default async ({ browser, url, check, cover, root, server }) => {
     const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms))
     const open = async (path, vw = 1272, vh = 588, touch = false) => {
       const page = await browser.newPage()
@@ -272,11 +272,13 @@ export default async ({ browser, url, check, cover, root }) => {
     check(view.strap && view.clock, `the door sign hangs from the city's pattern and shows the shop clock: ${JSON.stringify({ strap: view.strap, clock: view.clock })}`)
     check(/^(Open now|Closed now|On lunch break)/.test(view.state) && /\d\d:\d\d/.test(view.when) && !view.oneLine, `open or closed on the door sign, with the time: ${view.state} / ${view.when}`)
     check(view.nowHand === null || view.nowHand === 'rgb(232, 154, 62)', `today's hand for now is amber: ${view.nowHand}`)
-    check(view.label === 'Next free time' && /^(Today|Tomorrow|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) \d\d:\d\d$/.test(view.time), `the door sign shows the next real free time: ${view.label} ${view.time}`)
+    // polish1: when the first free time is the opening, the sign says the time once and the booking part
+    // reads "Free as it opens" with the service.
+    check((view.label === 'Next free time' && /^(Today|Tomorrow|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) \d\d:\d\d$/.test(view.time)) || (view.label === 'Free as it opens' && view.time.length > 0 && /^Closed now/.test(view.state)), `the door sign shows the next real free time: ${view.label} ${view.time}`)
     check(view.panelShown && !view.barShown && view.aside.length === 1 && /lc-door/.test(view.aside[0]), `wide screen: only the door sign in the side column, no bottom bar: ${view.aside.join(', ')}`)
     check(view.hoursInMain && view.findInMain && view.hoursFill === 'rgba(0, 0, 0, 0)', `hours and Find us sit in the main column, flat: ${view.hoursFill}`)
     check(view.badge && !view.coverband, 'the cover photo carries the white LocAppoint badge, and no city band fighting the owner\'s own cover')
-    check(JSON.stringify(view.actions) === '["Directions"]', `no phone or WhatsApp to the business on its page, Directions only: ${view.actions.join(', ')}`)
+    check(JSON.stringify(view.actions) === '["Get directions"]', `no phone or WhatsApp to the business on its page, Directions only: ${view.actions.join(', ')}`)
     check(!(await p.evaluate(() => [...document.querySelectorAll('.lc-pub a[href]')].some((a) => /^tel:|wa\.me\/351912345678/.test(a.getAttribute('href'))))), 'no link to the business number anywhere on the page')
     check(/^Femtos Barbearia takes bookings on LocAppoint in Lisbon\.$/.test(view.city) && view.band && view.mark, `the page closes in its city: ${view.city}`)
     check(view.bars.length === 5 && view.bars.every((c) => c !== 'rgb(232, 154, 62)'), `review bars are not amber: ${view.bars[0]}`)
@@ -357,11 +359,12 @@ export default async ({ browser, url, check, cover, root }) => {
         text: document.querySelector('#reviews .lc-pubrv__newtext')?.textContent || '',
         time: document.querySelector('.lc-pub__first .lc-pub__tickettime')?.textContent || '',
         door: document.querySelector('.lc-door .lc-pub__booktime')?.textContent || '',
+        atOpening: document.querySelector('.lc-door .lc-pub__booklabel')?.textContent === 'Free as it opens',
         who: document.querySelector('.lc-pub__first .lc-pub__ticketwho')?.textContent || '',
         stamp: Boolean(document.querySelector('.lc-pub__first [class*="stamp"]')),
     }))
     check(view.head === 'Reviews' && /written only by people who booked/.test(view.text), `new business: ${view.head}`)
-    check(view.time && view.door.endsWith(view.time) && view.who === 'Femtos Barbearia' && !view.stamp, `new business: the ticket preview with the next free time, no stamp: ${view.time}, ${view.who}`)
+    check(view.time && (view.door.endsWith(view.time) || view.atOpening) && view.who === 'Femtos Barbearia' && !view.stamp, `new business: the ticket preview with the next free time, no stamp: ${view.time}, ${view.who}`)
     await p.close()
 
     // A business that only meets by video call: no door to find, no directions, no neighbourhood as a place.
@@ -370,7 +373,7 @@ export default async ({ browser, url, check, cover, root }) => {
         where: document.querySelector('.lc-pub__where')?.textContent || '',
         find: document.querySelector('.lc-pub__find')?.textContent || '',
         route: Boolean(document.querySelector('.lc-pub__route')),
-        directions: [...document.querySelectorAll('.lc-pub__actions .ui-btn')].some((b) => /Directions/.test(b.textContent)),
+        directions: [...document.querySelectorAll('.lc-pub__actions .ui-btn')].some((b) => /Get directions/.test(b.textContent)),
     }))
     check(/online from Lisbon/.test(view.where) && /Online, by video call/.test(view.find) && !view.route && !view.directions, `online business: ${view.where} / ${view.find}`)
     await p.close()
@@ -470,4 +473,15 @@ export default async ({ browser, url, check, cover, root }) => {
 
     const read = (rel) => fs.readFileSync(path.join(root, ...rel.split('/')), 'utf8')
     check(/shownPrice = .*=== 0 \? 'Free'/.test(read('src/services/business.js')) && /shownPrice\(service\.price/.test(read('src/components/business/public/PublicMenu.jsx')) && /shownPrice\(service\.price/.test(read('src/components/booking/sheet/SheetHead.jsx')), 'a free service reads Free on the page and in the booking sheet, never a zero')
+
+    // polish1: closed now and the first free time is the moment it opens: the sign says when, the
+    // booking part says it is free from then and does not repeat the time.
+    const status = await server.ssrLoadModule(`${root}/src/components/business/public/PublicStatus.jsx`)
+    const week = [[], [{ start: 540, end: 1140 }], [{ start: 540, end: 1140 }], [], [], [], []]
+    const door = status.doorState(week, { dow: 1, minutes: 1200 })
+    check(door.lead === 'Opens tomorrow at' && door.days === 1 && door.time === 540, `closed tonight, open tomorrow at 09:00: ${JSON.stringify(door)}`)
+    check(status.freeAtOpening(door, { offset: 1, minutes: 540 }) && !status.freeAtOpening(door, { offset: 1, minutes: 600 }) && !status.freeAtOpening(door, { offset: 2, minutes: 540 }), 'the booking part drops the time only when it is the opening time')
+    const signCode = read('src/components/business/public/DoorSign.jsx')
+    check(/atOpening \? 'Free as it opens'/.test(signCode) && /nextFree && !atOpening && <span className="lc-pub__bookfor">/.test(signCode), 'then it reads Free as it opens, with the service, and the time is said once')
+    check(read('src/components/business/PublicPageView.jsx').includes('>Get directions</Button>') && read('src/components/client/bookings/UpcomingBooking.jsx').includes('>Get directions</Button>'), 'the way to the door says Get directions everywhere')
 }

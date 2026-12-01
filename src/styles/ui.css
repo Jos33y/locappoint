@@ -64,6 +64,9 @@
     gap: var(--space-2);
 }
 
+/* polish1: an icon keeps its size; in a tight row the words give way first. */
+.ui-btn__content > svg { flex: none; }
+
 .ui-btn--sm { min-height: 36px; padding: 0 var(--space-4); border-radius: var(--lc-r-sm); font-size: var(--lc-t-label); }
 .ui-btn--md { min-height: 44px; padding: 0 var(--space-5); font-size: var(--lc-t-body); }
 .ui-btn--lg { min-height: 52px; padding: 0 var(--space-6); font-size: 1rem; }

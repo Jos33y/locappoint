@@ -109,10 +109,26 @@ export const UpcomingBooking = ({ booking, token = null, lead = false, focused =
                     <Button icon={Video} href={join} target="_blank" rel="noopener noreferrer">Join online</Button>
                 )}
                 {!online && !home && business.address?.trim() && (
-                    <Button variant="secondary" icon={Navigation} href={mapsLink(business.address, business.city)} target="_blank" rel="noopener noreferrer">Directions</Button>
+                    <Button variant="secondary" icon={Navigation} href={mapsLink(business.address, business.city)} target="_blank" rel="noopener noreferrer">Get directions</Button>
                 )}
                 {open && booking.services?.id && (
                     <Button variant="secondary" icon={CalendarClock} onClick={() => onMove(booking)}>Change time</Button>
+                )}
+                {/* polish1 (P16): the calendar with the other actions; Cancel stays last, on its own line. */}
+                {confirmed && (
+                    <AddToCalendar
+                        compact
+                        booking={{
+                            id: booking.id,
+                            title: `${booking.services?.service_name || 'Booking'} at ${business.business_name}`,
+                            dateKey: booking.appointment_date,
+                            minutes,
+                            duration: service.duration_minutes,
+                            timeZone: business.timezone,
+                            location: online ? (room ? `${window.location.origin}${callPath({ token, appointmentId: booking.id })}` : join || 'Online') : home ? homePlace : [business.address, business.city].filter(Boolean).join(', '),
+                            details: '',
+                        }}
+                    />
                 )}
                 {open ? (
                     <Button variant="quiet" icon={X} className="lc-cl-bk__cancel" onClick={() => onCancel(booking)}>Cancel booking</Button>
@@ -124,21 +140,6 @@ export const UpcomingBooking = ({ booking, token = null, lead = false, focused =
                 )}
             </div>
             </PopAbove>
-            {confirmed && (
-                <AddToCalendar
-                    compact
-                    booking={{
-                        id: booking.id,
-                        title: `${booking.services?.service_name || 'Booking'} at ${business.business_name}`,
-                        dateKey: booking.appointment_date,
-                        minutes,
-                        duration: service.duration_minutes,
-                        timeZone: business.timezone,
-                        location: online ? (room ? `${window.location.origin}${callPath({ token, appointmentId: booking.id })}` : join || 'Online') : home ? homePlace : [business.address, business.city].filter(Boolean).join(', '),
-                        details: '',
-                    }}
-                />
-            )}
         </article>
     )
 }

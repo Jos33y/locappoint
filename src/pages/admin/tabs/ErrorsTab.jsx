@@ -66,15 +66,17 @@ export const frames = (stack) => String(stack || '').split('\n').slice(1).map((l
 const firstOurs = (stack) => frames(stack).find((f) => f.ours && f.file)
 
 // Two weeks as small bars, today on the right.
-const Spark = ({ days = [], w = 70, h = 18, labels = false }) => {
+// polish1: the list's chart is drawn like the panel's: thin bars on one quiet base line, nothing on a
+// day without errors, so the two read as the same chart at two sizes.
+const Spark = ({ days = [], w = 98, h = 22, labels = false }) => {
     const max = Math.max(1, ...days)
     const bw = w / Math.max(1, days.length)
     // adminfix5: bars stay thin, centred in their day, however wide the chart is.
-    const bar = Math.min(Math.max(1, bw - 2), labels ? 6 : 4)
+    const bar = Math.min(Math.max(1, bw - 2), labels ? 6 : 3)
     return (
         <span className={`er-spark${labels ? ' is-big' : ''}`}>
             <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Last 14 days: ${days.join(', ')}`}>
-                {labels && <line x1="0" x2={w} y1={h - 0.5} y2={h - 0.5} className="er-spark__base" />}
+                <line x1="0" x2={w} y1={h - 0.5} y2={h - 0.5} className="er-spark__base" />
                 {days.map((n, i) => {
                     const bh = n ? Math.max(2, (n / max) * (h - 2)) : 1
                     return <rect key={i} x={i * bw + (bw - bar) / 2} y={h - bh} width={bar} height={bh} rx="1" className={n ? (i === days.length - 1 ? 'is-today' : '') : 'is-zero'} />

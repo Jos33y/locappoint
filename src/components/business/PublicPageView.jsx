@@ -153,7 +153,7 @@ export const PublicPageView = ({ business, services, week, preview = false, onBo
                     business in the booking's chat; questions before booking go to Book on WhatsApp. */}
                 {maps && (
                     <div className="lc-pub__actions">
-                        <Button variant="secondary" size="sm" icon={Navigation} href={maps} target="_blank" rel="noopener noreferrer">Directions</Button>
+                        <Button variant="secondary" size="sm" icon={Navigation} href={maps} target="_blank" rel="noopener noreferrer">Get directions</Button>
                     </div>
                 )}
 

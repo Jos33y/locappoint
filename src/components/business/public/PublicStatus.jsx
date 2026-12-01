@@ -23,17 +23,20 @@ export const doorState = (week, now) => {
         const opened = today.some((w) => w.end <= now.minutes)
         return opened
             ? { tone: 'lunch', state: 'On lunch break', lead: 'Back at', time: later.start, note: `Open until ${clock(today[today.length - 1].end)}` }
-            : { tone: 'closed', state: 'Closed now', lead: 'Opens today at', time: later.start, note: null }
+            : { tone: 'closed', state: 'Closed now', lead: 'Opens today at', time: later.start, days: 0, note: null }
     }
     for (let i = 1; i <= 7; i++) {
         const dow = (now.dow + i) % 7
         if (week[dow].length > 0) {
             const day = i === 1 ? 'tomorrow' : WEEK.find((d) => d.dow === dow).long
-            return { tone: 'closed', state: 'Closed now', lead: `Opens ${day} at`, time: week[dow][0].start, note: null }
+            return { tone: 'closed', state: 'Closed now', lead: `Opens ${day} at`, time: week[dow][0].start, days: i, note: null }
         }
     }
     return null
 }
+
+// polish1: the first free time is the moment a closed shop opens, so the sign already says when.
+export const freeAtOpening = (door, nextFree) => Boolean(door && nextFree && door.tone === 'closed' && nextFree.offset === door.days && nextFree.minutes === door.time)
 
 export const visitorZone = () => {
     try { return Intl.DateTimeFormat().resolvedOptions().timeZone } catch { return null }

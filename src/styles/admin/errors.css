@@ -22,7 +22,16 @@
 .er-spark.is-big { width: 100%; }
 .er-spark.is-big svg { width: 100%; height: auto; }
 .er-spark__base { stroke: var(--lc-line-strong); stroke-width: 1; }
-.er-spark.is-big rect.is-zero { fill: none; }
+.er-spark rect.is-zero { fill: none; }
+
+/* polish1: fixed widths for the short columns, so the chart, the counts and the time stay where they
+   are and the error takes the rest, with or without the panel beside the list. */
+@media (min-width: 900px) {
+    .al-table--err th:nth-child(2), .al-table--err td:nth-child(2) { width: 122px; }
+    .al-table--err th:nth-child(3), .al-table--err td:nth-child(3),
+    .al-table--err th:nth-child(4), .al-table--err td:nth-child(4) { width: 72px; }
+    .al-table--err th:nth-child(5), .al-table--err td:nth-child(5) { width: 128px; }
+}
 .er-spark__ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--lc-ink-4); }
 
 .er-path { display: block; font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }

@@ -1,10 +1,12 @@
 import { JOIN_COUNTRY_OPTIONS, timeZoneOf } from './countries.js'
 export const PT_GROUPS = ["Greater Porto", "Greater Lisbon", "Aveiro", "Beja", "Braga", "Bragança", "Castelo Branco", "Coimbra", "Faro", "Guarda", "Leiria", "Lisboa", "Portalegre", "Porto", "Santarém", "Setúbal", "Viana do Castelo", "Vila Real", "Viseu", "Évora", "Madeira", "Azores"]
 
-const m = (label, group, district, keywords = '') => ({ value: label, label, group, district, keywords: `${district} ${keywords}`.trim() })
+const m = (label, group, district, keywords = '', shown = label) => ({ value: label, label: shown, group, district, keywords: `${district} ${keywords}`.trim() })
 
 export const PT_MUNICIPALITIES = [
-    m("Lisbon", "Greater Lisbon", "Lisboa", "lisboa"),
+    // polish1: shown as Lisboa beside the Lisboa district, as Portugal writes it; saved as Lisbon, the
+    // name the market, search and pages already use.
+    m("Lisbon", "Greater Lisbon", "Lisboa", "lisboa lisbon", "Lisboa"),
     m("Alcochete", "Greater Lisbon", "Setúbal"),
     m("Almada", "Greater Lisbon", "Setúbal"),
     m("Amadora", "Greater Lisbon", "Lisboa"),

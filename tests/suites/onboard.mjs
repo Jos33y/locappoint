@@ -109,10 +109,10 @@ export default async ({ browser, url, check, root }) => {
 
     // A business that only goes to clients shows no street and no Directions.
     p = await open('/femtos-barbearia', '&guest=1&nobiz=1')
-    check(await p.evaluate(() => [...document.querySelectorAll('a')].some((a) => a.textContent.trim() === 'Directions')), 'a business clients come to has Directions')
+    check(await p.evaluate(() => [...document.querySelectorAll('a')].some((a) => a.textContent.trim() === 'Get directions')), 'a business clients come to has Directions')
     await p.close()
     p = await open('/femtos-barbearia', '&guest=1&nobiz=1&visitsonly=1')
-    check(await p.evaluate(() => ![...document.querySelectorAll('a')].some((a) => a.textContent.trim() === 'Directions') && !document.body.innerText.includes('Rua')), 'a business that only goes to clients keeps its street private')
+    check(await p.evaluate(() => ![...document.querySelectorAll('a')].some((a) => a.textContent.trim() === 'Get directions') && !document.body.innerText.includes('Rua')), 'a business that only goes to clients keeps its street private')
     await p.close()
 
     // setup2: the setup screens themselves. Two quiet actions at the top, the step in words, the preview

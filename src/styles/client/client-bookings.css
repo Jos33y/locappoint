@@ -125,6 +125,13 @@
     min-width: 0;
 }
 
+/* polish1 (P16): two to a row while the words fit (each half needs about 176 px); on the smallest
+   phones, one to a row rather than an icon squeezed out or a word cut. */
+.lc-cl-bk__actions > .ui-btn { padding-inline: var(--space-4); }
+@media (max-width: 379px) {
+    .lc-cl-bk__actions > .ui-btn:not(.lc-cl-bk__cancel):not(.lc-cl-bk__report) { flex-basis: 100%; }
+}
+
 .lc-cl-bk__actions > .lc-cl-bk__cancel,
 .lc-cl-bk__actions > .lc-cl-bk__report {
     flex: 1 1 100%;

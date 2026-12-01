@@ -742,7 +742,7 @@ const BusinessPage = () => {
                         <div id="location" className="biz-bp__group">
                             <LocationFields value={form} onChange={set} problems={problems} pairClass="biz-bp__pair" />
                             <div className="biz-bp__address">
-                                <Field label="Street address" optional hint={hasAddress ? undefined : 'Adds a Directions button to your page'}>
+                                <Field label="Street address" optional hint={hasAddress ? undefined : 'Adds a Get directions button to your page'}>
                                     <AddressField
                                         value={form.address}
                                         onChange={(address) => { set({ address }); setPicked(null) }}

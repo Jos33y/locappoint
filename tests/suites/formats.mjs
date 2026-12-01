@@ -62,7 +62,7 @@ export default async ({ browser, url, check, server, root }) => {
         return { text: el?.textContent || '', join: el?.querySelector('a[href="https://meet.example.com/femtos"]')?.textContent.trim() || '', buttons: [...(el?.querySelectorAll('.ui-btn') || [])].map((b) => b.textContent.trim()) }
     })
     check(card.join === 'Join online', `a confirmed online booking has Join online: ${card.join}`)
-    check(!card.buttons.includes('Directions') && /Online session/.test(card.text), `and no directions: ${JSON.stringify(card.buttons)}`)
+    check(!card.buttons.includes('Get directions') && /Online session/.test(card.text), `and no directions: ${JSON.stringify(card.buttons)}`)
     const room = await p.evaluate(() => {
         const el = document.getElementById('booking-on2')
         return { card: el?.querySelector('.lc-callcard')?.textContent || '', meet: Boolean(el?.querySelector('a[href^="https://meet"]')), join: [...(el?.querySelectorAll('.ui-btn') || [])].some((b) => /Join/.test(b.textContent)) }
@@ -537,7 +537,7 @@ export default async ({ browser, url, check, server, root }) => {
         const el = document.getElementById('booking-hm1')
         return { text: el?.textContent || '', buttons: [...(el?.querySelectorAll('.ui-btn') || [])].map((b) => b.textContent.trim()) }
     })
-    check(/comes to Rua das Flores 12, Matosinhos/.test(homeCard.text) && !homeCard.buttons.includes('Directions'), `a home visit says where the business comes, with no directions: ${homeCard.text.slice(0, 160)}`)
+    check(/comes to Rua das Flores 12, Matosinhos/.test(homeCard.text) && !homeCard.buttons.includes('Get directions'), `a home visit says where the business comes, with no directions: ${homeCard.text.slice(0, 160)}`)
     await p.close()
 
     p = await open('/portal/services', '&home=1')

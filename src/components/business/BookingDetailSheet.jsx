@@ -171,6 +171,11 @@ const BookingDetailSheet = ({ booking, onClose }) => {
     // callfix1: while a room call runs, the sheet is about joining it; how it went is asked once it ends.
     const roomEnd = room && booking.status === 'confirmed' ? callWindow(booking, business.timezone)?.endsAt : null
     const inCall = Boolean(roomEnd) && started && Date.now() < roomEnd
+    // polish1: while the room is open (10 minutes before the start until it closes, added minutes and
+    // all) people may be in the call, so the booking is not moved from here.
+    const roomWin = room && booking.status === 'confirmed' ? callWindow(booking, business.timezone) : null
+    const callLive = Boolean(roomWin) && Date.now() >= roomWin.opensAt && Date.now() < roomWin.closesAt
+    const canMove = started && booking.status === 'confirmed' && !callLive
     const actions = (ACTIONS[booking.status] || []).filter((a) => started || !['completed', 'no_show'].includes(a.status))
     const whatsapp = whatsappLink(booking.client_phone)
     const paid = paidOnline(booking)
@@ -304,7 +309,7 @@ const BookingDetailSheet = ({ booking, onClose }) => {
                                         <>
                                             <span className="biz-where__addr">{booking.client_address}</span>
                                             {booking.client_landmark && <span className="biz-where__note">{booking.client_landmark}</span>}
-                                            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([booking.client_address, booking.client_zone].filter(Boolean).join(', '))}`} target="_blank" rel="noopener noreferrer"><Navigation size={14} aria-hidden="true" /> Directions</a>
+                                            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([booking.client_address, booking.client_zone].filter(Boolean).join(', '))}`} target="_blank" rel="noopener noreferrer"><Navigation size={14} aria-hidden="true" /> Get directions</a>
                                         </>
                                     ) : booking.status === 'pending' && <span className="biz-where__note">The full address shows once you confirm.</span>}
                                     {Number(booking.travel_fee) > 0 && <span className="biz-where__note">Travel fee {formatMoney(booking.travel_fee, currency)}</span>}
@@ -375,7 +380,7 @@ const BookingDetailSheet = ({ booking, onClose }) => {
                         <Button size="lg" full loading={busy} onClick={() => act(primary)} icon={primary.status === 'completed' ? Check : undefined}>{primary.label}</Button>
                     )}
                     <div className="biz-bks__pair">
-                        {upcoming && <button type="button" className="biz-bks__quiet" disabled={busy} onClick={() => setMoving(true)}>Move</button>}
+                        {upcoming && !callLive && <button type="button" className="biz-bks__quiet" disabled={busy} onClick={() => setMoving(true)}>Move</button>}
                         {booking.status === 'pending' && <button type="button" className="biz-bks__quiet" disabled={busy} onClick={() => setMoving(true)}>Move</button>}
                         {others.map((action) => (
                             <button key={action.status} type="button" className={`biz-bks__quiet${action.tone === 'danger' ? ' is-danger' : ''}`} disabled={busy} onClick={() => act(action)}>
@@ -479,9 +484,9 @@ const BookingDetailSheet = ({ booking, onClose }) => {
             {!moving && blocked && (
                 <p className="lc-cbk-note"><Ban size={14} aria-hidden="true" />Blocked from booking you online. Manage it in Clients.</p>
             )}
-            {!moving && (canReport(booking) || (isOwner && !blocked && (booking.client_email || booking.client_phone || booking.client_id || booking.contact_private)) || (started && booking.status === 'confirmed')) && (
+            {!moving && (canReport(booking) || (isOwner && !blocked && (booking.client_email || booking.client_phone || booking.client_id || booking.contact_private)) || canMove) && (
                 <ul className="biz-bks__more">
-                    {started && booking.status === 'confirmed' && (
+                    {canMove && (
                         <li><button type="button" className="biz-bks__row" onClick={() => setMoving(true)}><CalendarClock size={16} aria-hidden="true" /><span>Move to another time</span><ChevronRight size={16} aria-hidden="true" /></button></li>
                     )}
                     {canReport(booking) && (
