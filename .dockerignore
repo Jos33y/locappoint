@@ -1,0 +1,14 @@
+node_modules
+dist
+android
+ios
+tests
+supabase
+.git
+.idea
+.env*
+*.zip
+*.keystore
+*.jks
+*.backup*
+*.mistake
