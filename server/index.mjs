@@ -142,6 +142,8 @@ const handle = async (req, res) => {
     try { pathname = decodeURIComponent(url.pathname) } catch { pathname = url.pathname }
 
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(req, res, 405, 'text/plain; charset=utf-8', 'Method not allowed', { Allow: 'GET, HEAD' })
+    // docker1: for the container health check, before any host redirect.
+    if (pathname === '/healthz') return send(req, res, 200, 'text/plain; charset=utf-8', 'ok', { 'Cache-Control': 'no-store' })
 
     // One address for search engines: www and app. move here for good.
     if (host === `www.${APEX}`) return send(req, res, 301, 'text/plain; charset=utf-8', '', { Location: `https://${APEX}${url.pathname}${url.search}` })
