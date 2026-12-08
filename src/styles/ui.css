@@ -1204,6 +1204,7 @@ select optgroup {
 
     /* Inline links: padding on all sides, given back by margin, so the words do not move. */
     html .auth-form-panel__terms a,
+    html .lc-bk-terms a,
     html .biz-page__sub a,
     html .lc-sup-desk__hours a {
         position: relative;

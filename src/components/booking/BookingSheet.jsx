@@ -12,6 +12,7 @@ import { clock } from '../../services/hours'
 import { parseDateKey, toMinutes } from '../../services/dates'
 import { abandonPayment, loadQuote, paidQuote, payMoney, paymentState, policyLine, providerName, startCheckout } from '../../services/payments'
 import { onAppReturn, openPayoutLink } from '../../services/payouts'
+import { appOrigin } from '../../services/native'
 import { groupMax, groupMinutes, groupPrice, serviceModes, withPeople, yourTime } from '../../services/formats'
 import { kmBetween, placesOn, takesHomeVisits, travelsByDistance } from '../../services/places'
 import { enginePlace } from '../../services/engine'
@@ -644,6 +645,14 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
                         <p className="lc-bk-paynote">On Stripe's page you can save your card, so paying here next time is one tap.</p>
                     )}
                     {!move && !owner && quote.state === 'ready' && !online && <p className="lc-bk-paynote">Booking is free. Nothing is charged online.</p>}
+                    {/* ai1: a guest agrees here, as an account does at sign-up; links open apart so the booking stays. */}
+                    {!move && !owner && !user && (
+                        <p className="lc-bk-paynote lc-bk-terms">
+                            By booking, you agree to our{' '}
+                            <a href={`${appOrigin()}/terms`} target="_blank" rel="noopener noreferrer">Terms</a>{' '}and{' '}
+                            <a href={`${appOrigin()}/privacy`} target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+                        </p>
+                    )}
                 </>
             )}
 
