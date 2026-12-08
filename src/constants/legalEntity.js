@@ -1,4 +1,4 @@
-export const LEGAL_UPDATED = '1 December 2026'
+export const LEGAL_UPDATED = '8 December 2026'
 
 export const PENDING = 'Published before public launch'
 
@@ -47,8 +47,8 @@ export const SUBPROCESSORS = [
     },
     {
         name: 'Anthropic, PBC (Claude)',
-        purpose: 'Understands booking messages sent to LocAppoint on WhatsApp and suggests replies, and checks work gallery photos and files shared in booking chats before they are shown; it cannot book, publish or change anything on its own',
-        data: 'Message content, first name, the booking details in the conversation; work gallery photos; PDFs and photos shared in a booking chat',
+        purpose: 'Understands booking messages sent to LocAppoint on WhatsApp and suggests replies, reads searches written in your own words, and checks work gallery photos and files shared in booking chats before they are shown; it cannot book, publish or change anything on its own',
+        data: 'Message content, first name, the booking details in the conversation; the words of a search; work gallery photos; PDFs and photos shared in a booking chat',
         location: 'United States',
         status: 'Active',
     },
