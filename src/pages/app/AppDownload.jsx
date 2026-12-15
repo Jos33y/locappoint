@@ -14,6 +14,7 @@ import { Alert, Ring, daylightOf } from './home/Drawings'
 import '../../styles/app/download.css'
 
 const PAGE = `${WEB_ORIGIN}/app`
+const PLAY = 'https://play.google.com/store/apps/details?id=com.locappoint.app'
 
 const size = (bytes) => (bytes ? `${(bytes / 1048576).toFixed(1)} MB` : '')
 
@@ -28,7 +29,7 @@ const device = () => {
 }
 
 const FAQ = [
-    ['Is it safe to install from this page?', 'Yes. Every Android build is signed with LocAppoint\'s own key, and your phone only accepts updates signed the same way. Google Play is coming soon, and everything lives in your account, so nothing is lost when you move.'],
+    ['Is it safe to install from this page?', 'Yes. Every Android build is signed with LocAppoint\'s own key, and your phone only accepts updates signed the same way. In Nigeria it is on Google Play, and everything lives in your account, so nothing is lost when you move.'],
     ['When is the iPhone app coming?', 'Soon, on the App Store. Until then, locappoint.com in Safari does everything the app does, and you can add it to your Home Screen.'],
     ['Does it cost anything?', 'The app is free to download. Clients book for free, and LocAppoint is free for businesses during the beta.'],
     ['Do I need a new account?', 'No. Sign in with the email or Google account you already use on locappoint.com. Your bookings, clients and settings are already there.'],
@@ -53,9 +54,14 @@ const AppDownload = () => {
     if (isNative()) return <Navigate to="/me" replace />
 
     const apk = release ? releaseFile(release) : null
-    const meta = ['Free', release && `Version ${release.version}`, release?.size && size(release.size)].filter(Boolean)
+    // Live on Google Play in Nigeria only; everywhere else the signed APK from this page.
+    const onPlay = city.iso === 'NG'
+    // The version and size belong to the APK; Play shows its own.
+    const meta = ['Free', !onPlay && release && `Version ${release.version}`, !onPlay && release?.size && size(release.size)].filter(Boolean)
 
-    const androidCta = apk
+    const androidCta = onPlay
+        ? <Button size="lg" icon={Download} href={PLAY} variant={on === 'ios' ? 'secondary' : 'primary'} className="lc-dl-hero__cta">Get it on Google Play</Button>
+        : apk
         ? <Button size="lg" icon={Download} href={apk} variant={on === 'ios' ? 'secondary' : 'primary'} className="lc-dl-hero__cta">Download for Android</Button>
         : <Button size="lg" icon={ArrowDown} href="#get" variant="secondary" className="lc-dl-hero__cta">{release === null ? 'Android now, iPhone soon' : 'Get the app'}</Button>
     const iosCta = (primary) => (
@@ -152,13 +158,19 @@ const AppDownload = () => {
                         <article className={`lc-dl-card${on === 'ios' ? '' : ' is-lead'}`} aria-labelledby="lc-dl-android">
                             <header className="lc-dl-card__head">
                                 <h3 id="lc-dl-android" className="lc-dl-card__title">Android</h3>
-                                {release && <span className="lc-dl-card__meta">{`Version ${release.version}${release.size ? `, ${size(release.size)}` : ''}`}</span>}
+                                {release && !onPlay && <span className="lc-dl-card__meta">{`Version ${release.version}${release.size ? `, ${size(release.size)}` : ''}`}</span>}
                             </header>
-                            {release === undefined && <p className="lc-dl-card__text">Checking the latest version.</p>}
-                            {release === null && <p className="lc-dl-card__text">The Android app is live. If the download does not show, refresh this page.</p>}
-                            {release && (
+                            {onPlay && (
                                 <>
-                                    <p className="lc-dl-card__text">Install it straight from here. Google Play is coming soon.</p>
+                                    <p className="lc-dl-card__text">Get it on Google Play. Updates come through Play.</p>
+                                    <Button size="lg" icon={Download} href={PLAY} className="lc-dl-card__cta">Get it on Google Play</Button>
+                                </>
+                            )}
+                            {!onPlay && release === undefined && <p className="lc-dl-card__text">Checking the latest version.</p>}
+                            {!onPlay && release === null && <p className="lc-dl-card__text">The Android app is live. If the download does not show, refresh this page.</p>}
+                            {!onPlay && release && (
+                                <>
+                                    <p className="lc-dl-card__text">Install it straight from here. Google Play follows in Portugal.</p>
                                     <Button size="lg" icon={Download} href={apk} className="lc-dl-card__cta">Download for Android</Button>
                                     <ol className="lc-dl-card__steps">
                                         <li><b>Download</b><span>Tap the button, then open the file when it finishes.</span></li>
@@ -188,7 +200,7 @@ const AppDownload = () => {
                     <div>
                         <ShieldCheck size={22} aria-hidden="true" />
                         <h3>Signed by LocAppoint</h3>
-                        <p>Every build carries our key. Only install it from this page.</p>
+                        <p>Every build carries our key. Only install it from Google Play or this page.</p>
                     </div>
                     <div>
                         <UserRound size={22} aria-hidden="true" />

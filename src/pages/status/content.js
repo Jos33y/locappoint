@@ -1,4 +1,4 @@
-export const UPDATED = { iso: '2026-11-26T12:00:00Z', label: '26 November 2026' }
+export const UPDATED = { iso: '2026-12-15T12:00:00Z', label: '15 December 2026' }
 
 export const NEXT_FIX = 'Next: the clean-up pass on the public business page'
 
@@ -6,7 +6,7 @@ export const NEXT_SWITCH = 'Next: a full test run of everything built'
 
 export const WAVES = [
     { key: 'w1', name: 'Wave 1', title: 'The launch product', sub: 'Payments, visits at home and online, the booking engine, WhatsApp, trust and policies.', state: 'done', tag: 'Done' },
-    { key: 'fixes', name: 'Now', title: 'Launch fixes and switch-ons', sub: 'Calls and chat inside a booking are built, and the chat now reaches people on WhatsApp. Google Maps billing is on and the Android app is in internal testing on Google Play. The clean-up pass has done the owner and admin screens; next the public page, a full test run, then Google Play review and the App Store. Also before launch: the English copy, then Portuguese for Portugal.', state: 'now', tag: 'Building' },
+    { key: 'fixes', name: 'Now', title: 'Launch fixes and switch-ons', sub: 'Calls and chat inside a booking are built, and the chat now reaches people on WhatsApp. Google Maps billing is on and the Android app is live on Google Play in Nigeria. Next: the App Store, once Apple activates the account. Also before launch: the English copy, then Portuguese for Portugal.', state: 'now', tag: 'Building' },
     { key: 'system', name: 'Built', title: 'Countries, and our own look', sub: 'Join and book anywhere in Portugal and Nigeria, search from where you are, travel priced by road, eight country worlds, Today in daylight.', state: 'done', tag: 'Done' },
     { key: 'calls', name: 'Built', title: 'Calls and chat inside a booking', sub: 'A video or audio room for every online booking, held on LocAppoint, with up to two guests. A chat in every booking that closes a day after it, where you can move, cancel or be offered a service. Nothing recorded, for everyone; Support reads a chat only when you share it with a report.', state: 'done', tag: 'Done' },
     { key: 'w2', name: 'Wave 2', title: 'Why owners stay', sub: 'Fill the gap, Momentum and owner launch videos, Quote first.', state: 'planned', tag: 'After launch' },
@@ -123,8 +123,8 @@ export const SLIP = [
             { n: '4', text: 'Paystack live, with the first real Lagos business', state: 'done' },
             { n: '5', text: 'One real Lagos booking: paid, refund to check', state: 'open' },
             { n: '6', text: 'Google Maps billing: address search and travel by road', state: 'done' },
-            { n: '7', text: 'Full test run of everything built', state: 'open' },
-            { n: '8', text: 'Google Play: Android app in internal testing, then review', state: 'now' },
+            { n: '7', text: 'Full test run of everything built', state: 'done' },
+            { n: '8', text: 'Google Play: live in Nigeria since 15 December', state: 'done' },
             { n: '9', text: 'Apple Developer Program: paid, waiting for activation', state: 'wait' },
             { n: '10', text: 'WhatsApp chat nudge: template approved, switched on', state: 'done' },
         ],
@@ -223,7 +223,7 @@ export const AFTER = [
 
 export const LINKS = [
     { url: 'https://locappoint.com', label: 'locappoint.com', desc: 'The booking platform. Live across Portugal and Nigeria.', state: 'live', tag: 'Live' },
-    { url: 'https://locappoint.com/app', label: 'locappoint.com/app', desc: 'Android, live here now, and in internal testing on Google Play. The App Store follows.', state: 'part', tag: 'Android live' },
+    { url: 'https://locappoint.com/app', label: 'locappoint.com/app', desc: 'Android on Google Play in Nigeria, and as a download here. The App Store follows.', state: 'part', tag: 'Android live' },
     { url: 'https://status.locappoint.com', label: 'status.locappoint.com', desc: 'This page.', state: 'live', tag: 'Live' },
 ]
 
@@ -232,7 +232,7 @@ export const NEEDS = [
     { who: 'Vincent', title: 'Portuguese company', when: 'Before paying online in Portugal', text: 'A Lda run by Vincent, for Stripe, euro invoices and EU data rules. Nigeria stays with Locappoint Technologies Ltd and Paystack. Needs a certified accountant from day one.' },
     { who: 'Vincent', title: 'Lock the fees', when: 'Before fees are charged', text: 'Lagos client fee decided on 17 October: NGN 100 under NGN 5,000, NGN 200 up to NGN 15,000, then 1.5% capped at NGN 2,000. Still to agree: the business fee and VAT in naira, and the Portugal fees (proposed: client fee 2%, EUR 0.49 to 4.90, business fee 1.5%). Decided: the first 100 businesses across both countries get their first month of fees free, with no rate lock.' },
     { who: 'Vincent', title: 'Stripe tax reporting', when: 'With the Lda', text: 'Request access to Stripe\'s tax reporting preview. Stripe collects each business\'s tax number and prepares the yearly EU report (DAC7); the accountant files it by 31 January.' },
-    { who: 'Joseey', title: 'App stores', when: 'Now', text: 'Google Play: the organisation account is verified, the store listing is ready and the Android app is in internal testing, signed with the same key as the download on our site. Production review follows the test run. Apple: the organisation is verified and the yearly fee is paid. Apple activates the account next, then TestFlight and the App Store. Aptoide after.' },
+    { who: 'Joseey', title: 'App stores', when: 'Now', text: 'Google Play: live in Nigeria since 15 December, with Managed publishing on, so each update goes out when we press Publish. Apple: the organisation is verified and the yearly fee is paid. Apple activates the account next, then TestFlight and the App Store. Aptoide after.' },
 ]
 
 export const COSTS = {

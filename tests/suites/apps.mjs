@@ -113,6 +113,27 @@ export default async ({ browser, url, check }) => {
     check(await p.evaluate(() => document.querySelector('.lc-dl-faq__item').open && /signed with LocAppoint/.test(document.querySelector('.lc-dl-faq__item p').textContent)), 'questions open in place')
     await p.close()
 
+    // play1: in Nigeria the app is on Google Play, so every Android button goes there and the APK steps aside.
+    const PLAY = 'https://play.google.com/store/apps/details?id=com.locappoint.app'
+    for (const [w, h, dev] of [[320, 700, 'android'], [390, 844, 'ios'], [1272, 900, 'desktop']]) {
+        p = await open('/app', w, h, `&guest=1&nobiz=1&release=1&city=lagos&device=${dev}`)
+        const ng = await p.evaluate(() => ({
+            hero: [...document.querySelectorAll('.lc-dl-hero__ctas a')].map((a) => [a.textContent.trim(), a.getAttribute('href')]),
+            card: document.querySelector('.lc-dl-card')?.textContent || '',
+            apk: Boolean(document.querySelector('.lc-dl__main a[href$=".apk"]')),
+            trust: document.querySelector('.lc-dl-trust')?.textContent || '',
+            fits: document.documentElement.scrollWidth <= window.innerWidth,
+        }))
+        check(ng.hero.some(([t, href]) => t === 'Get it on Google Play' && href === PLAY) && !ng.apk, `Nigeria at ${w} (${dev}): the hero sends Android to Google Play, no APK link: ${JSON.stringify(ng.hero)}`)
+        check(/Get it on Google Play\. Updates come through Play\./.test(ng.card) && !/Tap the button, then open the file/.test(ng.card) && !/Version 1\.0\.7/.test(ng.card), `Nigeria at ${w}: the Android card points to Play without the download steps`)
+        check(/Only install it from Google Play or this page\./.test(ng.trust) && ng.fits, `Nigeria at ${w}: the trust line names Play, and the page fits`)
+        if (dev === 'ios') check(/Add to your Home Screen/.test(ng.hero[0]?.[0] || ''), 'Nigeria on an iPhone: Add to your Home Screen still leads')
+        await p.close()
+    }
+    p = await open('/app', 390, 844, '&guest=1&nobiz=1&release=1&city=porto&device=android')
+    check(await p.evaluate(() => /Install it straight from here\. Google Play follows in Portugal\./.test(document.querySelector('.lc-dl-card')?.textContent || '') && /\.apk$/.test(document.querySelector('.lc-dl-hero__ctas .ui-btn')?.getAttribute('href') || '')), 'Portugal keeps the signed APK, and says Play follows there')
+    await p.close()
+
     p = await open('/app', 390, 844, '&native=1&release=1')
     await wait(300)
     check(await p.evaluate(() => window.__path === '/me'), 'inside the app the download page steps aside')
