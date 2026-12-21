@@ -191,4 +191,28 @@ export default async ({ browser, url, check }) => {
         check(p.errors.length === 0, `no errors at ${w}: ${p.errors}`)
         await p.close()
     }
+
+    // hours1: each country is answered by its own desk, in its own time.
+    const PT = 'Monday to Friday, 09:00 to 18:00 Portugal time'
+    const NG = 'Monday to Friday, 08:00 to 18:00 Nigeria time'
+    const desks = [
+        ['a Lisbon owner in Support', '/portal/support', '', '.lc-sup-desk__hours', PT],
+        ['a Lagos owner in Support', '/portal/support', '&lagosareas=1', '.lc-sup-desk__hours', NG],
+        ['an Accra owner in Support', '/portal/support', '&bizcountry=GH', '.lc-sup-desk__hours', NG],
+        ['a Lagos owner in Help', '/portal/help', '&lagosareas=1', '.lc-help__deskhours', NG],
+        ['a Lisbon owner in Help', '/portal/help', '', '.lc-help__deskhours', PT],
+        ['a client in Nigeria', '/client/support', '&city=lagos', '.lc-sup-desk__hours', NG],
+        ['a client in Portugal', '/client/support', '&city=porto', '.lc-sup-desk__hours', PT],
+        ['Contact, in Nigeria', '/contact', '&guest=1&nobiz=1&city=lagos', '.lc-talk__waynote', NG],
+        ['Contact, in Portugal', '/contact', '&guest=1&nobiz=1&city=porto', '.lc-talk__waynote', PT],
+    ]
+    for (const [who, path, extra, sel, want] of desks) {
+        p = await open(path, 390, 844, extra)
+        const got = await text(p, sel)
+        const line = await text(p, '.lc-sup-desk__text, .lc-help__deskline')
+        const zone = want.endsWith('Nigeria time') ? 'Nigeria time' : 'Portugal time'
+        const other = zone === 'Nigeria time' ? 'Portugal time' : 'Nigeria time'
+        check(got.includes(want) && !line.includes(other) && !got.includes(other), `${who}: ${want}: ${JSON.stringify({ got, line })}`)
+        await p.close()
+    }
 }

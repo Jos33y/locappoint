@@ -5,7 +5,8 @@ import {
     Moon, ShieldAlert, Store, UserRound,
 } from 'lucide-react'
 import { Button, Chip, ChipGroup, Field, Input, Sheet, Skeleton, Status, Textarea, fixSummary } from '../ui'
-import { CATEGORIES, SUPPORT, TICKET_STATUS } from '../../constants/support'
+import { CATEGORIES, TICKET_STATUS, deskHours, deskOf } from '../../constants/support'
+import { useCountry } from '../../hooks/useCountry'
 import { closeTicket, deskStatus, listTickets, loadTicket, openTicket, replyTicket, supportError, ticketRef, whenSent } from '../../services/support'
 import { TicketThread } from './TicketThread'
 import '../../styles/support.css'
@@ -108,13 +109,14 @@ const STARTS = {
     client: { booking: 'Open it and tap Report a problem', money: 'A charge, a refund', other: 'Your account, a question, an idea' },
 }
 
-const Desk = ({ side, onWrite }) => {
+const Desk = ({ side, country, onWrite }) => {
     const [now, setNow] = useState(() => Date.now())
     useEffect(() => {
         const timer = setInterval(() => setNow(Date.now()), 60000)
         return () => clearInterval(timer)
     }, [])
-    const desk = useMemo(() => deskStatus(new Date(now)), [now])
+    const office = deskOf(country)
+    const desk = useMemo(() => deskStatus(new Date(now), office), [now, office])
     const bookingsTo = side === 'business' ? '/portal/bookings' : '/client/appointments'
     const words = STARTS[side] || STARTS.client
     const starts = [
@@ -130,7 +132,7 @@ const Desk = ({ side, onWrite }) => {
                     {desk.open ? 'We are online' : 'We are away'}
                 </h2>
                 <p className="lc-sup-desk__text">{desk.open ? 'A person replies within one working day. Payment and safety come first.' : `${desk.text}. Write now and it is first in line.`}</p>
-                <p className="lc-sup-desk__hours">{SUPPORT.hours}. <Link to="/legal/policies">Booking policies</Link></p>
+                <p className="lc-sup-desk__hours">{deskHours(office)}. <Link to="/legal/policies">Booking policies</Link></p>
             </div>
             <ul className="lc-sup-starts" aria-label="Start a conversation">
                 {starts.map(({ key, icon: Icon, title, sub, to, write }) => {
@@ -176,7 +178,9 @@ const EmptyInbox = () => (
 
 // The Support inbox, the same for clients and businesses: how to reach us, every ticket with its last
 // message, and the conversation beside it (on a phone, one then the other). ?t=<id> opens one.
-export const SupportDesk = ({ side, businessId = null, intro }) => {
+export const SupportDesk = ({ side, businessId = null, country = null, intro }) => {
+    // A business is answered by its own country's desk; a client by the country picked in the header.
+    const [picked] = useCountry()
     const [params, setParams] = useSearchParams()
     const openId = params.get('t')
     const [list, setList] = useState({ status: 'loading', rows: [], unread: 0 })
@@ -233,7 +237,7 @@ export const SupportDesk = ({ side, businessId = null, intro }) => {
 
     return (
         <div className="lc-sup-wrap">
-            <Desk side={side} onWrite={(category) => setAsking({ category })} />
+            <Desk side={side} country={country || picked.iso} onWrite={(category) => setAsking({ category })} />
 
             <div className={`lc-sup${openId ? ' has-open' : ''}${empty ? ' is-empty' : ''}`}>
                 <section className="lc-sup__list" aria-labelledby="lc-sup-list-title">

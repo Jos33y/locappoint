@@ -70,9 +70,9 @@ export const whenSent = (iso, now = new Date()) => {
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
-// Whether a person is at the desk now, in Portugal time, and if not when they are back.
-export const deskStatus = (at = new Date()) => {
-    const { days, open, close, timeZone } = SUPPORT.schedule
+// Whether a person is at that country's desk now, and if not when they are back, in the desk's own time.
+export const deskStatus = (at = new Date(), desk = SUPPORT.desks.pt) => {
+    const { days, open, close, timeZone, zone } = desk
     const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(at).map((p) => [p.type, p.value]))
     const dow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday)
     const minutes = Number(parts.hour) * 60 + Number(parts.minute)
@@ -83,7 +83,7 @@ export const deskStatus = (at = new Date()) => {
         if (!days.includes(day)) continue
         if (ahead === 0 && minutes >= open) continue
         const when = ahead === 0 ? 'today' : ahead === 1 ? 'tomorrow' : DAY_NAMES[day]
-        return { open: false, text: `Back ${when} at ${clock} Portugal time` }
+        return { open: false, text: `Back ${when} at ${clock} ${zone}` }
     }
     return { open: false, text: 'Back soon' }
 }

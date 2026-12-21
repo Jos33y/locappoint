@@ -9,6 +9,7 @@ import AppFooter from '../../components/common/Appfooter'
 import CityPattern from '../../components/brand/CityPattern'
 import { Button, Field, Input, PopAbove, Textarea, fixSummary } from '../../components/ui'
 import { useCity } from '../../hooks/useCity'
+import { deskHours, deskOf } from '../../constants/support'
 import '../../styles/app/talk.css'
 
 // WhatsApp Business number for direct chat, with the opening words filled in.
@@ -96,7 +97,7 @@ const Contact = () => {
                             <div>
                                 <p className="lc-talk__waylabel">Phone</p>
                                 <a className="lc-talk__wayvalue" href="tel:+351934695914">+351 934 695 914</a>
-                                <p className="lc-talk__waynote">Monday to Friday, 09:00 to 18:00 Portugal time</p>
+                                <p className="lc-talk__waynote">{deskHours(deskOf(city.iso))}</p>
                             </div>
                         </div>
                         <div className="lc-talk__way">

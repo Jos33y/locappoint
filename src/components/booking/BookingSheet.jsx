@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, CalendarClock, Clock, CreditCard, Globe2 } from 'lucide-react'
-import { Button, Chip, ChipGroup, PopAlert, Segmented, Sheet } from '../ui'
+import { Button, Chip, ChipGroup, PopAlert, Sheet } from '../ui'
 import { useNow } from '../business/ShopClock'
 import { useAuth } from '../../hooks/useAuth'
 import { durationLabel, menuPrice, zonedNow } from '../../services/business'
@@ -26,6 +26,7 @@ import { VisitAddress, needsAreaPick, visitAddressLine, visitCovered } from './s
 import { OwnerNote } from './sheet/OwnerNote'
 import { RebookNote } from './sheet/RebookNote'
 import { SheetHead } from './sheet/SheetHead'
+import { HowLine, HowPick } from './sheet/HowPick'
 import '../../styles/client/booking-sheet.css'
 import { currencyOf } from '../../constants/countries'
 
@@ -82,12 +83,14 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
     })
     // Google's address search, when it is on: checked once the client chooses a visit at their place.
     const [search, setSearch] = useState('checking')
+    const pickMode = !move && !owner && modes.length > 1
+    // how1: with more than one way on offer, nothing is chosen until the client chooses it.
     const [mode, setMode] = useState(() => {
         if (move?.mode) return move.mode
         const wanted = resume?.mode || rebook?.mode
-        return wanted && modes.includes(wanted) ? wanted : modes[0]
+        if (wanted && modes.includes(wanted)) return wanted
+        return pickMode ? null : modes[0]
     })
-    const pickMode = !move && !owner && modes.length > 1
     const askAddress = mode === 'at_client' && !move && !owner
     useEffect(() => {
         if (!askAddress) return undefined
@@ -219,6 +222,10 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
     const dayFree = busy[dayKey]
     const clash = step === 'review' && !move && !owner && minutes !== null && dayFree?.state === 'ready' && !dayFree.free.includes(minutes)
 
+    const pickHow = (m) => {
+        setNotice('')
+        setMode(m)
+    }
     const pickPeople = (n) => {
         setPeople(n)
         setMinutes(null)
@@ -502,8 +509,8 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
         footer = <Button full to="/portal/calendar">Open my calendar</Button>
     } else if (step === 'review') {
         footer = online
-            ? <Button full loading={sending} icon={CreditCard} onClick={confirm}>{`Pay ${payMoney(quote.data.total, quote.data.currency)}`}</Button>
-            : <Button full loading={sending} disabled={quote.state !== 'ready'} onClick={confirm}>Confirm booking</Button>
+            ? <Button full loading={sending} icon={CreditCard} disabled={pickMode && !mode} onClick={confirm}>{`Pay ${payMoney(quote.data.total, quote.data.currency)}`}</Button>
+            : <Button full loading={sending} disabled={quote.state !== 'ready' || (pickMode && !mode)} onClick={confirm}>Confirm booking</Button>
     } else if (step === 'paying') {
         footer = <Button full variant="quiet" onClick={letGo}>Cancel and let the time go</Button>
     } else {
@@ -560,17 +567,22 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
                             </ChipGroup>
                         </div>
                     )}
+                    {pickMode && <HowPick modes={modes} value={mode} onChange={pickHow} business={business} service={baseService} currency={currency} />}
                     {rebook && <RebookNote rebook={rebook} staffId={staffId} onStaff={pickStaff} picked={dayKey} usual={usual} />}
-                    <DayStrip days={days} selected={dayKey} onSelect={pickDay} duration={duration} nowMinutes={nowMinutes} usual={usual} />
-                    <TimeGrid
-                        state={entry?.state || 'loading'}
-                        windows={windows}
-                        selected={minutes}
-                        onSelect={setMinutes}
-                        onRetry={() => fetchDay(dayKey)}
-                        next={next}
-                        onNext={() => next && pickDay(next.key)}
-                    />
+                    {(!pickMode || mode) && (
+                        <>
+                            <DayStrip days={days} selected={dayKey} onSelect={pickDay} duration={duration} nowMinutes={nowMinutes} usual={usual} />
+                            <TimeGrid
+                                state={entry?.state || 'loading'}
+                                windows={windows}
+                                selected={minutes}
+                                onSelect={setMinutes}
+                                onRetry={() => fetchDay(dayKey)}
+                                next={next}
+                                onNext={() => next && pickDay(next.key)}
+                            />
+                        </>
+                    )}
                 </>
             )}
 
@@ -579,17 +591,9 @@ export const BookingSheet = ({ business, service: baseService, extras: givenExtr
                     <button type="button" className="lc-bk-back" onClick={() => setStep('time')}>
                         <ArrowLeft size={16} aria-hidden="true" />Change time
                     </button>
-                    {pickMode && (
-                        <div className="lc-fmt-pick">
-                            <span className="lc-fmt-pick__label">Where</span>
-                            <Segmented
-                                label="Where it happens"
-                                value={mode}
-                                onChange={setMode}
-                                options={modes.map((m) => ({ value: m, label: m === 'online' ? 'Online' : m === 'at_client' ? 'At your place' : `At ${business.business_name}` }))}
-                            />
-                        </div>
-                    )}
+                    {pickMode && (mode
+                        ? <HowLine mode={mode} business={business} service={baseService} currency={currency} onChange={() => setStep('time')} />
+                        : <HowPick modes={modes} value={mode} onChange={pickHow} business={business} service={baseService} currency={currency} />)}
                     <BookingTicket business={business} service={service} dateKey={dayKey} minutes={minutes} pay={!owner} quote={online ? quote.data : movedPaid} paid={Boolean(movedPaid)} mode={mode} travel={travel} zone={move?.client_zone || visit.place?.zone || visit.zone} />
                     {mode === 'online' && yourTime({ dateKey: dayKey, minutes, timeZone }) && (
                         <p className="lc-fmt-zone">

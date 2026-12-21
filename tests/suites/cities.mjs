@@ -92,6 +92,6 @@ export default async ({ check, root, server }) => {
     check(/EUR: 500, NGN: 200000/.test(read('src/constants/countries.js')) && /TRAVEL_MAX\[currency\]/.test(editor) && /serviceProblems\(service, currency\)/.test(editor) && /servicesValid\(services, currencyOf\(details\.country\)\)/.test(read('src/pages/business/Setup.jsx')), 'a Lagos travel fee is checked in naira, not capped at 500')
     check(/region: '',\s*city: '',/.test(read('src/pages/business/Setup.jsx')), 'a new business starts with the country alone, the district or state left to the owner')
     check(/useState\(startDetails\)/.test(read('src/pages/business/Setup.jsx')) && /countryOf\(savedCountry\(\)\)\.iso/.test(read('src/pages/business/Setup.jsx')), 'a new business starts in the country picked in the header')
-    check(/Portugal time/.test(read('src/constants/support.js')), 'support hours are given in Portugal time')
+    check(/zone: 'Portugal time'/.test(read('src/constants/support.js')) && /zone: 'Nigeria time'/.test(read('src/constants/support.js')), 'support hours are given in each desk\'s own time')
     check(/in Portugal and Nigeria/.test(read('server/seo.mjs')) && !/Porto, Lisbon and Lagos/.test(read('server/seo.mjs')), 'search titles name the two countries')
 }

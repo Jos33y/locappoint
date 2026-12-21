@@ -1,11 +1,21 @@
 export const SUPPORT = {
     email: 'support@locappoint.com',
     whatsapp: '',
-    hours: 'Monday to Friday, 09:00 to 18:00 Portugal time',
-    schedule: { days: [1, 2, 3, 4, 5], open: 9 * 60, close: 18 * 60, timeZone: 'Europe/Lisbon' },
+    // hours1: each country's desk keeps its own hours and clock. Nigeria's desk also covers the rest of Africa.
+    desks: {
+        pt: { days: [1, 2, 3, 4, 5], open: 9 * 60, close: 18 * 60, timeZone: 'Europe/Lisbon', zone: 'Portugal time' },
+        ng: { days: [1, 2, 3, 4, 5], open: 8 * 60, close: 18 * 60, timeZone: 'Africa/Lagos', zone: 'Nigeria time' },
+    },
     // Reports about a visit close this long after it ends (support-desk.sql says the same).
     reportHours: 48,
 }
+
+// The desk for a country, by its ISO code (PT, NG, GH) or the header's code (pt, ng).
+export const deskOf = (country) => (String(country || '').toUpperCase() === 'PT' || !country ? SUPPORT.desks.pt : SUPPORT.desks.ng)
+
+const hhmm = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+
+export const deskHours = (desk) => `Monday to Friday, ${hhmm(desk.open)} to ${hhmm(desk.close)} ${desk.zone}`
 
 // What a ticket can be about. A report is about one booking; a question is anything else.
 // Payment and safety go to the front of our queue.

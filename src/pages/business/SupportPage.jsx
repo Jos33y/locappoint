@@ -38,7 +38,7 @@ const SupportPage = () => {
                     </div>
                 </div>
             )}
-            <SupportDesk side="business" businessId={business.id} />
+            <SupportDesk side="business" businessId={business.id} country={business.country} />
         </div>
     )
 }

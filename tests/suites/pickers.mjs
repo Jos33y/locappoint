@@ -94,4 +94,33 @@ export default async ({ browser, url, check }) => {
         check(s.open && s.inside && s.onTop, `the header switch's list stays on screen: ${JSON.stringify(s)}`)
     }
     await h.close()
+
+    // scroll1: on a phone the list opens in a sheet; a swipe on the list scrolls it to the last choice.
+    for (const [w, h2] of [[390, 844], [320, 640]]) {
+        const m = await browser.newPage()
+        await m.setViewport({ width: w, height: h2, isMobile: true, hasTouch: true })
+        await m.goto(`${url}/?path=${encodeURIComponent('/client')}&nobiz=1`, { waitUntil: 'networkidle0' })
+        await wait(900)
+        await m.evaluate(() => document.querySelector('.lc-eng__more')?.click())
+        await wait(300)
+        for (const index of [2, 3]) {
+            await m.evaluate((i) => { const t = [...document.querySelectorAll('#lc-eng-options .ui-picker-trigger')][i]; t.scrollIntoView({ block: 'center' }); t.click() }, index)
+            await wait(600)
+            const y = await m.evaluate(() => { const r = document.querySelector('.ui-sheet__body').getBoundingClientRect(); return Math.round(r.top + r.height * 0.7) })
+            await m.touchscreen.touchStart(w / 2, y)
+            for (let i = 1; i <= 12; i++) { await m.touchscreen.touchMove(w / 2, y - i * 40); await wait(16) }
+            await m.touchscreen.touchEnd()
+            await wait(500)
+            const r = await m.evaluate(() => {
+                const body = document.querySelector('.ui-sheet__body')
+                const last = [...document.querySelectorAll('.ui-picker-list [role=option]')].pop()?.getBoundingClientRect()
+                return { moved: body.scrollTop > 0, room: body.scrollHeight > body.clientHeight, lastSeen: Boolean(last && last.bottom <= body.getBoundingClientRect().bottom + 1) }
+            })
+            check(!r.room || (r.moved && r.lastSeen), `at ${w}, the ${index === 2 ? 'When' : 'What time'} sheet scrolls to its last choice with a swipe: ${JSON.stringify(r)}`)
+            await m.evaluate(() => [...document.querySelectorAll('.ui-picker-list [role=option]')].pop()?.click())
+            await wait(400)
+            check(!(await m.$('.ui-sheet')), `at ${w}, picking the last ${index === 2 ? 'day' : 'time'} closes the sheet`)
+        }
+        await m.close()
+    }
 }

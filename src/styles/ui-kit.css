@@ -635,7 +635,12 @@
 }
 
 .ui-picker-panel--sheet .ui-picker-search { margin: 0 0 var(--space-2); }
-.ui-picker-panel--sheet .ui-picker-list { padding: 0; }
+.ui-picker-panel--sheet .ui-picker-list {
+    padding: 0;
+    /* scroll1: in a sheet the sheet body scrolls; a list scroller with nothing to scroll and contained overscroll swallowed every swipe. */
+    overflow-y: visible;
+    overscroll-behavior: auto;
+}
 
 @media (max-width: 767px), (pointer: coarse) {
     .ui-picker-option { min-height: 48px; }

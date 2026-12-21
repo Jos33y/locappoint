@@ -5,7 +5,7 @@ import { useWorkspace } from '../../components/business/WorkspaceContext'
 import { Button } from '../../components/ui'
 import { ShopClock, useNow } from '../../components/business/ShopClock'
 import { openStatus } from '../../components/business/PublicPageView'
-import { SUPPORT } from '../../constants/support'
+import { SUPPORT, deskHours, deskOf } from '../../constants/support'
 import { listTickets } from '../../services/support'
 import '../../styles/business/support.css'
 import '../../styles/support.css'
@@ -21,8 +21,8 @@ const ANSWERS = [
 
 const OPEN_COUNT = (data) => (data?.rows || []).filter((t) => t.status !== 'resolved').length
 
-const supportWeek = () => {
-    const { days, open, close } = SUPPORT.schedule
+const supportWeek = (desk) => {
+    const { days, open, close } = desk
     return Array.from({ length: 7 }, (_, dow) => (days.includes(dow) ? [{ start: open, end: close }] : []))
 }
 
@@ -47,8 +47,9 @@ const Help = () => {
         requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'center' }))
     }, [location.hash])
 
-    const now = useNow(SUPPORT.schedule.timeZone)
-    const status = useMemo(() => openStatus(supportWeek(), SUPPORT.schedule.timeZone), [now?.minutes])
+    const desk = deskOf(business.country)
+    const now = useNow(desk.timeZone)
+    const status = useMemo(() => openStatus(supportWeek(desk), desk.timeZone), [now?.minutes, desk])
 
     const whatsapp = SUPPORT.whatsapp
         ? `https://wa.me/${SUPPORT.whatsapp.replace(/[^\d]/g, '')}?text=${encodeURIComponent(`Hi LocAppoint, this is ${business.business_name}. `)}`
@@ -71,9 +72,9 @@ const Help = () => {
                     <div>
                         <h2 id="desk-title" className="lc-help__deskname">{status?.open ? 'We are online' : 'We are away'}</h2>
                         <p className="lc-help__deskline">
-                            {status?.open ? `${status.text} Portugal time. Tickets are answered within one working day.` : `${status?.text.replace(/^Opens/, 'Back')} Portugal time. Leave a ticket and it is first in line.`}
+                            {status?.open ? `${status.text} ${desk.zone}. Tickets are answered within one working day.` : `${status?.text.replace(/^Opens/, 'Back')} ${desk.zone}. Leave a ticket and it is first in line.`}
                         </p>
-                        <p className="lc-help__deskhours">{SUPPORT.hours}</p>
+                        <p className="lc-help__deskhours">{deskHours(desk)}</p>
                     </div>
                 </div>
                 <div className="lc-help__deskactions">
