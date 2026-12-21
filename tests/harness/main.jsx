@@ -211,6 +211,8 @@ const Privacy = lazy(() => import('@src/pages/app/legal/Privacy'))
 const Terms = lazy(() => import('@src/pages/app/legal/Terms'))
 const LegalNotice = lazy(() => import('@src/pages/app/legal/LegalNotice'))
 const Subprocessors = lazy(() => import('@src/pages/app/legal/Subprocessors'))
+const BlogIndex = lazy(() => import('@src/pages/app/blog/BlogIndex'))
+const BlogPost = lazy(() => import('@src/pages/app/blog/BlogPost'))
 
 const App = () => (
   <Auth>
@@ -290,6 +292,8 @@ const App = () => (
         <Route path="/terms" element={<Suspense fallback={null}><Terms /></Suspense>} />
         <Route path="/legal/notice" element={<Suspense fallback={null}><LegalNotice /></Suspense>} />
         <Route path="/legal/subprocessors" element={<Suspense fallback={null}><Subprocessors /></Suspense>} />
+        <Route path="/blog" element={<Suspense fallback={null}><BlogIndex /></Suspense>} />
+        <Route path="/blog/:slug" element={<Suspense fallback={null}><BlogPost /></Suspense>} />
         <Route path="/admin-errors" element={<div className="admin"><ErrorsTab /></div>} />
         <Route path="/:businessSlug" element={<PublicBusinessPage />} />
       </Routes>

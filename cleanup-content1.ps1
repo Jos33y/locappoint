@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
 Write-Host ""
-Write-Host "  Locappoint - Cleanup: how1 Choose how before the times" -ForegroundColor Cyan
+Write-Host "  Locappoint - Cleanup: content1 Blog: four posts, readable by search engines and AI tools" -ForegroundColor Cyan
 Write-Host ""
 
 $root = (Get-Location).Path
@@ -14,11 +14,14 @@ $dirty = git status --porcelain -- src 2>$null
 if ($dirty) { Write-Host "  [WARN] src has uncommitted changes. Commit the patch first." -ForegroundColor Yellow }
 
 $paths = @(
-    'src\components\booking\BookingSheet.jsx.backup-how1',
-    'src\styles\client\formats.css.backup-how1',
-    'tests\suites\formats.mjs.backup-how1',
-    'tests\suites\travel.mjs.backup-how1',
-    'how1.zip',
+    'package.json.backup-content1',
+    'server\index.mjs.backup-content1',
+    'server\seo.mjs.backup-content1',
+    'src\BookingApp.jsx.backup-content1',
+    'src\components\common\Appfooter.jsx.backup-content1',
+    'tests\harness\main.jsx.backup-content1',
+    'tests\run.mjs.backup-content1',
+    'content1.zip',
     'payload'
 )
 

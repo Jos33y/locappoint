@@ -46,7 +46,7 @@ export const PAGES = {
 // Signed-in screens and one-off links: never in search results.
 const PRIVATE = ['/portal', '/client', '/admin', '/auth', '/b/', '/me', '/join/', '/team/', '/forgot-password', '/reset-password', '/waitlist']
 // Single-segment paths the app owns, so they are never looked up as a business.
-export const RESERVED = new Set(['', 'about', 'businesses', 'explore', 'for-business', 'pricing', 'app', 'contact', 'partnership', 'privacy', 'terms', 'legal', 'admin', 'auth', 'me', 'forgot-password', 'reset-password', 'waitlist', 'portal', 'client', 'join', 'team', 'b', 'robots.txt', 'sitemap.xml', 'favicon.ico', 'geo'])
+export const RESERVED = new Set(['', 'about', 'blog', 'businesses', 'explore', 'for-business', 'pricing', 'app', 'contact', 'partnership', 'privacy', 'terms', 'legal', 'admin', 'auth', 'me', 'forgot-password', 'reset-password', 'waitlist', 'portal', 'client', 'join', 'team', 'b', 'robots.txt', 'sitemap.xml', 'favicon.ico', 'geo'])
 
 export const isPrivate = (path) => PRIVATE.some((p) => path === p.replace(/\/$/, '') || path.startsWith(p.endsWith('/') ? p : `${p}/`))
 
@@ -181,6 +181,23 @@ export const pageMeta = (path) => {
     }
 }
 
+// content1: a blog page from dist/content.json (scripts/content-html.mjs); null when it is not one.
+export const contentMeta = (path, content = {}) => {
+    const clean = path.length > 1 ? path.replace(/\/+$/, '') : '/'
+    const page = content[clean]
+    if (!page) return null
+    return {
+        title: page.title,
+        description: page.description,
+        image: DEFAULT_IMAGE,
+        url: `${ORIGIN}${clean}`,
+        type: page.type || 'website',
+        ld: page.ld || null,
+        article: page.article || null,
+        alternate: page.alternate || null,
+    }
+}
+
 export const notFoundMeta = (path) => ({ title: `Page not found | ${SITE}`, description: HOME.description, image: DEFAULT_IMAGE, url: `${ORIGIN}${path}`, noindex: true })
 
 export const headTags = (m) => [
@@ -188,6 +205,8 @@ export const headTags = (m) => [
     `<meta name="description" content="${esc(m.description)}">`,
     `<meta name="robots" content="${m.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}">`,
     `<link rel="canonical" href="${esc(m.url)}">`,
+    // content1: the plain Markdown copy of a post, for AI tools.
+    ...(m.alternate ? [`<link rel="alternate" type="text/markdown" href="${esc(m.alternate)}">`] : []),
     `<meta property="og:type" content="${esc(m.type || 'website')}">`,
     `<meta property="og:site_name" content="${SITE}">`,
     `<meta property="og:title" content="${esc(m.title)}">`,
@@ -196,6 +215,12 @@ export const headTags = (m) => [
     `<meta property="og:image" content="${esc(m.image)}">`,
     ...(m.image === DEFAULT_IMAGE ? ['<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">'] : []),
     '<meta property="og:locale" content="en_GB">',
+    ...(m.article ? [
+        `<meta property="article:published_time" content="${esc(m.article.published)}">`,
+        `<meta property="article:modified_time" content="${esc(m.article.modified)}">`,
+        `<meta property="article:author" content="${esc(m.article.author)}">`,
+        `<meta name="author" content="${esc(m.article.author)}">`,
+    ] : []),
     '<meta name="twitter:card" content="summary_large_image">',
     '<meta name="twitter:site" content="@locappoint">',
     `<meta name="twitter:title" content="${esc(m.title)}">`,
@@ -233,17 +258,21 @@ export const robotsTxt = (host) => {
         ...PRIVATE.map((p) => `Disallow: ${p}`),
         '',
         `Sitemap: ${ORIGIN}/sitemap.xml`,
+        // content1: a map of the site for AI tools (llmstxt.org).
+        `# For AI tools: ${ORIGIN}/llms.txt`,
         '',
     ].join('\n')
 }
 
-export const sitemapXml = (businesses = []) => {
+export const sitemapXml = (businesses = [], content = {}) => {
     const urls = [
         ['/', '1.0', 'weekly'],
         ['/explore', '0.9', 'daily'],
         ['/for-business', '0.9', 'weekly'],
         ['/pricing', '0.7', 'monthly'],
         ['/app', '0.7', 'monthly'],
+        // content1: the blog and every post, with the day its figures were last checked.
+        ...Object.entries(content).map(([p, c]) => [p, p === '/blog' ? '0.7' : '0.6', p === '/blog' ? 'weekly' : 'monthly', c.modified]),
         ...businesses.filter((b) => b.slug && !b.is_demo).map((b) => [`/${b.slug}`, '0.8', 'weekly']),
         ['/contact', '0.4', 'yearly'],
         ['/partnership', '0.4', 'yearly'],
@@ -252,7 +281,7 @@ export const sitemapXml = (businesses = []) => {
     return [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-        ...urls.map(([p, priority, freq]) => `  <url><loc>${esc(`${ORIGIN}${p}`)}</loc><changefreq>${freq}</changefreq><priority>${priority}</priority></url>`),
+        ...urls.map(([p, priority, freq, mod]) => `  <url><loc>${esc(`${ORIGIN}${p}`)}</loc>${mod ? `<lastmod>${esc(mod)}</lastmod>` : ''}<changefreq>${freq}</changefreq><priority>${priority}</priority></url>`),
         '</urlset>',
         '',
     ].join('\n')

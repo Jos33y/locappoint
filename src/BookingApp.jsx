@@ -20,6 +20,8 @@ const PricingPage = lazy(() => import('./pages/app/PricingPage'))
 const PublicBusinessPage = lazy(() => import('./pages/app/PublicBusinessPage'))
 const Contact = lazy(() => import('./pages/app/Contact'))
 const Partnership = lazy(() => import('./pages/app/Partnership'))
+const BlogIndex = lazy(() => import('./pages/app/blog/BlogIndex'))
+const BlogPost = lazy(() => import('./pages/app/blog/BlogPost'))
 const Privacy = lazy(() => import('./pages/app/legal/Privacy'))
 const Terms = lazy(() => import('./pages/app/legal/Terms'))
 const Cookies = lazy(() => import('./pages/app/legal/Cookies'))
@@ -117,6 +119,8 @@ const BookingApp = () => (
                     <Route path="/pricing" element={<PricingPage />} />
                     <Route path="/contact" element={<Contact />} />
                     <Route path="/partnership" element={<Partnership />} />
+                    <Route path="/blog" element={<BlogIndex />} />
+                    <Route path="/blog/:slug" element={<BlogPost />} />
                     <Route path="/privacy" element={<Privacy />} />
                     <Route path="/terms" element={<Terms />} />
                     <Route path="/legal" element={<Navigate to="/legal/notice" replace />} />

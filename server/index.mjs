@@ -8,7 +8,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
 import { fileURLToPath } from 'node:url'
-import { businessMeta, injectHead, notFoundMeta, pageMeta, robotsTxt, sitemapXml, slugOf, visitorCountry, withLegalText } from './seo.mjs'
+import { businessMeta, contentMeta, injectHead, notFoundMeta, pageMeta, robotsTxt, sitemapXml, slugOf, visitorCountry, withLegalText } from './seo.mjs'
 import { loadManifest, preloadTags, withPreload } from './preload.mjs'
 import { lookUp } from './address.mjs'
 
@@ -25,7 +25,7 @@ const TYPES = {
     '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif',
     '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2', '.otf': 'font/otf', '.ttf': 'font/ttf',
     '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.mp4': 'video/mp4', '.webm': 'video/webm', '.pdf': 'application/pdf',
-    '.apk': 'application/vnd.android.package-archive',
+    '.apk': 'application/vnd.android.package-archive', '.md': 'text/markdown; charset=utf-8',
 }
 const COMPRESS = /^(text\/|application\/(json|javascript|manifest\+json|xml)|image\/svg)/
 
@@ -36,6 +36,12 @@ const LEGAL_TEXT = (() => {
     try { return JSON.parse(fs.readFileSync(path.join(DIST, 'legal.json'), 'utf8')) } catch { return {} }
 })()
 if (!Object.keys(LEGAL_TEXT).length) console.warn('dist/legal.json is missing: legal pages go out without their text for checkers')
+
+// content1: the blog pages, their words and structured data, from the build (scripts/content-html.mjs).
+const CONTENT = (() => {
+    try { return JSON.parse(fs.readFileSync(path.join(DIST, 'content.json'), 'utf8')) } catch { return {} }
+})()
+if (!Object.keys(CONTENT).length) console.warn('dist/content.json is missing: the blog goes out without its text for crawlers')
 
 // Read once at start: which files each landing screen needs, and the Supabase host to warm up early.
 const manifest = loadManifest(DIST)
@@ -120,8 +126,12 @@ const staticFile = (rel) => {
 const KIND = { '/': 'home', '/explore': 'businesses', '/for-business': 'forBusiness', '/pricing': 'pricing' }
 
 const page = async (pathname) => {
-    const meta = pageMeta(pathname)
     const clean = pathname.length > 1 ? pathname.replace(/\/+$/, '') : '/'
+    const post = contentMeta(clean, CONTENT)
+    if (post) return { status: 200, meta: post, cache: 'no-cache', kind: null, text: CONTENT[clean].html }
+    // A blog address that is not a post is a real 404, so a typo never ranks.
+    if (clean === '/blog' || clean.startsWith('/blog/')) return { status: 404, meta: notFoundMeta(pathname), cache: 'no-cache' }
+    const meta = pageMeta(pathname)
     if (meta) return { status: 200, meta, cache: 'no-cache', kind: KIND[clean] || null }
     const slug = slugOf(pathname)
     if (!slug) return { status: 200, meta: { ...pageMeta('/'), url: `https://${APEX}${pathname}`, noindex: true }, cache: 'no-cache' }
@@ -171,7 +181,13 @@ const handle = async (req, res) => {
     if (pathname === '/robots.txt') return send(req, res, 200, 'text/plain; charset=utf-8', robotsTxt(host), { 'Cache-Control': 'public, max-age=3600' })
     if (pathname === '/sitemap.xml') {
         const all = await loadAll().catch((err) => { console.error('Sitemap lookup failed:', err.message); return [] })
-        return send(req, res, 200, 'application/xml; charset=utf-8', sitemapXml(all), { 'Cache-Control': 'public, max-age=3600' })
+        return send(req, res, 200, 'application/xml; charset=utf-8', sitemapXml(all, CONTENT), { 'Cache-Control': 'public, max-age=3600' })
+    }
+
+    // content1: an AI tool that asks for Markdown gets the post's Markdown copy at the page's own address.
+    if (/^\/blog\/[a-z0-9-]+\/?$/.test(pathname) && /text\/markdown/.test(String(req.headers.accept || ''))) {
+        const md = staticFile(`${pathname.replace(/^\/+|\/+$/g, '')}.md`)
+        if (md) return send(req, res, 200, md.type, md.body, { 'Cache-Control': 'public, max-age=3600', Vary: 'Accept, Accept-Encoding' })
     }
 
     // The build manifest is for the server only.
@@ -191,8 +207,8 @@ const handle = async (req, res) => {
         return send(req, res, 200, 'text/html; charset=utf-8', template, { 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' })
     }
 
-    const { status, meta, cache: cacheControl, kind } = await page(pathname)
-    const legal = LEGAL_TEXT[pathname.replace(/\/+$/, '') || '/']
+    const { status, meta, cache: cacheControl, kind, text } = await page(pathname)
+    const legal = text || LEGAL_TEXT[pathname.replace(/\/+$/, '') || '/']
     return send(req, res, status, 'text/html; charset=utf-8', withPreload(withLegalText(injectHead(template, meta), legal), PRELOAD[kind]), {
         'Cache-Control': cacheControl,
         ...(meta.noindex ? { 'X-Robots-Tag': 'noindex' } : {}),
