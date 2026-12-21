@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
 Write-Host ""
-Write-Host "  Locappoint - Cleanup: content3 Learn: the menu, the front page and For business ways in, and Guides, Help and the blog in the front page's design" -ForegroundColor Cyan
+Write-Host "  Locappoint - Cleanup: content3b No glow behind the titles of Guides, Help and the blog" -ForegroundColor Cyan
 Write-Host ""
 
 $root = (Get-Location).Path
@@ -14,21 +14,9 @@ $dirty = git status --porcelain -- src 2>$null
 if ($dirty) { Write-Host "  [WARN] src has uncommitted changes. Commit the patch first." -ForegroundColor Yellow }
 
 $paths = @(
-    'src\components\common\AppHeader.jsx.backup-content3',
-    'src\content\markdown.js.backup-content3',
-    'src\content\pages\help.md.backup-content3',
-    'src\content\site.js.backup-content3',
-    'src\pages\app\AppHome.jsx.backup-content3',
-    'src\pages\app\ForBusiness.jsx.backup-content3',
-    'src\pages\app\blog\Article.jsx.backup-content3',
-    'src\pages\app\blog\BlogIndex.jsx.backup-content3',
-    'src\pages\app\guides\GuidePost.jsx.backup-content3',
-    'src\pages\app\guides\GuidesIndex.jsx.backup-content3',
-    'src\pages\app\guides\HelpPage.jsx.backup-content3',
-    'src\styles\app\header.css.backup-content3',
-    'tests\suites\blog.mjs.backup-content3',
-    'tests\suites\guides.mjs.backup-content3',
-    'content3.zip',
+    'src\pages\app\learn\LearnHero.jsx.backup-content3b',
+    'src\pages\app\learn\learn.css.backup-content3b',
+    'content3b.zip',
     'payload'
 )
 

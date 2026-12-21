@@ -9,19 +9,6 @@
     padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(1rem, 3vw, 2rem);
 }
 
-/* The dawn glow behind the line: light, not decoration (doc 30), as on the front page. */
-.lc-learn-hero__glow {
-    position: absolute;
-    top: -8rem;
-    right: 0;
-    left: 0;
-    height: 560px;
-    background:
-        radial-gradient(closest-side at 74% 42%, var(--lc-glow-sky), transparent),
-        radial-gradient(closest-side at 22% 60%, var(--lc-glow-dawn), transparent);
-    pointer-events: none;
-}
-
 .lc-learn-hero__inner {
     position: relative;
 }
