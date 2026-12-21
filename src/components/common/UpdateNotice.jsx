@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Download, X } from 'lucide-react'
 import { isNative, platform } from '../../services/native'
 import { isNewer, loadRelease, releaseFile } from '../../services/release'
+import { deviceInfo, fromPlay } from '../../services/device'
 import '../../styles/system.css'
 
 const installedVersion = async () => {
@@ -10,14 +11,16 @@ const installedVersion = async () => {
     return (await App.getInfo()).version
 }
 
-// The Android app comes from our website until Google Play has it, so it tells people when a newer one is out.
+// The Android app from our website tells people when a newer one is out. 1.0.8: an app installed from
+// Google Play says nothing, because Play updates it and Play's rules forbid pointing at another download.
 const UpdateNotice = () => {
     const [release, setRelease] = useState(null)
 
     useEffect(() => {
         if (!isNative() || platform() !== 'android') return undefined
         let cancelled = false
-        Promise.all([loadRelease(), installedVersion()])
+        deviceInfo()
+            .then((info) => (fromPlay(info) ? [null, null] : Promise.all([loadRelease(), installedVersion()])))
             .then(([latest, current]) => { if (!cancelled && latest && isNewer(latest.version, current)) setRelease(latest) })
             .catch(() => { /* no network: nothing to say */ })
         return () => { cancelled = true }

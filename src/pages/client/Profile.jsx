@@ -13,7 +13,7 @@ import { DeleteAccountSheet, PasswordSheet, SettingsRow as Row, SettingsSection 
 import { EmailSheet } from '../../components/client/EmailSheet'
 import { BookingToast } from '../../components/client/bookings/BookingToast'
 import { SUPPORT } from '../../constants/support'
-import { PushRow } from '../../components/common/PushSetup'
+import { BatteryRow, PushRow } from '../../components/common/PushSetup'
 import '../../styles/business/settings-page.css'
 import '../../styles/client/profile-page.css'
 
@@ -138,6 +138,7 @@ const ClientProfile = () => {
                     </Row>
                     <div className="biz-st__rule" />
                     <PushRow Row={Row} />
+                    <BatteryRow Row={Row} rule={<div className="biz-st__rule" />} />
                     <div className="biz-st__rule" />
                     <Row title="WhatsApp" detail="Book on WhatsApp and the confirmation, any change and the reminders come to that chat, at the number you booked from. Bookings made here get them by email.">
                         <span className="lc-cl-on">On</span>

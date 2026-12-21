@@ -135,7 +135,7 @@ export default async ({ browser, url, check, server, root }) => {
     check((await p.evaluate(() => window.__pushCalls)).length === 0, 'the phone prompt waits for a yes')
     await sheetBtn(p, 'Turn on')
     await wait(500)
-    check((await p.evaluate(() => window.__pushCalls.join(','))) === 'request,channel:bookings,register', `then the phone asks, the Bookings channel is made, and the phone signs up: ${await p.evaluate(() => window.__pushCalls.join(','))}`)
+    check((await p.evaluate(() => window.__pushCalls.join(','))) === 'request,channel:bookings,channel:calls,register', `then the phone asks, the Bookings and Calls channels are made, and the phone signs up: ${await p.evaluate(() => window.__pushCalls.join(','))}`)
     const saved = await rpcs(p, 'register_push_token')
     check(saved.length === 1 && saved[0].p_token === 'fake-fcm-token-0123456789abcdef' && saved[0].p_platform === 'android', 'the phone is saved to the account')
     check(!(await sheet(p)), 'and the ask closes')

@@ -65,8 +65,13 @@ export const sendPush = async (a: Account, token: string, push: Push, extra: { k
                 data: { link: push.link, kind: extra.kind, tag: extra.tag },
                 android: {
                     priority: 'HIGH',
+                    // 1.0.8: a call rings on the Calls channel and is worth nothing a minute later. Apps before
+                    // 1.0.8 have no Calls channel, and Android puts it on Bookings instead.
+                    ...(extra.kind === 'visit_call' ? { ttl: '60s' } : {}),
                     // One booking keeps one notification: a move replaces the earlier news about it.
-                    notification: { channel_id: 'bookings', icon: 'ic_stat_locappoint', color: '#2D7FF0', tag: extra.tag },
+                    notification: extra.kind === 'visit_call'
+                        ? { channel_id: 'calls', sound: 'ring', icon: 'ic_stat_locappoint', color: '#2D7FF0', tag: extra.tag }
+                        : { channel_id: 'bookings', icon: 'ic_stat_locappoint', color: '#2D7FF0', tag: extra.tag },
                 },
                 apns: { payload: { aps: { sound: 'default', 'thread-id': extra.tag } } },
                 // ring1 part 2: browsers. public/push-sw.js shows it; a call is worth nothing a minute

@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
 Write-Host ""
-Write-Host "  Locappoint - Cleanup: city1 city1: city and trade pages, linked from Explore and every business" -ForegroundColor Cyan
+Write-Host "  Locappoint - Cleanup: app108 1.0.8: Play installs, a ringing Calls channel, no screen share in the app, the battery hint" -ForegroundColor Cyan
 Write-Host ""
 
 $root = (Get-Location).Path
@@ -14,17 +14,18 @@ $dirty = git status --porcelain -- src 2>$null
 if ($dirty) { Write-Host "  [WARN] src has uncommitted changes. Commit the patch first." -ForegroundColor Yellow }
 
 $paths = @(
-    'server\index.mjs.backup-city1',
-    'server\seo.mjs.backup-city1',
-    'src\BookingApp.jsx.backup-city1',
-    'src\constants\reservedSlugs.js.backup-city1',
-    'src\pages\app\Businesses.jsx.backup-city1',
-    'src\pages\app\PublicBusinessPage.jsx.backup-city1',
-    'tests\harness\fakeSupabase.js.backup-city1',
-    'tests\harness\main.jsx.backup-city1',
-    'tests\run.mjs.backup-city1',
-    'tests\suites\polish.mjs.backup-city1',
-    'city1.zip',
+    'android\app\src\main\java\com\locappoint\app\MainActivity.java.backup-app108',
+    'src\components\call\CallStage.jsx.backup-app108',
+    'src\components\common\PushSetup.jsx.backup-app108',
+    'src\components\common\UpdateNotice.jsx.backup-app108',
+    'src\pages\business\SettingsPage.jsx.backup-app108',
+    'src\pages\client\Profile.jsx.backup-app108',
+    'src\services\push.js.backup-app108',
+    'supabase\functions\notify\fcm.ts.backup-app108',
+    'tests\harness\main.jsx.backup-app108',
+    'tests\run.mjs.backup-app108',
+    'tests\suites\push.mjs.backup-app108',
+    'app108.zip',
     'payload'
 )
 

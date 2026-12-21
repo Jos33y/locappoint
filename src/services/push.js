@@ -139,6 +139,8 @@ export const startPush = async () => {
     const { P } = await load()
     await listen(P)
     await P.createChannel?.({ id: 'bookings', name: 'Bookings', description: 'New bookings, changes and reminders', importance: 4, visibility: 1 }).catch(() => {})
+    // 1.0.8: calls ring, at the top of the screen, with our own ring (android/app/src/main/res/raw/ring.wav).
+    await P.createChannel?.({ id: 'calls', name: 'Calls', description: 'A client or business calling you through a booking', importance: 5, visibility: 1, sound: 'ring', vibration: true }).catch(() => {})
     await P.register()
 }
 

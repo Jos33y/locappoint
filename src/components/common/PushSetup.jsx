@@ -4,6 +4,7 @@ import { BellRing } from 'lucide-react'
 import { Button, PopAbove, Sheet } from '../ui'
 import { useAuth } from '../../hooks/useAuth'
 import { isNative } from '../../services/native'
+import { deviceInfo, openAppSettings, stopsInBackground } from '../../services/device'
 import { askPush, markAsked, needsHomeScreen, onPushOpen, pastFirstDay, pushAvailable, pushOnWeb, pushPermission, setPushEnabled, startPush, wasAsked } from '../../services/push'
 import '../../styles/system.css'
 
@@ -84,6 +85,26 @@ const PushSetup = ({ audience, hold = false }) => {
 export default PushSetup
 
 // The Settings row: a switch in the Android app, a pointer to the app on the website.
+// 1.0.8: Tecno, Infinix and itel phones stop apps in the background to save battery, and with them the
+// notifications. On those phones only, under the switch: how to let LocAppoint run, and a way there.
+export const BatteryRow = ({ Row, rule = null }) => {
+    const [show, setShow] = useState(false)
+    useEffect(() => {
+        let cancelled = false
+        deviceInfo().then((info) => { if (!cancelled) setShow(stopsInBackground(info)) })
+        return () => { cancelled = true }
+    }, [])
+    if (!show) return null
+    return (
+        <>
+            {rule}
+            <Row title="Keep notifications coming" detail="This phone can stop LocAppoint in the background to save battery. Open the app's settings, tap Battery, and choose No restrictions.">
+                <Button variant="secondary" size="sm" onClick={() => openAppSettings()}>Open settings</Button>
+            </Row>
+        </>
+    )
+}
+
 export const PushRow = ({ Row }) => {
     const { userProfile, refreshProfile } = useAuth()
     const [permission, setPermission] = useState(null)

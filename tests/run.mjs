@@ -60,6 +60,7 @@ import blog from './suites/blog.mjs'
 import guides from './suites/guides.mjs'
 import links from './suites/links.mjs'
 import places from './suites/places.mjs'
+import app108 from './suites/app108.mjs'
 import pickers from './suites/pickers.mjs'
 import browse from './suites/browse.mjs'
 import talk from './suites/talk.mjs'
@@ -67,7 +68,7 @@ import worlds from './suites/worlds.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const [target = 'quick', filter] = process.argv.slice(2)
-const SUITES = { layout: [['layout', layout]], flows: [['shell', shell], ['business page', businessPage], ['services and hours', servicesHours], ['settings', settings], ['notifications', notifications], ['insights', insights], ['rebooking', rebook], ['reviews', reviews], ['business audit', audit], ['overview', overview], ['owner polish', ownerPolish], ['client home', clientHome], ['referrals', referrals], ['clients', clients], ['team', team], ['time', time], ['addons', addons], ['money', money], ['hardening', hardening], ['apps', apps], ['account', account], ['push', push], ['seo', seo], ['admin', admin], ['brand', brand], ['cities', cities], ['pricing', pricing], ['payouts', payouts], ['pay at booking', pay], ['formats', formats], ['chat', chat], ['travel', travel], ['engine', engine], ['support', support], ['blocks', blocks], ['reliability', reliability], ['verified', verified], ['whatsapp', whatsapp], ['status', status], ['home', home], ['auth', auth], ['setup', setup], ['legal', legal], ['blog', blog], ['guides', guides], ['links', links], ['places', places], ['pickers', pickers], ['browse', browse], ['contact', talk], ['worlds', worlds], ['gallery', gallery], ['forms', forms], ['craft', craft], ['ring', ring], ['onboard', onboard], ['call2', call2], ['polish', polish]] }
+const SUITES = { layout: [['layout', layout]], flows: [['shell', shell], ['business page', businessPage], ['services and hours', servicesHours], ['settings', settings], ['notifications', notifications], ['insights', insights], ['rebooking', rebook], ['reviews', reviews], ['business audit', audit], ['overview', overview], ['owner polish', ownerPolish], ['client home', clientHome], ['referrals', referrals], ['clients', clients], ['team', team], ['time', time], ['addons', addons], ['money', money], ['hardening', hardening], ['apps', apps], ['account', account], ['push', push], ['seo', seo], ['admin', admin], ['brand', brand], ['cities', cities], ['pricing', pricing], ['payouts', payouts], ['pay at booking', pay], ['formats', formats], ['chat', chat], ['travel', travel], ['engine', engine], ['support', support], ['blocks', blocks], ['reliability', reliability], ['verified', verified], ['whatsapp', whatsapp], ['status', status], ['home', home], ['auth', auth], ['setup', setup], ['legal', legal], ['blog', blog], ['guides', guides], ['links', links], ['places', places], ['app108', app108], ['pickers', pickers], ['browse', browse], ['contact', talk], ['worlds', worlds], ['gallery', gallery], ['forms', forms], ['craft', craft], ['ring', ring], ['onboard', onboard], ['call2', call2], ['polish', polish]] }
 SUITES.emails = [['emails', emails]]
 SUITES.all = [...SUITES.flows, ...SUITES.emails, ...SUITES.layout]
 SUITES.quick = [...SUITES.flows, ...SUITES.emails, ['layout, 4 key screens', layout]]

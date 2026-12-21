@@ -108,6 +108,11 @@ if (params.get('sitecount') === '1') window.__countSite = true
 // ?native=1 behaves like the phone apps; ?release=none or ?release=1 fakes the Android download note.
 if (params.get('native')) window.__locaNative = params.get('native') === '1' ? true : params.get('native')
 if (params.get('device')) window.__locaDevice = params.get('device')
+// 1.0.8: ?phone=play or ?phone=site, with ,tecno for a phone that stops apps in the background.
+if (params.get('phone')) {
+  const [from, maker] = params.get('phone').split(',')
+  window.__locaPhone = { installer: from === 'play' ? 'com.android.vending' : '', maker: maker || 'Google', brand: maker || 'google' }
+}
 // ?push=prompt|granted|denied stands in for the phone's notification permission; ?pushanswer= is what the person picks.
 if (params.get('push')) {
   const handlers = {}

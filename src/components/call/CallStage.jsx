@@ -5,6 +5,7 @@ import {
     ChevronLeft, Clock, Columns2, Ellipsis, Expand, FileText, Headphones, Lock, MessageSquare, Mic, MicOff, MonitorUp, PhoneOff, PictureInPicture2, Settings, Stethoscope, Video, VideoOff, SignalLow, X,
 } from 'lucide-react'
 import { clockIn, minutesUntil } from '../../services/calls'
+import { isNative } from '../../services/native'
 import { rtkTheme } from './rtkTheme'
 import { Connecting } from './CallLoading'
 import { Button } from '../ui/Button'
@@ -25,7 +26,8 @@ const ChatRoom = lazy(() => import('../../pages/app/ChatRoom'))
 
 const initials = (name) => String(name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase()
 const firstName = (name) => String(name || '').trim().split(/\s+/)[0] || ''
-const canShare = () => typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getDisplayMedia) && !/iPhone|iPad|iPod/.test(navigator.userAgent)
+// 1.0.8: not in the phone apps, whose web view cannot share the screen yet.
+const canShare = () => typeof navigator !== 'undefined' && !isNative() && Boolean(navigator.mediaDevices?.getDisplayMedia) && !/iPhone|iPad|iPod/.test(navigator.userAgent)
 
 // A camera: RealtimeKit draws into our own video element. Its shape follows the picture.
 const Camera = ({ who, mirror = false, onShape }) => {

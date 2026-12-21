@@ -12,7 +12,7 @@ import { DeleteAccountSheet, PasswordSheet, SettingsRow as Row, SettingsSection 
 import { useAutosave } from '../../components/business/useAutosave'
 import { SUPPORT } from '../../constants/support'
 import { EmailSheet } from '../../components/client/EmailSheet'
-import { PushRow } from '../../components/common/PushSetup'
+import { BatteryRow, PushRow } from '../../components/common/PushSetup'
 import WhatsAppRows from '../../components/business/WhatsAppRows'
 import '../../styles/business/settings-page.css'
 import '../../styles/client/profile-page.css'
@@ -110,6 +110,7 @@ const SettingsPage = () => {
                     </Row>
                     <div className="biz-st__rule" />
                     <PushRow Row={Row} />
+                    <BatteryRow Row={Row} rule={<div className="biz-st__rule" />} />
                     <div className="biz-st__rule" />
                     <WhatsAppRows Row={Row} notify={notify} />
                 </Section>
