@@ -22,6 +22,10 @@ const Contact = lazy(() => import('./pages/app/Contact'))
 const Partnership = lazy(() => import('./pages/app/Partnership'))
 const BlogIndex = lazy(() => import('./pages/app/blog/BlogIndex'))
 const BlogPost = lazy(() => import('./pages/app/blog/BlogPost'))
+const GuidesIndex = lazy(() => import('./pages/app/guides/GuidesIndex'))
+const GuidePost = lazy(() => import('./pages/app/guides/GuidePost'))
+const HelpPage = lazy(() => import('./pages/app/guides/HelpPage'))
+const AboutPage = lazy(() => import('./pages/app/guides/AboutPage'))
 const Privacy = lazy(() => import('./pages/app/legal/Privacy'))
 const Terms = lazy(() => import('./pages/app/legal/Terms'))
 const Cookies = lazy(() => import('./pages/app/legal/Cookies'))
@@ -111,7 +115,7 @@ const BookingApp = () => (
                 <Routes>
                     {/* The apps skip the website's front page and open on the person's own home. */}
                     <Route path="/" element={isNative() ? <Navigate to="/me" replace /> : <AppHome />} />
-                    <Route path="/about" element={<Navigate to="/" replace />} />
+                    <Route path="/about" element={<AboutPage />} />
                     <Route path="/explore" element={<Businesses />} />
                     {/* home2: the client's search is Explore; old links keep their words. */}
                     <Route path="/businesses" element={<ToExplore />} />
@@ -121,6 +125,9 @@ const BookingApp = () => (
                     <Route path="/partnership" element={<Partnership />} />
                     <Route path="/blog" element={<BlogIndex />} />
                     <Route path="/blog/:slug" element={<BlogPost />} />
+                    <Route path="/guides" element={<GuidesIndex />} />
+                    <Route path="/guides/:slug" element={<GuidePost />} />
+                    <Route path="/help" element={<HelpPage />} />
                     <Route path="/privacy" element={<Privacy />} />
                     <Route path="/terms" element={<Terms />} />
                     <Route path="/legal" element={<Navigate to="/legal/notice" replace />} />

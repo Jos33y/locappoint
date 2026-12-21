@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ArrowRight, CalendarCheck, CirclePause, CirclePlay, Clock, Euro, Flag, Inbox, Mail, MessageCircle, PhoneCall, Share2 } from 'lucide-react'
 import { useWorkspace } from '../../components/business/WorkspaceContext'
-import { Button } from '../../components/ui'
+import { Button, Card, ListRow } from '../../components/ui'
+import { GUIDES } from '../../content/guides'
 import { ShopClock, useNow } from '../../components/business/ShopClock'
 import { openStatus } from '../../components/business/PublicPageView'
 import { SUPPORT, deskHours, deskOf } from '../../constants/support'
@@ -102,6 +103,16 @@ const Help = () => {
                         </details>
                     ))}
                 </div>
+            </section>
+
+            {/* content2: the step-by-step guides for businesses, the same pages Google and AI tools read. */}
+            <section aria-labelledby="guides-title" className="lc-help__section">
+                <h2 id="guides-title" className="ui-heading">Step-by-step guides</h2>
+                <Card padding="sm">
+                    {GUIDES.filter((g) => g.audience === 'business').map((g) => (
+                        <ListRow key={g.slug} title={g.title} subtitle={`${g.steps.length} steps, about ${g.time}`} to={g.path} dense />
+                    ))}
+                </Card>
             </section>
 
             <section className="lc-help__inbox" aria-labelledby="inbox-title">

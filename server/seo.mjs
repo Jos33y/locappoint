@@ -46,7 +46,7 @@ export const PAGES = {
 // Signed-in screens and one-off links: never in search results.
 const PRIVATE = ['/portal', '/client', '/admin', '/auth', '/b/', '/me', '/join/', '/team/', '/forgot-password', '/reset-password', '/waitlist']
 // Single-segment paths the app owns, so they are never looked up as a business.
-export const RESERVED = new Set(['', 'about', 'blog', 'businesses', 'explore', 'for-business', 'pricing', 'app', 'contact', 'partnership', 'privacy', 'terms', 'legal', 'admin', 'auth', 'me', 'forgot-password', 'reset-password', 'waitlist', 'portal', 'client', 'join', 'team', 'b', 'robots.txt', 'sitemap.xml', 'favicon.ico', 'geo'])
+export const RESERVED = new Set(['', 'about', 'blog', 'guides', 'help', 'businesses', 'explore', 'for-business', 'pricing', 'app', 'contact', 'partnership', 'privacy', 'terms', 'legal', 'admin', 'auth', 'me', 'forgot-password', 'reset-password', 'waitlist', 'portal', 'client', 'join', 'team', 'b', 'robots.txt', 'sitemap.xml', 'favicon.ico', 'geo'])
 
 export const isPrivate = (path) => PRIVATE.some((p) => path === p.replace(/\/$/, '') || path.startsWith(p.endsWith('/') ? p : `${p}/`))
 

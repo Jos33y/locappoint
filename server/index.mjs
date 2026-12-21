@@ -130,7 +130,7 @@ const page = async (pathname) => {
     const post = contentMeta(clean, CONTENT)
     if (post) return { status: 200, meta: post, cache: 'no-cache', kind: null, text: CONTENT[clean].html }
     // A blog address that is not a post is a real 404, so a typo never ranks.
-    if (clean === '/blog' || clean.startsWith('/blog/')) return { status: 404, meta: notFoundMeta(pathname), cache: 'no-cache' }
+    if (/^\/(blog|guides)(\/|$)/.test(clean)) return { status: 404, meta: notFoundMeta(pathname), cache: 'no-cache' }
     const meta = pageMeta(pathname)
     if (meta) return { status: 200, meta, cache: 'no-cache', kind: KIND[clean] || null }
     const slug = slugOf(pathname)
@@ -160,7 +160,6 @@ const handle = async (req, res) => {
     if (host === `app.${APEX}`) return send(req, res, 301, 'text/plain; charset=utf-8', '', { Location: `https://${APEX}${url.pathname === '/' ? '/app' : url.pathname}${url.search}` })
     // The waitlist is closed: its address now goes to the beta sign-up for businesses.
     if (host.startsWith('waitlist.')) return send(req, res, 301, 'text/plain; charset=utf-8', '', { Location: `https://${APEX}/auth?tab=signup&as=business` })
-    if (pathname === '/about') return send(req, res, 301, 'text/plain; charset=utf-8', '', { Location: '/' })
     // home2: the client's search moved to /explore for good; the words searched come along.
     if (pathname === '/businesses' || pathname === '/businesses/') return send(req, res, 301, 'text/plain; charset=utf-8', '', { Location: `/explore${url.search}` })
 
@@ -185,7 +184,7 @@ const handle = async (req, res) => {
     }
 
     // content1: an AI tool that asks for Markdown gets the post's Markdown copy at the page's own address.
-    if (/^\/blog\/[a-z0-9-]+\/?$/.test(pathname) && /text\/markdown/.test(String(req.headers.accept || ''))) {
+    if (/^\/((blog|guides)\/[a-z0-9-]+|help|about)\/?$/.test(pathname) && /text\/markdown/.test(String(req.headers.accept || ''))) {
         const md = staticFile(`${pathname.replace(/^\/+|\/+$/g, '')}.md`)
         if (md) return send(req, res, 200, md.type, md.body, { 'Cache-Control': 'public, max-age=3600', Vary: 'Accept, Accept-Encoding' })
     }

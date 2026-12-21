@@ -41,13 +41,24 @@ export const toHtml = (body) => {
     const lines = String(body).replace(/\r\n/g, '\n').split('\n')
     const out = []
     let i = 0
+    // content2: the H3s under "## Steps" are numbered steps.
+    let inSteps = false
     while (i < lines.length) {
         const line = lines[i]
         if (!line.trim()) { i += 1; continue }
         const h = /^(#{2,3})\s+(.*)$/.exec(line)
         if (h) {
             const level = h[1].length
-            out.push(`<h${level} id="${slugify(h[2])}">${inline(h[2])}</h${level}>`)
+            if (level === 2) inSteps = /^steps$/i.test(h[2].trim())
+            const cls = level === 3 && inSteps ? ' class="lc-step"' : ''
+            out.push(`<h${level} id="${slugify(h[2])}"${cls}>${inline(h[2])}</h${level}>`)
+            i += 1
+            continue
+        }
+        // content2: a screenshot of the real screen, with its words underneath.
+        const img = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/.exec(line)
+        if (img) {
+            out.push(`<figure class="lc-shot"><img src="${esc(img[2])}" alt="${esc(img[1])}" width="390" height="700" loading="lazy" decoding="async"><figcaption>${esc(img[1])}</figcaption></figure>`)
             i += 1
             continue
         }
@@ -79,27 +90,47 @@ export const toHtml = (body) => {
             continue
         }
         const para = []
-        while (i < lines.length && lines[i].trim() && !/^(#{2,3}\s|\||>|-\s|\d+\.\s)/.test(lines[i])) { para.push(lines[i].trim()); i += 1 }
+        while (i < lines.length && lines[i].trim() && !/^(#{2,3}\s|\||>|-\s|\d+\.\s|!\[)/.test(lines[i])) { para.push(lines[i].trim()); i += 1 }
         out.push(`<p>${inline(para.join(' '))}</p>`)
     }
     return out.join('\n')
 }
 
-// The questions under the "Questions ..." heading, for FAQPage structured data.
-export const faqOf = (body) => {
+const plainText = (t) => t.replace(/!\[[^\]]*\]\([^)]+\)/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*|(^|\s)_|_(?=\s|$)/g, '$1').trim()
+
+// The questions under the "Questions ..." heading, for FAQPage structured data. all: every ### in the
+// text is a question (the help page).
+export const faqOf = (body, { all = false } = {}) => {
     const lines = String(body).replace(/\r\n/g, '\n').split('\n')
-    const start = lines.findIndex((l) => /^##\s+Questions\b/i.test(l))
-    if (start < 0) return []
+    const start = all ? -1 : lines.findIndex((l) => /^##\s+Questions\b/i.test(l))
+    if (start < 0 && !all) return []
     const faq = []
     let current = null
     for (const line of lines.slice(start + 1)) {
-        if (/^##\s/.test(line)) break
+        if (/^##\s/.test(line)) { if (all) { current = null; continue } break }
         const q = /^###\s+(.*)$/.exec(line)
         if (q) { current = { q: q[1].trim(), a: [] }; faq.push(current); continue }
         if (current && line.trim()) current.a.push(line.trim())
     }
-    const plain = (t) => t.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*|(^|\s)_|_(?=\s|$)/g, '$1')
-    return faq.map((f) => ({ q: f.q, a: plain(f.a.join(' ')) }))
+    return faq.map((f) => ({ q: f.q, a: plainText(f.a.join(' ')) }))
+}
+
+// content2: the numbered steps under "## Steps", for HowTo structured data.
+export const stepsOf = (body) => {
+    const lines = String(body).replace(/\r\n/g, '\n').split('\n')
+    const start = lines.findIndex((l) => /^##\s+Steps\s*$/i.test(l))
+    if (start < 0) return []
+    const steps = []
+    let current = null
+    for (const line of lines.slice(start + 1)) {
+        if (/^##\s/.test(line)) break
+        const h = /^###\s+(.*)$/.exec(line)
+        if (h) { current = { name: h[1].trim(), id: slugify(h[1]), text: [], image: null }; steps.push(current); continue }
+        const img = /^!\[[^\]]*\]\(([^)\s]+)\)/.exec(line)
+        if (current && img) { current.image = current.image || img[1]; continue }
+        if (current && line.trim()) current.text.push(line.trim())
+    }
+    return steps.map((st) => ({ ...st, text: plainText(st.text.join(' ')) }))
 }
 
 // The section headings, for the "On this page" list.
@@ -124,7 +155,9 @@ export const figuresOf = (text) => String(text || '').split(';')
     .map(([value, label]) => ({ value: value.trim(), label: label.trim() }))
 
 // A whole post from its file: what the page, the server and llms.txt all need.
-export const readPost = (raw) => {
+// base: where the collection lives ('/blog', '/guides', or '' for a page of its own), so each piece
+// has its address and its share card under it.
+export const readPost = (raw, { base = '/blog' } = {}) => {
     const { meta, body } = parseFront(raw)
     return {
         slug: meta.slug,
@@ -136,12 +169,16 @@ export const readPost = (raw) => {
         checked: meta.checked || meta.published,
         keywords: meta.keywords ? meta.keywords.split(',').map((k) => k.trim()) : [],
         order: Number(meta.order) || 99,
+        audience: meta.audience || null,
+        time: meta.time || null,
+        steps: stepsOf(body),
         world: meta.world || 'adire',
         figures: figuresOf(meta.figures),
-        image: meta.slug ? `/blog/og/${meta.slug}.png` : null,
+        path: base ? `${base}/${meta.slug}` : `/${meta.slug}`,
+        image: meta.slug ? `${base}/og/${meta.slug}.png` : null,
         body,
         html: toHtml(body),
-        faq: faqOf(body),
+        faq: faqOf(body, { all: meta.slug === 'help' }),
         toc: tocOf(body),
         minutes: readMinutes(body),
     }

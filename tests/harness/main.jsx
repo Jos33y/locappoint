@@ -214,10 +214,14 @@ const Subprocessors = lazy(() => import('@src/pages/app/legal/Subprocessors'))
 const BlogIndex = lazy(() => import('@src/pages/app/blog/BlogIndex'))
 const BlogPost = lazy(() => import('@src/pages/app/blog/BlogPost'))
 const OgCard = lazy(() => import('@src/pages/app/blog/OgCard'))
+const GuidesIndex = lazy(() => import('@src/pages/app/guides/GuidesIndex'))
+const GuidePost = lazy(() => import('@src/pages/app/guides/GuidePost'))
+const HelpPage = lazy(() => import('@src/pages/app/guides/HelpPage'))
+const AboutPage = lazy(() => import('@src/pages/app/guides/AboutPage'))
 // content1b: a post's link preview card, for scripts/blog-og.mjs.
 const OgRoute = () => {
-    const { slug } = useParams()
-    return <Suspense fallback={null}><OgCard slug={slug} /></Suspense>
+    const { kind, slug } = useParams()
+    return <Suspense fallback={null}><OgCard kind={kind} slug={slug} /></Suspense>
 }
 
 const App = () => (
@@ -300,7 +304,11 @@ const App = () => (
         <Route path="/legal/subprocessors" element={<Suspense fallback={null}><Subprocessors /></Suspense>} />
         <Route path="/blog" element={<Suspense fallback={null}><BlogIndex /></Suspense>} />
         <Route path="/blog/:slug" element={<Suspense fallback={null}><BlogPost /></Suspense>} />
-        <Route path="/og/:slug" element={<OgRoute />} />
+        <Route path="/og/:kind/:slug" element={<OgRoute />} />
+        <Route path="/guides" element={<Suspense fallback={null}><GuidesIndex /></Suspense>} />
+        <Route path="/guides/:slug" element={<Suspense fallback={null}><GuidePost /></Suspense>} />
+        <Route path="/help" element={<Suspense fallback={null}><HelpPage /></Suspense>} />
+        <Route path="/about" element={<Suspense fallback={null}><AboutPage /></Suspense>} />
         <Route path="/admin-errors" element={<div className="admin"><ErrorsTab /></div>} />
         <Route path="/:businessSlug" element={<PublicBusinessPage />} />
       </Routes>

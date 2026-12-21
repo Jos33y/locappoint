@@ -588,3 +588,91 @@
 .lc-post__toc--fold nav {
     margin-top: var(--space-2);
 }
+
+
+/* content2: the guides list in two groups, numbered steps and screenshots of the real screens */
+
+.lc-blog__group + .lc-blog__group {
+    margin-top: var(--space-16);
+}
+
+.lc-blog__group-title {
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-display);
+    font-size: var(--lc-t-title);
+    font-weight: 700;
+    line-height: var(--lc-lh-tight);
+    letter-spacing: var(--lc-track-title);
+}
+
+.lc-blog__group-lede {
+    margin: var(--space-2) 0 var(--space-5);
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-body);
+}
+
+.lc-blog__card-title:where(h3) {
+    font-size: var(--lc-t-heading);
+}
+
+.lc-blog__after {
+    margin-top: var(--space-10);
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-body);
+}
+
+.lc-blog__after a {
+    color: var(--lc-info);
+}
+
+.lc-post__body {
+    counter-reset: lc-step;
+}
+
+.lc-post__body h3.lc-step {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    counter-increment: lc-step;
+}
+
+.lc-post__body h3.lc-step::before {
+    content: counter(lc-step);
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--radius-full);
+    background: var(--lc-card);
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-body);
+    font-size: var(--lc-t-label);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    transform: translateY(-2px);
+}
+
+.lc-shot {
+    margin: var(--space-6) 0 0;
+}
+
+.lc-shot img {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--lc-r-xl);
+    background: var(--lc-well);
+}
+
+.lc-shot figcaption {
+    max-width: 300px;
+    margin-top: var(--space-2);
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-label);
+    line-height: var(--lc-lh-snug);
+}
