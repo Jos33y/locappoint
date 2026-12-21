@@ -212,6 +212,7 @@ const Terms = lazy(() => import('@src/pages/app/legal/Terms'))
 const LegalNotice = lazy(() => import('@src/pages/app/legal/LegalNotice'))
 const Subprocessors = lazy(() => import('@src/pages/app/legal/Subprocessors'))
 const BlogIndex = lazy(() => import('@src/pages/app/blog/BlogIndex'))
+const PlaceRoute = lazy(() => import('@src/pages/app/places/PlaceRoute'))
 const BlogPost = lazy(() => import('@src/pages/app/blog/BlogPost'))
 const OgCard = lazy(() => import('@src/pages/app/blog/OgCard'))
 const GuidesIndex = lazy(() => import('@src/pages/app/guides/GuidesIndex'))
@@ -303,6 +304,12 @@ const App = () => (
         <Route path="/legal/notice" element={<Suspense fallback={null}><LegalNotice /></Suspense>} />
         <Route path="/legal/subprocessors" element={<Suspense fallback={null}><Subprocessors /></Suspense>} />
         <Route path="/blog" element={<Suspense fallback={null}><BlogIndex /></Suspense>} />
+        <Route path="/porto" element={<Suspense fallback={null}><PlaceRoute /></Suspense>} />
+        <Route path="/porto/:trade" element={<Suspense fallback={null}><PlaceRoute /></Suspense>} />
+        <Route path="/lisbon" element={<Suspense fallback={null}><PlaceRoute /></Suspense>} />
+        <Route path="/lisbon/:trade" element={<Suspense fallback={null}><PlaceRoute /></Suspense>} />
+        <Route path="/lagos" element={<Suspense fallback={null}><PlaceRoute /></Suspense>} />
+        <Route path="/lagos/:trade" element={<Suspense fallback={null}><PlaceRoute /></Suspense>} />
         <Route path="/blog/:slug" element={<Suspense fallback={null}><BlogPost /></Suspense>} />
         <Route path="/og/:kind/:slug" element={<OgRoute />} />
         <Route path="/guides" element={<Suspense fallback={null}><GuidesIndex /></Suspense>} />

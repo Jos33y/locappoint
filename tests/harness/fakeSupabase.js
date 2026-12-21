@@ -275,6 +275,24 @@ if (quiet('joined')) {
     ;[0, 1, 2, 3, 4, 5, 6].forEach((d) => DATA.availability.push({ id: `a${id}${d}`, business_id: id, staff_id: null, day_of_week: d, start_time: '08:00:00', end_time: '20:00:00' }))
   })
 }
+// city1: ?lagoscity=1, Lagos with three barbershops and a braider live, one demo and one with nothing
+// to book: the city page and the barbers page publish, braids stays below three.
+if (quiet('lagoscity')) {
+  const lagos = [
+    ['b21', 'Fade Republic', 'barbershop', 'Ikeja', 1, true],
+    ['b22', 'Yaba Cuts', 'barbershop', 'Yaba', 2, true],
+    ['b23', 'Island Grooming Lounge', 'barbershop', 'Lekki Phase 1', 3, true],
+    ['b24', 'Tolu Braids', 'braids', 'Surulere', 4, true],
+    ['b25', 'Empty Chair', 'barbershop', 'Ikoyi', 5, false],
+  ]
+  lagos.forEach(([id, name, category, area, days, bookable], i) => {
+    DATA.businesses.push({ id, business_name: name, slug: name.toLowerCase().replace(/ /g, '-'), timezone: 'Africa/Lagos', is_active: true, city: 'Lagos', country: 'NG', market: 'lagos', region: 'Lagos', locality: area, neighbourhood: area, category, category_detail: null, currency: 'NGN', banner_url: null, logo_url: null, created_at: new Date(Date.now() - days * 86400000).toISOString() })
+    if (bookable) DATA.services.push({ id: `s${id}`, business_id: id, service_name: 'Haircut', duration_minutes: 30, price: 3000 + i * 1000, is_active: true, is_addon: false, sort_order: 0 })
+    ;[0, 1, 2, 3, 4, 5, 6].forEach((d) => DATA.availability.push({ id: `a${id}${d}`, business_id: id, staff_id: null, day_of_week: d, start_time: '08:00:00', end_time: '20:00:00' }))
+  })
+  DATA.businesses.push({ id: 'b26', business_name: 'Demo Barbers Lagos', slug: 'demo-barbers-lagos', timezone: 'Africa/Lagos', is_active: true, is_demo: true, city: 'Lagos', country: 'NG', market: 'lagos', neighbourhood: 'Yaba', category: 'barbershop', currency: 'NGN', created_at: new Date().toISOString() })
+  DATA.services.push({ id: 'sb26', business_id: 'b26', service_name: 'Haircut', duration_minutes: 30, price: 2000, is_active: true, is_addon: false, sort_order: 0 })
+}
 // today1: ?bizpaused=1, the owner has paused bookings. ?fullday=1, today taken from 09:00 to 19:00,
 // half-hour visits back to back, so the cover says full and finds the next free time.
 if (quiet('bizpaused')) DATA.businesses[0].is_active = false

@@ -8,7 +8,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
 import { fileURLToPath } from 'node:url'
-import { businessMeta, contentMeta, injectHead, notFoundMeta, pageMeta, robotsTxt, sitemapXml, slugOf, visitorCountry, withLegalText } from './seo.mjs'
+import { businessMeta, contentMeta, injectHead, notFoundMeta, pageMeta, placeMeta, robotsTxt, sitemapXml, slugOf, visitorCountry, withLegalText } from './seo.mjs'
+import { placeIndex, placePage, publishedPaths } from '../src/constants/places.js'
 import { loadManifest, preloadTags, withPreload } from './preload.mjs'
 import { lookUp } from './address.mjs'
 
@@ -70,7 +71,7 @@ const rest = async (query) => {
 }
 
 // onboard1: no phone or WhatsApp here: they are never shown to clients, and a page's data is public.
-const FIELDS = 'id,business_name,slug,category,category_detail,city,neighbourhood,country,currency,description,address,logo_url,banner_url,is_demo,is_review'
+const FIELDS = 'id,business_name,slug,category,category_detail,city,neighbourhood,country,currency,market,description,address,logo_url,banner_url,is_demo,is_review'
 
 const loadBusiness = (slug) => cached(`b:${slug}`, 5 * 60_000, async () => {
     const [b] = await rest(`businesses?select=${FIELDS}&slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&limit=1`)
@@ -84,6 +85,17 @@ const loadBusiness = (slug) => cached(`b:${slug}`, 5 * 60_000, async () => {
 })
 
 const loadAll = () => cached('all', 60 * 60_000, () => rest('businesses?select=slug,is_demo&is_active=eq.true&is_review=eq.false&order=created_at'))
+
+// city1: every live business with what a city or trade page needs, and which have a service someone can
+// book on its own. Kept for ten minutes, so a new business reaches its city page soon after going live.
+const loadIndex = () => cached('index', 10 * 60_000, async () => {
+    const [rows, services] = await Promise.all([
+        rest('businesses?select=id,slug,business_name,category,category_detail,market,neighbourhood,city,is_demo&is_active=eq.true&is_review=eq.false&order=created_at'),
+        rest('services?select=business_id&is_active=eq.true&is_addon=not.is.true&duration_minutes=gt.0'),
+    ])
+    const bookable = new Set(services.map((s) => s.business_id))
+    return placeIndex(rows.map((b) => ({ ...b, bookable: bookable.has(b.id) })))
+})
 
 // ---------- Responses ----------
 
@@ -133,12 +145,21 @@ const page = async (pathname) => {
     if (/^\/(blog|guides)(\/|$)/.test(clean)) return { status: 404, meta: notFoundMeta(pathname), cache: 'no-cache' }
     const meta = pageMeta(pathname)
     if (meta) return { status: 200, meta, cache: 'no-cache', kind: KIND[clean] || null }
+    // city1: a city or a trade in it. A trade we have no page for is a real 404.
+    const place = placePage(clean)
+    if (place?.unknown) return { status: 404, meta: notFoundMeta(pathname), cache: 'no-cache' }
+    if (place) {
+        const index = await loadIndex().catch((err) => { console.error('City lookup failed:', err.message); return null })
+        const made = placeMeta(place, index, CONTENT)
+        return { status: 200, meta: made.meta, cache: index ? 'no-cache' : 'no-store', kind: 'businesses', text: index ? made.html : null }
+    }
     const slug = slugOf(pathname)
     if (!slug) return { status: 200, meta: { ...pageMeta('/'), url: `https://${APEX}${pathname}`, noindex: true }, cache: 'no-cache' }
     try {
         const found = await loadBusiness(slug)
         if (found.missing) return { status: 404, meta: notFoundMeta(pathname), cache: 'no-cache' }
-        return { status: 200, meta: businessMeta(found.business, found), cache: 'no-cache', kind: 'business' }
+        const index = await loadIndex().catch(() => null)
+        return { status: 200, meta: businessMeta(found.business, { ...found, index }), cache: 'no-cache', kind: 'business' }
     } catch (err) {
         console.error('Business lookup failed:', slug, err.message)
         return { status: 200, meta: { ...pageMeta('/'), url: `https://${APEX}/${slug}` }, cache: 'no-store', kind: 'business' }
@@ -180,7 +201,8 @@ const handle = async (req, res) => {
     if (pathname === '/robots.txt') return send(req, res, 200, 'text/plain; charset=utf-8', robotsTxt(host), { 'Cache-Control': 'public, max-age=3600' })
     if (pathname === '/sitemap.xml') {
         const all = await loadAll().catch((err) => { console.error('Sitemap lookup failed:', err.message); return [] })
-        return send(req, res, 200, 'application/xml; charset=utf-8', sitemapXml(all, CONTENT), { 'Cache-Control': 'public, max-age=3600' })
+        const index = await loadIndex().catch(() => null)
+        return send(req, res, 200, 'application/xml; charset=utf-8', sitemapXml(all, CONTENT, index ? publishedPaths(index) : []), { 'Cache-Control': 'public, max-age=3600' })
     }
 
     // content1: an AI tool that asks for Markdown gets the post's Markdown copy at the page's own address.

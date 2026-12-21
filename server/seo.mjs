@@ -3,6 +3,7 @@
 
 import { categoryKey, categoryLabel } from '../src/constants/categories.js'
 import { countryAlone, countryLabel, currencyOf } from '../src/constants/countries.js'
+import { CITY_PAGES, placeOf } from '../src/constants/places.js'
 
 export const ORIGIN = 'https://locappoint.com'
 const DEFAULT_IMAGE = `${ORIGIN}/og-image.png`
@@ -46,7 +47,7 @@ export const PAGES = {
 // Signed-in screens and one-off links: never in search results.
 const PRIVATE = ['/portal', '/client', '/admin', '/auth', '/b/', '/me', '/join/', '/team/', '/forgot-password', '/reset-password', '/waitlist']
 // Single-segment paths the app owns, so they are never looked up as a business.
-export const RESERVED = new Set(['', 'about', 'blog', 'guides', 'help', 'businesses', 'explore', 'for-business', 'pricing', 'app', 'contact', 'partnership', 'privacy', 'terms', 'legal', 'admin', 'auth', 'me', 'forgot-password', 'reset-password', 'waitlist', 'portal', 'client', 'join', 'team', 'b', 'robots.txt', 'sitemap.xml', 'favicon.ico', 'geo'])
+export const RESERVED = new Set(['', 'about', 'blog', 'guides', 'help', 'businesses', 'explore', 'for-business', 'pricing', 'app', 'contact', 'partnership', 'privacy', 'terms', 'legal', 'admin', 'auth', 'me', 'forgot-password', 'reset-password', 'waitlist', 'portal', 'client', 'join', 'team', 'b', 'robots.txt', 'sitemap.xml', 'favicon.ico', 'geo', 'porto', 'lisbon', 'lisboa', 'lagos'])
 
 export const isPrivate = (path) => PRIVATE.some((p) => path === p.replace(/\/$/, '') || path.startsWith(p.endsWith('/') ? p : `${p}/`))
 
@@ -86,7 +87,7 @@ export const hasDoor = (services = []) => {
     return real.length === 0 || real.some((s) => !Array.isArray(s.modes) || s.modes.length === 0 || s.modes.includes('at_business'))
 }
 
-export const businessMeta = (b, { services = [], hours = [], rating = null } = {}) => {
+export const businessMeta = (b, { services = [], hours = [], rating = null, index = null } = {}) => {
     const url = `${ORIGIN}/${b.slug}`
     const kind = categoryLabel(b.category, b.category_detail)
     // africa1: a business that joined with its country alone is placed by the country.
@@ -121,7 +122,86 @@ export const businessMeta = (b, { services = [], hours = [], rating = null } = {
         potentialAction: { '@type': 'ReserveAction', target: { '@type': 'EntryPoint', urlTemplate: url, actionPlatform: ['https://schema.org/DesktopWebPlatform', 'https://schema.org/MobileWebPlatform'] } },
     }
     if (!ld.image.length) delete ld.image
-    return { title, description, image, url, type: 'business.business', noindex: Boolean(b.is_demo || b.is_review), ld }
+    // city1: where the business sits, once its city page (and its trade's) is published.
+    const at = index && !b.is_demo && !b.is_review ? placeOf(index, b) : null
+    const trail = at ? crumbList([['LocAppoint', '/'], [at.city.name, at.city.path], ...(at.category ? [[at.category.name, at.category.path]] : []), [b.business_name, `/${b.slug}`]]) : null
+    return { title, description, image, url, type: 'business.business', noindex: Boolean(b.is_demo || b.is_review), ld: trail ? [ld, trail] : ld }
+}
+
+const crumbList = (items) => ({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${ORIGIN}${p}` })),
+})
+
+// ---------- city1: city and trade pages ----------
+
+const placeWhere = (b) => [b.neighbourhood && !/\d/.test(b.neighbourhood) && b.neighbourhood.length <= 40 ? b.neighbourhood : null, b.city].filter(Boolean).join(', ')
+
+// The words, the list and the data for /lagos or /lagos/barbers. `found` is placePage(path), `index` is
+// placeIndex(rows). Unpublished pages still open for people, but stay out of search.
+export const placeMeta = (found, index, content = {}) => {
+    const { city, category, key } = found
+    const at = index?.[city.market]
+    const here = category ? at?.categories[key] : at
+    const published = Boolean(here?.published)
+    const list = here?.businesses || []
+    const words = category || city
+    const url = `${ORIGIN}${found.path}`
+    const trail = [['LocAppoint', '/'], [city.name, city.path], ...(category ? [[category.title, found.path]] : [])]
+    const ld = [
+        {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: words.title,
+            description: words.description,
+            url,
+            mainEntity: {
+                '@type': 'ItemList',
+                numberOfItems: list.length,
+                itemListElement: list.map((b, i) => ({ '@type': 'ListItem', position: i + 1, url: `${ORIGIN}/${b.slug}`, name: b.business_name })),
+            },
+        },
+        crumbList(trail),
+        ...(!category && city.faq.length ? [{
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: city.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+        }] : []),
+    ]
+    const trades = !category && at ? Object.entries(city.categories).filter(([k]) => at.categories[k]?.published) : []
+    const others = CITY_PAGES.filter((c) => c !== city && index?.[c.market]?.published)
+    const read = (category?.read || [])
+    const html = [
+        '<main class="lc-static-post">',
+        `<p>${trail.slice(0, -1).map(([n, p]) => `<a href="${p}">${esc(n)}</a>`).join(' / ')}</p>`,
+        `<h1>${esc(words.title)}</h1>`,
+        `<p>${esc(words.lede)}</p>`,
+        `<h2>Taking bookings in ${esc(city.name)}</h2>`,
+        `<p>${list.length === 1 ? '1 place' : `${list.length} places`}</p>`,
+        '<ul>',
+        ...list.map((b) => `<li><a href="/${esc(b.slug)}">${esc(b.business_name)}</a>: ${esc(categoryLabel(b.category, b.category_detail))}${placeWhere(b) ? `, ${esc(placeWhere(b))}` : ''}</li>`),
+        '</ul>',
+        ...(trades.length ? ['<h2>By trade</h2>', '<ul>', ...trades.map(([k, c]) => `<li><a href="${at.categories[k].path}">${esc(c.title)}</a> (${at.categories[k].count})</li>`), '</ul>'] : []),
+        ...(category ? ['<h2>Good to know</h2>', '<ul>', ...category.points.map((x) => `<li>${esc(x)}</li>`), '</ul>'] : []),
+        ...(!category ? ['<h2>Areas</h2>', `<p>${city.areas.map(esc).join(', ')}</p>`, '<h2>Questions people ask</h2>', ...city.faq.flatMap(([q, a]) => [`<h3>${esc(q)}</h3>`, `<p>${esc(a)}</p>`])] : []),
+        '<h2>For businesses</h2>',
+        `<p>${esc(words.owner)}</p>`,
+        '<ul>',
+        '<li><a href="/for-business">Get your booking page</a></li>',
+        '<li><a href="/guides/set-up-your-booking-page">Set up your booking page</a></li>',
+        '<li><a href="/guides/share-your-booking-link">Share your booking link and QR poster</a></li>',
+        ...read.filter((s) => content[`/blog/${s}`]).map((s) => `<li><a href="/blog/${esc(s)}">${esc(content[`/blog/${s}`].title.replace(/ \| LocAppoint$/, ''))}</a></li>`),
+        '</ul>',
+        ...(category ? [`<p><a href="${city.path}">Everything in ${esc(city.name)}</a></p>`] : []),
+        ...(others.length ? ['<h2>Other cities</h2>', '<ul>', ...others.map((c) => `<li><a href="${c.path}">${esc(c.name)}</a></li>`), '</ul>'] : []),
+        '</main>',
+    ].join('\n')
+    return {
+        meta: { title: `${words.seoTitle} | ${SITE}`, description: words.description, image: DEFAULT_IMAGE, url, type: 'website', noindex: !published, ld },
+        html,
+        published,
+    }
 }
 
 // The company behind the site, as registered: Meta and Google check the legal name is on the site.
@@ -266,13 +346,15 @@ export const robotsTxt = (host) => {
     ].join('\n')
 }
 
-export const sitemapXml = (businesses = [], content = {}) => {
+export const sitemapXml = (businesses = [], content = {}, places = []) => {
     const urls = [
         ['/', '1.0', 'weekly'],
         ['/explore', '0.9', 'daily'],
         ['/for-business', '0.9', 'weekly'],
         ['/pricing', '0.7', 'monthly'],
         ['/app', '0.7', 'monthly'],
+        // city1: the city and trade pages that are published (three or more live businesses).
+        ...places.map((p) => [p, p.split('/').length > 2 ? '0.7' : '0.8', 'daily']),
         // content1: the blog and every post, with the day its figures were last checked.
         ...Object.entries(content).map(([p, c]) => [p, p === '/blog' ? '0.7' : '0.6', p === '/blog' ? 'weekly' : 'monthly', c.modified]),
         ...businesses.filter((b) => b.slug && !b.is_demo).map((b) => [`/${b.slug}`, '0.8', 'weekly']),

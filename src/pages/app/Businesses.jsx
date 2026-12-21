@@ -19,8 +19,11 @@ import { COUNTRY_WORLDS, pickWorld } from '../../components/brand/worlds'
 import { PT_MUNICIPALITIES } from '../../constants/locations'
 import { categoryLabel } from '../../constants/categories'
 import { useCountry } from '../../hooks/useCountry'
+import { CITY_PAGES } from '../../constants/places'
+import { indexFromPlaces } from '../../services/cityIndex'
 import '../../styles/client/find-page.css'
 import '../../styles/app/businesses.css'
+import './places/places.css'
 
 const SIGN_UP = { pathname: '/auth', state: { tab: 'signup', userType: 'business' } }
 const START = { pathname: '/portal', state: null }
@@ -168,6 +171,9 @@ const Businesses = () => {
     const places = useMemo(() => state.places.filter((p) => inCountry(p, market.code)), [state.places, market.code])
     // Newest first, real ones only: a demo never "just joined".
     const joined = useMemo(() => places.filter((p) => !p.is_demo).slice().sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''))).slice(0, JOINED), [places])
+    // city1: the city and trade pages of this country that are published, as ways in.
+    const index = useMemo(() => indexFromPlaces(state.places), [state.places])
+    const cityPages = CITY_PAGES.filter((c) => c.country === market.iso && index[c.market].published)
     // A country with nothing live yet says it is opening.
     const open = !(ready && places.length === 0)
 
@@ -241,6 +247,20 @@ const Businesses = () => {
                         </ul>
                     )}
                 </section>
+
+                {ready && cityPages.length > 0 && (
+                    <section className="lc-place__trades lc-br-cities" aria-labelledby="lc-br-cities-title">
+                        <h2 id="lc-br-cities-title">By city</h2>
+                        {cityPages.map((c) => (
+                            <ul key={c.market} aria-label={c.name}>
+                                <li><Link to={c.path}><span>{c.name}</span><b>{index[c.market].count}</b></Link></li>
+                                {Object.entries(c.categories).filter(([k]) => index[c.market].categories[k].published).map(([k, cat]) => (
+                                    <li key={k}><Link to={index[c.market].categories[k].path}><span>{cat.title}</span><b>{index[c.market].categories[k].count}</b></Link></li>
+                                ))}
+                            </ul>
+                        ))}
+                    </section>
+                )}
 
                 {!hasBusiness && open && asked.length === 0 && (
                     <section className="lc-br-cta">

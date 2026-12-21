@@ -21,6 +21,8 @@ const PublicBusinessPage = lazy(() => import('./pages/app/PublicBusinessPage'))
 const Contact = lazy(() => import('./pages/app/Contact'))
 const Partnership = lazy(() => import('./pages/app/Partnership'))
 const BlogIndex = lazy(() => import('./pages/app/blog/BlogIndex'))
+// city1: the city and trade pages.
+const PlaceRoute = lazy(() => import('./pages/app/places/PlaceRoute'))
 const BlogPost = lazy(() => import('./pages/app/blog/BlogPost'))
 const GuidesIndex = lazy(() => import('./pages/app/guides/GuidesIndex'))
 const GuidePost = lazy(() => import('./pages/app/guides/GuidePost'))
@@ -128,6 +130,12 @@ const BookingApp = () => (
                     <Route path="/guides" element={<GuidesIndex />} />
                     <Route path="/guides/:slug" element={<GuidePost />} />
                     <Route path="/help" element={<HelpPage />} />
+                    <Route path="/porto" element={<PlaceRoute />} />
+                    <Route path="/porto/:trade" element={<PlaceRoute />} />
+                    <Route path="/lisbon" element={<PlaceRoute />} />
+                    <Route path="/lisbon/:trade" element={<PlaceRoute />} />
+                    <Route path="/lagos" element={<PlaceRoute />} />
+                    <Route path="/lagos/:trade" element={<PlaceRoute />} />
                     <Route path="/privacy" element={<Privacy />} />
                     <Route path="/terms" element={<Terms />} />
                     <Route path="/legal" element={<Navigate to="/legal/notice" replace />} />

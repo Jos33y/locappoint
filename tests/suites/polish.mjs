@@ -43,7 +43,7 @@ export default async ({ browser, url, check, root, server }) => {
     await p.close()
     p = await open('/portal?booking=p1', '', 390, 844)
     await until(p, () => document.querySelector('.ui-sheet'))
-    check(await p.evaluate(() => [...document.querySelectorAll('.ui-sheet button')].some((b) => b.textContent.trim() === 'Move')), 'a booking with no call still has Move')
+    check(await p.evaluate(() => [...document.querySelectorAll('.ui-sheet button')].some((b) => /^(Move|Move to another time)$/.test(b.textContent.trim()))), 'a booking with no call still has Move')
     await p.close()
 
     // 3. The manage link: four equal buttons, two to a row, then Cancel on its own; Add to calendar

@@ -7,6 +7,7 @@ import AppHeader from '../../components/common/AppHeader'
 import AppFooter from '../../components/common/Appfooter'
 import { BookingSheet } from '../../components/booking/BookingSheet'
 import { PublicPageView } from '../../components/business/PublicPageView'
+import PlaceLinks from './places/PlaceLinks'
 import { useNextFree } from '../../components/business/public/nextFree'
 import { Button, EmptyState, Skeleton } from '../../components/ui'
 import { weekFromRows } from '../../services/hours'
@@ -225,6 +226,7 @@ const PublicBusinessPage = () => {
                         bookBar={!booking}
                     />
                 )}
+                {state.status === 'ready' && <PlaceLinks business={state.business} />}
             </main>
             <AppFooter />
             {booking && state.status === 'ready' && (

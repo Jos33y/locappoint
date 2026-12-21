@@ -28,6 +28,7 @@ export const RESERVED_SLUGS = new Set([
     'faq',
     'for-business',
     'forgot-password',
+    'guides',
     'help',
     'home',
     'lagos',
