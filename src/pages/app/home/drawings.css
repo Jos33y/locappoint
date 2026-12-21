@@ -214,23 +214,8 @@
     padding: var(--space-3) var(--space-5) var(--space-6);
     border: 1px solid var(--lc-line-strong);
     border-radius: 36px;
-    background:
-        radial-gradient(120% 60% at 50% 0%, var(--lc-glow-sky), transparent 70%),
-        var(--lc-panel);
+    background: var(--lc-panel);
     box-shadow: var(--lc-shadow-overlay), 0 0 0 6px var(--lc-well);
-}
-
-/* The visitor's hour on the screen: dawn warms the top, evening glows ember, midday stays clear. */
-.lc-home-phone.is-dawn .lc-home-phone__screen {
-    background:
-        radial-gradient(120% 60% at 50% 0%, var(--lc-glow-dawn), transparent 70%),
-        var(--lc-panel);
-}
-
-.lc-home-phone.is-ember .lc-home-phone__screen {
-    background:
-        radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--lc-lagos-ember) 26%, transparent), transparent 72%),
-        var(--lc-panel);
 }
 
 .lc-home-phone__bar {

@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
 Write-Host ""
-Write-Host "  Locappoint - Cleanup: content3b No glow behind the titles of Guides, Help and the blog" -ForegroundColor Cyan
+Write-Host "  Locappoint - Cleanup: content3c No glow anywhere on the website, sign-in or status page" -ForegroundColor Cyan
 Write-Host ""
 
 $root = (Get-Location).Path
@@ -14,9 +14,16 @@ $dirty = git status --porcelain -- src 2>$null
 if ($dirty) { Write-Host "  [WARN] src has uncommitted changes. Commit the patch first." -ForegroundColor Yellow }
 
 $paths = @(
-    'src\pages\app\learn\LearnHero.jsx.backup-content3b',
-    'src\pages\app\learn\learn.css.backup-content3b',
-    'content3b.zip',
+    'src\pages\app\home\Front.css.backup-content3c',
+    'src\pages\app\home\Front.jsx.backup-content3c',
+    'src\pages\app\home\Hero.css.backup-content3c',
+    'src\pages\app\home\Hero.jsx.backup-content3c',
+    'src\pages\app\home\drawings.css.backup-content3c',
+    'src\pages\status\Hero.jsx.backup-content3c',
+    'src\styles\auth\auth.css.backup-content3c',
+    'src\styles\status\status.css.backup-content3c',
+    'tests\suites\status.mjs.backup-content3c',
+    'content3c.zip',
     'payload'
 )
 

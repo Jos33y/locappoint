@@ -108,7 +108,6 @@ const Front = () => {
     }
     return (
         <section className="lc-front" aria-labelledby="lc-front-title">
-            <div className="lc-front__glow" aria-hidden="true" />
             <div className="lc-home__wrap lc-front__grid">
                 <div className="lc-front__copy">
                     <p className="lc-front__live">

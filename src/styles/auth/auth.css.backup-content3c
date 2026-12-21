@@ -1,0 +1,797 @@
+/* Sign in, sign up, password and email-link screens.
+   The form keeps its order and its fields; the side panel carries the visitor's city and picks up
+   where the home page left off (the owner's day, or the ticket a client keeps). Built on the
+   --lc tokens; drawings come from pages/app/home/drawings.css. */
+
+.auth-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--lc-canvas);
+    color: var(--lc-ink-1);
+}
+
+/* The side panel is for wide screens held landscape. A portrait tablet gets the phone layout,
+   centred, instead of a squeezed split. */
+@media (min-width: 981px) and (orientation: landscape) {
+    .auth-page {
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    }
+}
+
+
+/* The side panel: brand, one line, the city world with its scene, the three cities. */
+
+.auth-brand {
+    position: sticky;
+    top: 0;
+    display: none;
+    flex-direction: column;
+    gap: var(--space-8);
+    height: 100vh;
+    height: 100dvh;
+    padding: var(--space-10) clamp(2rem, 4vw, 3.5rem);
+    overflow: hidden;
+    border-right: 1px solid var(--lc-line);
+    background:
+        radial-gradient(90% 50% at 20% 0%, var(--lc-glow-sky), transparent 70%),
+        var(--lc-panel);
+}
+
+@media (min-width: 981px) and (orientation: landscape) {
+    .auth-brand {
+        display: flex;
+    }
+}
+
+/* Sign-in at the visitor's hour: the panel's light follows the phone's. */
+.auth-brand.is-light-dawn {
+    background:
+        radial-gradient(90% 50% at 20% 0%, var(--lc-glow-dawn), transparent 70%),
+        var(--lc-panel);
+}
+
+.auth-brand.is-light-ember {
+    background:
+        radial-gradient(90% 55% at 20% 0%, color-mix(in srgb, var(--lc-lagos-ember) 20%, transparent), transparent 70%),
+        var(--lc-panel);
+}
+
+.auth-brand__wordmark,
+.auth-mobile-top__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: fit-content;
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-display);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    letter-spacing: var(--lc-track-title);
+    text-decoration: none;
+}
+
+.auth-brand__mark {
+    flex: none;
+}
+
+.auth-brand__loc {
+    color: var(--lc-ink-1);
+}
+
+.auth-brand__appoint {
+    color: var(--azure);
+}
+
+.auth-brand__copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-width: 30rem;
+}
+
+.auth-brand__title {
+    margin: 0;
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-display);
+    font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.375rem);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+}
+
+.auth-brand__lede {
+    margin: 0;
+    color: var(--lc-ink-2);
+    font-size: 1rem;
+    line-height: var(--lc-lh-body);
+}
+
+/* The city world: a wall of the city's pattern, fading into the panel, the scene in front of it. */
+.auth-brand__world {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+}
+
+.auth-brand__wall {
+    position: absolute;
+    top: 0;
+    right: 8%;
+    bottom: 0;
+    left: 8%;
+    width: 84%;
+    height: 100%;
+    border-radius: var(--lc-r-xl);
+    opacity: 0.8;
+    -webkit-mask-image: linear-gradient(180deg, black 40%, transparent);
+    mask-image: linear-gradient(180deg, black 40%, transparent);
+}
+
+.auth-brand__scene {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding-top: var(--space-12);
+}
+
+/* The phone has to fit short laptop screens: it scales down with the panel's height. */
+.auth-brand__scene .lc-home-phone {
+    width: min(280px, 100%);
+}
+
+@media (max-height: 820px) {
+    .auth-brand__scene .lc-home-phone {
+        transform: scale(0.86);
+        transform-origin: top center;
+    }
+}
+
+@media (max-height: 700px) {
+    .auth-brand__scene .lc-home-phone {
+        transform: scale(0.72);
+    }
+}
+
+.auth-brand.is-ticket .auth-brand__scene,
+.auth-brand.is-calm .auth-brand__scene {
+    padding-top: 0;
+}
+
+.auth-scene__ticket {
+    width: min(340px, 100%);
+}
+
+.auth-brand.is-calm .auth-brand__wall {
+    opacity: 0.55;
+}
+
+/* Worlds on a light ground (azulejo, calcada, uli, arraiolos) glare on the dark panel at full strength
+   and outshine the scene, so they sit back. Dark worlds keep their strength. */
+.auth-page.is-light .auth-brand__wall {
+    opacity: 0.42;
+}
+
+.auth-page.is-light .auth-brand.is-calm .auth-brand__wall {
+    opacity: 0.3;
+}
+
+.auth-brand__cities {
+    margin: 0;
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-label);
+}
+
+.auth-brand__cities b {
+    color: var(--lc-ink-2);
+    font-weight: 500;
+}
+
+.auth-brand__cities b.is-here {
+    color: var(--lc-ink-1);
+    font-weight: 600;
+}
+
+
+/* The form panel */
+
+.auth-form-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: var(--space-8) clamp(1.25rem, 5vw, 3.5rem);
+    background: var(--lc-canvas);
+}
+
+.auth-form-panel__inner {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-5);
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: var(--space-6) 0;
+}
+
+.auth-form-panel__terms {
+    margin: var(--space-6) 0 0;
+    color: var(--lc-ink-3);
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.auth-form-panel__terms a {
+    color: var(--lc-ink-2);
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-color: var(--lc-line-strong);
+    text-underline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .auth-form-panel__terms a:hover {
+        color: var(--lc-info);
+    }
+}
+
+
+/* Phones: brand and back link on one row, then one row of the city's pattern. */
+
+.auth-mobile-top {
+    display: none;
+}
+
+.auth-mobile-band {
+    display: none;
+}
+
+.auth-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: fit-content;
+    min-height: 44px;
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-label);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+@media (hover: hover) {
+    .auth-back:hover {
+        color: var(--lc-ink-1);
+    }
+}
+
+.auth-back--wide {
+    align-self: center;
+    width: 100%;
+    max-width: 420px;
+}
+
+.auth-back--inline {
+    margin-bottom: calc(-1 * var(--space-2));
+}
+
+
+/* The booking a guest is finishing */
+
+.auth-booking {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--lc-r-md);
+    background: var(--lc-card);
+}
+
+.auth-booking__icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--lc-info-tint);
+    color: var(--lc-info);
+}
+
+.auth-booking__text p {
+    margin: 0;
+}
+
+.auth-booking__label {
+    color: var(--lc-ink-3);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.auth-booking__when {
+    margin-top: 2px;
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: var(--lc-track-title);
+    font-variant-numeric: tabular-nums;
+}
+
+.auth-booking__what {
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-label);
+    overflow-wrap: anywhere;
+}
+
+.auth-booking__what b {
+    color: var(--lc-ink-1);
+    font-weight: 600;
+}
+
+
+/* Heading */
+
+.auth-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.auth-head__title {
+    margin: 0;
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-display);
+    font-size: 1.75rem;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+}
+
+.auth-head__sub {
+    margin: 0;
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-body);
+    line-height: var(--lc-lh-body);
+}
+
+
+/* Tabs: a filled track with a raised thumb (doc 21, rule 18). */
+
+.auth-tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 4px;
+    overflow: hidden;
+    border: 1px solid var(--lc-line);
+    border-radius: var(--lc-r-md);
+    background: var(--lc-well);
+}
+
+.auth-tab {
+    position: relative;
+    z-index: 1;
+    min-height: 40px;
+    border: none;
+    border-radius: var(--lc-r-sm);
+    background: transparent;
+    color: var(--lc-ink-3);
+    font-family: var(--lc-font-body);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color var(--lc-fast) var(--lc-ease);
+}
+
+.auth-tab--active {
+    color: var(--lc-ink-1);
+}
+
+@media (hover: hover) {
+    .auth-tab:not(.auth-tab--active):hover {
+        color: var(--lc-ink-2);
+    }
+}
+
+.auth-tabs__indicator {
+    position: absolute;
+    z-index: 0;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--lc-r-sm);
+    background: var(--lc-raised);
+    box-shadow: var(--lc-edge);
+    transition: transform var(--lc-base) var(--lc-ease);
+}
+
+.auth-tabs__indicator--right {
+    transform: translateX(100%);
+}
+
+
+/* Messages */
+
+.auth-alerts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    scroll-margin: var(--space-6);
+}
+
+.auth-alerts:empty {
+    display: none;
+}
+
+.auth-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid transparent;
+    border-radius: var(--lc-r-md);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+.auth-alert svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.auth-alert--success {
+    border-color: var(--lc-success-tint);
+    background: var(--lc-success-tint);
+    color: var(--lc-success);
+}
+
+/* Google and Apple: first on the page, the fastest way in. */
+
+.auth-oauth-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+/* Apple devices see Apple first; everyone else sees Google first. */
+.auth-oauth-stack.is-google-first {
+    flex-direction: column-reverse;
+}
+
+.auth-oauth {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--space-5);
+    border-radius: var(--lc-r-md);
+    font-family: var(--lc-font-body);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--lc-fast) var(--lc-ease), border-color var(--lc-fast) var(--lc-ease), transform var(--lc-fast) var(--lc-ease);
+}
+
+.auth-oauth:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.auth-oauth:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Google's own button: white with its coloured G, as Google asks; it reads as the main way in. */
+.auth-oauth--google {
+    border: 1px solid var(--lc-line-strong);
+    background: var(--lc-ink-1);
+    color: var(--lc-paper-ink);
+}
+
+@media (hover: hover) {
+    .auth-oauth--google:hover:not(:disabled) {
+        background: var(--lc-ink-2);
+    }
+}
+
+/* Apple's button is black with a white mark, per Apple's guidelines: their colours, not ours. */
+.auth-oauth--apple {
+    border: 1px solid var(--lc-line-strong);
+    background: black;
+    color: white;
+}
+
+.auth-oauth--apple svg {
+    color: white;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--lc-ink-3);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--lc-line-strong);
+}
+
+
+/* The form */
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.auth-field__hint {
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-label);
+    line-height: var(--lc-lh-snug, 1.35);
+}
+
+.auth-field label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    color: var(--lc-ink-2);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* "Forgot?" is the link people hunt for: full size and a proper tap target. */
+.auth-field__aux {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    margin: -6px 0;
+    color: var(--lc-info);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+@media (hover: hover) {
+    .auth-field__aux:hover {
+        text-decoration: underline;
+    }
+}
+
+.auth-field input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--lc-r-field);
+    background: var(--lc-card);
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-body);
+    font-size: 15px;
+    transition: border-color var(--lc-fast) var(--lc-ease), box-shadow var(--lc-fast) var(--lc-ease);
+}
+
+.auth-field input::placeholder {
+    color: var(--lc-ink-4);
+}
+
+.auth-field input:focus {
+    outline: none;
+    border-color: var(--azure);
+    box-shadow: 0 0 0 3px var(--lc-info-tint);
+}
+
+/* The password box carries its show and hide button inside it. */
+.auth-field__wrap {
+    position: relative;
+}
+
+.auth-field__wrap input {
+    padding-right: 52px;
+}
+
+.auth-field__eye {
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: var(--lc-r-sm);
+    background: none;
+    color: var(--lc-ink-3);
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+
+.auth-field__eye[aria-pressed='true'] {
+    color: var(--lc-info);
+}
+
+.auth-field__eye:focus-visible {
+    outline: 2px solid var(--azure);
+    outline-offset: -4px;
+}
+
+@media (hover: hover) {
+    .auth-field__eye:hover {
+        color: var(--lc-ink-1);
+    }
+}
+
+/* clean3: the form's main button is `ui-btn` (large, full width); it only keeps its gap above. */
+.auth-go {
+    margin-top: var(--space-1);
+}
+
+.auth-switch {
+    margin: 0;
+    color: var(--lc-ink-2);
+    font-size: 14px;
+    text-align: center;
+}
+
+.auth-switch__link {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--lc-info);
+    font-family: var(--lc-font-body);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .auth-switch__link:hover {
+        text-decoration: underline;
+    }
+}
+
+
+/* Done, sent, expired: one message, one way on. */
+
+.auth-success-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    text-align: center;
+}
+
+.auth-success-state .auth-head__title,
+.auth-success-state .auth-head__sub {
+    text-align: center;
+}
+
+.auth-success-state__ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: var(--space-1);
+    border: 1px solid var(--lc-success-tint);
+    border-radius: 50%;
+    background: var(--lc-success-tint);
+    color: var(--lc-success);
+}
+
+.auth-success-state__ico--warn {
+    border-color: var(--lc-warning-tint);
+    background: var(--lc-warning-tint);
+    color: var(--lc-warning);
+}
+
+.auth-confirm__spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--lc-line-strong);
+    border-top-color: var(--azure);
+    border-radius: 50%;
+    animation: auth-confirm-spin 0.8s linear infinite;
+}
+
+@keyframes auth-confirm-spin {
+    to { transform: rotate(360deg); }
+}
+
+
+/* Tablets and phones: no side panel. The brand, the back link and a row of the city's pattern
+   sit above the form. */
+
+@media (max-width: 980px), (orientation: portrait) {
+    .auth-mobile-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        width: 100%;
+        max-width: 420px;
+        margin: 0 auto;
+    }
+
+    .auth-back--wide {
+        display: none;
+    }
+
+    .auth-mobile-band {
+        display: block;
+        width: 100%;
+        max-width: 420px;
+        height: 48px;
+        margin: var(--space-3) auto 0;
+        border-radius: var(--lc-r-sm);
+    }
+
+    .auth-form-panel {
+        padding: var(--space-5) var(--space-5) var(--space-8);
+    }
+
+    .auth-form-panel__inner {
+        justify-content: flex-start;
+        padding: var(--space-6) 0 0;
+    }
+}
+
+/* Phones: inputs at 16px, so iPhones do not zoom the page when a field is tapped. */
+@media (max-width: 480px) {
+    .auth-form-panel {
+        padding: var(--space-4) var(--space-4) var(--space-6);
+    }
+
+    .auth-form-panel__inner {
+        gap: var(--space-4);
+    }
+
+    .auth-head__title {
+        font-size: 1.5rem;
+    }
+
+    .auth-field input {
+        font-size: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-tabs__indicator,
+    .auth-oauth {
+        transition: none;
+    }
+
+    .auth-confirm__spinner {
+        animation-duration: 2.4s;
+    }
+}

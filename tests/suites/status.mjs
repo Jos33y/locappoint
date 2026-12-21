@@ -75,7 +75,7 @@ export default async ({ browser, url, check, server, root }) => {
 
     const css = fs.readFileSync(path.join(root, 'src', 'styles', 'status', 'status.css'), 'utf8')
     check(!/#[0-9a-f]{3,8}\b/i.test(css) && !/linear-gradient/.test(css), 'status.css takes every colour from the tokens; no linear gradients')
-    check((css.match(/radial-gradient/g) || []).length === 2 && /\.lc-st-hero__glow \{[^}]*radial-gradient/.test(css), 'the only gradient is the dawn light behind the hero')
+    check(!/radial-gradient/.test(css) && !/__glow/.test(css), 'no glow and no gradient: the hero sits on the flat canvas')
 
     for (const [w, h] of [[320, 640], [390, 844], [820, 1180], [1024, 768], [1272, 588], [1920, 1080]]) {
         p = await open(w, h)

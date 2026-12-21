@@ -10,7 +10,6 @@ const Hero = () => {
     ]
     return (
         <section className="lc-st-hero reveal" aria-labelledby="lc-st-hero-title">
-            <div className="lc-st-hero__glow" aria-hidden="true" />
             <p className="lc-st-hero__eyebrow">
                 Status <span aria-hidden="true">/</span> updated <time className="js-relative" dateTime={UPDATED.iso}>{UPDATED.label}</time>
             </p>

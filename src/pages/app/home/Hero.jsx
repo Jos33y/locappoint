@@ -10,7 +10,6 @@ const Hero = () => {
     const sample = CITY_SAMPLE[city.sample] || CITY_SAMPLE.porto
     return (
         <section className="lc-home-hero" aria-labelledby="lc-home-title">
-            <div className="lc-home-hero__glow" aria-hidden="true" />
             <div className="lc-home__wrap lc-home-hero__grid">
                 <div className="lc-home-hero__copy">
                     <p className="lc-home-hero__eyebrow">{HERO.eyebrow}</p>

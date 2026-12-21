@@ -34,28 +34,13 @@
     padding: var(--space-10) clamp(2rem, 4vw, 3.5rem);
     overflow: hidden;
     border-right: 1px solid var(--lc-line);
-    background:
-        radial-gradient(90% 50% at 20% 0%, var(--lc-glow-sky), transparent 70%),
-        var(--lc-panel);
+    background: var(--lc-panel);
 }
 
 @media (min-width: 981px) and (orientation: landscape) {
     .auth-brand {
         display: flex;
     }
-}
-
-/* Sign-in at the visitor's hour: the panel's light follows the phone's. */
-.auth-brand.is-light-dawn {
-    background:
-        radial-gradient(90% 50% at 20% 0%, var(--lc-glow-dawn), transparent 70%),
-        var(--lc-panel);
-}
-
-.auth-brand.is-light-ember {
-    background:
-        radial-gradient(90% 55% at 20% 0%, color-mix(in srgb, var(--lc-lagos-ember) 20%, transparent), transparent 70%),
-        var(--lc-panel);
 }
 
 .auth-brand__wordmark,

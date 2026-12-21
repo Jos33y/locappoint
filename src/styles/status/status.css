@@ -103,20 +103,7 @@ body:has(.lc-st),
     padding: clamp(3rem, 8vw, 6rem) 0 var(--space-4);
 }
 
-.lc-st-hero__glow {
-    position: absolute;
-    z-index: 0;
-    top: -6rem;
-    right: calc(-1 * var(--st-pad));
-    width: min(760px, 120vw);
-    height: 560px;
-    background:
-        radial-gradient(closest-side at 62% 44%, var(--lc-glow-dawn), transparent),
-        radial-gradient(closest-side at 34% 30%, var(--lc-glow-sky), transparent);
-    pointer-events: none;
-}
-
-.lc-st-hero > :not(.lc-st-hero__glow) {
+.lc-st-hero > * {
     position: relative;
     z-index: 1;
 }

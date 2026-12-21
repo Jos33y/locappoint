@@ -1,0 +1,112 @@
+.lc-home-hero {
+    position: relative;
+    padding: clamp(2.5rem, 6vw, 5rem) 0 0;
+}
+
+/* The dawn glow behind the hero: light, not decoration (doc 30). */
+.lc-home-hero__glow {
+    position: absolute;
+    top: -8rem;
+    right: 0;
+    left: 0;
+    height: 640px;
+    background:
+        radial-gradient(closest-side at 72% 40%, var(--lc-glow-sky), transparent),
+        radial-gradient(closest-side at 26% 58%, var(--lc-glow-dawn), transparent);
+    pointer-events: none;
+}
+
+.lc-home-hero__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12);
+    align-items: center;
+}
+
+@media (min-width: 960px) {
+    .lc-home-hero__grid {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        gap: var(--space-10);
+    }
+}
+
+.lc-home-hero__eyebrow {
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-label);
+    font-weight: 500;
+}
+
+.lc-home-hero__title {
+    margin-top: var(--space-4);
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-display);
+    font-size: clamp(2.75rem, 1.6rem + 5vw, 5rem);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+}
+
+/* Amber is confirmation: the booking is the payoff of the line. */
+.lc-home-hero__title span {
+    display: block;
+    color: var(--signal);
+}
+
+.lc-home-hero__lede {
+    max-width: 33rem;
+    margin: var(--space-5) 0 var(--space-8);
+    color: var(--lc-ink-2);
+    font-size: 1.125rem;
+    line-height: var(--lc-lh-body);
+}
+
+.lc-home-hero__promises {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin-top: var(--space-6);
+    padding: 0;
+    list-style: none;
+    color: var(--lc-ink-2);
+    font-size: var(--lc-t-label);
+    font-weight: 500;
+}
+
+/* Each promise opens with the slot from the mark. */
+.lc-home-hero__promises li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.lc-home-hero__promises li::before {
+    content: '';
+    width: 12px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--azure);
+}
+
+/* The city world: a wall of the city's pattern, the phone standing in front of it. */
+.lc-home-hero__world {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding: var(--space-16) 0 var(--space-8);
+}
+
+.lc-home-hero__pattern {
+    position: absolute;
+    top: 0;
+    right: 6%;
+    bottom: 0;
+    left: 6%;
+    width: 88%;
+    height: 100%;
+    border-radius: var(--lc-r-xl);
+    opacity: 0.85;
+    /* The wall fades into the canvas at the foot of the phone. */
+    -webkit-mask-image: linear-gradient(180deg, black 45%, transparent);
+    mask-image: linear-gradient(180deg, black 45%, transparent);
+}
