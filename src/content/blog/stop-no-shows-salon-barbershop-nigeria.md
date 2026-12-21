@@ -1,5 +1,7 @@
 ---
 slug: stop-no-shows-salon-barbershop-nigeria
+world: adire
+figures: 2 reminders = the day before and two hours before; 30% to 50% = paid ahead on ₦5,000 to ₦20,000 services; 50% = paid ahead on braids and long services
 order: 1
 title: How to stop no-shows at your salon or barbershop in Nigeria
 seo_title: Stop no-shows at your salon or barbershop in Nigeria

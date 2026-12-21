@@ -1,5 +1,7 @@
 ---
 slug: fresha-alternatives-nigeria
+world: benin
+figures: 20% = Fresha's cut of a new client's first booking; 6% = Kindlybook's fee on every payment; ₦0 = LocAppoint during the beta
 order: 2
 title: Fresha alternatives in Nigeria: what each booking option costs
 seo_title: Fresha alternatives in Nigeria: costs compared

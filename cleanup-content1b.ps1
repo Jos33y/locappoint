@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
 Write-Host ""
-Write-Host "  Locappoint - Cleanup: content1 Blog: four posts, readable by search engines and AI tools" -ForegroundColor Cyan
+Write-Host "  Locappoint - Cleanup: content1b Blog: share cards, worlds, the answer in figures, Copy, folding contents, the way in" -ForegroundColor Cyan
 Write-Host ""
 
 $root = (Get-Location).Path
@@ -14,14 +14,19 @@ $dirty = git status --porcelain -- src 2>$null
 if ($dirty) { Write-Host "  [WARN] src has uncommitted changes. Commit the patch first." -ForegroundColor Yellow }
 
 $paths = @(
-    'package.json.backup-content1',
-    'server\index.mjs.backup-content1',
-    'server\seo.mjs.backup-content1',
-    'src\BookingApp.jsx.backup-content1',
-    'src\components\common\Appfooter.jsx.backup-content1',
-    'tests\harness\main.jsx.backup-content1',
-    'tests\run.mjs.backup-content1',
-    'content1.zip',
+    'scripts\content-html.mjs.backup-content1b',
+    'server\seo.mjs.backup-content1b',
+    'src\content\blog\fresha-alternatives-nigeria.md.backup-content1b',
+    'src\content\blog\haircut-price-lagos.md.backup-content1b',
+    'src\content\blog\start-barbershop-nigeria.md.backup-content1b',
+    'src\content\blog\stop-no-shows-salon-barbershop-nigeria.md.backup-content1b',
+    'src\content\markdown.js.backup-content1b',
+    'src\pages\app\blog\BlogIndex.jsx.backup-content1b',
+    'src\pages\app\blog\BlogPost.jsx.backup-content1b',
+    'src\pages\app\blog\blog.css.backup-content1b',
+    'tests\harness\main.jsx.backup-content1b',
+    'tests\suites\blog.mjs.backup-content1b',
+    'content1b.zip',
     'payload'
 )
 

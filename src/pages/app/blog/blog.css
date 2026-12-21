@@ -29,6 +29,7 @@
 
 .lc-blog__lede,
 .lc-post__lede {
+    max-width: 68ch;
     margin-top: var(--space-4);
     color: var(--lc-ink-2);
     font-size: var(--text-lg);
@@ -46,7 +47,10 @@
 }
 
 .lc-blog__card {
-    display: block;
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
     padding: var(--space-6) 0;
     color: inherit;
     text-decoration: none;
@@ -108,8 +112,7 @@
 
 .lc-post__head {
     max-width: 760px;
-    padding-bottom: var(--space-8);
-    border-bottom: 1px solid var(--lc-line);
+    margin-top: var(--space-8);
 }
 
 .lc-post__byline {
@@ -130,13 +133,14 @@
 .lc-post__grid {
     display: grid;
     gap: var(--space-8);
-    padding-top: var(--space-8);
+    padding-top: var(--space-10);
 }
 
 @media (min-width: 1000px) {
     .lc-post__grid {
         grid-template-columns: minmax(0, 68ch) 220px;
-        justify-content: space-between;
+        justify-content: start;
+        column-gap: var(--space-16);
     }
 
     .lc-post__toc {
@@ -178,7 +182,7 @@
 
 @media (max-width: 999px) {
     .lc-post__toc {
-        padding: var(--space-4);
+        padding: var(--space-1) var(--space-4);
         border: 1px solid var(--lc-line);
         border-radius: var(--lc-r-md);
     }
@@ -279,22 +283,65 @@
 }
 
 
-/* A message to copy into WhatsApp */
+/* A message to copy into WhatsApp: a bubble with its own Copy button */
 
-.lc-post__body blockquote {
+.lc-post__body .lc-msg {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label copy" "text text";
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    max-width: 34rem;
     margin-left: 0;
     margin-right: 0;
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-3) var(--space-3) var(--space-5) var(--space-5);
     border: 1px solid var(--lc-line-strong);
-    border-radius: var(--lc-r-md);
+    border-radius: var(--lc-r-lg) var(--lc-r-lg) var(--lc-r-lg) var(--lc-r-sm);
     background: var(--lc-card);
+}
+
+.lc-post__body .lc-msg + .lc-msg {
+    margin-top: var(--space-3);
+}
+
+.lc-msg__label {
+    grid-area: label;
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-label);
+    font-weight: 500;
+}
+
+.lc-msg__copy {
+    grid-area: copy;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--lc-r-field, var(--lc-r-md));
+    background: transparent;
+    color: var(--lc-ink-1);
+    font: inherit;
+    font-size: var(--lc-t-label);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--lc-fast) var(--lc-ease), border-color var(--lc-fast) var(--lc-ease);
+}
+
+.lc-msg__copy:hover {
+    background: var(--lc-raised);
+}
+
+.lc-msg__copy:focus-visible {
+    outline: 2px solid var(--lc-info);
+    outline-offset: 2px;
+}
+
+.lc-post__body .lc-msg blockquote {
+    grid-area: text;
+    margin: 0;
+    padding-right: var(--space-2);
     color: var(--lc-ink-1);
     font-size: var(--lc-t-body);
     line-height: var(--lc-lh-body);
-}
-
-.lc-post__body blockquote + blockquote {
-    margin-top: var(--space-3);
 }
 
 
@@ -416,3 +463,128 @@
     color: var(--lc-info);
 }
 
+
+
+/* content1b: the post's world, the answer in figures, the sections that fold on a phone */
+
+.lc-post-cover {
+    overflow: hidden;
+    border: 1px solid var(--lc-line);
+}
+
+.lc-post-cover svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+}
+
+.lc-post-cover--band {
+    height: 56px;
+    border-radius: var(--lc-r-lg);
+}
+
+.lc-post-cover--tile {
+    width: 96px;
+    height: 96px;
+    border-radius: var(--lc-r-md);
+}
+
+@media (max-width: 599px) {
+    .lc-blog__card {
+        grid-template-columns: 64px minmax(0, 1fr);
+        gap: var(--space-4);
+    }
+
+    .lc-post-cover--tile {
+        width: 64px;
+        height: 64px;
+    }
+
+    .lc-post-cover--band {
+        height: 40px;
+    }
+}
+
+.lc-post-answer {
+    margin-top: var(--space-8);
+    border: 1px solid var(--lc-line);
+    border-radius: var(--lc-r-lg);
+    background: var(--lc-panel);
+}
+
+.lc-post-answer__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.lc-post-answer__item {
+    padding: var(--space-5) var(--space-6);
+    border-top: 1px solid var(--lc-line);
+}
+
+.lc-post-answer__item:first-child {
+    border-top: 0;
+}
+
+@media (min-width: 720px) {
+    .lc-post-answer__item {
+        border-top: 0;
+        border-left: 1px solid var(--lc-line);
+    }
+
+    .lc-post-answer__item:first-child {
+        border-left: 0;
+    }
+}
+
+.lc-post-answer__value {
+    color: var(--lc-ink-1);
+    font-family: var(--lc-font-display);
+    font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.625rem);
+    font-weight: 700;
+    line-height: var(--lc-lh-tight);
+    letter-spacing: var(--lc-track-title);
+    font-variant-numeric: tabular-nums;
+}
+
+.lc-post-answer__label {
+    margin: var(--space-2) 0 0;
+    color: var(--lc-ink-3);
+    font-size: var(--lc-t-label);
+    line-height: var(--lc-lh-snug);
+}
+
+.lc-post__toc--fold summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    margin: 0;
+    list-style: none;
+    cursor: pointer;
+}
+
+.lc-post__toc--fold summary::-webkit-details-marker {
+    display: none;
+}
+
+.lc-post__toc-count {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--lc-ink-3);
+    font-weight: 400;
+}
+
+.lc-post__toc-count svg {
+    transition: transform var(--lc-fast) var(--lc-ease);
+}
+
+.lc-post__toc--fold[open] .lc-post__toc-count svg {
+    transform: rotate(180deg);
+}
+
+.lc-post__toc--fold nav {
+    margin-top: var(--space-2);
+}

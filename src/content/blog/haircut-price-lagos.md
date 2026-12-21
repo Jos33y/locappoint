@@ -1,5 +1,7 @@
 ---
 slug: haircut-price-lagos
+world: adire
+figures: ₦1,000 to ₦2,500 = neighbourhood barbershop; ₦3,000 to ₦6,000 = salon on the Mainland; ₦7,000 to ₦20,000 = salon on the Island
 order: 3
 title: How much is a haircut in Lagos? Prices by area and type of shop
 seo_title: Haircut prices in Lagos for 2027, by area and shop

@@ -5,6 +5,8 @@ import { POSTS } from '../../../content/blog'
 import { BLOG, postPath } from '../../../content/site'
 import { longDate } from '../../../content/markdown'
 import usePageHead from './usePageHead'
+import { Cover } from './PostParts'
+import Cta from '../home/Cta'
 import '../home/home-page.css'
 import './blog.css'
 
@@ -24,14 +26,18 @@ const BlogIndex = () => {
                         {POSTS.map((p) => (
                             <li key={p.slug} className="lc-blog__item">
                                 <Link to={postPath(p.slug)} className="lc-blog__card">
-                                    <h2 className="lc-blog__card-title">{p.title}</h2>
-                                    <p className="lc-blog__card-text">{p.description}</p>
-                                    <p className="lc-blog__card-meta">Checked {longDate(p.checked)}<span aria-hidden="true"> · </span>{p.minutes} min read</p>
+                                    <Cover world={p.world} kind="tile" />
+                                    <div className="lc-blog__card-words">
+                                        <h2 className="lc-blog__card-title">{p.title}</h2>
+                                        <p className="lc-blog__card-text">{p.description}</p>
+                                        <p className="lc-blog__card-meta">Checked {longDate(p.checked)}<span aria-hidden="true"> · </span>{p.minutes} min read</p>
+                                    </div>
                                 </Link>
                             </li>
                         ))}
                     </ol>
                 </div>
+                <Cta />
             </main>
             <AppFooter />
         </div>

@@ -5,6 +5,8 @@ import { POSTS, postBySlug } from '../../../content/blog'
 import { AUTHOR, ORIGIN, postPath } from '../../../content/site'
 import { longDate } from '../../../content/markdown'
 import usePageHead from './usePageHead'
+import { Answer, Contents, Cover, copyMessage } from './PostParts'
+import Cta from '../home/Cta'
 import '../home/home-page.css'
 import './blog.css'
 
@@ -18,8 +20,10 @@ const BlogPost = () => {
     if (!post) return <Navigate to="/blog" replace />
     const more = POSTS.filter((p) => p.slug !== post.slug).slice(0, 3)
 
-    // Links to our own pages inside the text stay in the app instead of reloading it.
+    // Links to our own pages inside the text stay in the app instead of reloading it; Copy copies.
     const onBodyClick = (e) => {
+        const copy = e.target.closest('[data-copy]')
+        if (copy) { copyMessage(copy); return }
         const a = e.target.closest('a')
         if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return
         const href = a.getAttribute('href') || ''
@@ -37,6 +41,7 @@ const BlogPost = () => {
                     <nav className="lc-post__crumbs" aria-label="Breadcrumb">
                         <Link to="/blog">Blog</Link>
                     </nav>
+                    <Cover world={post.world} />
                     <header className="lc-post__head">
                         <h1 className="lc-post__title">{post.title}</h1>
                         <p className="lc-post__lede">{post.lede}</p>
@@ -48,14 +53,10 @@ const BlogPost = () => {
                             <span>{post.minutes} min read</span>
                         </p>
                     </header>
+                    <Answer figures={post.figures} />
 
                     <div className="lc-post__grid">
-                        <nav className="lc-post__toc" aria-label="On this page">
-                            <p className="lc-post__toc-title">On this page</p>
-                            <ol>
-                                {post.toc.map((t) => <li key={t.id}><a href={`#${t.id}`}>{t.label}</a></li>)}
-                            </ol>
-                        </nav>
+                        <Contents toc={post.toc} />
                         {/* Our own Markdown, escaped by content/markdown.js before it becomes HTML. */}
                         <div className="lc-post__body" onClick={onBodyClick} dangerouslySetInnerHTML={{ __html: post.html }} />
                     </div>
@@ -78,6 +79,7 @@ const BlogPost = () => {
                         )}
                     </footer>
                 </article>
+                <Cta />
             </main>
             <AppFooter />
         </div>

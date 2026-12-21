@@ -26,6 +26,9 @@ export default async ({ browser, url, check, root }) => {
         check(p.faq.length >= 3 && p.faq.every((f) => f.a.length > 40), `${p.slug}: three questions or more, each answered (${p.faq.length})`)
         check(/\]\(https:\/\/locappoint\.com\/for-business\)/.test(p.body), `${p.slug}: ends with the way in for a business`)
         check(p.published && p.checked, `${p.slug}: dated`)
+        check(p.figures.length >= 2, `${p.slug}: the answer in figures (${p.figures.length})`)
+        check(['adire', 'uli', 'arewa', 'benin', 'azulejo', 'calcada', 'minho', 'arraiolos'].includes(p.world), `${p.slug}: drawn in one of the eight worlds (${p.world})`)
+        check(fs.existsSync(path.join(root, 'public', 'blog', 'og', `${p.slug}.png`)), `${p.slug}: its own link preview card (run scripts/blog-og.mjs)`)
     }
     // Every link to one of our posts points at a post that exists.
     const slugs = new Set(posts.map((p) => p.slug))
@@ -67,6 +70,7 @@ export default async ({ browser, url, check, root }) => {
         check(html.includes('"@type":"FAQPage"') && html.includes('"@type":"BlogPosting"'), 'server: structured data in the page')
         check(html.includes(`<link rel="alternate" type="text/markdown" href="https://locappoint.com/blog/${first.slug}.md">`), 'server: the page points AI tools at its Markdown copy')
         check(html.includes('<h2 id="the-short-answer">'), 'server: the text is inside the page without JavaScript')
+        check(html.includes(`<meta property="og:image" content="https://locappoint.com/blog/og/${first.slug}.png">`) && html.includes('<meta property="og:image:width" content="1200">'), 'server: the post shares with its own card')
         check((await get('/blog/no-such-post')).status === 404, 'server: an unknown post is a real 404')
         const md = await get(`/blog/${first.slug}.md`)
         check(md.status === 200 && /text\/markdown/.test(md.headers.get('content-type')), 'server: the .md copy is served as Markdown')
@@ -110,6 +114,11 @@ export default async ({ browser, url, check, root }) => {
             short: taps.filter((a) => a.getBoundingClientRect().height < 44).map((a) => a.textContent.trim().slice(0, 20)),
             measure: (() => { const b = document.querySelector('.lc-post__body p'); return b ? b.getBoundingClientRect().width / parseFloat(getComputedStyle(b).fontSize) : 0 })(),
             footer: [...document.querySelectorAll('footer a')].some((a) => a.getAttribute('href') === '/blog'),
+            cover: Boolean(document.querySelector('.lc-post-cover svg, .lc-blog__card .lc-post-cover svg')),
+            figures: document.querySelectorAll('.lc-post-answer__item').length,
+            cta: Boolean(document.querySelector('.lc-home-cta .lc-home-btn--primary')),
+            fold: (() => { const d = document.querySelector('details.lc-post__toc'); return d ? (d.open ? 'open' : 'closed') : 'none' })(),
+            tocBelow: (() => { const t = document.querySelector('.lc-post__toc'); const b = document.querySelector('.lc-post__body'); return t && b ? b.getBoundingClientRect().top - t.getBoundingClientRect().bottom : 0 })(),
         }
     })
 
@@ -117,6 +126,7 @@ export default async ({ browser, url, check, root }) => {
     const iv = await look(index)
     check(iv.h1 === 'The LocAppoint blog' && iv.cards === posts.length, `blog: a card per post (${iv.cards})`)
     check(iv.footer, 'blog: the footer links to the blog')
+    check(iv.cover && iv.cta, 'blog: each card shows its world, and the page ends with the way in')
     check(index.errors.length === 0, `blog: no errors (${index.errors[0] || ''})`)
     await index.close()
 
@@ -128,6 +138,8 @@ export default async ({ browser, url, check, root }) => {
             check(v.h1 === p.title, `${at}: the title`)
             check(v.title.startsWith(p.seoTitle), `${at}: the tab title (${v.title})`)
             check(v.tables >= 1 && v.toc >= 4, `${at}: tables and the list of sections (${v.tables}, ${v.toc})`)
+            check(v.cover && v.figures === p.figures.length && v.cta, `${at}: the world band, the answer in figures and the way in`)
+            check(vw === 1280 ? v.fold === 'none' : v.fold === 'closed', `${at}: the sections ${vw === 1280 ? 'sit beside the text' : 'fold to one line'} (${v.fold})`)
             check(!v.over, `${at}: nothing past the edge of the screen`)
             check(v.upper.length === 0, `${at}: no capitals-only labels (${v.upper.join(', ')})`)
             check(v.small.length === 0, `${at}: text is 12px or more (${v.small.join(', ')})`)
@@ -137,6 +149,18 @@ export default async ({ browser, url, check, root }) => {
             await page.close()
         }
     }
+
+    // Copy puts the message on the clipboard and says so.
+    const msg = await open('/blog/stop-no-shows-salon-barbershop-nigeria', 390)
+    await msg.evaluate(() => { window.__copied = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__copied = t } }, configurable: true }) })
+    const btn = await msg.$('.lc-msg__copy')
+    const box = await btn.boundingBox()
+    await btn.tap()
+    await new Promise((r) => setTimeout(r, 200))
+    const copied = await msg.evaluate(() => ({ text: window.__copied, label: document.querySelector('.lc-msg__copy').textContent }))
+    check(box.height >= 44, `Copy is 44px tall to tap (${box.height})`)
+    check(copied.text.startsWith('Hi Tolu') && !copied.text.includes('Copy') && copied.label === 'Copied', `Copy copies the message only and says Copied (${copied.label})`)
+    await msg.close()
 
     // A link from one post to another stays inside the app.
     const page = await open('/blog/haircut-price-lagos', 390)

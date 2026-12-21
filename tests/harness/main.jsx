@@ -213,6 +213,12 @@ const LegalNotice = lazy(() => import('@src/pages/app/legal/LegalNotice'))
 const Subprocessors = lazy(() => import('@src/pages/app/legal/Subprocessors'))
 const BlogIndex = lazy(() => import('@src/pages/app/blog/BlogIndex'))
 const BlogPost = lazy(() => import('@src/pages/app/blog/BlogPost'))
+const OgCard = lazy(() => import('@src/pages/app/blog/OgCard'))
+// content1b: a post's link preview card, for scripts/blog-og.mjs.
+const OgRoute = () => {
+    const { slug } = useParams()
+    return <Suspense fallback={null}><OgCard slug={slug} /></Suspense>
+}
 
 const App = () => (
   <Auth>
@@ -294,6 +300,7 @@ const App = () => (
         <Route path="/legal/subprocessors" element={<Suspense fallback={null}><Subprocessors /></Suspense>} />
         <Route path="/blog" element={<Suspense fallback={null}><BlogIndex /></Suspense>} />
         <Route path="/blog/:slug" element={<Suspense fallback={null}><BlogPost /></Suspense>} />
+        <Route path="/og/:slug" element={<OgRoute />} />
         <Route path="/admin-errors" element={<div className="admin"><ErrorsTab /></div>} />
         <Route path="/:businessSlug" element={<PublicBusinessPage />} />
       </Routes>

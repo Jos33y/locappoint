@@ -189,7 +189,9 @@ export const contentMeta = (path, content = {}) => {
     return {
         title: page.title,
         description: page.description,
-        image: DEFAULT_IMAGE,
+        image: page.image || DEFAULT_IMAGE,
+        // content1b: a post's own card is drawn at the standard 1200 by 630.
+        imageWide: Boolean(page.image),
         url: `${ORIGIN}${clean}`,
         type: page.type || 'website',
         ld: page.ld || null,
@@ -213,7 +215,7 @@ export const headTags = (m) => [
     `<meta property="og:description" content="${esc(m.description)}">`,
     `<meta property="og:url" content="${esc(m.url)}">`,
     `<meta property="og:image" content="${esc(m.image)}">`,
-    ...(m.image === DEFAULT_IMAGE ? ['<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">'] : []),
+    ...(m.image === DEFAULT_IMAGE || m.imageWide ? ['<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">'] : []),
     '<meta property="og:locale" content="en_GB">',
     ...(m.article ? [
         `<meta property="article:published_time" content="${esc(m.article.published)}">`,

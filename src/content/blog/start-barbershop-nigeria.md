@@ -1,5 +1,7 @@
 ---
 slug: start-barbershop-nigeria
+world: arewa
+figures: ₦250,000 to ₦900,000 = a two-chair shop, rent deposit included; ₦60,000 to ₦200,000 = a generator; ₦70,000 = an equipped chair to rent in Surulere
 order: 4
 title: How to start a barbershop in Nigeria: costs, equipment and your first clients
 seo_title: How to start a barbershop in Nigeria: costs for 2027

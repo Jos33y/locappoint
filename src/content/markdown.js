@@ -62,7 +62,8 @@ export const toHtml = (body) => {
         if (/^>\s?/.test(line)) {
             const quote = []
             while (i < lines.length && /^>\s?/.test(lines[i])) { quote.push(lines[i].replace(/^>\s?/, '')); i += 1 }
-            out.push(`<blockquote>${quote.join('\n').split(/\n\s*\n/).map((p) => `<p>${inline(p.replace(/\n/g, ' '))}</p>`).join('')}</blockquote>`)
+            // content1b: a message to copy, with its own Copy button (the page handles the tap).
+            out.push(`<figure class="lc-msg"><figcaption class="lc-msg__label">Message to send</figcaption><blockquote>${quote.join('\n').split(/\n\s*\n/).map((p) => `<p>${inline(p.replace(/\n/g, ' '))}</p>`).join('')}</blockquote><button type="button" class="lc-msg__copy" data-copy>Copy</button></figure>`)
             continue
         }
         if (/^(-|\d+\.)\s+/.test(line)) {
@@ -116,6 +117,12 @@ export const longDate = (iso) => {
     return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : ''
 }
 
+// content1b: "₦1,000 to ₦2,500 = Neighbourhood barbershop; ..." -> [{ value, label }], the answer's figures.
+export const figuresOf = (text) => String(text || '').split(';')
+    .map((part) => part.split('='))
+    .filter((p) => p.length === 2 && p[0].trim() && p[1].trim())
+    .map(([value, label]) => ({ value: value.trim(), label: label.trim() }))
+
 // A whole post from its file: what the page, the server and llms.txt all need.
 export const readPost = (raw) => {
     const { meta, body } = parseFront(raw)
@@ -129,6 +136,9 @@ export const readPost = (raw) => {
         checked: meta.checked || meta.published,
         keywords: meta.keywords ? meta.keywords.split(',').map((k) => k.trim()) : [],
         order: Number(meta.order) || 99,
+        world: meta.world || 'adire',
+        figures: figuresOf(meta.figures),
+        image: meta.slug ? `/blog/og/${meta.slug}.png` : null,
         body,
         html: toHtml(body),
         faq: faqOf(body),

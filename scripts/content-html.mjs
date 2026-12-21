@@ -52,6 +52,7 @@ const postHtml = (p) => [
     `<h1>${esc(p.title)}</h1>`,
     `<p>${esc(p.lede)}</p>`,
     `<p>By ${esc(AUTHOR.name)}, ${esc(AUTHOR.role)}. Checked <time datetime="${esc(p.checked)}">${esc(longDate(p.checked))}</time>.</p>`,
+    ...(p.figures.length ? [`<dl>${p.figures.map((f) => `<dt>${esc(f.value)}</dt><dd>${esc(f.label)}</dd>`).join('')}</dl>`] : []),
     p.html,
     `<section><h2>About the author</h2><p>${esc(AUTHOR.bio)}</p></section>`,
     '</article>',
@@ -113,8 +114,11 @@ export const buildContent = (posts) => {
                 mainEntity: p.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
             })
         }
+        const card = p.image && fs.existsSync(path.join(root, 'public', ...p.image.split('/'))) ? `${ORIGIN}${p.image}` : null
+        if (card) ld[0].image = card
         pages[postPath(p.slug)] = {
             title: `${p.seoTitle} | LocAppoint`,
+            image: card,
             description: p.description,
             html: postHtml(p),
             ld,
