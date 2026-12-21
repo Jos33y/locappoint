@@ -78,7 +78,17 @@ export const postMarkdown = (p) => [
 
 const crumbHtml = (p) => (isPost(p) ? '<p><a href="/blog">Blog</a></p>' : isGuide(p) ? '<p><a href="/guides">Guides</a></p>' : '')
 
-const docHtml = (p) => [
+// content4: the pages to read next, the same list the app shows under the page.
+export const moreOf = (p, list) => {
+    const named = (p.related || []).map((s) => list.find((x) => x.slug === s)).filter(Boolean)
+    const same = list.filter((x) => x.slug !== p.slug && !named.includes(x) && (!p.audience || x.audience === p.audience))
+    return isPost(p) ? [...named, ...same].slice(0, 3) : [...named, ...same]
+}
+const moreHtml = (p, more) => (more.length
+    ? `<section><h2>${isPost(p) ? 'More from the blog' : p.audience === 'client' ? 'More guides for clients' : 'More guides for businesses'}</h2><ul>${more.map((m) => `<li><a href="${m.path}">${esc(m.title)}</a></li>`).join('')}</ul></section>`
+    : '')
+
+const docHtml = (p, more = []) => [
     '<article class="lc-static-post">',
     crumbHtml(p),
     `<h1>${esc(p.title)}</h1>`,
@@ -89,6 +99,7 @@ const docHtml = (p) => [
     ...(p.figures.length ? [`<dl>${p.figures.map((f) => `<dt>${esc(f.value)}</dt><dd>${esc(f.label)}</dd>`).join('')}</dl>`] : []),
     p.html,
     ...(isPost(p) ? [`<section><h2>About the author</h2><p>${esc(AUTHOR.bio)}</p></section>`] : []),
+    moreHtml(p, more),
     '</article>',
 ].filter(Boolean).join('\n')
 
@@ -105,14 +116,14 @@ const listHtml = (title, lede, groups) => [
     '</main>',
 ].join('\n')
 
-const page = (p, ld, extra = {}) => {
+const page = (p, ld, extra = {}, more = []) => {
     const card = cardOf(p)
     if (card && ld[0]) ld[0].image = card
     return {
         title: `${p.seoTitle} | LocAppoint`,
         image: card,
         description: p.description,
-        html: docHtml(p),
+        html: docHtml(p, more),
         ld,
         alternate: `${ORIGIN}${p.path}.md`,
         modified: p.checked,
@@ -164,7 +175,7 @@ export const buildContent = (posts, { guides = loadGuides(), pages: own = loadPa
             crumbs([['LocAppoint', '/'], ['Blog', BLOG.path], [p.title, p.path]]),
         ]
         if (p.faq.length) ld.push(faqLd(p.faq))
-        out[p.path] = page(p, ld, { type: 'article', article: { published: p.published, modified: p.checked, author: AUTHOR.name } })
+        out[p.path] = page(p, ld, { type: 'article', article: { published: p.published, modified: p.checked, author: AUTHOR.name } }, moreOf(p, posts))
     }
 
     // ---------- Guides ----------
@@ -213,7 +224,7 @@ export const buildContent = (posts, { guides = loadGuides(), pages: own = loadPa
             crumbs([['LocAppoint', '/'], ['Guides', GUIDES_HOME.path], [g.title, g.path]]),
         ]
         if (g.faq.length) ld.push(faqLd(g.faq))
-        out[g.path] = page(g, ld)
+        out[g.path] = page(g, ld, {}, moreOf(g, guides))
     }
 
     // ---------- Help and About ----------

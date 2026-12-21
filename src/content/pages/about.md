@@ -39,5 +39,7 @@ LocAppoint is operated by Locappoint Technologies Ltd, registered with the Corpo
 - Email: [hello@locappoint.com](mailto:hello@locappoint.com)
 - Portugal: [+351 934 695 914](tel:+351934695914)
 - Help and support: [locappoint.com/help](https://locappoint.com/help)
+- Step-by-step guides: [locappoint.com/guides](https://locappoint.com/guides)
+- Blog: [locappoint.com/blog](https://locappoint.com/blog)
 - For businesses: [locappoint.com/for-business](https://locappoint.com/for-business)
 - Legal: [Legal notice](https://locappoint.com/legal/notice), [Privacy](https://locappoint.com/privacy), [Terms](https://locappoint.com/terms)

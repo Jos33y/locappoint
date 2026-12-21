@@ -38,7 +38,7 @@ Under **Where you go**, pick the areas you cover, or set **How far you go** from
 
 ### For online sessions
 
-Under **The call**, choose **A LocAppoint room** (video, or audio only, which uses far less data) or **My own link** and paste **Your meeting link**. A LocAppoint room opens inside the booking, so you never share a personal number.
+Under **The call**, choose **A LocAppoint room** (video, or audio only, which uses far less data) or **My own link** and paste **Your meeting link**. [How online sessions run](https://locappoint.com/guides/calls-and-chat). A LocAppoint room opens inside the booking, so you never share a personal number.
 
 ### Groups and extras
 
@@ -48,11 +48,15 @@ Turn on **Book for a group** for services several people book together, and set 
 
 Drag the handle to move a service up or down. Turn off **Show on your page** to hide a service without deleting it.
 
+## Next step
+
+[Set your hours and close a day](https://locappoint.com/guides/hours-and-closed-days): the times clients can book, breaks, and holidays nobody can book.
+
 ## Questions owners ask
 
 ### Can a service have more than one price?
 
-Make each version its own service, like "Knotless braids, shoulder length" and "Knotless braids, waist length". Clients see exactly what they book and what it costs.
+Make each version its own service, like "Knotless braids, shoulder length" and "Knotless braids, waist length". Clients see exactly what they book and what it costs. For what barbers charge, see [haircut prices in Lagos](https://locappoint.com/blog/haircut-price-lagos).
 
 ### Do clients see the travel fee?
 

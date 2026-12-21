@@ -40,13 +40,17 @@ Your receipt comes by email. You also find it on the booking under **Receipts**.
 
 - **You left the payment page.** The time is let go. Book again, or tap **Open the payment page again** if it still shows.
 - **Your transfer arrived late.** If it lands after the time was let go, it is refunded in full, automatically.
-- **You were charged twice.** Open the booking and tap **Report a problem**, choose **Payment or refund**. Payment reports go first.
+- **You were charged twice.** Open the booking and tap [**Report a problem**](https://locappoint.com/guides/report-a-problem), choose **Payment or refund**. Payment reports go first.
 
 ## Good to know
 
 - LocAppoint never holds your money. Paystack or Stripe pays the business directly.
 - A receipt is proof of payment, not a tax invoice.
 - When a business does not take payment online, the booking says **Booking is free. Nothing is charged online.** and you pay at the visit.
+
+## Next step
+
+[Join a video or voice call](https://locappoint.com/guides/join-a-call): online sessions, and calls with a business without sharing numbers.
 
 ## Questions people ask
 

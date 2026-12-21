@@ -52,11 +52,15 @@ Open **Your business**, **Page**, and find **Bookings**:
 - Off: each new booking waits for you on Today and Calendar until you confirm or decline it.
 - **Clients can cancel or change**: how late clients can change a booking themselves, from up to the start time to up to 48 hours before. After that, they message you.
 
+## Next step
+
+[Get paid online with Paystack](https://locappoint.com/guides/get-paid-with-paystack): clients pay ahead by transfer or card, and the money reaches your bank.
+
 ## Questions owners ask
 
 ### Can I stop a client who keeps missing from booking?
 
-Yes. Open the booking and tap **Block from booking online**, and give the reason. Bookings already made stay, and LocAppoint reviews every block. Manage blocked clients in **Clients**.
+Yes. Open the booking and tap **Block from booking online**, and give the reason. Bookings already made stay, and LocAppoint reviews every block. Manage blocked clients in **Clients**. Before you block someone, try the message in [how to stop no-shows](https://locappoint.com/blog/stop-no-shows-salon-barbershop-nigeria).
 
 ### What if something goes wrong with a booking?
 

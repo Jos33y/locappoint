@@ -7,6 +7,7 @@ title: Fresha alternatives in Nigeria: what each booking option costs
 seo_title: Fresha alternatives in Nigeria: costs compared
 description: Fresha, Kindlybook, Cal.com, WhatsApp and LocAppoint compared for Nigerian salons and barbers: monthly fees, cuts of new clients, the sum on ₦15,000.
 lede: The real cost of a booking app is not the monthly fee. It is the share it takes when a new client books, and whether it charges on clients who were already yours. Here is what each option a Nigerian salon or barber can use costs, checked in December 2026.
+related: stop-no-shows-salon-barbershop-nigeria, start-barbershop-nigeria, haircut-price-lagos
 published: 2026-12-21
 checked: 2026-12-21
 keywords: Fresha Nigeria, Fresha alternatives, booking app Nigeria, salon booking app Lagos, Fresha new client fee, booking software Nigeria
@@ -54,19 +55,19 @@ Before you sign up anywhere, import your existing clients, and ask in writing wh
 
 ## Which one fits your business
 
-- **You take a few bookings a week and never double-book.** A WhatsApp diary may be enough. Its cost is the hours spent answering "what time are you free?" and the no-shows with no reminder.
+- **You take a few bookings a week and never double-book.** A WhatsApp diary may be enough. Its cost is the hours spent answering "what time are you free?" and the no-shows with no reminder. Here is [how to cut no-shows with or without an app](https://locappoint.com/blog/stop-no-shows-salon-barbershop-nigeria).
 - **You want clients to find you, and you charge a lot per visit.** A marketplace's cut hurts less on a ₦5,000 cut than on a ₦60,000 bridal booking. Do the sum on your average new client.
 - **Most of your clients pay a deposit or the full price ahead.** A per-payment fee adds up across every visit, not only the first. Compare it with a fixed or zero fee.
-- **You want a booking link, reminders and payment ahead, and to keep every naira of new clients.** That is what LocAppoint is built for.
+- **You want a booking link, reminders and payment ahead, and to keep every naira of new clients.** That is what LocAppoint is built for, and you can [set up your booking page](https://locappoint.com/guides/set-up-your-booking-page) the same day.
 
 ## What LocAppoint gives you, and what it does not
 
 What you get, free during the beta:
 
-- Your own booking page and link, for your Instagram bio and WhatsApp Status, plus a QR poster for the shop.
+- Your own booking page and link, for your Instagram bio and WhatsApp Status, plus a [QR poster](https://locappoint.com/guides/share-your-booking-link) for the shop.
 - Real free times clients can book without messaging you.
 - Reminders the day before and two hours before.
-- Clients pay ahead by transfer or card through Paystack once you switch payouts on.
+- Clients pay ahead by transfer or card through Paystack once you [switch payouts on](https://locappoint.com/guides/get-paid-with-paystack).
 - Your client list, with who is due back and who has missed before.
 
 What it does not do yet: point-of-sale, stock, and staff payroll. If you need those, a full salon system is the better fit. [Compare our pricing](https://locappoint.com/pricing) or [get your booking page](https://locappoint.com/for-business).
@@ -87,4 +88,4 @@ A WhatsApp diary costs nothing in fees. Among booking apps, LocAppoint has no mo
 
 ### Can clients pay a deposit by bank transfer?
 
-Yes. Through Paystack's Pay with Transfer, the client gets a one-time account number and the booking confirms when the money lands. LocAppoint uses it for clients in Nigeria.
+Yes. Through Paystack's Pay with Transfer, the client gets a one-time account number and the booking confirms when the money lands. LocAppoint uses it for clients in Nigeria. The booking confirms only when the money lands, so a fake alert never holds a slot. [How it works for the owner](https://locappoint.com/guides/get-paid-with-paystack).

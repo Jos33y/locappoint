@@ -42,6 +42,10 @@ Under **WhatsApp**, tap **Link WhatsApp**, then **Open WhatsApp**. WhatsApp open
 - On Tecno, Infinix and itel phones, open the phone's battery settings and let the LocAppoint app run in the background. Some phones stop apps to save battery.
 - On WhatsApp, if you wrote STOP, nothing is sent. Write START to turn it back on.
 
+## Next step
+
+Read [how to stop no-shows at your salon or barbershop](https://locappoint.com/blog/stop-no-shows-salon-barbershop-nigeria): deposits, reminders and messages you can copy.
+
 ## Questions owners ask
 
 ### Will my team get notifications too?

@@ -47,6 +47,10 @@ Post your link on your Status with a line like: "Book your next cut here, no nee
 | The shop | Print the QR poster for the mirror, counter or door |
 | Every reply to "are you free?" | Send the link instead of a list of times |
 
+## Next step
+
+[Confirm, move or cancel a booking](https://locappoint.com/guides/confirm-move-cancel): what to do when the bookings come in.
+
 ## Questions owners ask
 
 ### Do clients need to download an app?

@@ -20,7 +20,7 @@ Booking is free. You pay the business for the service, at the visit or when you 
 
 ### How do I know my booking went through?
 
-You see **Booking confirmed** on the screen and get a confirmation email with a link to manage it. If you see **Booking requested**, the business confirms each booking itself, and you get an email when they do.
+You see **Booking confirmed** on the screen and get a confirmation email with a link to manage it. If you see **Booking requested**, the business confirms each booking itself, and you get an email when they do. See [Book a service](https://locappoint.com/guides/book-a-service).
 
 ### I did not get the confirmation email.
 
@@ -32,7 +32,7 @@ Yes, the day before and two hours before, by email and in the app, and on WhatsA
 
 ### Does the business see my phone number?
 
-Only if you share it. You and the business can chat and call inside the booking without sharing numbers.
+Only if you share it. You and the business can chat and call inside the booking without sharing numbers. See [Join a video or voice call](https://locappoint.com/guides/join-a-call).
 
 ## Changing, cancelling and refunds
 
@@ -56,7 +56,7 @@ Nothing during the beta: no subscription, no card, and no cut of new clients. La
 
 ### Do my clients need the app?
 
-No. Your booking link opens in any browser and clients can book without an account. The app is there for those who want it.
+No. Your booking link opens in any browser and clients can book without an account. The app is there for those who want it. See [Share your booking link](https://locappoint.com/guides/share-your-booking-link).
 
 ### Can clients book me on WhatsApp?
 
@@ -64,7 +64,7 @@ Yes, where WhatsApp is live for your business. Clients message LocAppoint, say w
 
 ### Can I add bookings from phone calls and walk-ins?
 
-Yes. Tap **New booking**, pick the service and a time, and type the client's name. Phone and email are optional. Bookings you add yourself are always free.
+Yes. Tap **New booking**, pick the service and a time, and type the client's name. Phone and email are optional. Bookings you add yourself are always free. See [Confirm, move or cancel a booking](https://locappoint.com/guides/confirm-move-cancel).
 
 ### How do I get paid online?
 
@@ -72,11 +72,11 @@ In Nigeria, add your bank account in **Money**, **Payments**, and clients pay ah
 
 ### Can my team use it?
 
-Yes. Invite each person in **Your business**, **Team**. Each one signs in with their own account, sees their own bookings and can have their own hours.
+Yes. Invite each person in **Your business**, **Team**. Each one signs in with their own account, sees their own bookings and can have their own hours. See [Set your hours](https://locappoint.com/guides/hours-and-closed-days).
 
 ### Can I stop taking bookings for a while?
 
-Yes. In **Your business**, **Page**, turn off **Taking bookings**. Your page stays, and clients cannot book until you turn it back on.
+Yes. In **Your business**, **Page**, turn off **Taking bookings**. Your page stays, and clients cannot book until you turn it back on. See [Set your hours and close a day](https://locappoint.com/guides/hours-and-closed-days).
 
 ## The app and support
 
@@ -90,4 +90,4 @@ In Portugal and Nigeria: Porto, Lisbon and Lagos first, and businesses across bo
 
 ### How do I reach a person?
 
-Open **Support** in the app, or write to [support@locappoint.com](mailto:support@locappoint.com). For a problem with one booking, open it and tap **Report a problem**. We reply within one working day: Monday to Friday, 08:00 to 18:00 Nigeria time and 09:00 to 18:00 Portugal time.
+Open **Support** in the app, or write to [support@locappoint.com](mailto:support@locappoint.com). For a problem with one booking, open it and tap **Report a problem** ([how](https://locappoint.com/guides/report-a-problem)). We reply within one working day: Monday to Friday, 08:00 to 18:00 Nigeria time and 09:00 to 18:00 Portugal time.

@@ -20,7 +20,7 @@ Open the booking and tap **Chat** to write to the client, or **Call** to call th
 
 ### Chat with the client
 
-Open the booking from Today or Calendar and tap **Chat**.
+[Open the booking](https://locappoint.com/guides/confirm-move-cancel) from Today or Calendar and tap **Chat**.
 
 ![A booking with Chat at the top of its actions](/guides/shots/booking-sheet.webp)
 
@@ -44,6 +44,10 @@ If the service uses **My own link**, the client sees your link once the booking 
 - On a slow connection, choose audio only for online sessions. It uses far less data.
 - To share a chat with LocAppoint Support, tick **Let Support read this chat** when you report a problem.
 
+## Next step
+
+[Turn on notifications](https://locappoint.com/guides/turn-on-notifications): hear about every booking on your phone.
+
 ## Questions owners ask
 
 ### Can a client call me any time?
@@ -52,4 +56,4 @@ No. A call through LocAppoint is open only around a booking: from 2 hours before
 
 ### Where do I see new messages?
 
-The bell shows new messages, and the Chat button on the booking shows how many are unread. Turn on notifications to hear about them on your phone.
+The bell shows new messages, and the Chat button on the booking shows how many are unread. [Turn on notifications](https://locappoint.com/guides/turn-on-notifications) to hear about them on your phone.

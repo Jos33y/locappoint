@@ -40,7 +40,7 @@ If the account is genuine but under another registered name, tap **Ask Support t
 
 - When they book, the price includes any service fee, and they pay before the booking is confirmed.
 - They can pay by bank transfer, with a one-time account number, or by card.
-- The booking confirms only when Paystack says the money has arrived, so a screenshot of a transfer is never enough.
+- The booking confirms only when Paystack says the money has arrived, so a screenshot of a transfer is never enough. More on [deposits and fake alerts](https://locappoint.com/blog/stop-no-shows-salon-barbershop-nigeria).
 - They get a receipt by email, and can print or save it.
 
 ## When the money reaches you
@@ -56,6 +56,10 @@ Paystack pays out every working day, automatically, in naira. **Payments** shows
 | You cancel, decline or do not show up | Everything |
 
 Refunds go back the way the money came. LocAppoint never holds your money.
+
+## Next step
+
+[Calls and chat with a client](https://locappoint.com/guides/calls-and-chat): reach clients inside the booking without sharing your number.
 
 ## Questions owners ask
 

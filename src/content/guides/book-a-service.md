@@ -44,17 +44,21 @@ Type **Your name** and **Email**. Your **Phone** is for booking updates; a busin
 
 ### Confirm or pay
 
-Tap **Confirm booking**. If the business takes payment when you book, the button shows the amount: tap it to pay by transfer or card. You see **Booking confirmed**, or **Booking requested** if the business confirms each booking itself.
+Tap **Confirm booking**. If the business takes payment when you book, the button shows the amount: tap it to [pay by transfer or card](https://locappoint.com/guides/pay-and-receipts). You see **Booking confirmed**, or **Booking requested** if the business confirms each booking itself.
 
 ## After you book
 
-- A confirmation email arrives with **Manage booking**, the link to change, cancel or rebook.
+- A confirmation email arrives with **Manage booking**, the link to [change, cancel](https://locappoint.com/guides/move-or-cancel) or rebook.
 - Add it to your calendar with **Open my calendar**.
 - Reminders come the day before and two hours before.
 
 ## Booking with an account
 
 Sign in or tap **Create account**, or **Continue with Google**. Your bookings stay together in **Your bookings**, and booking the same service again takes one tap. Bookings made as a guest with the same email join your account when you confirm it.
+
+## Next step
+
+[Move or cancel a booking](https://locappoint.com/guides/move-or-cancel): change the time or cancel, and what comes back if you paid.
 
 ## Questions people ask
 

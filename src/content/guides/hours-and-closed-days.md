@@ -45,6 +45,10 @@ Under **Closed dates**, pick the first and last day, add a **Reason** if you lik
 - Changing your hours does not move bookings already made. If a booking now falls outside your hours, it stays, and you can move it yourself.
 - To stop all bookings for a while without changing your hours, open **Your business**, **Page** and turn off **Taking bookings**. Your page stays up, marked Paused.
 
+## Next step
+
+[Share your booking link and QR poster](https://locappoint.com/guides/share-your-booking-link): your link for Instagram and WhatsApp Status, and a poster for the shop.
+
 ## Questions owners ask
 
 ### Can each person on my team have their own hours?
@@ -53,4 +57,4 @@ Yes. Each team member can have their own working hours in **Team**, and clients 
 
 ### What if a client wants a time outside my hours?
 
-Add the booking yourself with **New booking** and choose "A time outside opening hours". Clients booking online can only pick times inside your hours.
+Add the booking yourself with **New booking** and choose "A time outside opening hours". Clients booking online can only pick times inside your hours. See [Confirm, move or cancel a booking](https://locappoint.com/guides/confirm-move-cancel).

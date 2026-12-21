@@ -7,6 +7,7 @@ title: How much is a haircut in Lagos? Prices by area and type of shop
 seo_title: Haircut prices in Lagos for 2027, by area and shop
 description: A haircut in Lagos costs ₦1,000 to ₦2,500 at a neighbourhood barber, ₦3,000 to ₦6,000 at a salon, ₦7,000 to ₦20,000 on the Island. Fades and home service too.
 lede: A men's haircut in Lagos costs about ₦1,000 to ₦2,500 at a neighbourhood barbershop, ₦3,000 to ₦6,000 at a salon on the Mainland, and ₦7,000 to ₦20,000 at a salon or grooming lounge on the Island. Here is the full picture by area, shop and service, checked in December 2026.
+related: start-barbershop-nigeria, stop-no-shows-salon-barbershop-nigeria, fresha-alternatives-nigeria
 published: 2026-12-21
 checked: 2026-12-21
 keywords: haircut price Lagos, how much is a haircut in Lagos, barber price Lekki, fade price Lagos, barbing salon price Nigeria
@@ -63,15 +64,15 @@ Agree the full price and the travel fee before they set off, and tell them the g
 ## How to avoid paying more than you planned
 
 1. Ask the price of what you want before the clippers come on: "How much for a skin fade with a beard line-up?"
-2. Check the business's booking page. A shop that lists its prices online sticks to them.
+2. Check the business's booking page, or find one on [Explore](https://locappoint.com/explore). A shop that lists its prices online sticks to them.
 3. If you tip, the barber usually keeps it, so it goes to the person who cut your hair.
-4. Book a time instead of queueing on a Saturday morning.
+4. [Book a time](https://locappoint.com/guides/book-a-service) instead of queueing on a Saturday morning.
 
 ## For barbers: what to charge
 
-Price from your area, not from the Island. Look at the three shops nearest you, then add for what makes you different: a design, a clean towel each time, a booked time with no wait. Put your prices on a booking page so clients see them before they come, and raise them by a set amount once a year rather than in small surprises. Our guide on [stopping no-shows](https://locappoint.com/blog/stop-no-shows-salon-barbershop-nigeria) covers when to ask for payment ahead.
+Price from your area, not from the Island. Look at the three shops nearest you, then add for what makes you different: a design, a clean towel each time, a booked time with no wait. Put your prices on a booking page ([how to add services and prices](https://locappoint.com/guides/services-and-prices)) so clients see them before they come, and raise them by a set amount once a year rather than in small surprises. Our guide on [stopping no-shows](https://locappoint.com/blog/stop-no-shows-salon-barbershop-nigeria) covers when to ask for payment ahead.
 
-LocAppoint gives every barber a free booking page with prices, real free times and reminders. [Get yours](https://locappoint.com/for-business).
+LocAppoint gives every barber a free booking page with prices, real free times and reminders. [Get yours](https://locappoint.com/for-business). Opening your own shop? Read [how to start a barbershop in Nigeria](https://locappoint.com/blog/start-barbershop-nigeria).
 
 ## Questions people ask
 

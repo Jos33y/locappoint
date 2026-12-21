@@ -7,6 +7,7 @@ title: How to start a barbershop in Nigeria: costs, equipment and your first cli
 seo_title: How to start a barbershop in Nigeria: costs for 2027
 description: A two-chair barbershop in Nigeria costs about ₦250,000 to ₦900,000 to open. Equipment prices, power, what to charge and how to fill the chairs.
 lede: A basic two-chair barbershop in Nigeria costs about ₦250,000 to ₦900,000 to open, including the rent deposit, and a premium four-chair shop ₦600,000 to ₦2,000,000 or more. Here is what goes into that number, how to price your cuts, and how to get the first 100 regular clients.
+related: haircut-price-lagos, stop-no-shows-salon-barbershop-nigeria, fresha-alternatives-nigeria
 published: 2026-12-21
 checked: 2026-12-21
 keywords: how to start a barbershop in Nigeria, barbing salon business Nigeria, barbershop equipment price Nigeria, cost of opening a barbershop in Lagos, barber business plan Nigeria
@@ -89,7 +90,7 @@ Before you open, write this down with your own numbers. An example for one barbe
 | Products and blades | Your figure |
 | What is left | Money in, less the lines above |
 
-Every chair that sits empty for an hour is the line you cannot get back. That is why bookings, reminders and a deposit on long services matter as much as a good cut.
+Every chair that sits empty for an hour is the line you cannot get back. That is why bookings, reminders and a deposit on long services matter as much as a good cut. Here is [how to stop no-shows](https://locappoint.com/blog/stop-no-shows-salon-barbershop-nigeria), with deposit amounts and messages to copy.
 
 ## Register the business
 
@@ -98,7 +99,7 @@ Register a business name with the Corporate Affairs Commission (CAC) on its onli
 ## Getting your first 100 regular clients
 
 1. **Start with people who already know you.** Message every past client and friend the day you open, with your address and a time they can book.
-2. **Put a booking link everywhere.** Your Instagram bio, your WhatsApp Status and your business card. Clients book a free time instead of asking "are you around?"
+2. **Put a booking link everywhere.** Your Instagram bio, your WhatsApp Status and your business card. Clients book a free time instead of asking "are you around?" See [how to share your booking link and QR poster](https://locappoint.com/guides/share-your-booking-link).
 3. **A QR code on the door.** People walking past at night can scan it and book for the morning.
 4. **A Google Business Profile.** Many clients search "barber near me". Add your opening hours, photos and the booking link.
 5. **Post your work.** A short video of a fresh fade on Status and Instagram every day does more than any flyer.
@@ -107,7 +108,7 @@ Register a business name with the Corporate Affairs Commission (CAC) on its onli
 
 ## How LocAppoint helps a new shop
 
-LocAppoint gives your barbershop a free booking page with your prices and real free times, a link for your bio and Status, and a QR poster for the door. Reminders go out the day before and two hours before, and clients in Nigeria can pay ahead by transfer or card once you switch payouts on. No monthly fee, and no cut of new clients during the beta. [Get your booking page](https://locappoint.com/for-business).
+LocAppoint gives your barbershop a free booking page with your prices and real free times, a link for your bio and Status, and a QR poster for the door. Reminders go out the day before and two hours before, and clients in Nigeria can pay ahead by transfer or card once you switch payouts on. No monthly fee, and no cut of new clients during the beta, so you keep more than on [the other booking apps](https://locappoint.com/blog/fresha-alternatives-nigeria). [Set it up step by step](https://locappoint.com/guides/set-up-your-booking-page) or [get your booking page](https://locappoint.com/for-business).
 
 ## Questions people ask
 

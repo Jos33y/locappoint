@@ -7,6 +7,7 @@ title: How to stop no-shows at your salon or barbershop in Nigeria
 seo_title: Stop no-shows at your salon or barbershop in Nigeria
 description: Take money ahead by transfer, remind clients twice, set a cancel time and track who misses. Deposit amounts in naira and messages you can copy.
 lede: Four things cut no-shows in a Nigerian salon or barbershop: money paid ahead, two reminders, a clear cancel time, and a record of who misses. Here is how to set each one up this week, with deposit amounts in naira and messages you can copy into WhatsApp.
+related: fresha-alternatives-nigeria, start-barbershop-nigeria, haircut-price-lagos
 published: 2026-12-21
 checked: 2026-12-21
 keywords: no-shows salon Nigeria, deposit for hair appointment Lagos, barbershop no-show, salon booking deposit, reduce no-shows Lagos
@@ -20,9 +21,9 @@ Ask for money ahead on longer and pricier services, remind every client the day 
 
 A no-show is not one lost payment. It is a slot you could have sold, plus the walk-in you turned away, plus the hair or products you set aside.
 
-Take a barber who loses four bookings a week at ₦5,000 each. That is ₦20,000 a week, or about ₦80,000 a month, before counting the generator fuel that ran while the chair sat empty. A stylist who loses two braiding slots a month at ₦30,000 loses ₦60,000 the same way.
+Take a barber who loses four bookings a week at ₦5,000 each. That is ₦20,000 a week, or about ₦80,000 a month, before counting the [generator fuel](https://locappoint.com/blog/start-barbershop-nigeria) that ran while the chair sat empty. A stylist who loses two braiding slots a month at ₦30,000 loses ₦60,000 the same way.
 
-Work out your own number: bookings missed last month, times your average price. Most owners are surprised by it.
+Work out your own number: bookings missed last month, times your average price. Most owners are surprised by it. If you are still choosing a booking app, [compare what each one costs in Nigeria](https://locappoint.com/blog/fresha-alternatives-nigeria).
 
 ## Why clients in Lagos miss appointments
 
@@ -52,7 +53,7 @@ Three rules make deposits work without arguments:
 2. The deposit comes off the final price. It is not an extra charge.
 3. Say what happens if they cancel late or do not come: you keep the deposit, or they can move once.
 
-**Taking it by transfer.** Many owners give out their account number and wait for the alert. It works, but clients sometimes send a fake alert or say "I have sent it" when they have not. A payment link or checkout that confirms the money itself avoids that. Paystack charges local payments [1.5% plus ₦100](https://paystack.com/pricing), with the ₦100 waived under ₦2,500 and the fee capped at ₦2,000, so a ₦10,000 deposit costs you ₦250.
+**Taking it by transfer.** Many owners give out their account number and wait for the alert. It works, but clients sometimes send a fake alert or say "I have sent it" when they have not. A payment link or checkout that confirms the money itself avoids that. See [how clients pay ahead through Paystack on LocAppoint](https://locappoint.com/guides/get-paid-with-paystack). Paystack charges local payments [1.5% plus ₦100](https://paystack.com/pricing), with the ₦100 waived under ₦2,500 and the fee capped at ₦2,000, so a ₦10,000 deposit costs you ₦250.
 
 ## 2. Remind every client twice
 
@@ -72,7 +73,7 @@ Pick a time and say it every time someone books: "You can cancel or move up to 6
 
 > Thanks for booking. You can move or cancel up to 24 hours before at no cost. After that, the deposit stays with us, because we turn other clients away for your time.
 
-Clients rarely argue with a rule they were told before they paid.
+Clients rarely argue with a rule they were told before they paid. On LocAppoint you set it once, under **Clients can cancel or change** in [Confirm, move or cancel a booking](https://locappoint.com/guides/confirm-move-cancel), and your page shows it.
 
 ## 4. Keep a record, and talk to the ones who keep missing
 
@@ -84,7 +85,7 @@ You keep the client and protect your chair. Most clients accept it, and the few 
 
 ## Fill the gap when someone still does not come
 
-- Post the free time on your WhatsApp Status straight away: "11:00 free today, ₦3,000 off a fade."
+- Post the free time with your [booking link](https://locappoint.com/guides/share-your-booking-link) on your WhatsApp Status straight away: "11:00 free today, ₦3,000 off a fade."
 - Keep a short list of clients who said "call me if anything opens up".
 - Take walk-ins for the slot rather than waiting.
 
@@ -92,10 +93,10 @@ You keep the client and protect your chair. Most clients accept it, and the few 
 
 LocAppoint is a free booking page for your business. Clients pick a real free time and book without messaging you. Then:
 
-- Reminders go out on their own, the day before and two hours before.
+- Reminders go out on their own, the day before and two hours before, and you hear about every booking once you [turn on notifications](https://locappoint.com/guides/turn-on-notifications).
 - You set how late clients can cancel or move, and the booking page says it before they book.
 - In Nigeria, clients can pay ahead by transfer or card through Paystack once you switch payouts on, and the booking only confirms when the money lands. No fake alerts.
-- Every client's history shows who has missed before.
+- Every client's history shows who has missed before: mark a missed booking **No-show** from the booking.
 
 It is free during the beta, with no monthly fee and no cut of new clients. [Get your booking page](https://locappoint.com/for-business).
 

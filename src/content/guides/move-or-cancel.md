@@ -46,6 +46,10 @@ Each business sets how late you can change or cancel a booking yourself, from up
 
 Some cities have a different rule. When they do, the booking shows it before you confirm. Refunds go back to the card or account you paid with, usually within 5 to 10 working days, with an email and a refund receipt.
 
+## Next step
+
+[Pay online and get your receipt](https://locappoint.com/guides/pay-and-receipts): pay by transfer or card and keep the receipt.
+
 ## Questions people ask
 
 ### I booked as a guest and lost the email. What now?
@@ -54,4 +58,4 @@ Search your email for LocAppoint, including spam. If it is not there, [contact u
 
 ### The business cancelled. Do I get my money back?
 
-Yes, everything you paid online, whenever they cancel.
+Yes, everything you paid online, whenever they cancel. If it does not arrive, [report it from the booking](https://locappoint.com/guides/report-a-problem).

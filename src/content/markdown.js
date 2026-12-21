@@ -172,6 +172,7 @@ export const readPost = (raw, { base = '/blog' } = {}) => {
         audience: meta.audience || null,
         time: meta.time || null,
         steps: stepsOf(body),
+        related: meta.related ? meta.related.split(',').map((s) => s.trim()).filter(Boolean) : [],
         world: meta.world || 'adire',
         figures: figuresOf(meta.figures),
         path: base ? `${base}/${meta.slug}` : `/${meta.slug}`,

@@ -49,11 +49,15 @@ A person reads every report, usually within one working day. We look at the book
 
 Reports sent outside these hours are first in line the next working day.
 
+## Next step
+
+Something else? [Help](https://locappoint.com/help) has short answers, and a person replies in **Support**.
+
 ## Questions people ask
 
 ### The business did not show up. Do I get my money back?
 
-Yes. If you paid online and the business did not come, report it from the booking. We check and refund you everything when it is right to.
+Yes. If you paid online and the business did not come, report it from the booking. We check and refund you everything when it is right to. See [what comes back, and when](https://locappoint.com/guides/move-or-cancel).
 
 ### Can I report a review or a business that is not on a booking?
 

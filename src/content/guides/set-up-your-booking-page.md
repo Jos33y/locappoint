@@ -41,11 +41,11 @@ Type your **Business name** and pick your **Type of business**. Choose **Your we
 
 ### Add your services
 
-Add each service with its name, how long it takes and its price. Suggested services for your type of business appear under **Popular for you**; tap one to add it. You can change everything later in Services.
+Add each service with its name, how long it takes and its price. Suggested services for your type of business appear under **Popular for you**; tap one to add it. You can change everything later in [Services](https://locappoint.com/guides/services-and-prices), Services.
 
 ### Set your hours
 
-Pick the days you open and the times. Add a break if you stop for lunch. Clients can only book inside these hours.
+Pick the days you open and the times. Add a break if you stop for lunch. Clients can only book inside these hours. To close a day or a holiday, see [Set your hours and close a day](https://locappoint.com/guides/hours-and-closed-days).
 
 ### Make it yours, then go live
 
@@ -56,6 +56,10 @@ Add a **Logo** and a **Cover photo**, and a few words in **About you**. All thre
 - Open **Getting started** in the menu for a checklist of what makes your page book more.
 - Share your link: see [Share your booking link and QR poster](https://locappoint.com/guides/share-your-booking-link).
 - Turn on notifications so you hear about every booking: see [Turn on notifications](https://locappoint.com/guides/turn-on-notifications).
+
+## Next step
+
+[Add services, prices and how you work](https://locappoint.com/guides/services-and-prices): each service with its price, its length and where it happens.
 
 ## Questions owners ask
 
