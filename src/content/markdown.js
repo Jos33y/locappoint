@@ -183,3 +183,43 @@ export const readPost = (raw, { base = '/blog' } = {}) => {
         minutes: readMinutes(body),
     }
 }
+
+// content3: a guide in three parts for the step rail: what comes before "## Steps", each step with
+// its own words and its screen, and what comes after. The page lays the steps out beside a phone.
+export const guidePartsOf = (body) => {
+    const lines = String(body).replace(/\r\n/g, '\n').split('\n')
+    const start = lines.findIndex((l) => /^##\s+Steps\s*$/i.test(l))
+    if (start < 0) return { before: toHtml(body), steps: [], after: '' }
+    let end = lines.findIndex((l, i) => i > start && /^##\s/.test(l))
+    if (end < 0) end = lines.length
+    const steps = []
+    let current = null
+    for (const line of lines.slice(start + 1, end)) {
+        const h = /^###\s+(.*)$/.exec(line)
+        if (h) { current = { name: h[1].trim(), id: slugify(h[1]), lines: [], image: null, alt: '' }; steps.push(current); continue }
+        const img = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/.exec(line)
+        if (current && img) { if (!current.image) { current.image = img[2]; current.alt = img[1] } continue }
+        if (current) current.lines.push(line)
+    }
+    return {
+        before: toHtml(lines.slice(0, start).join('\n')),
+        steps: steps.map((st) => ({ id: st.id, name: st.name, image: st.image, alt: st.alt, html: toHtml(st.lines.join('\n')) })),
+        after: toHtml(lines.slice(end).join('\n')),
+    }
+}
+
+// content3: the help page's groups (## headings) and their questions (###), each answer as HTML.
+export const helpGroupsOf = (body) => {
+    const lines = String(body).replace(/\r\n/g, '\n').split('\n')
+    const groups = []
+    let group = null
+    let item = null
+    for (const line of lines) {
+        const g = /^##\s+(.*)$/.exec(line)
+        if (g) { group = { id: slugify(g[1]), title: g[1].trim(), items: [] }; groups.push(group); item = null; continue }
+        const q = /^###\s+(.*)$/.exec(line)
+        if (q && group) { item = { id: slugify(q[1]), q: q[1].trim(), lines: [] }; group.items.push(item); continue }
+        if (item) item.lines.push(line)
+    }
+    return groups.map((gr) => ({ ...gr, items: gr.items.map((it) => ({ id: it.id, q: it.q, html: toHtml(it.lines.join('\n')), text: it.lines.join(' ').replace(/[*_[\]()]/g, ' ') })) }))
+}

@@ -16,7 +16,9 @@ import './blog.css'
 //   byline what goes under the lede, after the date
 //   author the author box at the end (blog posts)
 //   more   related pages: { title, items: [{ title, to }] }
-const Article = ({ doc, crumb, byline = [], author = false, more = null, cta = true }) => {
+//   renderBody  content3: draws the text itself (a guide's step rail), given the link handler
+//   wide   content3: the text takes the full width, with no list of sections beside it
+const Article = ({ doc, crumb, byline = [], author = false, more = null, cta = true, renderBody = null, wide = false }) => {
     const navigate = useNavigate()
     usePageHead(`${doc.seoTitle} | LocAppoint`, doc.description)
 
@@ -54,10 +56,10 @@ const Article = ({ doc, crumb, byline = [], author = false, more = null, cta = t
                     </header>
                     <Answer figures={doc.figures} />
 
-                    <div className="lc-post__grid">
-                        {doc.toc.length > 1 && <Contents toc={doc.toc} />}
+                    <div className={`lc-post__grid${wide ? ' lc-post__grid--wide' : ''}`}>
+                        {!wide && doc.toc.length > 1 && <Contents toc={doc.toc} />}
                         {/* Our own Markdown, escaped by content/markdown.js before it becomes HTML. */}
-                        <div className="lc-post__body" onClick={onBodyClick} dangerouslySetInnerHTML={{ __html: doc.html }} />
+                        {renderBody ? <div className="lc-post__main">{renderBody(onBodyClick)}</div> : <div className="lc-post__body" onClick={onBodyClick} dangerouslySetInnerHTML={{ __html: doc.html }} />}
                     </div>
 
                     {(author || more?.items.length > 0) && (

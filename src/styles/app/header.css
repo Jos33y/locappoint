@@ -326,3 +326,155 @@
         display: none;
     }
 }
+
+
+/* content3: Learn, a menu of Guides, Help and the blog. On a wide screen it opens under its name;
+   in the phone menu its three links sit under a small label, always open. */
+
+.loca-app-header__learn {
+    position: relative;
+}
+
+.loca-app-header__learnbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 8px 0;
+    border: 0;
+    background: none;
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 180ms ease;
+}
+
+.loca-app-header__learnbtn:hover,
+.loca-app-header__learnbtn.is-here,
+.loca-app-header__learn.is-open .loca-app-header__learnbtn {
+    color: var(--text-primary);
+}
+
+.loca-app-header__learnbtn svg {
+    transition: transform 180ms ease;
+}
+
+.loca-app-header__learn.is-open .loca-app-header__learnbtn svg {
+    transform: rotate(180deg);
+}
+
+.loca-app-header__learnbtn:focus-visible {
+    outline: 2px solid var(--lc-info);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.loca-app-header__learnlabel {
+    display: none;
+}
+
+.loca-app-header__learnpanel {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    z-index: var(--z-dropdown);
+    display: none;
+    width: 340px;
+    padding: 8px;
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--lc-r-lg);
+    background: var(--lc-overlay);
+    box-shadow: var(--lc-shadow-overlay);
+    transform: translateX(-50%);
+}
+
+.loca-app-header__learn.is-open .loca-app-header__learnpanel {
+    display: grid;
+}
+
+.loca-app-header__learnlink {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--lc-r-md);
+    color: var(--lc-ink-1);
+    text-decoration: none;
+    transition: background-color 150ms ease;
+}
+
+.loca-app-header__learnlink:hover,
+.loca-app-header__learnlink:focus-visible {
+    background: var(--lc-raised);
+}
+
+.loca-app-header__learnicon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--lc-line-strong);
+    border-radius: var(--lc-r-md);
+    background: var(--lc-card);
+    color: var(--azure-soft);
+}
+
+.loca-app-header__learnlink b {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.loca-app-header__learnlink b + span {
+    display: block;
+    margin-top: 2px;
+    color: var(--lc-ink-3);
+    font-size: 13px;
+    line-height: 1.35;
+}
+
+@media (max-width: 900px) {
+    .loca-app-header__learnbtn {
+        display: none;
+    }
+
+    .loca-app-header__learnlabel {
+        display: block;
+        margin: 16px 4px 4px;
+        color: var(--lc-ink-3);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .loca-app-header__learnpanel {
+        position: static;
+        display: grid;
+        width: auto;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        transform: none;
+    }
+
+    .loca-app-header__learnlink {
+        align-items: center;
+        min-height: 52px;
+        padding: 8px 4px;
+        border-bottom: 1px solid var(--border-subtle);
+        border-radius: 0;
+    }
+
+    .loca-app-header__learnlink b + span {
+        display: none;
+    }
+
+    .loca-app-header__learnicon {
+        width: 32px;
+        height: 32px;
+    }
+}

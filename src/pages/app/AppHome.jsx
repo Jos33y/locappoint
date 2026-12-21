@@ -8,6 +8,7 @@ import Ways from './home/Ways'
 import Zero from './home/Zero'
 import Cities from './home/Cities'
 import Doors from './home/Doors'
+import LearnSection from './learn/LearnSection'
 import './home/home-page.css'
 
 // home2 (doc 43): the front page is for both sides of a booking, so nobody who lands here is lost.
@@ -27,6 +28,8 @@ const AppHome = () => {
                 <Ways />
                 <Zero />
                 <Cities />
+                {/* content3: the way into Guides, Help and the blog. */}
+                <LearnSection />
                 <Doors />
             </main>
             <AppFooter />

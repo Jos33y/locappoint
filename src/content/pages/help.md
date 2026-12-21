@@ -90,4 +90,4 @@ In Portugal and Nigeria: Porto, Lisbon and Lagos first, and businesses across bo
 
 ### How do I reach a person?
 
-Open **Support** in the app, or write to [hello@locappoint.com](mailto:hello@locappoint.com). For a problem with one booking, open it and tap **Report a problem**. We reply within one working day: Monday to Friday, 08:00 to 18:00 Nigeria time and 09:00 to 18:00 Portugal time.
+Open **Support** in the app, or write to [support@locappoint.com](mailto:support@locappoint.com). For a problem with one booking, open it and tap **Report a problem**. We reply within one working day: Monday to Friday, 08:00 to 18:00 Nigeria time and 09:00 to 18:00 Portugal time.

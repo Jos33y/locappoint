@@ -11,7 +11,7 @@ export const BLOG = {
     path: '/blog',
     title: 'The LocAppoint blog',
     seoTitle: 'Blog for salons, barbers and service businesses | LocAppoint',
-    description: 'Prices, no-shows, booking apps and getting clients, for salons, barbers and service businesses in Nigeria and Portugal. Sourced and dated.',
+    description: 'Prices, no-shows, booking apps and getting clients, for salons, barbers and service businesses in Portugal and Nigeria. Sourced and dated.',
     lede: 'For people who run a salon, a barbershop or any business clients book. Prices in naira, sums you can check, and every figure dated and sourced.',
 }
 

@@ -6,6 +6,7 @@ import { useAuth } from '../../hooks/useAuth'
 import LanguageSwitcher from './LanguageSwitcher'
 import CountrySwitch from './CountrySwitch'
 import PinMark from './PinMark'
+import LearnMenu from './LearnMenu'
 import { Button } from '../ui'
 import '../../styles/app/header.css'
 
@@ -72,6 +73,7 @@ const AppHeader = () => {
                             <Link to="/app" className="loca-app-header__navlink" onClick={closeMenu}>
                                 {t('nav.app', 'Get the app')}
                             </Link>
+                            <LearnMenu onPick={closeMenu} />
                         </nav>
                         <div className="loca-app-header__menu-extra">
                             <LanguageSwitcher />

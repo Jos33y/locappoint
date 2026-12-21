@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
 Write-Host ""
-Write-Host "  Locappoint - Cleanup: content2 Guides, Help and About: 13 guides with the real screens, readable by search engines and AI tools" -ForegroundColor Cyan
+Write-Host "  Locappoint - Cleanup: content3 Learn: the menu, the front page and For business ways in, and Guides, Help and the blog in the front page's design" -ForegroundColor Cyan
 Write-Host ""
 
 $root = (Get-Location).Path
@@ -14,23 +14,21 @@ $dirty = git status --porcelain -- src 2>$null
 if ($dirty) { Write-Host "  [WARN] src has uncommitted changes. Commit the patch first." -ForegroundColor Yellow }
 
 $paths = @(
-    'scripts\blog-og.mjs.backup-content2',
-    'scripts\content-html.mjs.backup-content2',
-    'server\index.mjs.backup-content2',
-    'server\seo.mjs.backup-content2',
-    'src\BookingApp.jsx.backup-content2',
-    'src\components\common\Appfooter.jsx.backup-content2',
-    'src\content\markdown.js.backup-content2',
-    'src\content\site.js.backup-content2',
-    'src\pages\app\blog\BlogPost.jsx.backup-content2',
-    'src\pages\app\blog\OgCard.jsx.backup-content2',
-    'src\pages\app\blog\blog.css.backup-content2',
-    'src\pages\app\blog\og-card.css.backup-content2',
-    'src\pages\business\Help.jsx.backup-content2',
-    'src\pages\client\Support.jsx.backup-content2',
-    'tests\harness\main.jsx.backup-content2',
-    'tests\run.mjs.backup-content2',
-    'content2.zip',
+    'src\components\common\AppHeader.jsx.backup-content3',
+    'src\content\markdown.js.backup-content3',
+    'src\content\pages\help.md.backup-content3',
+    'src\content\site.js.backup-content3',
+    'src\pages\app\AppHome.jsx.backup-content3',
+    'src\pages\app\ForBusiness.jsx.backup-content3',
+    'src\pages\app\blog\Article.jsx.backup-content3',
+    'src\pages\app\blog\BlogIndex.jsx.backup-content3',
+    'src\pages\app\guides\GuidePost.jsx.backup-content3',
+    'src\pages\app\guides\GuidesIndex.jsx.backup-content3',
+    'src\pages\app\guides\HelpPage.jsx.backup-content3',
+    'src\styles\app\header.css.backup-content3',
+    'tests\suites\blog.mjs.backup-content3',
+    'tests\suites\guides.mjs.backup-content3',
+    'content3.zip',
     'payload'
 )
 

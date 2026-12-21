@@ -108,14 +108,17 @@ export default async ({ browser, url, check, root }) => {
     const look = (page) => page.evaluate(() => {
         const main = document.querySelector('main') || document.body
         const texts = [...main.querySelectorAll('*')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && e.getClientRects().length)
-        const steps = [...document.querySelectorAll('.lc-post__body h3.lc-step')]
+        const steps = [...document.querySelectorAll('.lc-rail__step')]
         return {
             h1: document.querySelector('h1')?.textContent || '',
-            groups: [...document.querySelectorAll('.lc-blog__group')].map((g) => g.querySelectorAll('.lc-blog__card').length),
+            groups: ['business', 'client'].map((id) => document.getElementById(id)?.querySelectorAll('.lc-learn-card').length || 0),
+            index: document.querySelectorAll('.lc-sides .lc-learn-index a').length,
             steps: steps.length,
-            numbers: steps.map((h) => getComputedStyle(h, '::before').content),
-            shots: [...document.querySelectorAll('.lc-shot img')].map((i) => i.naturalWidth),
-            questions: document.querySelectorAll('.lc-post__body h3').length,
+            numbers: steps.map((s) => s.querySelector('.lc-rail__num')?.textContent),
+            shots: [...document.querySelectorAll('.lc-rail img')].map((i) => i.naturalWidth),
+            stage: Boolean(document.querySelector('.lc-rail__stage img.is-shown')) && getComputedStyle(document.querySelector('.lc-rail__stage')).display !== 'none',
+            inline: [...document.querySelectorAll('.lc-rail__inline')].filter((f) => f.getClientRects().length).length,
+            questions: document.querySelectorAll('.lc-help-item').length,
             upper: texts.filter((e) => getComputedStyle(e).textTransform === 'uppercase').map((e) => e.textContent.trim().slice(0, 20)),
             small: texts.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.textContent.trim().slice(0, 20)),
             over: document.documentElement.scrollWidth > window.innerWidth + 1,
@@ -125,7 +128,7 @@ export default async ({ browser, url, check, root }) => {
 
     const index = await open('/guides')
     const iv = await look(index)
-    check(iv.h1 === 'Guides' && iv.groups.join(',') === '8,5', `guides: two groups, 8 and 5 (${iv.groups.join(',')})`)
+    check(/^Step by step/.test(iv.h1) && iv.groups.join(',') === '8,5' && iv.index === guides.length, `guides: the paper card lists all ${guides.length}, then 8 and 5 drawn (${iv.groups.join(',')}, ${iv.index})`)
     check(iv.footer, 'guides: the footer links to Guides, Help and About')
     check(index.errors.length === 0, `guides: no errors (${index.errors[0] || ''})`)
     await index.close()
@@ -133,11 +136,13 @@ export default async ({ browser, url, check, root }) => {
     for (const vw of [1280, 390, 320]) {
         for (const g of guides) {
             const page = await open(g.path, vw)
-            await page.evaluate(() => Promise.all([...document.querySelectorAll('.lc-shot img')].map((i) => (i.loading = 'eager', i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r })))))
+            await page.evaluate(() => Promise.all([...document.querySelectorAll('.lc-rail img')].map((i) => (i.loading = 'eager', i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r })))))
             const v = await look(page)
             const at = `${g.slug} at ${vw}`
             check(v.h1 === g.title, `${at}: the title`)
-            check(v.steps === g.steps.length && v.numbers.every((n) => /counter|"\d+"|\d/.test(n) || n !== 'none'), `${at}: ${g.steps.length} numbered steps (${v.steps})`)
+            check(v.steps === g.steps.length && v.numbers.join() === g.steps.map((_, i) => String(i + 1)).join(), `${at}: ${g.steps.length} numbered steps on the line (${v.numbers.join()})`)
+            const withShot = g.steps.filter((s) => s.image).length
+            check(vw === 1280 ? v.stage && v.inline === 0 : v.inline === withShot, `${at}: ${vw === 1280 ? 'the real screen in a phone beside the steps' : `each screen under its step (${v.inline} of ${withShot})`}`)
             check(v.shots.every((w) => w > 0), `${at}: every screenshot shows (${v.shots.join(',')})`)
             check(!v.over, `${at}: nothing past the edge of the screen`)
             check(v.upper.length === 0, `${at}: no capitals-only labels (${v.upper.join(', ')})`)
@@ -146,7 +151,7 @@ export default async ({ browser, url, check, root }) => {
             await page.close()
         }
     }
-    for (const [p, title] of [['/help', 'Help'], ['/about', 'About LocAppoint']]) {
+    for (const [p, title] of [['/help', 'How can we help?'], ['/about', 'About LocAppoint']]) {
         for (const vw of [1280, 390]) {
             const page = await open(p, vw)
             const v = await look(page)
@@ -155,6 +160,48 @@ export default async ({ browser, url, check, root }) => {
             await page.close()
         }
     }
+
+    // Help: the question box finds answers as you type, and says so when nothing matches.
+    const ask = await open('/help', 390)
+    await ask.type('#lc-help-q', 'refund')
+    await new Promise((r) => setTimeout(r, 300))
+    const asked = await ask.evaluate(() => ({ shown: document.querySelectorAll('.lc-help-item').length, count: document.querySelector('.lc-learn-ask__count')?.textContent || '', open: document.querySelectorAll('.lc-help-item[open]').length }))
+    check(asked.shown > 0 && asked.shown < pages.help.faq.length && /answer/.test(asked.count) && asked.open === asked.shown, `Help: "refund" finds ${asked.shown} answers, open (${asked.count})`)
+    await ask.click('#lc-help-q', { clickCount: 3 })
+    await ask.type('#lc-help-q', 'zzqx')
+    await new Promise((r) => setTimeout(r, 300))
+    const none = await ask.evaluate(() => document.querySelector('.lc-learn-ask__count')?.textContent || '')
+    check(/Ask a person/.test(none), `Help: nothing found points to a person (${none})`)
+    const desk = await ask.evaluate(() => document.querySelector('.lc-help-desk__hours')?.textContent || '')
+    check(/Nigeria time/.test(desk), `Help: a visitor in Nigeria sees Nigeria's support hours (${desk})`)
+    await ask.close()
+
+    // The Learn menu: Guides, Help and the blog from the header, on a laptop and in the phone menu.
+    const menu = await open('/', 1280)
+    await menu.click('.loca-app-header__learnbtn')
+    await new Promise((r) => setTimeout(r, 200))
+    const learn = await menu.evaluate(() => [...document.querySelectorAll('.loca-app-header__learnpanel a')].filter((a) => a.getClientRects().length).map((a) => a.getAttribute('href')))
+    check(learn.join() === '/guides,/help,/blog', `header: Learn opens Guides, Help and Blog (${learn.join()})`)
+    await menu.keyboard.press('Escape')
+    const shut = await menu.evaluate(() => document.querySelector('.loca-app-header__learnbtn').getAttribute('aria-expanded'))
+    check(shut === 'false', 'header: Escape closes Learn')
+    await menu.close()
+    const phone = await open('/', 390)
+    await phone.click('.loca-app-header__menu-btn')
+    await new Promise((r) => setTimeout(r, 300))
+    const plinks = await phone.evaluate(() => [...document.querySelectorAll('.loca-app-header__learnpanel a')].filter((a) => a.getClientRects().length).map((a) => [a.getAttribute('href'), Math.round(a.getBoundingClientRect().height)]))
+    check(plinks.length === 3 && plinks.every(([, h]) => h >= 44), `phone menu: Guides, Help and Blog, each 44px to tap (${JSON.stringify(plinks)})`)
+    await phone.close()
+
+    // The front page and For business lead to them.
+    const front = await open('/', 1280)
+    const doors = await front.evaluate(() => [...document.querySelectorAll('.lc-learn-doors a')].map((a) => a.getAttribute('href')))
+    check(doors.join() === '/guides,/help,/blog', `front page: Learn how it works opens Guides, Help and Blog (${doors.join()})`)
+    await front.close()
+    const fb = await open('/for-business', 1280)
+    const fbl = await fb.evaluate(() => [...document.getElementById('lc-learn-biz').closest('section').querySelectorAll('a')].map((a) => a.getAttribute('href')).filter(Boolean))
+    check(fbl.filter((h) => h.startsWith('/guides/')).length === 4 && fbl.includes('/guides'), `For business: four guides and all of them (${fbl.join(', ')})`)
+    await fb.close()
 
     // In-app Help lists the business guides; client Support points at Help and the guides.
     const help = await open('/portal/help', 390, '')

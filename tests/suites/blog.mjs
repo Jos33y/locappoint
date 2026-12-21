@@ -105,7 +105,7 @@ export default async ({ browser, url, check, root }) => {
         return {
             h1: document.querySelector('h1')?.textContent || '',
             title: document.title,
-            cards: document.querySelectorAll('.lc-blog__card').length,
+            cards: document.querySelectorAll('.lc-blog-lead, .lc-learn-grid--posts .lc-learn-card').length,
             tables: document.querySelectorAll('.lc-post__body table').length,
             toc: document.querySelectorAll('.lc-post__toc a').length,
             upper: texts.filter((e) => getComputedStyle(e).textTransform === 'uppercase').map((e) => e.textContent.trim().slice(0, 20)),
@@ -114,7 +114,7 @@ export default async ({ browser, url, check, root }) => {
             short: taps.filter((a) => a.getBoundingClientRect().height < 44).map((a) => a.textContent.trim().slice(0, 20)),
             measure: (() => { const b = document.querySelector('.lc-post__body p'); return b ? b.getBoundingClientRect().width / parseFloat(getComputedStyle(b).fontSize) : 0 })(),
             footer: [...document.querySelectorAll('footer a')].some((a) => a.getAttribute('href') === '/blog'),
-            cover: Boolean(document.querySelector('.lc-post-cover svg, .lc-blog__card .lc-post-cover svg')),
+            cover: Boolean(document.querySelector('.lc-post-cover svg, .lc-blog-lead__world svg')),
             figures: document.querySelectorAll('.lc-post-answer__item').length,
             cta: Boolean(document.querySelector('.lc-home-cta .lc-home-btn--primary')),
             fold: (() => { const d = document.querySelector('details.lc-post__toc'); return d ? (d.open ? 'open' : 'closed') : 'none' })(),
@@ -124,7 +124,7 @@ export default async ({ browser, url, check, root }) => {
 
     const index = await open('/blog')
     const iv = await look(index)
-    check(iv.h1 === 'The LocAppoint blog' && iv.cards === posts.length, `blog: a card per post (${iv.cards})`)
+    check(/^Prices, no-shows/.test(iv.h1) && iv.cards === posts.length, `blog: the newest post large, a card for each of the others (${iv.cards})`)
     check(iv.footer, 'blog: the footer links to the blog')
     check(iv.cover && iv.cta, 'blog: each card shows its world, and the page ends with the way in')
     check(index.errors.length === 0, `blog: no errors (${index.errors[0] || ''})`)

@@ -9,6 +9,7 @@ import Commission from './home/Commission'
 import Cities from './home/Cities'
 import Pricing from './home/Pricing'
 import Cta from './home/Cta'
+import LearnSection from './learn/LearnSection'
 import { useHashScroll } from './home/useHashScroll'
 import './home/home-page.css'
 
@@ -28,6 +29,8 @@ const ForBusiness = () => {
                 <Commission />
                 <Cities />
                 <Pricing />
+                {/* content3: four business guides, then all of them. */}
+                <LearnSection audience="business" />
                 <Cta />
             </main>
             <AppFooter />
