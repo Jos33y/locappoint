@@ -27,6 +27,13 @@ export default async ({ browser, url, check, root }) => {
     const device = read('src/services/device.js')
     check(/const PLAY = 'com\.android\.vending'/.test(device) && /\/\\b\(tecno\|infinix\|itel\)\\b\/i/.test(device), 'Play is com.android.vending; Tecno, Infinix and itel by whole name')
 
+    // The azure badge (doc 30) on the phone and on the download page.
+    const icon = read('public/brand/loca-app-icon-azure.svg')
+    check(/fill="#2D7FF0"/.test(icon) && (icon.match(/fill="#FFFFFF"/g) || []).length === 2 && /fill="#E89A3E"/.test(icon), 'the azure badge: azure ground, white ring and slot, amber head')
+    check((read('src/pages/app/AppDownload.jsx').match(/loca-app-icon-azure\.svg/g) || []).length === 2, 'the download page shows it, top and bottom')
+    const dens = ['ldpi', 'mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']
+    check(dens.every((d) => ['ic_launcher', 'ic_launcher_round', 'ic_launcher_background', 'ic_launcher_foreground'].every((n) => fs.existsSync(path.join(root, 'android', 'app', 'src', 'main', 'res', `mipmap-${d}`, `${n}.png`)))), 'every density has the launcher icon')
+
     // ---------- What people see ----------
     if (!browser) return
     const open = async (route, extra = '', vw = 390, vh = 844) => {
@@ -72,6 +79,12 @@ export default async ({ browser, url, check, root }) => {
     p = await open('/client/profile', '&native=android&phone=site,Infinix&push=granted&nobiz=1')
     check(await p.evaluate(() => /Keep notifications coming/.test(document.body.textContent)), 'an Infinix client is told too')
     await p.close()
+
+    if (process.env.SHOTS) {
+        const d = await open('/app', '&guest=1&nobiz=1&release=1&device=android', 390, 844)
+        await d.screenshot({ path: path.join(process.env.SHOTS, 'download-azure.png') })
+        await d.close()
+    }
 
     const shareIn = async (extra) => {
         const page = await open('/call/on2', `&room=two&onlinebooking=1${extra}`, 1280, 800)

@@ -76,7 +76,7 @@ const AppDownload = () => {
             <main className="lc-dl__main">
                 <section className="lc-dl-hero" aria-labelledby="lc-dl-title">
                     <div className="lc-dl-hero__copy">
-                        <img className="lc-dl-hero__icon" src="/brand/loca-app-icon.svg" alt="" width="96" height="96" />
+                        <img className="lc-dl-hero__icon" src="/brand/loca-app-icon-azure.svg" alt="" width="96" height="96" />
                         <p className="lc-dl-hero__kicker">The LocAppoint app</p>
                         <h1 id="lc-dl-title" className="lc-dl-hero__title">Every booking.<br />In your pocket.</h1>
                         <p className="lc-dl-hero__lede">Run your day as a business, or book your next appointment as a client. One app, on the same account as the website.</p>
@@ -231,7 +231,7 @@ const AppDownload = () => {
 
                 <section className={`lc-dl-end is-${city.code}${city.light ? ' is-light' : ''}`} aria-labelledby="lc-dl-end">
                     <span className="lc-dl-end__band" aria-hidden="true"><CityPattern world={city.world} centred /></span>
-                    <img className="lc-dl-end__icon" src="/brand/loca-app-icon.svg" alt="" width="64" height="64" />
+                    <img className="lc-dl-end__icon" src="/brand/loca-app-icon-azure.svg" alt="" width="64" height="64" />
                     <h2 id="lc-dl-end" className="lc-dl-end__title">Your day, on your phone.</h2>
                     <div className="lc-dl-hero__ctas">
                         {on === 'ios' ? <>{iosCta(true)}{androidCta}</> : <>{androidCta}{iosCta(false)}</>}
